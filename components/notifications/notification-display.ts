@@ -19,10 +19,16 @@ export const NOTIFICATION_FILTERS = [
   { id: "unread", label: "Unread" },
   { id: "reminders", label: "Reminders" },
   { id: "achievements", label: "Achievements" },
+  { id: "progress", label: "Progress" },
   { id: "system", label: "System" },
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number]["id"];
+export const NOTIFICATION_CATEGORY: Record<NotificationType, "Reminders" | "Achievements" | "Progress" | "System"> = {
+  flashcards_due: "Reminders", study_streak: "Reminders", badge_unlocked: "Achievements", unfinished_quiz: "Reminders",
+  daily_study_reminder: "Reminders", weekly_progress: "Progress", study_inactivity: "Reminders", account_security: "System",
+  whats_new: "System", quiz_milestone: "Achievements",
+};
 
 export function formatUnreadCount(count: number | null): string {
   if (count === null || count < 1) return "";

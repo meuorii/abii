@@ -27,11 +27,12 @@ function parsePreferences(value: unknown, errorMessage: string): NotificationPre
   return { ...result, dailyStudyTime: value.dailyStudyTime };
 }
 
-export async function fetchNotificationPage(options: { limit: number; cursor?: string; unreadOnly?: boolean; group?: NotificationGroup }): Promise<NotificationPageData> {
+export async function fetchNotificationPage(options: { limit: number; cursor?: string; unreadOnly?: boolean; group?: NotificationGroup; type?: NotificationType }): Promise<NotificationPageData> {
   const query = new URLSearchParams({ limit: String(options.limit) });
   if (options.cursor) query.set("cursor", options.cursor);
   if (options.unreadOnly) query.set("unread", "true");
   if (options.group) query.set("group", options.group);
+  if (options.type) query.set("type", options.type);
   const response = await fetch(`/api/notifications?${query}`, { cache: "no-store" });
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) throw new Error(apiError(data, "Notifications could not be loaded. Try again."));

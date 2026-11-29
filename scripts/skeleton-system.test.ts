@@ -79,8 +79,13 @@ test("main page skeletons follow each real page's primary section order", async 
   assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);
-  assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "data-privacy"]);
+  assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "quiz-sound-effects", "data-privacy", "notification-preferences", "danger-zone"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
+  assertSectionOrder(source, "NotificationsSkeleton", ["hero"]);
+  assert.match(source, /data-skeleton-section="unread-summary" className="order-1/);
+  assert.match(source, /data-skeleton-section="notification-inbox" className="order-2/);
+  assert.match(source, /data-skeleton-section="notification-preferences" className="order-3/);
+  assert.match(source, /data-skeleton-section="notification-guide" className="order-4/);
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
 });
 
@@ -122,6 +127,23 @@ test("Profile route uses the shared Profile skeleton variant and accessible load
   assert.match(page, /case "profile"/);
   assert.match(page, /ProfileSkeleton/);
   assert.match(page, /Loading profile page/);
+});
+
+test("Notifications route uses the shared cursor-pagination skeleton geometry", async () => {
+  const [route, page, main] = await Promise.all([
+    readFile(`${root}/app/(authenticated)/notifications/loading.tsx`, "utf8"),
+    readFile(`${root}/components/ui/page-loading-skeleton.tsx`, "utf8"),
+    readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
+  ]);
+  assert.match(route, /variant="notifications"/);
+  assert.match(page, /case "notifications"/);
+  assert.match(page, /NotificationsSkeleton/);
+  assert.match(main, /MainPageHeroSkeleton variant="notifications"/);
+  assert.match(main, /data-skeleton-section="notification-inbox"/);
+  assert.match(main, /data-skeleton-section="notification-guide"/);
+  assert.match(main, /LearnerPaginationSkeleton/);
+  assert.match(main, /\[0,1,2,3,4,5\]/);
+  assert.match(main, /lg:grid-rows-\[repeat\(4,minmax\(min-content,1fr\)\)\]/);
 });
 
 test("Featured Badges keeps one streamed fallback implementation for route and local boundaries", async () => {

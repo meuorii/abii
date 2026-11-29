@@ -15,6 +15,7 @@ import { Folder } from "../../../models/Folder.ts";
 import { Topic } from "../../../models/Topic.ts";
 import { Flashcard } from "../../../models/Flashcard.ts";
 import { ReviewRecord } from "../../../models/ReviewRecord.ts";
+import { Notification } from "../../../models/Notification.ts";
 
 const port = Number(process.env.ABII_PLAYWRIGHT_PORT ?? 4174);
 const baseURL = "http://127.0.0.1:" + port;
@@ -58,6 +59,8 @@ try {
   await mongoose.connect(mongoUri);
   const user = await User.create({ name: "Phase One Learner", email: "phase1-learner@example.invalid", passwordHash: "fixture-only", emailVerifiedAt: new Date() });
   const emptyUser = await User.create({ name: "New Phase Two Learner", email: "phase2-empty@example.invalid", passwordHash: "fixture-only", emailVerifiedAt: new Date() });
+  const profileUser = await User.create({ name: "Synthetic Profile Learner", email: "phase6-profile@example.invalid", passwordHash: "fixture-only", emailVerifiedAt: new Date(), profileImage: "https://images.example.invalid/phase06-synthetic-avatar.png" });
+  const notificationUser = await User.create({ name: "Synthetic Notification Learner", email: "phase7-notifications@example.invalid", passwordHash: "fixture-only", emailVerifiedAt: new Date(), settings: { studyTimezone: "Asia/Manila" } });
   const subjectFolder = await SubjectFolder.create({ userId: user._id, name: "Biology", normalizedName: "biology", position: 0 });
   const subject = await Subject.create({ userId: user._id, subjectFolderId: subjectFolder._id, name: "Long Synthetic Biology Subject Name for Responsive Testing" });
   const subjectFolderTwo = await SubjectFolder.create({ userId: user._id, name: "Earth Studies", normalizedName: "earth studies", position: 1 });
@@ -104,9 +107,39 @@ try {
     .setIssuer(SESSION_ISSUER)
     .setAudience(SESSION_AUDIENCE)
     .sign(new TextEncoder().encode(secret));
+  const profileToken = await new SignJWT({ sv: profileUser.sessionVersion ?? 0 })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(String(profileUser._id))
+    .setIssuedAt()
+    .setExpirationTime("20m")
+    .setIssuer(SESSION_ISSUER)
+    .setAudience(SESSION_AUDIENCE)
+    .sign(new TextEncoder().encode(secret));
+  const notificationToken = await new SignJWT({ sv: notificationUser.sessionVersion ?? 0 })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(String(notificationUser._id))
+    .setIssuedAt()
+    .setExpirationTime("20m")
+    .setIssuer(SESSION_ISSUER)
+    .setAudience(SESSION_AUDIENCE)
+    .sign(new TextEncoder().encode(secret));
+  const otherNotificationTypes = ["flashcards_due", "study_streak", "unfinished_quiz", "daily_study_reminder", "study_inactivity", "account_security", "whats_new"];
+  const notificationNow = new Date();
+  await Notification.create(Array.from({ length: 102 }, (_, index) => ({
+    userId: notificationUser._id,
+    type: index < 3 ? "badge_unlocked" : index < 6 ? "quiz_milestone" : index === 8 ? "whats_new" : index < 17 ? "weekly_progress" : otherNotificationTypes[(index - 17) % otherNotificationTypes.length],
+    title: index === 0 ? "Long synthetic notification title for responsive wrapping checks" : `Synthetic update ${index + 1}`,
+    message: `Synthetic learning update ${index + 1} with enough supporting copy to check natural wrapping in narrow layouts.`,
+    target: index % 10 === 8 ? null : index % 10 === 2 ? "/badges" : "/review",
+    dedupeKey: `phase07:${index}`,
+    metadata: {},
+    readAt: index >= 100 ? new Date(notificationNow.getTime() - 60_000) : null,
+    createdAt: new Date(notificationNow.getTime() - index * 60 * 60 * 1000),
+    updatedAt: new Date(notificationNow.getTime() - index * 60 * 60 * 1000),
+  })));
   await mongoose.disconnect();
   await mkdir(dirname(fixturePath), { recursive: true });
-  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
+  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, profileToken, notificationToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
 
   const isolatedEnv = {
     ...process.env,

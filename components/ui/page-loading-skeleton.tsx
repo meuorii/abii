@@ -1,5 +1,5 @@
 import { SkeletonRegion } from "@/components/ui/skeleton";
-import { DashboardSkeleton, ProfileSkeleton, ProgressSkeleton, ReviewSkeleton, SettingsSkeleton, SubjectsSkeleton } from "@/components/ui/main-page-skeletons";
+import { DashboardSkeleton, NotificationsSkeleton, ProfileSkeleton, ProgressSkeleton, ReviewSkeleton, SettingsSkeleton, SubjectsSkeleton } from "@/components/ui/main-page-skeletons";
 import {
   QuizCompletionSkeleton,
   QuizSessionSkeleton,
@@ -23,7 +23,8 @@ export type PageLoadingVariant =
   | "finish"
   | "progress"
   | "settings"
-  | "profile";
+  | "profile"
+  | "notifications";
 
 function Content({ variant, knownQuestionCount = 0 }: { variant: PageLoadingVariant; knownQuestionCount?: number }) {
   switch (variant) {
@@ -40,6 +41,7 @@ function Content({ variant, knownQuestionCount = 0 }: { variant: PageLoadingVari
     case "progress": return <ProgressSkeleton />;
     case "settings": return <SettingsSkeleton />;
     case "profile": return <ProfileSkeleton />;
+    case "notifications": return <NotificationsSkeleton />;
   }
 }
 
@@ -58,6 +60,7 @@ export function PageLoadingSkeleton({ variant, knownQuestionCount }: { variant: 
     progress: "Loading progress page",
     settings: "Loading settings page",
     profile: "Loading profile page",
+    notifications: "Loading notifications page",
   };
   const pageSpacing = variant === "folder-detail" || variant === "subject-folder-detail"
     ? "min-w-0 space-y-4 p-4 pb-24 sm:p-5 xl:p-6"
@@ -65,8 +68,8 @@ export function PageLoadingSkeleton({ variant, knownQuestionCount }: { variant: 
       ? "w-full px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-7 lg:pb-7"
       : variant === "topic-detail"
         ? "min-w-0 space-y-5 p-4 pb-24 sm:p-6 xl:p-7"
-        : variant === "dashboard" || variant === "profile" || variant === "subjects" || variant === "review" || variant === "progress" || variant === "settings"
-          ? "min-h-full"
+        : variant === "dashboard" || variant === "profile" || variant === "subjects" || variant === "review" || variant === "progress" || variant === "settings" || variant === "notifications"
+        ? "min-h-full"
           : "space-y-5 p-4 pb-24 sm:p-5 xl:p-6";
 
   return <SkeletonRegion label={pageLabels[variant]} className="min-h-full">

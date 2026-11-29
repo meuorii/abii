@@ -2,14 +2,14 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SkeletonBlock } from "@/components/ui/skeleton";
 import type { NotificationDTO } from "@/lib/notifications/contracts";
-import { NOTIFICATION_PRESENTATION } from "./notification-display";
+import { NOTIFICATION_CATEGORY, NOTIFICATION_PRESENTATION } from "./notification-display";
 
 function initialTimestamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" }).format(date);
 }
-
 function relativeTimestamp(value: string, now: number): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -28,42 +28,23 @@ export function NotificationItem({ notification, compact = false, busy = false, 
   onMarkRead: (notification: NotificationDTO) => void;
 }) {
   const Icon = NOTIFICATION_PRESENTATION[notification.type].icon;
-  return (
-    <article className={`notification-item flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${notification.readAt ? "bg-surface" : "bg-background"}`}>
-      <span aria-hidden="true" className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${notification.readAt ? "bg-border text-muted" : "bg-secondary-surface text-primary"}`}>
-        <Icon className="h-[17px] w-[17px]" strokeWidth={1.9} />
-      </span>
-      {notification.target ? (
-      <a href={notification.target} onClick={(event) => { event.preventDefault(); onOpen(notification); }} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">
-        <span className="flex min-w-0 items-baseline justify-between gap-2">
-          <span className={`min-w-0 truncate text-[13px] text-foreground ${notification.readAt ? "font-medium" : "font-semibold"}`}>{notification.title}</span>
-          {!notification.readAt && <span className="sr-only">Unread</span>}
-          <time dateTime={notification.createdAt} title={`${new Date(notification.createdAt).toLocaleString("en", { timeZone: "UTC" })} UTC`} className="shrink-0 text-[10px] tabular-nums text-muted" suppressHydrationWarning>
-            <Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)} />
-          </time>
-        </span>
-        <span className={`mt-1 block text-xs leading-[1.45] text-muted ${compact ? "line-clamp-2" : "line-clamp-3"}`}>{notification.message}</span>
-      </a>
-      ) : !notification.readAt ? (
-        <button type="button" onClick={() => onOpen(notification)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">
-          <span className={`block truncate text-[13px] text-foreground ${notification.readAt ? "font-medium" : "font-semibold"}`}>{notification.title}<span className="sr-only">, unread</span></span>
-          <span className={`mt-1 block text-xs leading-[1.45] text-muted ${compact ? "line-clamp-2" : "line-clamp-3"}`}>{notification.message}</span>
-          <time dateTime={notification.createdAt} className="mt-1 block text-[10px] text-muted"><Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)} /></time>
-        </button>
-      ) : (
-        <div className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-foreground">{notification.title}</span>
-          <span className={`mt-1 block text-xs leading-[1.45] text-muted ${compact ? "line-clamp-2" : "line-clamp-3"}`}>{notification.message}</span>
-          <time dateTime={notification.createdAt} className="mt-1 block text-[10px] text-muted"><Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)} /></time>
-        </div>
-      )}
-      {!notification.readAt && (
-        <button type="button" aria-label={`Mark ${notification.title} as read`} disabled={busy} onClick={() => onMarkRead(notification)} className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-secondary-surface hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50">
-          <Check aria-hidden="true" className="h-4 w-4" />
-        </button>
-      )}
-    </article>
-  );
+  const unread = !notification.readAt;
+  const content = <>
+    <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className={`min-w-0 flex-1 break-words text-[13px] leading-5 text-foreground ${unread ? "font-semibold" : "font-medium"}`}>{notification.title}</span><time dateTime={notification.createdAt} title={`${new Date(notification.createdAt).toLocaleString("en", { timeZone: "UTC" })} UTC`} className="shrink-0 text-[10px] tabular-nums text-muted" suppressHydrationWarning><Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)}/></time></span>
+    <span className={`mt-1 block break-words text-xs leading-[1.5] text-muted ${compact ? "line-clamp-2" : "whitespace-pre-wrap"}`}>{notification.message}</span>
+    <span className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1"><span className="rounded-full bg-secondary-surface px-2 py-0.5 text-[10px] font-medium text-primary">{NOTIFICATION_CATEGORY[notification.type]}</span>{unread ? <span className="sr-only">Unread</span> : <span className="text-[10px] text-muted">Read</span>}</span>
+  </>;
+  return <article data-notification-id={notification.id} data-notification-type={notification.type} className={`notification-item flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${unread ? "bg-background" : "bg-surface"}`}>
+    <span aria-hidden="true" className={`relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${unread ? "bg-secondary-surface text-primary" : "bg-background text-muted"}`}><Icon className="size-[17px]" strokeWidth={1.9}/></span>
+    {notification.target ? <a href={notification.target} onClick={(event) => { event.preventDefault(); onOpen(notification); }} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</a>
+      : unread ? <button type="button" onClick={() => onOpen(notification)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</button>
+        : <div className="min-w-0 flex-1">{content}</div>}
+    <div className="flex shrink-0 flex-col items-center gap-2 pt-1">{unread && <span aria-hidden="true" className="size-2 rounded-full bg-primary"/>}{unread && <button type="button" aria-label={`Mark ${notification.title} as read`} disabled={busy} onClick={() => onMarkRead(notification)} className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-secondary-surface hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"><Check aria-hidden="true" className="size-4"/></button>}</div>
+  </article>;
+}
+
+export function NotificationItemSkeleton({ compact = false }: { compact?: boolean }) {
+  return <div aria-hidden="true" className={`flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${compact ? "border-b border-border" : "border-b border-border"}`}><SkeletonBlock className="mt-0.5 size-9 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><SkeletonBlock className="h-3.5 w-2/5 max-w-full rounded"/><SkeletonBlock className="h-3 w-4/5 max-w-full rounded"/><SkeletonBlock className="h-3 w-2/3 max-w-full rounded"/><SkeletonBlock className="h-4 w-16 rounded-full"/></div><SkeletonBlock className="size-9 shrink-0 rounded-lg"/></div>;
 }
 
 function Timestamp({ value, initial }: { value: string; initial: string }) {

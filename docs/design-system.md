@@ -95,6 +95,13 @@ White text on `#F8769C` and `#F8769C` text on white or pale blush surfaces are a
 - Cards use `--surface`, `--border`, and primary/secondary text tokens. Keep card actions easy to distinguish.
 - Progress uses the primary brand color on a pale blush track and exposes a meaningful accessible label and current value.
 - Focused learning content should remain the strongest element in a study flow.
+- Notification rows use one shared component. Unread items use the blush surface, primary icon treatment, visible dot, and accessible unread text; read items use the white surface and a readable status. Keep titles and full inbox messages wrapping naturally, reserve clamping for compact previews, and never use a vertical unread stripe.
+
+### Learner pagination
+
+Authenticated learner pages use `components/ui/learner-pagination.tsx` for controlled pagination presentation. The Editorial Footer keeps the current page and visible item count left-aligned, with equal 44px Previous and Next icon controls at the right. It uses the white card surface, semantic top border, foreground semibold page label, muted 12px count, white outlined Previous control, and blush Next control with the primary accent. Native disabled controls keep their dimensions and neutral disabled treatment; pending navigation disables both controls and leaves the footer geometry in place. The component provides a labeled navigation region, named controls, visible focus, and a polite page/item-count announcement. Mobile layouts preserve the left/right composition when possible and allow supporting text to wrap. `LearnerPaginationSkeleton` mirrors this footer arrangement.
+
+Pagination remains a controlled presentation component: each consuming page supplies its current page, visible item count, navigation availability, pending state, and callbacks. Consumers own data retrieval, page size, cursor history, mutation handling, and any authoritative totals; never fabricate a total. The Notifications Center uses six rows per page through its existing forward-cursor API and stores server-issued cursor boundaries for previous-page requests. Six is a Notification Center rule, not a global page size. Its desktop Category Guide grows into the remaining sidebar height; four content-safe grid rows share equal available space, with aligned 36px icon containers and text columns. On mobile the same rows retain natural, wrapping content height.
 
 ## 8. Feedback and dialogs
 

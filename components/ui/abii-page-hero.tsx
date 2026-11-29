@@ -5,7 +5,7 @@ export type AbiiHeroVariant =
   | "dashboard" | "admin" | "admin-overview" | "subjects" | "review"
   | "progress" | "badges" | "settings" | "profile" | "subject-detail"
   | "subject-folder" | "topic-folder" | "topic-detail" | "completion"
-  | "review-setup" | "quiz-session";
+  | "review-setup" | "quiz-session" | "notifications";
 
 type AdminHeroStyle = { section: string; layout: string; content: string; mascot: string; mascotAnchor?: string; mascotFrame?: string; imageSizes: string };
 
@@ -13,7 +13,7 @@ const headingSizeByVariant: Record<AbiiHeroVariant, "main" | "admin"> = {
   dashboard: "main", admin: "admin", "admin-overview": "admin", subjects: "main",
   review: "main", progress: "main", badges: "main", settings: "main", profile: "main",
   "subject-detail": "main", "subject-folder": "main", "topic-folder": "main",
-  "topic-detail": "main", completion: "main", "review-setup": "main", "quiz-session": "main",
+  "topic-detail": "main", completion: "main", "review-setup": "main", "quiz-session": "main", notifications: "main",
 };
 
 const adminStyles: Record<"admin" | "admin-overview", AdminHeroStyle> = {
@@ -47,6 +47,7 @@ const mascotFrames: Record<string, { width: number; height: number; alpha: reado
   "/dashboard-hero/settings.png": { width: 1122, height: 1241, alpha: [125, 93, 1094, 1241] },
   "/dashboard-hero/profile-hero.png": { width: 1122, height: 1402, alpha: [30, 104, 1089, 1402] },
   "/dashboard-hero/complete.png": { width: 1254, height: 1191, alpha: [79, 105, 1125, 1191] },
+  "/dashboard-hero/notifications.png": { width: 1122, height: 1402, alpha: [0, 63, 1100, 1402] },
 };
 
 export function getLearnerHeroMascotFrame(src: string) {

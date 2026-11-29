@@ -62,6 +62,36 @@ npx playwright test tests/e2e/dashboard-v2.spec.ts tests/e2e/subjects-v2.spec.ts
 
 Dashboard, Review/Quiz, and Progress/Badges passed in the focused run. Subjects initially caught its topic-folder skeleton during first-load compilation; its route assertion now waits for the rendered folder row (up to 20 seconds) and the complete Subjects case passed on rerun. Reviewed screenshots include desktop Rarity Collection and Progress plus desktop/mobile Topic Detail card alignment in `docs/ABII_V2/evidence/`. Final typecheck, changed-file ESLint, style compliance (**2/2**), skeleton suite (**19/19**), and whitespace checks passed. The final production build result is recorded in the implementation log.
 
+### Phase 06 Settings & Profile (2026-11-29)
+
+The new focused check runs with the root Playwright configuration and isolated synthetic fixtures:
+
+```text
+npx playwright test tests/e2e/settings-profile-phase06.spec.ts
+```
+
+It passed **2/2**. Settings and Profile were checked at 320, 390, 768, 1024, and 1440px for horizontal overflow; desktop card geometry, preference and notification persistence, sound controls, export, data confirmation cancellation, profile name synchronization, photo crop/save/remove, deletion guards, modal focus, and browser console/page errors were also covered. Evidence is saved as `phase06-settings-{1440,390}.png`, `phase06-profile-{1440,390}.png`, `phase06-photo-editor-{desktop,mobile}.png`, and `phase06-delete-account-confirmation.png` under `docs/ABII_V2/evidence/`.
+
+Typecheck, targeted ESLint, style compliance (**2/2**), skeleton (**19/19**), profile crop (**4/4**), profile/settings source checks (**17/17**), sound (**12/12**), and notifications (**3/3**) passed. The existing `npm run test:profile-browser` was attempted but stopped before account workflows at its stale check for `abii-enter-art` on the outer `.abii-page-hero__mascot`; the shared hero places that class on its inner `.abii-page-hero__mascot-motion`, unchanged by Phase 06. The single final `npm run build` passed and generated all 44 static pages, with the three known warnings documented in the implementation log. The owner has explicitly approved Phase 06 visually; Phase 06 is Complete. Keep the legacy selector issue for Phase 08.
+
+### Phase 07 Notification Center & Shared Feedback (2026-11-29)
+
+The focused check uses the root Playwright config and isolated loopback fixture:
+
+```text
+npx playwright test tests/e2e/notifications-phase07.spec.ts
+```
+
+The original Phase 07 browser suite passed **1/1** at 320, 390, 768, 1024, and 1440px. It covered the official global hero, 9:3 desktop composition and mobile section order, six filters, Progress using `type=weekly_progress`, ten notification types, unread count, row behavior and read synchronization, header dropdown/mobile sheet, preferences anchor, and empty/error states. The final refinement updated that same spec to verify the six-item cursor page design described below; historical Phase 07 screenshots remain available under their original names.
+
+The original reviewed screenshots are `phase07-notifications-1440.png`, `phase07-notifications-390.png`, `phase07-notification-dropdown-desktop.png`, `phase07-notification-sheet-mobile.png`, and `phase07-notifications-empty.png` under `docs/ABII_V2/evidence/`.
+
+### Phase 07 final pagination refinement
+
+Run the same isolated root Playwright spec, `npx playwright test tests/e2e/notifications-phase07.spec.ts`, against the synthetic loopback fixture. The final checks passed **1/1** and assert six-item `limit` requests, first-page disabled Previous, exact-six Achievements, multi-page All navigation with row replacement and server cursor history, failed Next retaining the confirmed page and succeeding through retry, a four-item final Progress page with Next disabled, aligned 9:3 inbox/sidebar boundaries, equal desktop guide rows and aligned icon/text columns, unread-page mutation reset, and responsive no-overflow behavior. Desktop, mobile, and partial last-page evidence is captured as `phase07-pagination-desktop.png`, `phase07-pagination-mobile.png`, and `phase07-pagination-last-page.png`. Six is specific to Notifications; reusable `LearnerPagination` accepts the page state and callbacks and does not query a data source or fabricate totals.
+
+The existing `npm run test:notifications` passed **3/3** across persistence and route checks. `npm run test:notifications-ui` passed **3/3** across presentation helpers and the existing browser flow. `npm run test:skeleton` passed **20/20**; `npm run test:style-compliance` passed **2/2**; typecheck and changed-file ESLint passed. The single final `npm run build` succeeded with **44** generated static pages after a Windows `.next` directory EPERM required one workspace-permission retry; it emitted only three existing warnings. Tests ran only against loopback in-memory MongoDB and synthetic learners; no `.env.local` database or real account was used.
+
 ## Artifacts
 
 - Failure screenshots, traces, videos, and HTML reports: `test-results/` and `playwright-report/` (ignored by Git).

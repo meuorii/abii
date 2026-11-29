@@ -21,6 +21,7 @@ export default async function ProfilePage() {
         email: user.email,
         profileImage: user.profileImage ?? "",
         memberSince,
+        verified: Boolean(user.emailVerifiedAt),
       }}
     />
   );

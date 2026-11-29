@@ -190,9 +190,9 @@ export function ProfilePictureCropModal({ file, onClose, onSave }: { file: File;
   const fitHeight = dimensions.height * baseScale;
   const percentage = Math.round((zoom - 1) / 2 * 100);
 
-  return <Modal open onClose={() => { if (!busy) onClose(); }} action="update" size="lg" title="Edit Profile Picture" description="Move and zoom your photo to get the perfect fit." busy={busy} footer={<><button type="button" disabled={busy} onClick={onClose} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy || !dimensions.width} onClick={() => void save()} className={modalPrimaryClass}><ModalButtonContent loading={busy} label="Save Photo" loadingLabel="Saving Photo…" /></button></>}>
-    <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_140px] sm:items-start">
-      <div className="min-w-0">
+  return <Modal open onClose={() => { if (!busy) onClose(); }} action="update" size="lg" title="Edit Profile Photo" description="Adjust the crop and preview the saved square image." busy={busy} footer={<><button type="button" disabled={busy} onClick={onClose} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy || !dimensions.width} onClick={() => void save()} className={modalPrimaryClass}><ModalButtonContent loading={busy} label="Save Photo" loadingLabel="Saving Photo…" /></button></>}>
+    <div data-testid="profile-photo-editor" className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start sm:gap-5">
+      <div className="min-w-0 sm:col-span-7">
         <div ref={attachViewport} tabIndex={0} role="application" aria-label="Photo crop editor. Drag to reposition, pinch or scroll to zoom, or use arrow keys and the zoom controls." onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag} className={`relative mx-auto aspect-square w-full max-w-[340px] touch-none select-none overflow-hidden rounded-2xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={imageRef} src={objectUrl || undefined} alt="Selected photo to crop" draggable={false} onLoad={(event) => { setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }); cropRef.current = { zoom: 1, offset: { x: 0, y: 0 } }; setZoom(1); setOffset({ x: 0, y: 0 }); setPreviewError(""); }} onError={() => { const message = "This image could not be decoded. Choose another JPG, PNG, or WebP file."; setError(message); setPreviewError(message); }} className="origin-center pointer-events-none absolute left-1/2 top-1/2 max-w-none" style={{ width: fitWidth, height: fitHeight, transform }} />
@@ -208,14 +208,14 @@ export function ProfilePictureCropModal({ file, onClose, onSave }: { file: File;
           <p className="mt-2 text-[11px] text-muted">Scroll or pinch with two fingers to zoom. Drag to reposition, or use the arrow keys.</p>
         </div>
       </div>
-      <section aria-labelledby="profile-preview-label" className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 sm:flex-col sm:gap-2 sm:py-4">
+      <section aria-labelledby="profile-preview-label" className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 sm:col-span-5 sm:flex-col sm:gap-3 sm:p-4">
         <div id="profile-preview-label" className="text-xs font-semibold text-foreground">Profile Preview</div>
         <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border-2 border-surface bg-secondary-surface shadow-[0_0_0_1px_var(--border)]">
           <canvas ref={previewCanvasRef} width={176} height={176} role="img" aria-label="Circular profile photo preview" className="h-full w-full rounded-full object-cover" />
           {!dimensions.width && !previewError && <span className="absolute inset-0 grid place-items-center px-1 text-center text-[10px] text-muted">Loading preview…</span>}
           {previewError && <span role="alert" className="absolute inset-0 grid place-items-center bg-background px-2 text-center text-[10px] leading-4 text-error-text">Preview unavailable</span>}
         </div>
-        <button type="button" disabled={busy} onClick={() => { pointers.current.clear(); gesture.current = null; setDragging(false); commit({ zoom: 1, offset: { x: 0, y: 0 } }); setError(""); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-surface disabled:opacity-50 sm:mt-1"><RotateCcw className="h-3.5 w-3.5" />Reset</button>
+        <button type="button" disabled={busy} onClick={() => { pointers.current.clear(); gesture.current = null; setDragging(false); commit({ zoom: 1, offset: { x: 0, y: 0 } }); setError(""); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-surface disabled:opacity-50 sm:mt-1"><RotateCcw className="h-3.5 w-3.5" />Reset Crop</button>
       </section>
     </div>
     <p className="mt-3 text-[11px] text-muted">Source: JPG, PNG, or WebP · up to 15 MB and 20 megapixels. Saved crop: square JPEG · up to 1 MB.</p>
