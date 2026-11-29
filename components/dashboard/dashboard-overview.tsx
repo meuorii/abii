@@ -5,6 +5,7 @@ import { FeaturedBadgesStream } from "@/components/badges/featured-badges-stream
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 type SubjectOverview = { id: string; name: string; flashcardCount: number; progress: number };
 type DashboardOverviewProps = {
@@ -16,14 +17,6 @@ type DashboardOverviewProps = {
 const panel = "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5";
 const action = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2";
 
-function Metric({ label, value, detail, icon: Icon, progress }: { label: string; value: string | number; detail: string; icon: typeof BookOpen; progress?: number }) {
-  return <article className={`${panel} flex min-h-[108px] flex-col justify-between gap-2 sm:min-h-[112px]`}>
-    <div className="flex min-w-0 items-center justify-between gap-2"><h2 className="truncate text-xs font-semibold text-muted">{label}</h2><Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" /></div>
-    <div className="flex min-w-0 items-end justify-between gap-3"><span className="text-2xl font-bold leading-none tracking-[-.04em] text-foreground tabular-nums">{value}</span><span className="text-right text-[10px] leading-4 text-muted">{detail}</span></div>
-    {progress !== undefined && <div role="progressbar" aria-label="Overall mastery" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 overflow-hidden rounded-full bg-secondary-surface"><div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} /></div>}
-  </article>;
-}
-
 function Heading({ title, href, label, id }: { title: string; href?: string; label?: string; id?: string }) {
   return <div className="mb-4 flex min-h-9 items-center justify-between gap-3"><h2 id={id} className="text-base font-semibold tracking-[-.025em] text-foreground sm:text-lg">{title}</h2>{href && <Link href={href} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{label ?? "View all"} <span aria-hidden="true">→</span></Link>}</div>;
 }
@@ -34,11 +27,11 @@ export function DashboardOverview({ firstName, studyTimezone, userId, dueCount, 
     <AbiiPageHero variant="dashboard" headingId="dashboard-hero-title" eyebrow={<DashboardGreeting firstName={firstName} studyTimezone={studyTimezone} />} title={<h1 className="abii-hero-heading max-w-[490px]">What should you <span className="abii-hero-emphasis">study</span> today?</h1>} description={<p className="max-w-[520px]">Choose a subject to continue learning, or review what’s due today.</p>} mascotSrc="/dashboard-hero/dashboard.png" mascotAlt="Abii the pink otter waving hello" priority />
 
     {loadFailed ? <section role="alert" className={`${panel} p-5 sm:p-7`}><p className="text-sm font-semibold text-error-text">Your study data couldn’t load</p><p className="mt-1 text-sm leading-6 text-muted">Please refresh the page and try again. Your study data hasn’t been changed.</p><Link href="/dashboard" className={`${action} mt-4 bg-primary text-primary-foreground hover:bg-primary-hover`}>Try again</Link></section> : <>
-      <section aria-label="Study statistics"><StaggerContainer className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4 xl:gap-4">
-        <StaggerItem index={0}><Metric label="My Subjects" value={subjects.length} detail="in your library" icon={BookOpen} /></StaggerItem>
-        <StaggerItem index={1}><Metric label="Total Flashcards" value={totalCards} detail="ready to learn" icon={Layers3} /></StaggerItem>
-        <StaggerItem index={2}><Metric label="Overall Mastery" value={`${overallMastery.progress}%`} detail="across your library" icon={Sparkles} progress={overallMastery.progress} /></StaggerItem>
-        <StaggerItem index={3}><Metric label="Study Streak" value={currentStreak} detail={currentStreak === 1 ? "consecutive day" : "consecutive days"} icon={Flame} /></StaggerItem>
+      <section aria-label="Study statistics"><StaggerContainer className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-4">
+        <StaggerItem index={0} className="h-full min-w-0"><LearnerStatCard label="My Subjects" value={subjects.length} detail="in your library" icon={BookOpen} /></StaggerItem>
+        <StaggerItem index={1} className="h-full min-w-0"><LearnerStatCard label="Total Flashcards" value={totalCards} detail="ready to learn" icon={Layers3} /></StaggerItem>
+        <StaggerItem index={2} className="h-full min-w-0"><LearnerStatCard label="Overall Mastery" value={`${overallMastery.progress}%`} detail="across your library" icon={Sparkles} progress={overallMastery.progress} progressLabel="Overall mastery" /></StaggerItem>
+        <StaggerItem index={3} className="h-full min-w-0"><LearnerStatCard label="Study Streak" value={currentStreak} detail={currentStreak === 1 ? "consecutive day" : "consecutive days"} icon={Flame} /></StaggerItem>
       </StaggerContainer></section>
 
       <div className="grid items-stretch gap-4 xl:grid-cols-12">

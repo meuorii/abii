@@ -8,7 +8,7 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 02 | Application Shell, Dashboard & Unified Modals | Medium–High | Complete | `02-dashboard/`, `09-shared-modals/` |
 | 03 | Complete My Subjects Ecosystem | High | Complete | `03-subjects/`, relevant shared modals |
 | 04 | Complete Review & Quiz Ecosystem | High | Implemented — Pending Automated Verification | `04-review/`, relevant shared modals |
-| 05 | Progress & Badges | Medium–High | Implemented — Pending Owner Visual Review | `05-progress/`, `06-badges/` |
+| 05 | Progress & Badges | Medium–High | Refinement Complete — Pending Owner Visual Review | `05-progress/`, `06-badges/` |
 | 06 | Settings & Profile | Medium–High | Not Started | `07-settings/`, `07-profile/` |
 | 07 | Notification Center & Shared Feedback | Medium | Not Started | `08-notifications/` |
 | 08 | Global Refinement & Regression Validation | Medium–High | Not Started | Entire finalized set, inspected selectively |
@@ -22,6 +22,8 @@ Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. 
 The owner manually approved Phase 04's localhost visuals. The legacy `test:quiz-browser` rerun now completes Dashboard Start Due Review navigation to Review Setup with the due filter selected, but fails later when the Reduced Motion Subject has no eligible quiz and Start Review remains disabled. That later blocker remains an automated verification item; navigation was verified and assertions were not weakened.
 
 Phase 05 implements the Progress analytics dashboard, ECharts activity/mastery/subject charts, the responsive 5/7 badges summaries, official-asset rarity progress, responsive badge details and featured selection modals, and matching skeletons. Focused Playwright uses isolated synthetic learners and saves reviewed evidence under `docs/ABII_V2/evidence/phase05-*`. Typecheck, targeted ESLint, style and skeleton suites, data regressions, browser checks, build, and diff results are recorded in the implementation log and testing guide. The owner has not yet reviewed Phase 05 visuals.
+
+The 2026-11-29 final Phase 05 refinement standardizes learner statistic cards with the branded Option B header across Dashboard, Subjects, Review/Quiz, Progress, and Badges, aligns skeletons, and makes the Rarity Collection fill its responsive panel evenly. Focused responsive browser checks and final static/build checks are recorded in the implementation log. This refinement is complete; owner localhost visual review for Phase 05 remains pending. Phase 06 remains Not Started.
 
 Phase 03 is Complete after the Subjects routes, responsive statistics, scoped metrics, flashcard management, skeleton alignment, isolated browser suite, topic regressions, production build, and visual evidence review recorded in the implementation log.
 

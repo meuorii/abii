@@ -10,6 +10,7 @@ import { learnerChartColors as chart } from "@/components/charts/learner-chart-c
 import { buttonClassNames } from "@/components/ui/button";
 import { DueReviewQueue, type DueReviewQueueCard } from "@/components/review/due-review-queue";
 import type { EChartsOption } from "echarts";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 export type ReviewSubjectItem = {
   id: string;
@@ -48,10 +49,6 @@ function ProgressBar({ value, label }: { value: number; label: string }) {
   return <div className="flex min-w-0 items-center gap-3"><div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={safeValue}><div className="h-full rounded-full bg-primary" style={{ width: `${safeValue}%` }} /></div><span className="w-9 shrink-0 text-right text-xs font-semibold text-muted tabular-nums">{safeValue}%</span></div>;
 }
 
-function SummaryCard({ title, value, detail, icon: Icon }: { title: string; value: string | number; detail: string; icon: typeof CalendarDays }) {
-  return <article className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5"><div className="grid min-h-[116px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[40px_32px_1fr] gap-x-3"><p className="self-start text-xs font-medium leading-5 text-muted sm:text-sm">{title}</p><Icon className="row-span-2 h-5 w-5 self-start text-primary" aria-hidden="true"/><p className="self-center text-2xl font-bold leading-8 tracking-tight text-foreground tabular-nums">{value}</p><p className="col-span-2 self-end text-xs leading-4 text-muted">{detail}</p></div></article>;
-}
-
 function subjectSymbol(name: string) {
   const normalized = name.toLowerCase();
   if (/math|algebra|calculus|statistics/.test(normalized)) return "▦";
@@ -75,11 +72,11 @@ export function ReviewOverview({ subjects, topics, totalCards, totalMastered, du
   };
 
   return <div className="space-y-4 sm:space-y-5">
-    <section aria-label="Review statistics" className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
-      <SummaryCard title="Cards Due Today" value={loadFailed ? "—" : dueCount} detail={loadFailed ? "Review data unavailable" : `${totalCards} total cards`} icon={CalendarDays} />
-      <SummaryCard title="Answer Attempts Today" value={loadFailed ? "—" : reviewAttemptsToday} detail="Answers submitted in review sessions" icon={Clock3} />
-      <SummaryCard title="Reviewed Today" value={loadFailed ? "—" : reviewedTodayUnique} detail="Unique cards reviewed today" icon={CircleCheck} />
-      <SummaryCard title="Study Streak" value={loadFailed ? "—" : `${streak} ${streak === 1 ? "day" : "days"}`} detail={streak ? "Keep your momentum going!" : "Your next study day starts a streak."} icon={Flame} />
+    <section aria-label="Review statistics" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-4">
+      <LearnerStatCard label="Cards Due Today" value={loadFailed ? "—" : dueCount} detail={loadFailed ? "Review data unavailable" : `${totalCards} total cards`} icon={CalendarDays} />
+      <LearnerStatCard label="Answer Attempts Today" value={loadFailed ? "—" : reviewAttemptsToday} detail="Answers submitted in review sessions" icon={Clock3} />
+      <LearnerStatCard label="Reviewed Today" value={loadFailed ? "—" : reviewedTodayUnique} detail="Unique cards reviewed today" icon={CircleCheck} />
+      <LearnerStatCard label="Study Streak" value={loadFailed ? "—" : `${streak} ${streak === 1 ? "day" : "days"}`} detail={streak ? "Keep your momentum going!" : "Your next study day starts a streak."} icon={Flame} />
     </section>
 
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 xl:grid-cols-12 xl:gap-4">

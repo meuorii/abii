@@ -9,13 +9,14 @@ import { useToast } from "@/components/ui/toast-provider";
 import { Modal, modalCancelClass, modalPrimaryClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { FlashcardEditorModal, type EditableFlashcard } from "@/components/subjects/flashcard-editor-modal";
-import { Eye, Pencil, Trash2, Search, Layers3, ListOrdered, Plus, BookOpen, Clock3, ArrowRight, ChartNoAxesColumn, Settings } from "lucide-react";
+import { Eye, Pencil, Trash2, Search, Layers3, ListOrdered, Plus, BookOpen, Clock3, ArrowRight, ChartNoAxesColumn, Settings, Check, Sparkles } from "lucide-react";
 import { parseEnumeration } from "@/lib/quiz/normalize";
 import { TopicsSection } from "@/components/subjects/topics-section";
 import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { StudyStatistics } from "@/components/subjects/study-statistics";
 import { CreditCard } from "lucide-react";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 type FlashcardItem = EditableFlashcard;
 export type SubjectDetailData = {
@@ -112,7 +113,7 @@ setSavingSettings(true); setError("");
         { label: "Topics", value: data.topics.length, icon: BookOpen },
         { label: "Flashcards", value: data.flashcardCount, icon: CreditCard },
         { label: "Due for Review", value: data.dueCount, icon: Clock3 },
-        { label: "Overall Mastery", value: `${data.progress}%`, detail: `${data.masteredCount} mastered`, progress: data.progress },
+        { label: "Overall Mastery", value: `${data.progress}%`, detail: `${data.masteredCount} mastered`, icon: Sparkles, progress: data.progress },
       ]} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border" data-testid="subject-content-toolbar">
         <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist" aria-label="Subject sections">
@@ -172,7 +173,7 @@ setSavingSettings(true); setError("");
       </div>}
 
       {tab === "progress" && <section aria-labelledby="progress-heading" className="abii-enter space-y-4"><div><h2 id="progress-heading" className="text-lg font-bold tracking-[-0.035em] text-foreground">Study Progress</h2><p className="mt-1 text-sm text-muted">A clear view of how much of this subject you’ve practiced.</p></div>
-        <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"><StaggerItem index={0}><Metric title="Total flashcards" value={data.flashcardCount} detail="Cards in this subject"/></StaggerItem><StaggerItem index={1}><Metric title="Reviewed cards" value={data.reviewedCount} detail="Reviewed at least once"/></StaggerItem><StaggerItem index={2}><Metric title="Due for review" value={data.dueCount} detail="Ready for another practice"/></StaggerItem><StaggerItem index={3}><Metric title="Mastered cards" value={`${data.masteredCount}/${data.flashcardCount}`} detail="Every type + Random, 3 correct in a row"/></StaggerItem></StaggerContainer>
+        <StaggerContainer className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4"><StaggerItem index={0} className="h-full min-w-0"><LearnerStatCard label="Total flashcards" value={data.flashcardCount} detail="Cards in this subject" icon={CreditCard} /></StaggerItem><StaggerItem index={1} className="h-full min-w-0"><LearnerStatCard label="Reviewed cards" value={data.reviewedCount} detail="Reviewed at least once" icon={Check} dataTestId="subject-reviewed-count" /></StaggerItem><StaggerItem index={2} className="h-full min-w-0"><LearnerStatCard label="Due for review" value={data.dueCount} detail="Ready for another practice" icon={Clock3} /></StaggerItem><StaggerItem index={3} className="h-full min-w-0"><LearnerStatCard label="Mastered cards" value={`${data.masteredCount}/${data.flashcardCount}`} detail="Every type + Random, 3 correct in a row" icon={Sparkles} /></StaggerItem></StaggerContainer>
         <div className="rounded-[18px] border border-border bg-surface p-5 sm:p-6"><MasteryProgressBar label="Mastery" ariaLabel={`${data.name} mastery progress`} progress={data.progress} size="md" /><MasteryPills progress={data.typeMastery} size="md" className="mt-4 flex flex-wrap gap-3" /><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-xl bg-success-bg p-4"><p className="text-xs text-success-text">Correct review results</p><p className="mt-1 text-2xl font-bold text-success-text">{data.correctCount}</p></div><div className="rounded-xl bg-error-bg p-4"><p className="text-xs text-error-text">Incorrect review results</p><p className="mt-1 text-2xl font-bold text-error-text">{data.wrongCount}</p></div></div></div>
         <section aria-labelledby="topic-mastery-heading" className="space-y-3"><div><h3 id="topic-mastery-heading" className="font-bold text-foreground">Topic mastery</h3><p className="mt-1 text-sm text-muted">Progress uses each topic’s existing mastery requirements.</p></div>{data.topics.length ? <div className="grid gap-3 sm:grid-cols-2">{data.topics.map((topic) => <article key={topic.id} className="min-w-0 rounded-2xl border border-border bg-surface p-4"><MasteryProgressBar label={topic.name} ariaLabel={`${topic.name} mastery progress`} progress={topic.progress} /><p className="mt-2 text-xs text-muted">{topic.mastered} of {topic.total} cards mastered</p></article>)}</div> : <p className="rounded-2xl border border-dashed border-border bg-surface p-5 text-sm text-muted">Add topics to see topic level mastery.</p>}</section>
       </section>}
@@ -196,9 +197,5 @@ setSavingSettings(true); setError("");
 function StatRow({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return <div className="flex items-center gap-2 rounded-xl bg-background p-2.5"><IconCircle>{icon}</IconCircle><div><p className="text-sm font-bold text-foreground">{value}</p><p className="text-[11px] text-muted">{label}</p></div></div>;
 }
-function Metric({ title, value, detail }: { title: string; value: number | string; detail: string }) {
-  return <div data-testid={title === "Reviewed cards" ? "subject-reviewed-count" : undefined} className="h-full rounded-[17px] border border-border bg-surface p-4"><p className="text-xs font-medium text-muted">{title}</p><p className="mt-2 text-2xl font-bold tracking-[-0.04em] text-foreground">{value}</p><p className="mt-1 text-[11px] text-muted">{detail}</p></div>;
-}
-
 
 

@@ -14,6 +14,7 @@ import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors as chart } from "@/components/charts/learner-chart-colors";
 import type { EChartsOption } from "echarts";
 import { Button, buttonClassNames } from "@/components/ui/button";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 type Attempt = { question: PublicQuestion; result: QuestionResult; number: number };
 const typeNames: Record<QuizType, string> = {
@@ -119,12 +120,12 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
 
     <QuizCompletionConfetti active={celebrate} />
 
-    <section aria-label="Quiz summary statistics" className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[
-      { label: "Accuracy", value: totalAttempts ? `${pct}%` : "—", description: "Overall saved result", Icon: Percent },
-      { label: "Correct attempts", value: completedSummary.correct, description: "Saved answer attempts", Icon: Check },
-      { label: "Incorrect attempts", value: completedSummary.incorrect, description: "Saved answer attempts", Icon: X },
-      { label: "Cards mastered", value: `${completedSummary.mastered}/${completedSummary.cards}`, description: "Unique flashcards", Icon: Layers3 },
-    ].map(({ label, value, description, Icon }) => <article key={label} className={`${cardClass} min-w-0 p-4 sm:p-5`}><div className="flex min-h-6 items-center justify-between gap-2"><p className="min-w-0 text-xs font-medium text-muted sm:text-sm">{label}</p><Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" /></div><p className="mt-3 text-2xl font-bold leading-tight tracking-tight text-foreground tabular-nums">{value}</p><p className="mt-1 text-xs text-muted">{description}</p></article>)}</section>
+    <section aria-label="Quiz summary statistics" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4">{[
+      { label: "Accuracy", value: totalAttempts ? `${pct}%` : "—", description: "Overall saved result", icon: Percent },
+      { label: "Correct attempts", value: completedSummary.correct, description: "Saved answer attempts", icon: Check, status: "success" as const },
+      { label: "Incorrect attempts", value: completedSummary.incorrect, description: "Saved answer attempts", icon: X, status: "error" as const },
+      { label: "Cards mastered", value: `${completedSummary.mastered}/${completedSummary.cards}`, description: "Unique flashcards", icon: Layers3 },
+    ].map(({ label, value, description, icon, status }) => <LearnerStatCard key={label} label={label} value={value} detail={description} icon={icon} status={status} />)}</section>
 
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 xl:grid-cols-12 [&>*]:min-w-0">
       <section className={`${cardClass} p-4 sm:p-5 xl:col-span-6`}>
@@ -132,7 +133,7 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
         <p className="sr-only">{completedSummary.correct} correct and {completedSummary.incorrect} incorrect of {totalAttempts} saved answer attempts; {totalAttempts ? `${pct}% accuracy.` : "accuracy unavailable."}</p>
         {totalAttempts > 0 ? <LearnerEChart option={resultOption} label={`Quiz results donut: ${completedSummary.correct} correct, ${completedSummary.incorrect} incorrect attempts, ${pct}% accuracy`} className="mt-2 h-64" /> : <div className="mt-2 flex h-64 items-center justify-center rounded-xl bg-background text-sm text-muted">No answer attempts were recorded.</div>}
         <p className="text-center text-xs text-muted">{totalAttempts} total answer {totalAttempts === 1 ? "attempt" : "attempts"}</p>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{[{ label: "First try correct", value: `${completedSummary.firstTryCorrect}/${completedSummary.cards}` }, { label: "Relevant cards", value: completedSummary.cards }, { label: "Retry rounds", value: Math.max(completedSummary.rounds - 1, 0) }].map((item) => <div key={item.label} className="rounded-xl bg-background px-3 py-2 text-center"><strong className="block text-sm font-bold text-foreground tabular-nums">{item.value}</strong><span className="mt-1 block text-xs text-muted">{item.label}</span></div>)}</div>
+        <div className="mt-2 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-3">{[{ label: "First try correct", value: `${completedSummary.firstTryCorrect}/${completedSummary.cards}`, icon: Check }, { label: "Relevant cards", value: completedSummary.cards, icon: Layers3 }, { label: "Retry rounds", value: Math.max(completedSummary.rounds - 1, 0), icon: RotateCcw }].map((item) => <LearnerStatCard key={item.label} size="compact" label={item.label} value={item.value} icon={item.icon} />)}</div>
         {againError && <p role="alert" className="mt-3 text-sm text-error-text">{againError}</p>}
       </section>
 

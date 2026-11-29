@@ -8,7 +8,17 @@ test("@phase2 dashboard uses independent stats, the study-first order, and respo
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await learnerPage.setViewportSize({ width, height: 900 });
     await expect(learnerPage.locator('[aria-label="Study statistics"]')).toBeVisible();
-    await expect(learnerPage.locator('[aria-label="Study statistics"] article')).toHaveCount(4);
+    const statCards = learnerPage.locator('[aria-label="Study statistics"] [data-learner-stat-card]');
+    await expect(statCards).toHaveCount(4);
+    if (width >= 1024) {
+      const bounds = await statCards.evaluateAll(cards => cards.map(card => card.getBoundingClientRect()));
+      expect(Math.max(...bounds.map(card => card.width)) - Math.min(...bounds.map(card => card.width))).toBeLessThanOrEqual(1);
+      expect(Math.max(...bounds.map(card => card.height)) - Math.min(...bounds.map(card => card.height))).toBeLessThanOrEqual(1);
+      const headerTops = await statCards.locator("[data-stat-header]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+      const valueTops = await statCards.locator("[data-stat-value]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+      expect(Math.max(...headerTops) - Math.min(...headerTops)).toBeLessThanOrEqual(1);
+      expect(Math.max(...valueTops) - Math.min(...valueTops)).toBeLessThanOrEqual(1);
+    }
     await expect(learnerPage.getByRole("heading", { name: "Today’s Review" })).toBeVisible();
     await expect(learnerPage.getByRole("heading", { name: "Weekly Activity" })).toBeVisible();
     await expect(learnerPage.locator("#subjects-heading")).toBeVisible();

@@ -6,7 +6,6 @@ import { BADGE_CATALOG, BADGE_CATEGORIES_METADATA } from "@/lib/badges/catalog";
 import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { BadgeCard } from "./badge-card";
 import { BadgeDetailsModal } from "./badge-details-modal";
-import { RarityIndicator } from "./rarity-indicator";
 import type { BadgePageData, BadgePageItem } from "./types";
 import type { BadgeCategory, BadgeRarity } from "@/lib/badges/types";
 import { countBadgeStatuses, filterBadges, type BadgeCategoryFilter, type BadgeRarityFilter, type BadgeStatusFilter } from "./filtering";
@@ -15,6 +14,8 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion
 import type { EChartsOption } from "echarts";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors } from "@/components/charts/learner-chart-colors";
+import Image from "next/image";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 type StatusFilter = BadgeStatusFilter;
 type RarityFilter = BadgeRarityFilter;
@@ -35,14 +36,8 @@ function Statistics({ badges }: { badges: BadgePageItem[] }) {
     { label: "Locked", value: locked, icon: AlertCircle, detail: "still to discover" },
     { label: "Collection", value: `${percent}%`, icon: Award, detail: "complete so far" },
   ];
-  return <section aria-label="Achievement overview"><StaggerContainer className="grid auto-rows-fr grid-cols-1 items-stretch gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-    {stats.map(({ label, value, icon: Icon, detail }, index) => <StaggerItem key={label} index={index} className="h-full min-w-0">
-      <div className="flex h-32 min-w-0 flex-col rounded-2xl border border-border bg-surface p-3.5 sm:p-4">
-        <div className="flex min-h-8 min-w-0 items-center gap-2 text-primary"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-secondary-surface"><Icon aria-hidden="true" className="h-4 w-4" /></span><p className="min-w-0 text-xs font-semibold leading-4 text-muted sm:text-sm">{label}</p></div>
-        <p className="mt-2 text-2xl font-extrabold tabular-nums leading-none text-foreground sm:text-3xl">{value}</p>
-        <p className="mt-auto pt-1.5 text-[11px] leading-4 text-muted sm:text-xs">{detail}</p>
-      </div>
-    </StaggerItem>)}
+  return <section aria-label="Achievement overview"><StaggerContainer className="grid auto-rows-fr grid-cols-1 items-stretch gap-3 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+    {stats.map(({ label, value, icon, detail }, index) => <StaggerItem key={label} index={index} className="h-full min-w-0"><LearnerStatCard label={label} value={value} icon={icon} detail={detail} /></StaggerItem>)}
   </StaggerContainer></section>;
 }
 
@@ -62,16 +57,21 @@ function CollectionProgress({ badges }: { badges: BadgePageItem[] }) {
 }
 
 function RarityOverview({ badges }: { badges: BadgePageItem[] }) {
-  return <section aria-label="Badge rarity overview" className="h-full rounded-2xl border border-border bg-surface p-4 sm:p-5">
-    <ScrollReveal className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-bold text-foreground">Rarity Collection</h2><p className="mt-1 text-xs text-muted">Earn badges at every rarity level.</p></div></ScrollReveal>
-    <StaggerContainer className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" stagger={0.1}>
+  return <section aria-label="Badge rarity overview" className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <ScrollReveal className="flex-none"><h2 className="text-base font-bold text-foreground">Rarity Collection</h2><p className="mt-1 text-xs text-muted">Earn badges at every rarity level.</p></ScrollReveal>
+    <StaggerContainer className="mt-3 grid min-h-0 flex-1 auto-rows-fr grid-cols-2 items-stretch gap-2 xl:grid-cols-4 xl:gap-3" stagger={0.1}>
       {rarityOrder.map((rarity) => {
         const group = badges.filter((badge) => badge.rarity === rarity);
         const earned = group.filter((badge) => badge.unlocked).length;
         const progress = group.length ? Math.round(earned / group.length * 100) : 0;
-        return <StaggerItem key={rarity} index={rarityOrder.indexOf(rarity)} className="flex min-w-0 flex-col justify-center gap-2 rounded-xl bg-background p-2.5 sm:p-3">
-          <div className="flex min-w-0 items-center justify-between gap-1"><RarityIndicator rarity={rarity} size="md" /><span className="shrink-0 text-xs font-bold tabular-nums text-muted">{earned}/{group.length}</span></div>
-          <p className="truncate text-xs font-semibold text-foreground">{RARITY_DEFINITIONS[rarity].label}</p><div role="progressbar" aria-label={`${RARITY_DEFINITIONS[rarity].label} badges`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 overflow-hidden rounded-full bg-secondary-surface"><div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} /></div>
+        return <StaggerItem key={rarity} index={rarityOrder.indexOf(rarity)} className="flex h-full min-w-0">
+          <article data-rarity-card="" className="flex h-full min-w-0 flex-1 flex-col items-center rounded-xl bg-background p-3 text-center sm:p-4">
+            <Image src={RARITY_DEFINITIONS[rarity].medalImage} alt="" aria-hidden="true" width={72} height={72} sizes="(max-width: 1279px) 56px, 72px" className="size-14 shrink-0 object-contain sm:size-16 xl:size-[72px]" />
+            <h3 className="mt-2 text-xs font-semibold leading-4 text-foreground sm:text-sm">{RARITY_DEFINITIONS[rarity].label}</h3>
+            <p className="mt-2 text-2xl font-bold leading-7 tabular-nums text-foreground">{earned}/{group.length}</p>
+            <p className="mt-1 text-xs leading-4 text-muted">Badges unlocked</p>
+            <div className="mt-auto w-full pt-3"><div role="progressbar" aria-label={`${RARITY_DEFINITIONS[rarity].label} badges`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 w-full overflow-hidden rounded-full bg-secondary-surface"><div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} /></div><p className="mt-1 text-xs leading-4 text-muted">{progress}% complete</p></div>
+          </article>
         </StaggerItem>;
       })}
     </StaggerContainer>

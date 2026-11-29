@@ -84,6 +84,24 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
 });
 
+test("learner statistic cards share the branded header and skeleton layout across learner pages", async () => {
+  const [card, subjects, main, badges] = await Promise.all([
+    readFile(`${root}/components/ui/learner-stat-card.tsx`, "utf8"),
+    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8"),
+  ]);
+  assert.match(card, /export function LearnerStatCard/);
+  assert.match(card, /export function LearnerStatCardSkeleton/);
+  assert.match(card, /data-stat-header/);
+  assert.match(card, /data-stat-value/);
+  assert.match(card, /min-h-32 p-3 sm:min-h-36 sm:p-4/);
+  assert.match(subjects, /LearnerStatCardSkeleton/);
+  assert.match(main, /LearnerStatCardSkeleton/);
+  assert.match(badges, /LearnerStatCardSkeleton/);
+  assert.match(badges, /auto-rows-fr grid-cols-2.*xl:grid-cols-4/);
+});
+
 test("Badges skeleton follows fixed statistics and collection hierarchy with loaded breakpoints", async () => {
   const source = await readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8");
   assertSectionOrder(source, "BadgesPageSkeleton", ["hero", "statistics", "collection-progress", "rarity", "filters", "badge-grid"]);

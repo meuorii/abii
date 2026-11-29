@@ -27,6 +27,7 @@ import { resolveQuizReaction } from "@/lib/quiz/reactions";
 import { QuizReactionIndicator } from "@/components/review/quiz-reaction-indicator";
 import { claimCompletionCelebration } from "@/lib/quiz/completion-celebration.mjs";
 import { reviewAgainInput } from "@/lib/quiz/restart-input";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const answerCardVariants: Variants = {
@@ -73,7 +74,7 @@ function ProgressPanel({ answered, correct, incorrect, mastered, cards, round, f
     <section aria-labelledby="session-progress-title" className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <h2 id="session-progress-title" className="text-sm font-bold text-foreground">This Session</h2>
       <p className="sr-only">Session results and mastery only. Not your long-term subject progress.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-xl bg-success-bg p-3"><p className="text-xs text-muted">Correct</p><p className="mt-1 text-2xl font-bold text-success-text tabular-nums">{correct}</p></div><div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Incorrect</p><p className="mt-1 text-2xl font-bold text-foreground tabular-nums">{incorrect}</p></div></div>
+      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2"><LearnerStatCard size="compact" label="Correct" value={correct} detail="Correct answers" icon={Check} status="success" /><LearnerStatCard size="compact" label="Incorrect" value={incorrect} detail="Incorrect answers" icon={X} status="error" /></div>
       <div className="mt-4"><div className="flex justify-between gap-2 text-xs"><span className="font-semibold text-foreground">Cards mastered in this mode</span><span className="text-muted tabular-nums">{mastered}/{cards}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label="Cards mastered in this quiz mode" aria-valuemin={0} aria-valuemax={cards} aria-valuenow={mastered}><div className="h-full rounded-full bg-primary" style={{ width: `${cards ? Math.min(100, mastered / cards * 100) : 0}%` }} /></div></div>
       {round > 1 && <p className="mt-3 rounded-lg bg-secondary-surface px-3 py-2 text-xs font-semibold text-primary">Retry round {round}</p>}
       <div className="mt-3 hidden items-center gap-3 rounded-xl bg-background p-3 lg:flex">

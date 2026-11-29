@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, Eye, Info, Layers3, ListOrdered, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CreditCard, Eye, Info, Layers3, ListOrdered, Pencil, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { FlashcardEditorModal, type EditableFlashcard, type FlashcardTopicOption } from "@/components/subjects/flashcard-editor-modal";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
@@ -56,11 +56,11 @@ export function TopicDetailClient({ subjectId, subjectName, topic, mastery, type
     finally { setBusy(false); }
   }
   return <section aria-labelledby="topic-cards-heading" className="min-w-0 space-y-4">
-    <StudyStatistics label={`${topic.name} flashcard statistics`} columns={4} variant="topic-detail" items={[
+    <StudyStatistics label={`${topic.name} flashcard statistics`} columns={4} items={[
       { label: "Total Flashcards", value: cards.length, detail: "Cards in this topic", icon: CreditCard },
       { label: "Standard", value: cards.filter(card => card.flashcardType === "standard").length, detail: "Single answers", icon: Layers3 },
       { label: "Enumeration", value: cards.filter(card => card.flashcardType === "items").length, detail: "Multiple items", icon: ListOrdered },
-      { label: "Topic Mastery", value: `${mastery.progress}%`, detail: `${mastery.mastered} mastered`, progress: mastery.progress, headerAction: <details role="group" aria-label="Topic mastery details" className="group relative shrink-0">
+      { label: "Topic Mastery", value: `${mastery.progress}%`, detail: `${mastery.mastered} mastered`, icon: Sparkles, progress: mastery.progress, headerAction: <details role="group" aria-label="Topic mastery details" className="group relative shrink-0">
         <summary aria-label="Show mastery statistics" title="Show mastery statistics" className="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-lg text-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><Info aria-hidden="true" className="h-[18px] w-[18px]" /></summary>
         <dl className="absolute right-0 top-full z-20 mt-1 grid w-[min(18rem,calc(100vw-2rem))] grid-cols-2 gap-x-3 gap-y-1 rounded-xl border border-border bg-surface p-3 text-xs leading-4 shadow-lg">
           <dt className="text-muted">Reviewed</dt><dd className="text-right font-medium text-foreground">{mastery.reviewed} / {mastery.total}</dd>

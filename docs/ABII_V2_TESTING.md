@@ -52,6 +52,16 @@ node --conditions=react-server --import ./scripts/register-typescript.mjs --test
 
 Phase 04 status reconciliation: the owner approved its localhost visuals. The one-time `npm run test:quiz-browser` rerun verified actual navigation from Dashboard into Review Setup and the due-review selection. It then failed later in the Reduced Motion Subject setup case because Start Review remained disabled. This automated verification item remains open; the same script was not repeatedly rerun.
 
+### Final Phase 05 stat-card refinement (2026-11-29)
+
+The focused learner checks for Dashboard, Subjects, Review/Quiz, and Progress/Badges verify shared statistic-card usage, desktop card geometry and primary baselines, responsive layouts, and rarity-card equal sizing. They run with the root Playwright config and isolated synthetic fixture:
+
+```text
+npx playwright test tests/e2e/dashboard-v2.spec.ts tests/e2e/subjects-v2.spec.ts tests/e2e/review-quiz-phase04.spec.ts tests/e2e/progress-badges-phase05.spec.ts --grep "@phase2 dashboard uses|@phase3 all five Subjects routes|@phase4 Review, Setup|@phase5 progress analytics"
+```
+
+Dashboard, Review/Quiz, and Progress/Badges passed in the focused run. Subjects initially caught its topic-folder skeleton during first-load compilation; its route assertion now waits for the rendered folder row (up to 20 seconds) and the complete Subjects case passed on rerun. Reviewed screenshots include desktop Rarity Collection and Progress plus desktop/mobile Topic Detail card alignment in `docs/ABII_V2/evidence/`. Final typecheck, changed-file ESLint, style compliance (**2/2**), skeleton suite (**19/19**), and whitespace checks passed. The final production build result is recorded in the implementation log.
+
 ## Artifacts
 
 - Failure screenshots, traces, videos, and HTML reports: `test-results/` and `playwright-report/` (ignored by Git).

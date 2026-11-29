@@ -41,18 +41,25 @@ test("@phase3 all five Subjects routes and all four subject tabs render at mobil
       await waitForLearnerRoute(learnerPage, route);
       if (name === "my-subjects") await expect(learnerPage.getByRole("heading", { name: "Unfiled Subjects" })).toBeVisible();
       if (name === "subject-folder") await expect(learnerPage.getByRole("heading", { name: "Biology", exact: true })).toBeVisible();
-      if (name === "subject-detail") await expect(learnerPage.getByRole("button", { name: /Cellular Biology.*1 topics/ })).toBeVisible();
+      if (name === "subject-detail") await expect(learnerPage.getByRole("button", { name: /Cellular Biology.*1 topic/ })).toBeVisible({ timeout: 20_000 });
       if (name === "topic-folder") await expect(learnerPage.getByRole("heading", { name: "Long Synthetic Topic Name for Hero Wrapping Checks" })).toBeVisible();
       if (name === "topic-detail") await expect(learnerPage.getByRole("heading", { name: "Flashcard Studio" })).toBeVisible();
       await finishMotion(learnerPage);
       await assertNoHorizontalOverflow(learnerPage, width);
       const stats = learnerPage.getByTestId("study-statistics");
       await expect(stats).toBeVisible();
-      if (name === "my-subjects") await expect(stats.locator("article")).toHaveCount(4);
-      if (name === "subject-folder") await expect(stats.locator("article")).toHaveCount(3);
-      if (name === "subject-detail") await expect(stats.locator("article")).toHaveCount(4);
-      if (name === "topic-folder") await expect(stats.locator("article")).toHaveCount(2);
-      if (name === "topic-detail") await expect(stats.locator("article")).toHaveCount(4);
+      const statCards = stats.locator("[data-learner-stat-card]");
+      const expectedStatCount = name === "subject-folder" ? 3 : name === "topic-folder" ? 2 : 4;
+      await expect(statCards).toHaveCount(expectedStatCount);
+      if (size === "desktop") {
+        const cardBounds = await statCards.evaluateAll(cards => cards.map(card => card.getBoundingClientRect()));
+        expect(Math.max(...cardBounds.map(card => card.width)) - Math.min(...cardBounds.map(card => card.width))).toBeLessThanOrEqual(1);
+        expect(Math.max(...cardBounds.map(card => card.height)) - Math.min(...cardBounds.map(card => card.height))).toBeLessThanOrEqual(1);
+        const headerTops = await statCards.locator("[data-stat-header]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+        const valueTops = await statCards.locator("[data-stat-value]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+        expect(Math.max(...headerTops) - Math.min(...headerTops)).toBeLessThanOrEqual(1);
+        expect(Math.max(...valueTops) - Math.min(...valueTops)).toBeLessThanOrEqual(1);
+      }
       if (name === "subject-detail") {
         await expect(learnerPage.getByRole("link", { name: /Study Subject/ })).toHaveCount(0);
         for (const tabName of ["Topics", "All Flashcards", "Progress", "Settings"]) {
@@ -61,7 +68,15 @@ test("@phase3 all five Subjects routes and all four subject tabs render at mobil
           await expect(tab).toHaveAttribute("aria-selected", "true");
           if (size === "desktop") await finishMotion(learnerPage);
           if (tabName === "All Flashcards") await expect(learnerPage.getByRole("heading", { name: "All Flashcards" })).toBeVisible();
-          if (tabName === "Progress") await expect(learnerPage.getByRole("heading", { name: "Study Progress" })).toBeVisible();
+          if (tabName === "Progress") {
+            await expect(learnerPage.getByRole("heading", { name: "Study Progress" })).toBeVisible();
+            const progressCards = learnerPage.locator('[aria-labelledby="progress-heading"] [data-learner-stat-card]');
+            await expect(progressCards).toHaveCount(4);
+            if (size === "desktop") {
+              const valueTops = await progressCards.locator("[data-stat-value]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+              expect(Math.max(...valueTops) - Math.min(...valueTops)).toBeLessThanOrEqual(1);
+            }
+          }
           if (tabName === "Settings") await expect(learnerPage.getByRole("heading", { name: "Danger Zone" })).toBeVisible();
           if (tabName === "Topics" && size === "desktop") { await revealPageForEvidence(learnerPage); await learnerPage.screenshot({ path: "docs/ABII_V2/evidence/phase03-final-subject-detail-desktop.png", fullPage: true }); }
           if (tabName === "Progress" && size === "desktop") { await revealPageForEvidence(learnerPage); await learnerPage.screenshot({ path: "docs/ABII_V2/evidence/phase03-final-subject-progress-desktop.png", fullPage: true }); }
@@ -72,6 +87,7 @@ test("@phase3 all five Subjects routes and all four subject tabs render at mobil
       if (!(name === "subject-detail" && size === "desktop")) {
         await revealPageForEvidence(learnerPage);
         await learnerPage.screenshot({ path: `docs/ABII_V2/evidence/phase03-final-${name}-${size}.png`, fullPage: true });
+        if (name === "topic-detail") await learnerPage.screenshot({ path: `docs/ABII_V2/evidence/phase05-stat-cards-topic-detail-${size}.png`, fullPage: true });
         if (name === "my-subjects") {
           await learnerPage.getByRole("main", { name: "Application content" }).evaluate(element => (element as HTMLElement).scrollTo({ top: (element as HTMLElement).scrollHeight, behavior: "instant" }));
           await learnerPage.waitForTimeout(500);

@@ -51,6 +51,10 @@ test("@phase4 Review, Setup, and Quiz workspace match the refined responsive lay
 
   await learnerPage.setViewportSize({ width: 1440, height: 1800 });
   await waitForLearnerRoute(learnerPage, "/review");
+  const overviewStats = learnerPage.locator('[aria-label="Review statistics"] [data-learner-stat-card]');
+  await expect(overviewStats).toHaveCount(4);
+  const overviewValues = await overviewStats.locator("[data-stat-value]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+  expect(Math.max(...overviewValues) - Math.min(...overviewValues)).toBeLessThanOrEqual(1);
   await expect(learnerPage.getByRole("heading", { name: "Continue Learning" })).toBeVisible();
   await expect(learnerPage.getByText("0 unfinished sessions")).toBeVisible();
   await expect(learnerPage.getByText("No unfinished sessions")).toBeVisible();
@@ -217,6 +221,9 @@ test("@phase4 Review, Setup, and Quiz workspace match the refined responsive lay
   const workspace = setupPage.locator('section[aria-labelledby="question-heading"]');
   const sidebar = setupPage.locator('aside[aria-label="Quiz session details"]');
   const thisSession = setupPage.locator('section[aria-labelledby="session-progress-title"]');
+  const sessionStats = thisSession.locator("[data-learner-stat-card]");
+  await expect(sessionStats).toHaveCount(2);
+  await expect(thisSession.getByRole("progressbar", { name: "Cards mastered in this quiz mode" })).toBeVisible();
   const nextUp = setupPage.locator('section[aria-labelledby="next-up-title"]');
   const boxes = await Promise.all([workspace.boundingBox(), sidebar.boundingBox(), thisSession.boundingBox(), nextUp.boundingBox()]);
   expect(boxes.every(Boolean)).toBeTruthy();
@@ -264,6 +271,8 @@ test("@phase4 Review, Setup, and Quiz workspace match the refined responsive lay
   await learnerPage.screenshot({ path: "docs/ABII_V2/evidence/phase04-quiz-adaptive-ready-1440.png", fullPage: true });
   await learnerPage.getByRole("button", { name: /Finish Round/ }).click();
   await expect(learnerPage.getByRole("heading", { name: /You did it!/ })).toBeVisible({ timeout: 45_000 });
+  await expect(learnerPage.locator('[aria-label="Quiz summary statistics"] [data-learner-stat-card]')).toHaveCount(4);
+  await expect(learnerPage.locator("section").filter({ has: learnerPage.getByRole("heading", { name: "Your Quiz Results" }) }).locator("[data-learner-stat-card]")).toHaveCount(3);
 
   const finalQuestionPage = await learnerPage.context().newPage();
   finalQuestionPage.on("pageerror", (error) => browserErrors.push(error.message));

@@ -36,12 +36,16 @@ test("@phase5 progress analytics, badge collection, and featured selection work 
     await expect(learnerPage.getByRole("heading", { name: "Achievement Showcase" })).toBeVisible();
     await expect(learnerPage.locator("main canvas").first()).toBeVisible();
     if (width === 1440) {
-      const stats = learnerPage.getByLabel("Learning statistics").locator("article");
+      const stats = learnerPage.getByLabel("Learning statistics").locator("[data-learner-stat-card]");
       await expect(stats).toHaveCount(5);
       const widths = await stats.evaluateAll(cards => cards.map(card => card.getBoundingClientRect().width));
       const heights = await stats.evaluateAll(cards => cards.map(card => card.getBoundingClientRect().height));
       expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
       expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+      const headerTops = await stats.locator("[data-stat-header]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+      const valueTops = await stats.locator("[data-stat-value]").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+      expect(Math.max(...headerTops) - Math.min(...headerTops)).toBeLessThanOrEqual(1);
+      expect(Math.max(...valueTops) - Math.min(...valueTops)).toBeLessThanOrEqual(1);
       await learnerPage.setViewportSize({ width: 390, height: 844 });
       await expect(learnerPage.locator("main canvas").first()).toBeVisible();
       await learnerPage.setViewportSize({ width: 1440, height: 1100 });
@@ -97,6 +101,24 @@ test("@phase5 progress analytics, badge collection, and featured selection work 
   for (const [width, label] of [[1440, "1440"], [390, "390"]] as const) {
     await learnerPage.setViewportSize({ width, height: 960 });
     await assertNoHorizontalOverflow(learnerPage, width);
+    const collection = learnerPage.locator('section[aria-labelledby="collection-progress-title"]');
+    const rarity = learnerPage.locator('section[aria-label="Badge rarity overview"]');
+    const rarityCards = rarity.locator("[data-rarity-card]");
+    await expect(rarityCards).toHaveCount(4);
+    const rarityBounds = await rarityCards.evaluateAll(cards => cards.map(card => card.getBoundingClientRect()));
+    expect(Math.max(...rarityBounds.map(card => card.width)) - Math.min(...rarityBounds.map(card => card.width))).toBeLessThanOrEqual(1);
+    expect(Math.max(...rarityBounds.map(card => card.height)) - Math.min(...rarityBounds.map(card => card.height))).toBeLessThanOrEqual(1);
+    if (width === 1440) {
+      const [collectionBounds, rarityBounds] = await Promise.all([collection.boundingBox(), rarity.boundingBox()]);
+      expect(collectionBounds).not.toBeNull();
+      expect(rarityBounds).not.toBeNull();
+      expect(Math.abs(collectionBounds!.y - rarityBounds!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(collectionBounds!.height - rarityBounds!.height)).toBeLessThanOrEqual(1);
+    } else {
+      const positions = rarityBounds.map(card => ({ x: card.x, y: card.y }));
+      expect(new Set(positions.map(position => Math.round(position.x))).size).toBe(2);
+      expect(new Set(positions.map(position => Math.round(position.y))).size).toBe(2);
+    }
     await captureStablePage(learnerPage, `docs/ABII_V2/evidence/phase05-badges-${label}.png`);
   }
   await learnerPage.setViewportSize({ width: 390, height: 844 });

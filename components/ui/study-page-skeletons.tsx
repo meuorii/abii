@@ -3,6 +3,7 @@ import { SkeletonBlock, SkeletonCard } from "@/components/ui/skeleton";
 import { UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collection";
 import { QUIZ_MODES } from "@/lib/quiz/types";
 import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
+import { LearnerStatCardSkeleton } from "@/components/ui/learner-stat-card";
 
 function HeroMascotSkeleton({ src = "/dashboard-hero/my-subjects.png" }: { src?: string }) {
   const frame = getLearnerHeroMascotFrame(src);
@@ -17,9 +18,9 @@ function Panel({ className = "", children }: { className?: string; children?: Re
   return <SkeletonCard className={className}>{children}</SkeletonCard>;
 }
 
-function StudyStatisticsSkeleton({ count, label, variant }: { count: 2 | 3 | 4; label: string; variant?: "topic-detail" }) {
-  const grid = variant === "topic-detail" ? "grid-cols-2 lg:grid-cols-4" : count === 2 ? "grid-cols-2" : count === 3 ? "grid-cols-3 max-[380px]:grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4";
-  return <section data-skeleton-section="statistics" aria-label={label} aria-hidden="true" className={`grid ${grid} gap-3 ${variant === "topic-detail" ? "lg:gap-4" : "sm:gap-4"}`}>{Array.from({ length: count }, (_, index) => variant === "topic-detail" ? <Panel key={index} className="h-full min-w-0 rounded-2xl p-3 sm:p-4"><div className="flex h-full min-w-0 flex-col"><div className="flex min-h-8 items-center justify-between gap-2"><Bar className="h-3 w-24 max-w-full"/><Bar className={`shrink-0 rounded-full ${index === 3 ? "h-8 w-8" : "h-4 w-4"}`}/></div><Bar className="mt-2 h-7 w-14 max-w-full"/>{index === 3 ? <><Bar className="mt-1 h-3 w-20 max-w-full"/><Bar className="mt-2 h-2 w-full rounded-full"/><div className="mt-2 flex flex-wrap gap-1">{[0, 1, 2, 3].map(mode => <Bar key={mode} className="h-6 w-6 rounded-full"/>)}</div></> : <Bar className="mt-1 h-3 w-28 max-w-full"/>}</div></Panel> : <Panel key={index} className="flex min-h-[88px] min-w-0 items-center gap-3 p-3 sm:min-h-28 sm:p-4"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-16 max-w-full"/><Bar className="h-6 w-12 max-w-full"/></div></Panel>)}</section>;
+function StudyStatisticsSkeleton({ count, label, variant, detail = true }: { count: 2 | 3 | 4; label: string; variant?: "subject-detail" | "topic-detail"; detail?: boolean | number[] }) {
+  const grid = count === 2 ? "grid-cols-2" : count === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4";
+  return <section data-skeleton-section="statistics" aria-label={label} aria-hidden="true" className={`grid items-stretch ${grid} gap-3 sm:gap-4`}>{Array.from({ length: count }, (_, index) => <LearnerStatCardSkeleton key={index} detail={Array.isArray(detail) ? detail.includes(index) : detail} progress={variant !== undefined && index === 3} supplementary={variant === "topic-detail" && index === 3 ? "mastery" : false} headerAction={variant === "topic-detail" && index === 3} />)}</section>;
 }
 
 function StudyHero({ kind = "detail" }: { kind?: "detail" | "folder" | "topic" }) {
@@ -44,7 +45,7 @@ export function SubjectDetailSkeleton() {
   return <div className="min-w-0 space-y-3 sm:space-y-4">
     <Breadcrumb count={2} />
     <StudyHero />
-    <StudyStatisticsSkeleton count={4} label="Loading subject statistics" />
+    <StudyStatisticsSkeleton count={4} label="Loading subject statistics" variant="subject-detail" detail={[3]} />
     <div data-skeleton-section="tabs" aria-hidden="true" className="flex min-w-0 gap-1 overflow-hidden border-b border-border">{[0, 1, 2, 3].map((tab) => <Bar key={tab} className="h-11 w-24 shrink-0 rounded-none" />)}</div>
     <section data-skeleton-section="topic-folders" aria-hidden="true" className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="space-y-2"><Bar className="h-5 w-28" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto"><Bar className="h-11 w-full rounded-xl sm:w-32" /><Bar className="h-11 w-full rounded-xl sm:w-32" /></div></div>
@@ -62,7 +63,7 @@ export function SubjectFolderDetailSkeleton() {
   return <div className="min-w-0 space-y-5">
     <Breadcrumb count={2} />
     <StudyHero kind="folder" />
-    <StudyStatisticsSkeleton count={3} label="Loading subject folder statistics" />
+    <StudyStatisticsSkeleton count={3} label="Loading subject folder statistics" detail={false} />
     <section data-skeleton-section="subject-controls" aria-hidden="true" className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="space-y-2"><Bar className="h-5 w-32" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto"><Bar className="h-11 w-full rounded-xl sm:w-32" /><Bar className="h-11 w-full rounded-xl sm:w-32" /></div></div>
       <Bar className="h-11 w-full max-w-xl rounded-xl" />
@@ -76,7 +77,7 @@ export function TopicFolderDetailSkeleton() {
   return <div className="min-w-0 space-y-4">
     <Breadcrumb count={3} />
     <StudyHero kind="topic" />
-    <StudyStatisticsSkeleton count={2} label="Loading topic folder statistics" />
+    <StudyStatisticsSkeleton count={2} label="Loading topic folder statistics" detail={false} />
     <section data-skeleton-section="topic-actions" aria-hidden="true" className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 space-y-2"><Bar className="h-5 w-28" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><Bar className="h-11 w-36 rounded-xl" /></div>
       <Bar className="h-11 w-full rounded-xl" />
@@ -113,7 +114,7 @@ export function ReviewSetupSkeleton() {
 }
 
 function SessionProgressSkeleton() {
-  return <section data-skeleton-section="session-sidebar" aria-hidden="true" className="min-w-0"><Panel className="min-h-[220px]"><Bar className="h-4 w-32" /><div className="mt-4 grid grid-cols-2 gap-2"><Bar className="h-16 rounded-xl"/><Bar className="h-16 rounded-xl"/></div><div className="mt-5 space-y-2"><Bar className="h-3 w-40"/><Bar className="h-2 w-full rounded-full"/></div><div className="mt-4 flex items-center gap-3 rounded-xl bg-background p-3"><Bar className="h-12 w-12 shrink-0 rounded-full bg-secondary-surface" /><Bar className="h-3 w-3/4" /></div></Panel></section>;
+  return <section data-skeleton-section="session-sidebar" aria-hidden="true" className="min-w-0"><Panel className="min-h-[220px]"><Bar className="h-4 w-32" /><div className="mt-4 grid grid-cols-2 gap-2"><LearnerStatCardSkeleton size="compact"/><LearnerStatCardSkeleton size="compact"/></div><div className="mt-5 space-y-2"><Bar className="h-3 w-40"/><Bar className="h-2 w-full rounded-full"/></div><div className="mt-4 flex items-center gap-3 rounded-xl bg-background p-3"><Bar className="h-12 w-12 shrink-0 rounded-full bg-secondary-surface" /><Bar className="h-3 w-3/4" /></div></Panel></section>;
 }
 
 export function QuizSessionSkeleton() {
@@ -149,7 +150,7 @@ export function QuizCompletionSkeleton({ knownQuestionCount = 0 }: { knownQuesti
   return <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-3">
     <div className="flex min-h-10 items-center px-2"><Bar className="h-3 w-28" /></div>
     <CompletionHero />
-    <section data-skeleton-section="result-statistics" aria-hidden="true" className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[0,1,2,3].map((item)=><Panel key={item} className="min-h-[100px]"><Bar className="h-3 w-24"/><Bar className="mt-4 h-7 w-20"/><Bar className="mt-2 h-3 w-28"/></Panel>)}</section>
+    <section data-skeleton-section="result-statistics" aria-hidden="true" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4">{[0,1,2,3].map((item)=><LearnerStatCardSkeleton key={item}/>)}</section>
     <div className={finishGridClass}>
       <ResultPanel />
       <section data-skeleton-section="performance" aria-hidden="true" className="lg:col-span-6"><Panel className="min-h-[350px] rounded-[18px] border-border p-4 sm:p-5"><Bar className="h-5 w-56 max-w-full" /><Bar className="mt-5 h-56 w-full rounded-xl"/><div className="mt-3 flex gap-2"><Bar className="h-8 w-24 rounded-full"/><Bar className="h-8 w-32 rounded-full"/></div></Panel></section>

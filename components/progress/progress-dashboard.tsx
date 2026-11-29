@@ -7,6 +7,7 @@ import type { EChartsOption } from "echarts";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors } from "@/components/charts/learner-chart-colors";
 import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
+import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
 type ActivityPoint = { date: string; label: string; sessions: number; cards: number };
 type SubjectRow = { id: string; name: string; totalCards: number; reviewed: number; accuracy: number | null; progress: number; mastered: number; usable: number; completedRequirements: number; totalRequirements: number };
@@ -32,14 +33,6 @@ function Panel({ children, className = "", ...props }: React.ComponentProps<"sec
 
 function SectionHeading({ title, subtitle, action, id }: { title: string; subtitle?: string; action?: React.ReactNode; id?: string }) {
   return <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 id={id} className="text-base font-bold text-foreground sm:text-lg">{title}</h2>{subtitle && <p className="mt-1 text-xs leading-5 text-muted sm:text-sm">{subtitle}</p>}</div>{action}</div>;
-}
-
-function SummaryCard({ label, value, detail, icon: Icon, className = "" }: { label: string; value: string; detail: string; icon: typeof Target; className?: string }) {
-  return <article className={`flex min-h-[126px] min-w-0 flex-col rounded-2xl border border-border bg-surface p-3.5 sm:p-4 ${className}`}>
-    <div className="flex min-h-8 min-w-0 items-center gap-2"><span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-secondary-surface text-primary"><Icon aria-hidden="true" className="size-4" /></span><p className="min-w-0 break-words text-xs font-semibold leading-4 text-muted sm:text-sm">{label}</p></div>
-    <p className="mt-3 break-words text-2xl font-bold leading-tight tabular-nums text-foreground sm:text-3xl">{value}</p>
-    <p className="mt-auto pt-1.5 text-xs leading-4 text-muted">{detail}</p>
-  </article>;
 }
 
 function StudyActivity({ points }: { points: ActivityPoint[] }) {
@@ -69,9 +62,9 @@ function StudyActivity({ points }: { points: ActivityPoint[] }) {
     <div className="min-w-0 flex-1">
       {data.length ? <LearnerEChart option={option} label={`Answer attempts and completed sessions for the last ${range} days`} className="h-64 sm:h-72" /> : <div className="flex h-64 items-center justify-center rounded-xl bg-background px-4 text-center text-sm text-muted">No activity was recorded in this period.</div>}
     </div>
-    <div className="mt-3 grid grid-cols-2 gap-3" aria-live="polite">
-      <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Answer attempts · {range} days</p><p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatNumber(attempts)}</p></div>
-      <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Completed sessions · {range} days</p><p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatNumber(sessions)}</p></div>
+    <div className="mt-3 grid grid-cols-2 items-stretch gap-3" aria-live="polite">
+      <LearnerStatCard size="compact" label={`Answer attempts · ${range} days`} value={formatNumber(attempts)} icon={Layers3} />
+      <LearnerStatCard size="compact" label={`Completed sessions · ${range} days`} value={formatNumber(sessions)} icon={CalendarDays} />
     </div>
   </Panel>;
 }
@@ -182,11 +175,11 @@ export function ProgressDashboard({ data, featuredBadges }: { data: ProgressPayl
   const summary = data.summary;
   return <div className="w-full min-w-0 space-y-4 sm:space-y-5">
     <section aria-label="Learning statistics" className="grid min-w-0 grid-cols-2 items-stretch gap-3 xl:grid-cols-5 xl:gap-4">
-      <SummaryCard label="Answer Attempts" value={formatNumber(summary.totalReviews)} detail="Recorded responses" icon={Layers3} />
-      <SummaryCard label="Overall Accuracy" value={summary.accuracy === null ? "—" : `${summary.accuracy}%`} detail={summary.accuracy === null ? "Complete a review to begin" : "Across answered questions"} icon={Target} />
-      <SummaryCard label="Study Sessions" value={formatNumber(summary.sessions)} detail="Completed quizzes" icon={CalendarDays} />
-      <SummaryCard label="Current Study Streak" value={`${summary.streak} ${summary.streak === 1 ? "day" : "days"}`} detail={summary.streak ? "Keep it up" : "Start a streak today"} icon={Flame} />
-      <SummaryCard label="Mastered Flashcards" value={`${formatNumber(summary.masteredCards)}/${formatNumber(summary.totalCards)}`} detail="Fully mastered cards" icon={Check} className="col-span-2 xl:col-span-1" />
+      <LearnerStatCard label="Answer Attempts" value={formatNumber(summary.totalReviews)} detail="Recorded responses" icon={Layers3} />
+      <LearnerStatCard label="Overall Accuracy" value={summary.accuracy === null ? "—" : `${summary.accuracy}%`} detail={summary.accuracy === null ? "Complete a review to begin" : "Across answered questions"} icon={Target} />
+      <LearnerStatCard label="Study Sessions" value={formatNumber(summary.sessions)} detail="Completed quizzes" icon={CalendarDays} />
+      <LearnerStatCard label="Current Study Streak" value={`${summary.streak} ${summary.streak === 1 ? "day" : "days"}`} detail={summary.streak ? "Keep it up" : "Start a streak today"} icon={Flame} />
+      <LearnerStatCard label="Mastered Flashcards" value={`${formatNumber(summary.masteredCards)}/${formatNumber(summary.totalCards)}`} detail="Fully mastered cards" icon={Check} className="col-span-2 xl:col-span-1" />
     </section>
 
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
