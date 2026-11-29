@@ -77,7 +77,7 @@ test("main page skeletons follow each real page's primary section order", async 
   const source = await readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8");
   assertSectionOrder(source, "DashboardSkeleton", ["hero", "statistics", "due-review", "weekly-activity", "subjects", "featured-badges"]);
   assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
-  assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "recent-subjects", "review-by-topic", "review-progress"]);
+  assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "featured-badges", "study-activity", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "data-privacy"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
@@ -178,14 +178,14 @@ test("nested study skeletons mirror their route content order without inventing 
   assert.doesNotMatch(source.match(/function StudyHero[\s\S]*?function Breadcrumb/)?.[0] ?? "", /overview|progressbar|rounded-xl bg-\[#FFE8EF\]/);
   assertSectionOrder(source, "SubjectFolderDetailSkeleton", ["breadcrumb", "hero", "subject-controls", "subjects"]);
   assertSectionOrder(source, "TopicFolderDetailSkeleton", ["breadcrumb", "hero", "topic-actions", "topics"]);
-  assertSectionOrder(source, "TopicDetailSkeleton", ["breadcrumb", "hero", "mastery", "flashcard-controls", "flashcards", "review-actions"]);
+  assertSectionOrder(source, "TopicDetailSkeleton", ["breadcrumb", "hero", "flashcard-controls", "flashcards"]);
   assert.match(source, /UnknownCollectionPlaceholder/);
   assert.doesNotMatch(source, /\[0,\s*1,\s*2,\s*3,\s*4,\s*5\]/);
 });
 
-test("Review Setup skeleton follows real filter, scope, mode, and summary groups", async () => {
+test("Review Setup skeleton follows the five independent configuration cards", async () => {
   const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "ReviewSetupSkeleton", ["breadcrumb", "hero", "review-filter", "scope", "quiz-modes", "summary"]);
+  assertSectionOrder(source, "ReviewSetupSkeleton", ["breadcrumb", "hero", "review-filter", "scope", "quiz-modes", "summary", "scope-mastery"]);
   assert.match(source, /QUIZ_MODES\.map/);
   assert.match(source, /data-skeleton-scope(?:\s|>)/);
   assert.match(source, /data-skeleton-filter(?:\s|>)/);
@@ -194,9 +194,9 @@ test("Review Setup skeleton follows real filter, scope, mode, and summary groups
 
 test("Quiz Session skeleton keeps the responsive sidebar and does not guess answer controls", async () => {
   const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "QuizSessionSkeleton", ["session-nav", "session-hero", "review-progress", "question", "next-up"]);
-  assert.match(source, /lg:grid-cols-\[minmax\(0,1fr\)_290px\].*xl:grid-cols-\[minmax\(0,1fr\)_320px\]/);
-  assert.match(source, /hidden[^\"]*lg:block/);
+  assertSectionOrder(source, "QuizSessionSkeleton", ["session-nav", "session-hero", "review-progress", "adaptive-quiz-card", "question"]);
+  assert.match(source, /order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12/);
+  assert.match(source, /hidden min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col/);
   assert.match(source, /UnknownCollectionPlaceholder/);
   assert.doesNotMatch(source, /mt-8 grid gap-3 sm:grid-cols-2/);
 });

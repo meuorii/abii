@@ -68,12 +68,26 @@ try {
   const unfiledTopic = await Topic.create({ userId: user._id, subjectId: subject._id, name: "Unfiled Cell Biology" });
   const unfiledSubjectTopic = await Topic.create({ userId: user._id, subjectId: unfiledSubject._id, name: "Chemical Bonds" });
   const emptyTopic = await Topic.create({ userId: user._id, subjectId: secondSubject._id, name: "Empty Practice Topic" });
+  const singleQuestionTopic = await Topic.create({ userId: user._id, subjectId: secondSubject._id, name: "Single Question Practice" });
   const standardCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, question: "What is the basic unit of life?", answer: "The cell." });
-  await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, flashcardType: "items", question: "Name two cell structures.", answer: "Nucleus\nMembrane" });
-  await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "What surrounds a cell?", answer: "The cell membrane." });
+  const itemsCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, flashcardType: "items", question: "Name two cell structures.", answer: "Nucleus\nMembrane" });
+  const unfiledCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "What surrounds a cell?", answer: "The cell membrane." });
   const crossSubjectCard = await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: null, question: "What is a tectonic plate?", answer: "A moving piece of lithosphere." });
-  await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is an ionic bond?", answer: "An electrostatic attraction." });
-  await ReviewRecord.create({ userId: user._id, flashcardId: crossSubjectCard._id, result: "correct", questionType: "identification", reviewedAt: new Date(), nextReviewAt: new Date(Date.now() + 86_400_000) });
+  await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: singleQuestionTopic._id, question: "What travels in an earthquake?", answer: "Seismic waves carry energy through Earth." });
+  const legacyCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is an ionic bond?", answer: "An electrostatic attraction." });
+  const newCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is a covalent bond?", answer: "A shared pair of electrons." });
+  const practiceCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "How are cells grouped?", answer: "Into tissues." });
+  const fixtureNow = new Date();
+  for (const card of [standardCard, itemsCard]) {
+    for (const ageHours of [73, 49, 25]) {
+      const reviewedAt = new Date(fixtureNow.getTime() - ageHours * 60 * 60 * 1000);
+      await ReviewRecord.create({ userId: user._id, flashcardId: card._id, result: "correct", questionType: "identification", reviewedAt, nextReviewAt: new Date(reviewedAt.getTime() + 24 * 60 * 60 * 1000) });
+    }
+  }
+  await ReviewRecord.create({ userId: user._id, flashcardId: practiceCard._id, result: "wrong", questionType: "identification", reviewedAt: new Date(fixtureNow.getTime() - 11 * 60 * 1000), nextReviewAt: new Date(fixtureNow.getTime() - 60 * 1000) });
+  await ReviewRecord.create({ userId: user._id, flashcardId: crossSubjectCard._id, result: "correct", questionType: "identification", reviewedAt: fixtureNow, nextReviewAt: new Date(fixtureNow.getTime() + 86_400_000) });
+  await ReviewRecord.collection.insertOne({ userId: user._id, flashcardId: legacyCard._id, questionType: "identification", reviewedAt: new Date(fixtureNow.getTime() - 30 * 60 * 1000), nextReviewAt: new Date(fixtureNow.getTime() - 10 * 60 * 1000) });
+  await ReviewRecord.collection.insertOne({ userId: user._id, flashcardId: unfiledCard._id, result: "wrong", questionType: "identification", reviewedAt: new Date(fixtureNow.getTime() - 2 * 60 * 60 * 1000) });
   const token = await new SignJWT({ sv: user.sessionVersion ?? 0 })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(user._id))
@@ -92,7 +106,7 @@ try {
     .sign(new TextEncoder().encode(secret));
   await mongoose.disconnect();
   await mkdir(dirname(fixturePath), { recursive: true });
-  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), standardCardId: String(standardCard._id) }), "utf8");
+  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
 
   const isolatedEnv = {
     ...process.env,

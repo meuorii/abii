@@ -93,7 +93,7 @@ test("browser completes Due Review with persisted retry rounds and does not rest
     const quizHero = page.locator(".abii-page-hero");
     assert.equal(await quizHero.evaluate((element) => getComputedStyle(element).backgroundColor), "rgb(255, 232, 239)");
     assert.equal(await quizHero.locator("button, a, input, [role='progressbar'], svg").count(), 0);
-    assert.equal(await page.getByRole("progressbar", { name: "Quiz progress" }).count(), 1, "quiz progress remains available outside the hero");
+    assert.equal(await page.getByRole("progressbar", { name: "Answered question progress" }).count(), 1, "quiz progress remains available outside the hero");
     await quizHero.locator("img").waitFor({ state: "visible" });
     await mkdir("docs/ABII_V2/evidence", { recursive: true });
     for (const width of [390, 1440]) {

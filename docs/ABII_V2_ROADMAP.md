@@ -7,7 +7,7 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 01 | Global Design System Foundation | Medium–High | Complete | `01-design-system/` |
 | 02 | Application Shell, Dashboard & Unified Modals | Medium–High | Complete | `02-dashboard/`, `09-shared-modals/` |
 | 03 | Complete My Subjects Ecosystem | High | Complete | `03-subjects/`, relevant shared modals |
-| 04 | Complete Review & Quiz Ecosystem | High | Not Started | `04-review/`, relevant shared modals |
+| 04 | Complete Review & Quiz Ecosystem | High | Implemented — Pending Visual Approval | `04-review/`, relevant shared modals |
 | 05 | Progress & Badges | Medium–High | Not Started | `05-progress/`, `06-badges/` |
 | 06 | Settings & Profile | Medium–High | Not Started | `07-settings/`, `07-profile/` |
 | 07 | Notification Center & Shared Feedback | Medium | Not Started | `08-notifications/` |
@@ -15,11 +15,19 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 
 Reference paths are relative to `docs/wireframes/learner-v2/`.
 
-Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. The separate legacy Admin Overview pixel test remains limited by its empty chart fixture; see the implementation log. Phases 04–08 remain Not Started, so this roadmap does not represent the V2 redesign as complete.
+Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 implementation, focused E2E, topic regressions, screenshots, static checks, and production build are complete; manual visual approval remains pending. The refined queue/sidebar E2E passes; the separate legacy due-review browser script still fails at Dashboard link navigation, so Phase 04 is not marked Complete. Details are recorded in the implementation log. Phases 05–08 remain Not Started, so this roadmap does not represent the V2 redesign as complete.
 
 Phase 03 is Complete after the Subjects routes, responsive statistics, scoped metrics, flashcard management, skeleton alignment, isolated browser suite, topic regressions, production build, and visual evidence review recorded in the implementation log.
 
 The 2026-11-28 Phase 03 final refinement keeps that status Complete. It adds the dedicated Unfiled Subjects collection, fixes default topic-folder visibility, consolidates topic mastery, locks Topic Detail editor context for create and edit, and corrects modal primary-label contrast. See the refinement continuation in the implementation log for current regression results.
+
+## Phase 04 source milestone (2026-11-29)
+
+Review Overview, Setup, Quiz Session, and the existing Quiz Completion state now use the approved responsive compositions. Learner ECharts support is shared through a small chart renderer and centralized palette for the mastered-card donut and the two completion analytics. Review filters, scope/mode eligibility, saved-answer review, restart behavior, quiz handlers, and server contracts remain in place. Matching loading skeletons were updated. Focused isolated Playwright coverage passed 1/1; topic regressions passed 45/45; typecheck, style compliance, skeleton checks, lint, and the production build passed. The legacy due-review browser script failed before setup navigation, as recorded in the implementation log. Six synthetic-fixture screenshots are saved under `docs/ABII_V2/evidence/`. Phase 04 is **Implemented — Pending Visual Approval**; Phase 05 remains Not Started.
+
+The 2026-11-29 Phase 04 adaptive sidebar and Due Review Queue refinement is implemented and focused Playwright coverage passes. Final build/static checks pass; the legacy Dashboard-to-Due Review browser flow remains an outstanding regression, and manual localhost visual approval is still pending. See the final refinement entry in the implementation log. Phase 05 remains Not Started.
+
+The 2026-11-29 question feedback and learner mastery-circle refinement adds corrected saved-answer feedback, Next Up row alignment, and fixed 28/36/32px circle geometry. Focused unit/browser checks, typecheck, ESLint, style compliance, and `git diff --check` pass. The unresolved Dashboard navigation regression remains open; no production build was repeated. Phase 04 remains **Implemented — Pending Visual Approval** until manual localhost approval; Phase 05 remains Not Started.
 
 ## Phase 01 refinement status (2026-11-28)
 

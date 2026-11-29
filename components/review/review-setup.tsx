@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { ListChecks, PenLine, ListOrdered, Shuffle, CheckCircle2, BookOpen, Layers3, FolderOpen } from "lucide-react";
 import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
+import { Button } from "@/components/ui/button";
 import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
 import {
   QUIZ_MODES,
@@ -41,7 +42,7 @@ export function TypeIcon({ type, className = "h-6 w-6" }: { type: QuizMode | imp
 
 /** Completion pills for every mode that applies to at least one card. */
 export function MasteryPills({ progress, size = "sm", className = "flex flex-wrap gap-1", showUnavailable = false }: { progress: TypeProgress; size?: "sm" | "md"; className?: string; showUnavailable?: boolean }) {
-  const dims = size === "md" ? "h-9 min-w-9 px-2 text-sm" : "h-7 min-w-7 px-2 text-[11px]";
+  const dims = size === "md" ? "size-9 text-sm" : "size-7 text-[11px]";
   return (
     <span className={className} aria-label="Question type completion">
       {QUIZ_MODES.filter((mode) => showUnavailable || (progress?.[mode]?.total ?? 0) > 0).map((mode) => {
@@ -49,8 +50,8 @@ export function MasteryPills({ progress, size = "sm", className = "flex flex-wra
         const { done, total } = progress?.[mode] ?? { done: 0, total: 0 };
         const complete = done === total;
         return (
-          <span key={mode} title={`${QUIZ_TYPE_LABELS[mode]}: ${done}/${total} cards complete`} aria-label={`${QUIZ_TYPE_LABELS[mode]} ${complete ? "complete" : "not complete"}: ${done}/${total}`} className={`inline-flex ${dims} items-center justify-center rounded-full border font-bold ${complete ? "border-border bg-secondary-surface text-primary" : "border-border bg-border text-muted"}`}>
-            <TypeIcon type={mode} className="h-3.5 w-3.5" />
+          <span key={mode} title={`${QUIZ_TYPE_LABELS[mode]}: ${done}/${total} cards complete`} aria-label={`${QUIZ_TYPE_LABELS[mode]} ${complete ? "complete" : "not complete"}: ${done}/${total}`} className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full border font-bold ${complete ? "border-border bg-secondary-surface text-primary" : "border-border bg-border text-muted"}`}>
+            <TypeIcon type={mode} className="size-4" />
           </span>
         );
       })}
@@ -90,12 +91,15 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible =
   const selectedTopic = selectedSubject?.topics.find((item) => item.id === topicId) ?? null;
   const scopeCounts = scope === "all" ? allEligible : scope === "subject" ? selectedSubject?.eligible ?? null : selectedTopic?.eligible ?? null;
   const dueScopeCounts = scope === "all" ? allDueEligible : scope === "subject" ? selectedSubject?.dueEligible ?? null : selectedTopic?.dueEligible ?? null;
-  const dueCardsInScope = scope === "all" ? allDueCardCount : scope === "subject" ? selectedSubject?.dueCardCount ?? 0 : selectedTopic?.dueCardCount ?? 0;
+  const dueCardsInScope = scope === "all" ? allDueCardCount : scope === "subject" ? selectedSubject?.dueCardCount ?? null : selectedTopic?.dueCardCount ?? null;
+  const cardsInScope = scope === "all" ? totalCards : scope === "subject" ? selectedSubject?.flashcardCount ?? null : selectedTopic?.flashcardCount ?? null;
   const counts = reviewFilter === "due" ? dueScopeCounts : scopeCounts;
   const available = counts && type ? counts[type] : null;
   const hasRequiredScope = scope === "all" || Boolean(selectedSubject && (scope === "subject" || selectedTopic));
   const canStart = Boolean(hasRequiredScope && type && available && available > 0 && !starting);
   const scopeLabel = scope === "all" ? "All Subjects and Topics" : scope === "subject" ? selectedSubject?.name : `${selectedSubject?.name ?? "Subject"} · ${selectedTopic?.name ?? "Topic"}`;
+  const scopeMastery = scope === "all" ? allProgress : scope === "subject" ? selectedSubject?.masteryProgress : selectedTopic?.masteryProgress;
+  const scopeTypeMastery = scope === "all" ? allTypeMastery : scope === "subject" ? selectedSubject?.typeMastery : undefined;
 
   async function start() {
     if (!canStart || !type) return;
@@ -170,78 +174,57 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible =
       </nav>
       {hero}
 
-      <fieldset className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <legend id="choose-review-filter" className="text-base font-bold tracking-tight text-foreground">What would you like to practice?</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {([ ["all", "All available cards", "Practice every eligible flashcard in your selected scope."], ["due", "Due Review", "Practice only cards with no schedule or a review due now."] ] as const).map(([value, label, description]) => <label key={value} className={`flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${reviewFilter === value ? "border-primary bg-secondary-surface" : "border-border hover:border-border"}`}><input type="radio" name="reviewFilter" value={value} checked={reviewFilter === value} onChange={() => { setReviewFilter(value); setError(""); }} className="mt-0.5 h-4 w-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover" /><span><span className="block text-sm font-bold text-foreground">{label}</span><span className="mt-1 block text-xs leading-5 text-muted">{description}</span></span></label>)}
-        </div>
-      </fieldset>
+      <div className="grid min-w-0 gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-4">
+        <ScrollReveal className="min-w-0 lg:col-span-5">
+          <section aria-labelledby="choose-review-filter" className="h-full rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <fieldset className="min-w-0"><legend className="sr-only">Choose a review filter</legend><h2 id="choose-review-filter" className="text-base font-bold tracking-tight text-foreground"><span className="mr-2 text-primary">01</span>Review Filter</h2><div className="mt-3 space-y-2">{([ ["all", "All available cards", "Practice any eligible cards in your scope."], ["due", "Due Review", "Practice cards due now or without a schedule."] ] as const).map(([value, label, description]) => <label key={value} className={`flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${reviewFilter === value ? "border-primary bg-secondary-surface" : "border-border hover:bg-background"}`}><input type="radio" name="reviewFilter" value={value} checked={reviewFilter === value} onChange={() => { setReviewFilter(value); setError(""); }} className="relative mt-0.5 h-4 w-4 shrink-0 appearance-none rounded-full border-2 border-border bg-surface before:absolute before:left-1/2 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-transparent before:content-[''] checked:border-primary checked:bg-secondary-surface checked:before:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"/><span className="min-w-0"><span className="block text-sm font-bold text-foreground">{label}</span><span className="mt-1 block text-xs leading-5 text-muted">{description}</span></span></label>)}</div></fieldset>
+            <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-background p-3 text-xs"><div><dt className="text-muted">Flashcards in scope</dt><dd className="mt-1 font-bold text-foreground tabular-nums">{cardsInScope ?? "Choose a scope"}</dd></div><div><dt className="text-muted">Cards currently due</dt><dd className="mt-1 font-bold text-foreground tabular-nums">{dueCardsInScope ?? "Choose a scope"}</dd></div></dl>
+          </section>
+        </ScrollReveal>
 
-      {reviewFilter === "due" && dueCardsInScope === 0 && <p role="status" className="rounded-xl border border-success bg-success-bg px-4 py-3 text-sm text-success-text">No flashcards are currently due in this scope. Your saved review schedule will be checked again when you start.</p>}
+        <ScrollReveal className="min-w-0 lg:col-span-7">
+          <section aria-labelledby="choose-scope" className="h-full rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <h2 id="choose-scope" className="text-base font-bold tracking-tight text-foreground"><span className="mr-2 text-primary">02</span>Review Scope</h2>
+            <div role="radiogroup" aria-labelledby="choose-scope" className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">{([ ["all", "All Subjects and Topics", Layers3], ["subject", "Specific Subject", BookOpen], ["topic", "Specific Topic", FolderOpen] ] as const).map(([value, label, Icon], index) => <StaggerItem key={value} index={index} className="h-full"><button type="button" role="radio" aria-checked={scope === value} onClick={() => { setScope(value); setError(""); }} className={`flex min-h-[76px] min-w-0 w-full items-center gap-2 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${scope === value ? "border-primary bg-secondary-surface text-foreground" : "border-border bg-surface text-foreground hover:bg-background"}`}><Icon className={`h-5 w-5 shrink-0 ${scope === value ? "text-primary" : "text-muted"}`} aria-hidden="true"/><span className="min-w-0 break-words text-xs font-semibold sm:text-sm">{label}</span></button></StaggerItem>)}</div>
+            {scope !== "all" && <div className={`mt-4 grid min-w-0 gap-3 ${scope === "topic" ? "sm:grid-cols-2" : "sm:grid-cols-1"}`}>
+              <label className="block text-sm font-semibold text-foreground">Subject<select value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setTopicId(""); setError(""); }} className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary-hover/15"><option value="">Choose a subject…</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+              {scope === "topic" && <label className="block text-sm font-semibold text-foreground">Topic<select value={topicId} onChange={(event) => { setTopicId(event.target.value); setError(""); }} disabled={!selectedSubject || selectedSubject.topics.length === 0} className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal text-foreground disabled:bg-border focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary-hover/15"><option value="">{!selectedSubject ? "Choose a subject first" : selectedSubject.topics.length ? "Choose a topic…" : "This subject has no topics yet"}</option>{selectedSubject?.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name} · {topic.flashcardCount} cards</option>)}</select>{selectedSubject?.topics.length === 0 && <Link href={`/subjects/${selectedSubject.id}`} className="mt-2 inline-flex text-xs font-semibold text-primary underline underline-offset-2">Create a topic in this subject</Link>}</label>}
+            </div>}
+            <p className="mt-3 text-xs leading-5 text-muted">{scope === "all" ? `${totalCards} flashcards across ${subjects.length} subjects. Eligible questions can draw distractors from your full study library.` : scope === "subject" ? selectedSubject ? `${selectedSubject.flashcardCount} flashcards in ${selectedSubject.name}.` : "Choose a subject to continue." : selectedTopic ? `${selectedTopic.flashcardCount} flashcards in ${selectedTopic.name}.` : "Choose a subject and topic to continue."}</p>
+          </section>
+        </ScrollReveal>
 
-      <ScrollReveal><section aria-labelledby="choose-scope" className="space-y-3">
-        <h2 id="choose-scope" className="text-base font-bold tracking-tight text-foreground sm:text-lg"><span className="mr-2 text-primary">1</span>Choose review scope</h2>
-        <div role="radiogroup" aria-labelledby="choose-scope" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {([ ["all", "All Subjects and Topics", Layers3], ["subject", "Specific Subject", BookOpen], ["topic", "Specific Topic", FolderOpen] ] as const).map(([value, label, Icon], index) => <StaggerItem key={value} index={index}><button type="button" role="radio" aria-checked={scope === value} onClick={() => { setScope(value); setError(""); }} className={`flex min-h-16 min-w-0 w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${scope === value ? "border-primary bg-secondary-surface shadow-[0_4px_14px_rgba(233,87,125,0.1)]" : "border-border bg-surface hover:border-border"}`}><span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary-surface text-primary"><Icon className="h-5 w-5"/></span><span className="min-w-0 text-sm font-bold text-foreground">{label}</span></button></StaggerItem>)}
-        </div>
-        {scope !== "all" && <div className={`grid min-w-0 gap-3 ${scope === "topic" ? "sm:grid-cols-2" : "sm:grid-cols-1"}`}>
-          <label className="block text-sm font-semibold text-foreground">Subject<select value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setTopicId(""); setError(""); }} className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary-hover/15"><option value="">Choose a subject…</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
-          {scope === "topic" && <label className="block text-sm font-semibold text-foreground">Topic<select value={topicId} onChange={(event) => { setTopicId(event.target.value); setError(""); }} disabled={!selectedSubject || selectedSubject.topics.length === 0} className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal text-foreground disabled:bg-border focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary-hover/15"><option value="">{!selectedSubject ? "Choose a subject first" : selectedSubject.topics.length ? "Choose a topic…" : "This subject has no topics yet"}</option>{selectedSubject?.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name} · {topic.flashcardCount} cards</option>)}</select>{selectedSubject && selectedSubject.topics.length === 0 && <Link href={`/subjects/${selectedSubject.id}`} className="mt-2 inline-flex text-xs font-semibold text-primary underline underline-offset-2">Create a topic in this subject</Link>}</label>}
-        </div>}
-        <p className="text-xs leading-5 text-muted">{scope === "all" ? `${totalCards} flashcards across ${subjects.length} subjects. Eligible questions can draw distractors from your full study library.` : scope === "subject" ? selectedSubject ? `${selectedSubject.flashcardCount} flashcards in ${selectedSubject.name}, across all its topics.` : "Choose a subject to see its eligible questions." : selectedTopic ? `${selectedTopic.flashcardCount} flashcards in ${selectedTopic.name}.` : "Choose a subject and topic to continue."}</p>
-        {scope === "all" && <MasteryProgressBar label="Overall Mastery" ariaLabel="Overall mastery progress" progress={allProgress} />}
-        {scope === "subject" && selectedSubject && <MasteryProgressBar label="Mastery" ariaLabel={`${selectedSubject.name} mastery progress`} progress={selectedSubject.masteryProgress} />}
-        {scope === "topic" && selectedTopic && <MasteryProgressBar label="Mastery" ariaLabel={`${selectedTopic.name} mastery progress`} progress={selectedTopic.masteryProgress} />}
-        {scope === "all" && <MasteryPills progress={allTypeMastery} />}
-        {scope === "subject" && selectedSubject && <MasteryPills progress={selectedSubject.typeMastery} />}
-      </section></ScrollReveal>
-      <ScrollReveal><section aria-labelledby="choose-type">
-        <h2 id="choose-type" className="text-base font-bold tracking-tight text-foreground sm:text-lg"><span className="mr-2 text-primary">2</span>Choose a quiz type</h2>
-        <p className="mt-1 text-xs leading-5 text-muted">Each question type, including Mixed / Random, has its own 3-correct-answer streak. Complete every type that applies to a card, plus Random, to earn the <span className="font-semibold text-success-text">Mastered</span> indicator.</p>
-        <div role="radiogroup" aria-labelledby="choose-type" className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {QUIZ_MODES.map((t, index) => {
-            const selected = type === t;
-            const n = counts ? counts[t] : null;
-            return (
-              <StaggerItem key={t} index={index}><button type="button" role="radio" aria-checked={selected} onClick={() => { setType(t); setError(""); if (hasRequiredScope && counts && counts[t] === 0) toast({ kind: "error", title: "No eligible flashcards", message: `There are no cards ready for ${QUIZ_TYPE_LABELS[t]} in ${scopeLabel ?? "this scope"}. Choose another quiz type or update your flashcards.` }); }} className={`flex h-full min-h-[132px] min-w-0 w-full flex-col items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${selected ? "border-primary bg-secondary-surface shadow-[0_4px_14px_rgba(233,87,125,0.1)]" : "border-border bg-surface hover:border-border"}`}>
-                <span className="flex w-full items-center justify-between">
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-full ${selected ? "bg-primary text-primary-foreground" : "bg-secondary-surface text-primary"}`}><TypeIcon type={t} /></span>
-                  <span className="flex flex-wrap items-center justify-end gap-1.5">
-                    {n !== null && <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${n > 0 ? "bg-surface text-primary" : "bg-border text-muted"}`}>{n} {n === 1 ? "question" : "questions"}</span>}
-                    {scope !== "topic" && (() => {
-                      const progress = scope === "all" ? allTypeMastery[t] : selectedSubject?.typeMastery[t];
-                      const isComplete = Boolean(progress && progress.total > 0 && progress.done === progress.total);
-                      return <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${isComplete ? "bg-secondary-surface text-primary" : "bg-border text-muted"}`}>{isComplete ? "✓" : "○"}</span>;
-                    })()}
-                  </span>
-                </span>
-                <span>
-                  <span className="block text-sm font-bold text-foreground">{QUIZ_TYPE_LABELS[t]}{t === "random" && <span className="ml-2 rounded-full bg-secondary-surface px-2 py-0.5 text-[10px] font-semibold text-primary">Optional</span>}</span>
-                  <span className="mt-1 block text-xs leading-5 text-muted">{QUIZ_TYPE_DESCRIPTIONS[t]}</span>
-                </span>
-              </button></StaggerItem>
-            );
-          })}
-        </div>
-      </section></ScrollReveal>
+        <ScrollReveal className="min-w-0 lg:col-span-8">
+          <section aria-labelledby="choose-type" className="h-full rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <h2 id="choose-type" className="text-base font-bold tracking-tight text-foreground"><span className="mr-2 text-primary">03</span>Quiz Mode</h2>
+            <p className="mt-2 text-xs leading-5 text-muted">Each question type, including Mixed / Random, has its own 3-correct-answer streak. Complete every type that applies to a card, plus Random, to earn the <span className="font-semibold text-success-text">Mastered</span> indicator.</p>
+            <div role="radiogroup" aria-labelledby="choose-type" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{QUIZ_MODES.map((mode, index) => {
+              const selected = type === mode;
+              const availableCount = counts ? counts[mode] : null;
+              const unavailable = availableCount === 0;
+              return <StaggerItem key={mode} index={index} className="h-full"><button type="button" role="radio" aria-checked={selected} aria-disabled={unavailable} onClick={() => { setType(mode); setError(""); if (hasRequiredScope && counts && counts[mode] === 0) toast({ kind: "error", title: "No eligible flashcards", message: `There are no cards ready for ${QUIZ_TYPE_LABELS[mode]} in ${scopeLabel ?? "this scope"}. Choose another quiz type or update your flashcards.` }); }} className={`flex min-h-[142px] min-w-0 w-full flex-col gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${selected ? "border-primary bg-secondary-surface" : "border-border bg-surface hover:bg-background"} ${unavailable ? "opacity-70" : ""}`}>
+                <span className="flex w-full items-center justify-between gap-2"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${selected ? "bg-primary text-primary-foreground" : "bg-secondary-surface text-primary"}`}><TypeIcon type={mode} /></span><span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ${unavailable ? "bg-border text-muted" : "bg-background text-primary"}`}>{availableCount === null ? "Select scope" : `${availableCount} ${availableCount === 1 ? "question" : "questions"}`}</span></span>
+                <span className="min-w-0"><span className="block break-words text-sm font-bold text-foreground">{QUIZ_TYPE_LABELS[mode]}</span><span className="mt-1 block text-xs leading-5 text-muted">{QUIZ_TYPE_DESCRIPTIONS[mode]}</span></span>
+              </button></StaggerItem>;
+            })}</div>
+          </section>
+        </ScrollReveal>
 
-      <ScrollReveal><section aria-live="polite" className="rounded-2xl border border-border bg-background p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h2 className="text-sm font-bold text-foreground">Quiz summary</h2>
-            {!hasRequiredScope || !type ? (
-              <p className="mt-1 text-sm text-muted">{!hasRequiredScope ? scope === "topic" && selectedSubject?.topics.length === 0 ? "This subject has no topics yet. Create one to review by topic." : `Choose ${scope === "topic" ? "a subject and topic" : "a subject"} to continue.` : "Choose a quiz type to continue."}</p>
-            ) : available && available > 0 ? (
-              <p className="mt-1 text-sm text-muted"><span className="font-semibold text-foreground">{available} {available === 1 ? "question" : "questions"}</span> · {QUIZ_TYPE_LABELS[type]} · {scopeLabel}. Every eligible flashcard is included, in random order.</p>
-            ) : (
-              <p role="alert" className="mt-1 text-sm leading-6 text-error-text">{reviewFilter === "due" ? dueCardsInScope === 0 ? "No flashcards are currently due in this scope. Try All available cards or check back when the next review is due." : `${dueCardsInScope} card${dueCardsInScope === 1 ? " is" : "s are"} due, but none can make a ${QUIZ_TYPE_LABELS[type]} question in this scope. Choose another mode or use All available cards.` : `No eligible flashcards for ${QUIZ_TYPE_LABELS[type]} in ${scopeLabel}. ${unavailableReason(type)}`} <Link href={selectedSubject ? `/subjects/${selectedSubject.id}` : "/subjects"} className="font-semibold underline underline-offset-2">{reviewFilter === "due" ? "Review your study library" : "Add or update flashcards"}</Link>.</p>
-            )}            {error && <p role="alert" className="mt-2 text-sm text-error-text">{error}</p>}
-          </div>
-          <button type="button" onClick={start} disabled={!canStart} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_4px_10px_rgba(233,87,125,0.14)] transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-11">
-            {starting ? <span role="status" className="inline-flex items-center gap-2"><span className="sr-only">Preparing Your Review…</span><span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-surface/50 border-t-white motion-reduce:animate-none" />Preparing Your Review…</span> : <>Start Review <span aria-hidden="true">→</span></>}
-          </button>
-        </div>
-      </section></ScrollReveal>
+        <div className="min-w-0 lg:col-span-4"><div className="grid h-full content-start gap-3 lg:gap-4">
+          <ScrollReveal className="order-1 lg:order-1"><section aria-labelledby="quiz-summary-title" aria-live="polite" className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <h2 id="quiz-summary-title" className="text-base font-bold tracking-tight text-foreground">Quiz Summary</h2>
+            <dl className="mt-3 space-y-2 text-xs"><div className="flex justify-between gap-3"><dt className="text-muted">Eligible questions</dt><dd className="text-right font-bold text-foreground tabular-nums">{available ?? "—"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted">Review filter</dt><dd className="text-right font-semibold text-foreground">{reviewFilter === "due" ? "Due Review" : "All available cards"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted">Scope type</dt><dd className="text-right font-semibold text-foreground">{scope === "all" ? "All subjects and topics" : scope === "subject" ? "Specific subject" : "Specific topic"}</dd></div>{selectedSubject && <div className="flex justify-between gap-3"><dt className="text-muted">Subject</dt><dd className="max-w-[65%] break-words text-right font-semibold text-foreground">{selectedSubject.name}</dd></div>}{selectedTopic && <div className="flex justify-between gap-3"><dt className="text-muted">Topic</dt><dd className="max-w-[65%] break-words text-right font-semibold text-foreground">{selectedTopic.name}</dd></div>}<div className="flex justify-between gap-3"><dt className="text-muted">Quiz mode</dt><dd className="max-w-[65%] break-words text-right font-semibold text-foreground">{type ? QUIZ_TYPE_LABELS[type] : "Choose a mode"}</dd></div></dl>
+            {!hasRequiredScope ? <p className="mt-3 text-sm text-muted">{scope === "topic" && selectedSubject?.topics.length === 0 ? "This subject has no topics yet. Create one to review by topic." : `Choose ${scope === "topic" ? "a subject and topic" : "a subject"} to continue.`}</p> : !type ? <p className="mt-3 text-sm text-muted">Choose a quiz mode to see eligible questions.</p> : available && available > 0 ? <p className="mt-3 rounded-xl bg-background px-3 py-2 text-xs text-muted">Every eligible flashcard is included in random order.</p> : <p role="alert" className="mt-3 text-sm leading-6 text-error-text">{reviewFilter === "due" ? dueCardsInScope === 0 ? "No flashcards are currently due in this scope. Try All available cards or check back when the next review is due." : `${dueCardsInScope ?? 0} due card${dueCardsInScope === 1 ? " is" : "s are"}, but none can make a ${QUIZ_TYPE_LABELS[type]} question here.` : `No eligible flashcards for ${QUIZ_TYPE_LABELS[type]} in ${scopeLabel ?? "this scope"}. ${unavailableReason(type)}`} <Link href={selectedSubject ? `/subjects/${selectedSubject.id}` : "/subjects"} className="font-semibold underline underline-offset-2">{reviewFilter === "due" ? "Review your study library" : "Add or update flashcards"}</Link>.</p>}
+            {error && <p role="alert" className="mt-2 text-sm text-error-text">{error}</p>}
+            <Button type="button" onClick={start} disabled={!canStart} className="mt-4 w-full rounded-full">{starting ? <span role="status" className="inline-flex items-center gap-2"><span className="sr-only">Preparing Your Review…</span><span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-surface/50 border-t-white motion-reduce:animate-none"/>Preparing Your Review…</span> : <>Start Review <span aria-hidden="true">→</span></>}</Button>
+          </section></ScrollReveal>
+
+          <ScrollReveal className="order-0 lg:order-2"><section aria-labelledby="scope-mastery-title" className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <h2 id="scope-mastery-title" className="text-base font-bold tracking-tight text-foreground">Scope Mastery</h2><p className="mt-1 text-xs text-muted">{scopeLabel ?? "Select a scope to view mastery."}</p>
+            {hasRequiredScope && scopeMastery !== undefined ? <><MasteryProgressBar className="mt-4" label="Scope mastery progress" ariaLabel={`${scopeLabel} requirement-based mastery progress`} progress={scopeMastery}/>{scopeTypeMastery && <div className="mt-3"><MasteryPills progress={scopeTypeMastery}/></div>}</> : <p className="mt-4 rounded-xl bg-background p-3 text-sm text-muted">Mastery appears after you choose a subject or topic.</p>}
+          </section></ScrollReveal>
+        </div></div>
+      </div>
     </div>
   );
 }

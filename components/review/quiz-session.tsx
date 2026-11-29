@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as Reac
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m, useAnimationControls, useReducedMotion, type Variants } from "motion/react";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
+import { Button } from "@/components/ui/button";
+import { checkboxClassName } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/toast-provider";
 import { notifyAchievementActivity } from "@/lib/badges/client-sync";
 import { notifyStateChanged } from "@/components/notifications/notification-context";
@@ -12,8 +14,9 @@ import { TypeIcon } from "@/components/review/review-setup";
 import { Mascot } from "@/components/ui/mascot";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { QUIZ_TYPE_LABELS, type PublicSession, type QuestionResult, type QuizSummary, type QuizType } from "@/lib/quiz/types";
-import { Check, X, Lightbulb, RotateCcw } from "lucide-react";
+import { Check, X, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import { QuizAnswerFeedback } from "@/components/review/quiz-answer-feedback";
+import { getQuizAnswerFeedbackContent } from "@/lib/quiz/answer-feedback";
 import { QuizCompletion } from "@/components/review/quiz-completion";
 import { classifyFinishResponse, isPublicSessionForId, isQuizSummary } from "@/lib/quiz/finish-response.mjs";
 import { playAbiiSound, unlockAbiiAudio } from "@/lib/sounds";
@@ -65,29 +68,13 @@ function GradedMark({ correct, reduceMotion }: { correct: boolean; reduceMotion:
   </m.span>;
 }
 
-function ProgressPanel({ total, answered, correct, incorrect, mastered, cards, round, firstName }: { total: number; answered: number; correct: number; incorrect: number; mastered: number; cards: number; round: number; firstName: string }) {
-  const remaining = total - answered;
-  const pct = total ? Math.round((answered / total) * 360 / 100 * 100) : 0;
-  const rows = [
-    { label: "Correct", value: correct, dot: "bg-success" },
-    { label: "Wrong", value: incorrect, dot: "bg-primary" },
-    { label: "Remaining", value: remaining, dot: "bg-primary-active" },
-    { label: "Mastered cards", value: `${mastered}/${cards}`, dot: "bg-primary" },
-  ];
+function ProgressPanel({ answered, correct, incorrect, mastered, cards, round, firstName }: { answered: number; correct: number; incorrect: number; mastered: number; cards: number; round: number; firstName: string }) {
   return (
-    <section aria-labelledby="session-progress-title" className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-      <h2 id="session-progress-title" className="text-sm font-bold text-foreground">Review Progress</h2>
-      <p className="sr-only">This session only. Not your long-term subject progress.</p>
-      <div className="mt-3 flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3 xl:flex-row xl:items-center">
-        <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full lg:mx-auto xl:mx-0" style={{ background: `conic-gradient(var(--primary) ${pct}deg, var(--border) 0deg)` }} role="img" aria-label={`${answered} of ${total} questions answered`}>
-          <div className="flex h-[66px] w-[66px] flex-col items-center justify-center rounded-full bg-surface"><span className="text-base font-bold leading-none text-foreground">{answered}/{total}</span><span className="mt-1 text-[9px] text-muted">answered</span></div>
-        </div>
-        <ul className="min-w-0 flex-1 space-y-1.5 text-xs">
-          {rows.map((r) => (
-            <li key={r.label} className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-muted"><span className={`h-2 w-2 rounded-full ${r.dot}`} aria-hidden="true" />{r.label}</span><span className="font-semibold tabular-nums text-foreground">{r.value}</span></li>
-          ))}
-        </ul>
-      </div>
+    <section aria-labelledby="session-progress-title" className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <h2 id="session-progress-title" className="text-sm font-bold text-foreground">This Session</h2>
+      <p className="sr-only">Session results and mastery only. Not your long-term subject progress.</p>
+      <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-xl bg-success-bg p-3"><p className="text-xs text-muted">Correct</p><p className="mt-1 text-2xl font-bold text-success-text tabular-nums">{correct}</p></div><div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Incorrect</p><p className="mt-1 text-2xl font-bold text-foreground tabular-nums">{incorrect}</p></div></div>
+      <div className="mt-4"><div className="flex justify-between gap-2 text-xs"><span className="font-semibold text-foreground">Cards mastered in this mode</span><span className="text-muted tabular-nums">{mastered}/{cards}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label="Cards mastered in this quiz mode" aria-valuemin={0} aria-valuemax={cards} aria-valuenow={mastered}><div className="h-full rounded-full bg-primary" style={{ width: `${cards ? Math.min(100, mastered / cards * 100) : 0}%` }} /></div></div>
       {round > 1 && <p className="mt-3 rounded-lg bg-secondary-surface px-3 py-2 text-xs font-semibold text-primary">Retry round {round}</p>}
       <div className="mt-3 hidden items-center gap-3 rounded-xl bg-background p-3 lg:flex">
         <Mascot state={answered === 0 ? "welcome" : "correct"} size="sm" />
@@ -148,19 +135,16 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const masteredCount = cardIndexes.filter((c) => (mastery[c] ?? 0) >= target).length;
   const currentStreak = question ? Math.min(mastery[question.cardIndex] ?? 0, target) : 0;
   const currentRound = question?.round ?? 1;
+  const activeRoundQuestions = questions.filter((candidate) => candidate.round === currentRound);
+  const currentRoundStartIndex = activeRoundQuestions[0]?.index ?? 0;
+  const activeRoundAnswered = activeRoundQuestions.length > 0 && activeRoundQuestions.every((candidate) => Boolean(results[candidate.index]));
+  const pendingMasteryCards = cardIndexes.filter((cardIndex) => (mastery[cardIndex] ?? 0) < target);
   const typeLabel = QUIZ_TYPE_LABELS[initial.type];
   const hasResult = Boolean(result);
   const questionType = question?.type;
 
-  const gradedAnswer = result && question ? (
-    question.type === "multiple-choice"
-      ? question.options?.[result.correctIndex ?? -1] ?? result.correctAnswer
-      : question.type === "true-false"
-        ? ((result.correct ? result.selectedTruth : !result.selectedTruth) ? "True" : "False")
-        : question.type === "enumeration-identification" || question.type === "enumeration-multiple-choice"
-          ? result.correctItems?.length ? result.correctItems : result.correctAnswer.split(/\n|,\s*/).filter(Boolean)
-          : result.correctAnswer
-  ) : undefined;
+  const feedbackContent = result && question ? getQuizAnswerFeedbackContent(question, result) : undefined;
+  const gradedAnswer = feedbackContent?.answer;
   const answerText = Array.isArray(gradedAnswer) ? gradedAnswer.join(", ") : gradedAnswer ?? "";
   const longAnswer = answerText.length > 140 || (Array.isArray(gradedAnswer) && gradedAnswer.length > 4);
 
@@ -425,7 +409,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   const progressPct = total ? Math.round((answeredCount / total) * 100) : 0;
-  const upcoming = questions.slice(index + 1, index + 5);
+  const upcoming = question ? questions.filter((candidate) => candidate.round === currentRound && candidate.index > question.index && !results[candidate.index]).slice(0, 4) : [];
 
   function chooseOption(next: number) {
     setSelectedOption(next);
@@ -460,7 +444,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       if (i === selOption) return `${base} bg-primary text-primary-foreground`;
       return `${base} bg-border text-muted`;
     }
-    return i === selOption ? `${base} bg-primary text-primary-foreground` : `${base} bg-border text-muted`;
+    return `${base} bg-secondary-surface text-primary`;
   }
   function truthClass(value: boolean) {
     const base = "flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1";
@@ -481,10 +465,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         {initial.subjectId ? <Link href={`/subjects/${initial.subjectId}`} className="max-w-[40vw] truncate rounded font-medium text-muted transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{initial.subjectName}</Link> : <span className="max-w-[40vw] truncate font-medium text-muted">{initial.subjectName}</span>}
         <span aria-hidden="true" className="text-muted">›</span>
         <span aria-current="page" className="truncate font-semibold text-foreground">{typeLabel}</span>
-        <button type="button" disabled={busy} onClick={() => hasDraft ? setExitConfirm(true) : router.push("/review")} className="ml-auto inline-flex min-h-9 shrink-0 items-center rounded-full border border-border bg-surface px-3 text-[11px] font-semibold text-primary hover:bg-background disabled:opacity-50 sm:px-4 sm:text-xs">Save &amp; Exit</button>
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => hasDraft ? setExitConfirm(true) : router.push("/review")} className="ml-auto shrink-0 rounded-full text-[11px] sm:text-xs">Exit Quiz</Button>
       </nav>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <AbiiPageHero
           variant="quiz-session"
           headingId="quiz-hero-title"
@@ -494,20 +478,58 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           mascotSrc="/dashboard-hero/my-subjects.png"
           mascotAlt=""
           priority
-          className="order-1 lg:col-start-1 lg:row-start-1"
+          className="order-1 lg:col-span-12 lg:col-start-1 lg:row-start-1"
         />
 
-        <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-1">
-          <ProgressPanel total={total} answered={answeredCount} correct={correctCount} incorrect={incorrectCount} mastered={masteredCount} cards={cardTotal} round={currentRound} firstName={firstName} />
-        </div>
+        <section aria-label="Quiz progress" className="order-2 flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 lg:col-span-12 lg:col-start-1 lg:row-start-2">
+          <p className="text-xs font-semibold text-foreground">Round {currentRound}</p><p className="text-xs text-muted" aria-live="polite">Question {index + 1} of {total} · {answeredCount} answered</p>
+          <div className="h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label="Answered question progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answeredCount}><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPct}%` }} /></div><span className="text-xs font-semibold tabular-nums text-muted">{progressPct}%</span>
+        </section>
 
-        <section aria-labelledby="question-heading" className="order-2 min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6 lg:order-none lg:col-start-1 lg:row-start-2">
-          <div className="mb-4 flex max-w-sm items-center gap-3">
-            <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label="Quiz progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct}>
-              <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPct}%` }} />
+        <div className="order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12">
+        <aside aria-label="Quiz session details" className="order-1 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4">
+          <ProgressPanel answered={answeredCount} correct={correctCount} incorrect={incorrectCount} mastered={masteredCount} cards={cardTotal} round={currentRound} firstName={firstName} />
+          <section aria-labelledby="next-up-title" data-testid="adaptive-quiz-card" className="hidden min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+            <div className="flex min-w-0 items-start justify-between gap-2">
+              <h2 id="next-up-title" className="text-sm font-bold text-foreground">{upcoming.length ? "Next Up" : !result ? "Final Question" : pendingMasteryCards.length ? "Next Round" : "Ready to Finish"}</h2>
+              {upcoming.length > 0 && <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{upcoming.length} remaining</span>}
+              {!upcoming.length && result && activeRoundAnswered && pendingMasteryCards.length > 0 && <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{pendingMasteryCards.length} {pendingMasteryCards.length === 1 ? "card" : "cards"} pending</span>}
             </div>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-muted">{progressPct}%</span>
-          </div>
+            {upcoming.length > 0 ? <ul className="mt-4 grid auto-rows-fr divide-y divide-border">{upcoming.map((q) => <li key={q.index} className="grid min-h-16 min-w-0 grid-cols-[1.5rem_2rem_minmax(0,1fr)] items-center gap-3 py-3">
+              <span className="size-6 shrink-0 whitespace-nowrap text-right text-xs font-semibold text-muted tabular-nums">{q.index - currentRoundStartIndex + 1}.</span>
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><TypeIcon type={q.type} className="size-4" /></span>
+              <span className="min-w-0"><span className="block break-words text-xs font-medium text-foreground">{questionTypeLabel(q.type)}</span><span className="mt-1 block break-words text-xs leading-4 text-muted">{q.prompt}</span></span>
+            </li>)}</ul>
+              : !result ? <div className="flex min-w-0 flex-1 flex-col justify-center py-5 text-center">
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-secondary-surface text-primary"><Sparkles className="h-6 w-6" aria-hidden="true" /></span>
+                <p className="mt-3 text-base font-bold text-foreground">One last question!</p>
+                <p className="mt-1 text-sm text-muted">Give this one your best shot.</p>
+                <p className="mt-3 text-xs leading-5 text-muted">Your saved answer determines what happens next.</p>
+              </div>
+              : activeRoundAnswered && pendingMasteryCards.length > 0 ? <div className="mt-4 flex min-w-0 flex-1 flex-col">
+                <p className="text-base font-bold text-foreground">Almost there!</p>
+                <p className="mt-1 text-xs leading-5 text-muted">Cards need {target} consecutive correct answers to reach mastery. The server confirms the next round when you continue.</p>
+                <ul className="mt-4 space-y-3">
+                  {pendingMasteryCards.slice(0, 5).map((cardIndex) => {
+                    const streak = Math.min(mastery[cardIndex] ?? 0, target);
+                    return <li key={cardIndex} className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-background px-3 py-2.5"><span className="text-xs font-semibold text-foreground">Card {cardIndex + 1}</span><span className="flex shrink-0 items-center gap-2"><span className="inline-flex items-center gap-1" aria-label={`${streak} of ${target} consecutive correct answers`}>
+                      {Array.from({ length: target }, (_, dot) => <span key={dot} className={`h-2.5 w-2.5 rounded-full ${dot < streak ? "bg-primary" : "bg-border"}`} aria-hidden="true" />)}
+                    </span><span className="text-xs font-semibold text-muted tabular-nums">{streak}/{target}</span></span></li>;
+                  })}
+                </ul>
+                {pendingMasteryCards.length > 5 && <p className="mt-2 text-xs text-muted">{pendingMasteryCards.length - 5} more cards need practice.</p>}
+              </div>
+              : activeRoundAnswered ? <div className="flex min-w-0 flex-1 flex-col items-center justify-center py-4 text-center">
+                <Mascot state="complete" size="sm" />
+                <p className="mt-3 text-base font-bold text-foreground">Look how far you&apos;ve come!</p>
+                <p className="mt-1 text-xs font-semibold text-primary tabular-nums">{masteredCount}/{cardTotal} cards mastered</p>
+                <p className="mt-2 max-w-xs text-xs leading-5 text-muted">You&apos;ve reached the mastery target for every applicable card in this review mode. Amazing work! The server confirms completion when you continue.</p>
+              </div>
+              : <p className="mt-4 text-xs leading-5 text-muted">Your saved answers are being checked against the mastery target.</p>}
+          </section>
+        </aside>
+
+        <section aria-labelledby="question-heading" className="order-2 min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted" aria-live="polite">Question <span className="font-bold text-foreground">{index + 1}</span> of <span className="font-bold text-foreground">{total}</span></p>
             <span className="inline-flex items-center gap-1" aria-label={`Card mastery ${currentStreak} of ${target}`} title="Correct in a row for this card"><span className="mr-1 text-[11px] text-muted">Mastery</span>{Array.from({ length: target }).map((_, i) => <span key={i} className={`h-2 w-2 rounded-full ${i < currentStreak ? "bg-primary" : "bg-border"}`} />)}</span>
@@ -517,11 +539,13 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           {roundNotice && currentRound > 1 && <p role="status" className="mt-3 rounded-xl border border-border bg-background px-3.5 py-3 text-sm text-muted">{roundNotice}</p>}
 
           <h2 id="question-heading" className="mt-5 whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl"><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.type === "true-false" ? "Is this the correct answer to the question below?" : question.prompt}</span></h2>
-          {result && gradedAnswer !== undefined && (
+          {result && feedbackContent && gradedAnswer !== undefined && (
             <QuizAnswerFeedback
               correct={result.correct}
               answer={gradedAnswer}
               answerText={answerText}
+              responseText={feedbackContent.responseText}
+              answerLabel={feedbackContent.answerLabel}
               longAnswer={longAnswer}
               expanded={answerExpanded}
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
@@ -634,7 +658,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-muted">
               <label className="flex cursor-pointer items-center gap-2 font-semibold">
-                <input type="checkbox" checked={autoNext} onChange={(e) => saveAuto(e.target.checked, autoSeconds)} className="h-4 w-4 accent-primary" />
+                <input type="checkbox" checked={autoNext} onChange={(e) => saveAuto(e.target.checked, autoSeconds)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
                 Auto-next
               </label>
               <label className="flex items-center gap-2">
@@ -653,38 +677,21 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 {question.hint && !result && !hintOpen && (
-                  <button type="button" onClick={() => setHintOpen(true)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-xs font-semibold text-primary transition hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:w-auto"><BulbIcon />Show Hint</button>
+                  <Button type="button" variant="outline" size="md" onClick={() => setHintOpen(true)} className="w-full rounded-full text-xs sm:w-auto"><BulbIcon />Show Hint</Button>
                 )}
               </div>
               {result ? (
-                <button type="button" onClick={next} disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_4px_10px_rgba(233,87,125,0.14)] transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:min-h-11">{busy ? "Finishing…" : `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`}{!busy && <span aria-hidden="true">→</span>}</button>
+                <Button type="button" onClick={next} disabled={busy} className="rounded-full px-7 disabled:cursor-wait">{busy ? "Finishing…" : `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`}{!busy && <span aria-hidden="true">→</span>}</Button>
               ) : (
-                <button type="submit" disabled={!canSubmit} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-[0_4px_10px_rgba(233,87,125,0.14)] transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-11">{busy ? <span role="status">Saving Your Answer…</span> : question.type === "identification" || question.type === "enumeration-identification" ? "Submit Answer" : "Check Answer"}{!busy && <span aria-hidden="true">→</span>}</button>
+                <Button type="submit" disabled={!canSubmit} className="rounded-full px-7">{busy ? <span role="status">Saving Your Answer…</span> : question.type === "identification" || question.type === "enumeration-identification" ? "Submit Answer" : "Check Answer"}{!busy && <span aria-hidden="true">→</span>}</Button>
               )}
             </div>
           </form>
         </section>
 
-        <aside aria-labelledby="next-up-title" className="hidden rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:col-start-2 lg:row-start-2 lg:block">
-          <h2 id="next-up-title" className="text-sm font-bold text-foreground">Next Up</h2>
-          {upcoming.length === 0 ? (
-            <p className="mt-3 text-xs leading-5 text-muted">This is your last question. Nice work!</p>
-          ) : (
-            <ul className="mt-3 space-y-3">
-              {upcoming.map((q) => (
-                <li key={q.index} className="flex items-center gap-3">
-                  <span className="w-4 shrink-0 text-center text-[11px] text-muted">{q.index + 1}</span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><TypeIcon type={q.type} className="h-4 w-4" /></span>
-                  <span className="min-w-0 flex-1"><span className="line-clamp-2 block text-xs font-medium leading-4 text-foreground">{q.prompt}</span><span className="mt-1 inline-block rounded bg-border px-1.5 py-0.5 text-[10px] text-muted">{questionTypeLabel(q.type)}</span></span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
+        </div>
       </div>
       <Modal open={exitConfirm} onClose={() => setExitConfirm(false)} action="confirmation" title="Leave this quiz?" description="Your submitted answers are saved." footer={<><button type="button" onClick={() => setExitConfirm(false)} className={modalCancelClass}>Keep Learning</button><button type="button" onClick={() => router.push("/review")} className={modalPrimaryClass}>Exit Quiz</button></>}><p className="text-sm leading-6 text-muted">Your current unsubmitted answer will be lost. You can resume this quiz later from Continue Learning.</p></Modal>
     </div>
   );
 }
-
-

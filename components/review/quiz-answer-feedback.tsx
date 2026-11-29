@@ -7,12 +7,14 @@ type QuizAnswerFeedbackProps = {
   correct: boolean;
   answer: string | string[];
   answerText: string;
+  responseText?: string;
+  answerLabel?: string;
   longAnswer: boolean;
   expanded: boolean;
   onToggleExpanded: () => void;
 };
 
-export function QuizAnswerFeedback({ correct, answer, answerText, longAnswer, expanded, onToggleExpanded }: QuizAnswerFeedbackProps) {
+export function QuizAnswerFeedback({ correct, answer, answerText, responseText, answerLabel, longAnswer, expanded, onToggleExpanded }: QuizAnswerFeedbackProps) {
   const Icon = correct ? CircleCheck : CircleX;
   const mascot = correct ? "/mascot/answer-feedback/correct.png" : "/mascot/answer-feedback/wrong.png";
   const heading = correct ? "Correct!" : "Not quite!";
@@ -48,10 +50,13 @@ export function QuizAnswerFeedback({ correct, answer, answerText, longAnswer, ex
 
         <div className="mt-1.5 min-w-0 break-words text-[12px] leading-[1.45] text-foreground md:mt-2.5 md:text-sm lg:text-[15px]">
           <p className="break-words">
-            {correct ? "That's right! The correct answer is " : "Good try! The correct answer is "}
+            {responseText ?? (correct ? "That's right! The correct answer is " : "Good try! The correct answer is ")}
+            {!responseText && <>
             {items ? null : <strong className="font-bold">&apos;{expanded || !longAnswer ? answer : preview}&apos;</strong>}
             {items ? ":" : "."}
+            </>}
           </p>
+          {answerLabel && <p className="mt-1 break-words font-semibold">{answerLabel}:{!items && <> <strong className="font-bold">&apos;{expanded || !longAnswer ? answer : preview}&apos;</strong>.</>}</p>}
           {items && (
             <ul className="my-1.5 list-disc space-y-0.5 pl-5 marker:text-current">
               {previewItems.map((item, i) => <li key={`${i}-${item}`} className="break-words">{!expanded && answerText.length > 140 && item.length > 100 ? `${item.slice(0, 97).trimEnd()}...` : item}</li>)}

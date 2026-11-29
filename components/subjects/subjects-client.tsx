@@ -105,13 +105,13 @@ function TypeMasteryIndicators({ mastery }: { mastery: TypeProgress }) {
             key={key}
             title={`${label}: ${done} of ${total} mastered`}
             aria-label={`${label}: ${done} of ${total} mastered`}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+            className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
               complete
                 ? "border-border bg-secondary-surface text-primary"
                 : "border-border bg-border text-muted"
             }`}
           >
-            <QuestionTypeIcon type={key} className="h-4 w-4" />
+            <QuestionTypeIcon type={key} className="size-4" />
           </span>
         );
       })}

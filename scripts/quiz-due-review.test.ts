@@ -34,6 +34,7 @@ test("due review uses the latest owner-scoped schedule and a controlled instant"
       { userId, flashcardId: cards[2]._id, questionType: "true-false", result: "wrong", reviewedAt: new Date(instant.getTime() - 1_000), nextReviewAt: new Date(instant.getTime() + 60_000) },
       { userId: otherUserId, flashcardId: cards[4]._id, questionType: "identification", result: "correct", reviewedAt: instant, nextReviewAt: new Date(instant.getTime() + 60_000) },
     ]);
+    await ReviewRecord.collection.insertOne({ userId, flashcardId: cards[3]._id, questionType: "identification", reviewedAt: new Date(instant.getTime() - 5_000) });
     const prepared = cards.filter((card) => String(card.userId) === String(userId)).map((card) => prepareCard({ ...card.toObject(), _id: card._id }));
     const due = await getDueCards(userId, prepared, instant);
     assert.deepEqual(new Set(due.map((card) => card.id)), new Set([String(cards[0]._id), String(cards[1]._id), String(cards[3]._id), String(cards[4]._id)]));

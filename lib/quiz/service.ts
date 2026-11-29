@@ -9,7 +9,7 @@ import { Topic } from "@/models/Topic";
 import { buildQuestionForCard, buildQuestions, eligibleTypes, isEligible, shuffle, isUsableCard, prepareCard, type PreparedCard } from "./builder";
 import { ACTIVE_SESSION_INACTIVITY_DAYS, ENUM_MAX_ITEMS, ENUM_ORDER_MATTERS, MASTERY_STREAK, MAX_ENUM_ITEM_LENGTH, MAX_TYPED_ANSWER_LENGTH, SESSION_TTL_HOURS } from "./config";
 import { normalizeText, sanitizeTyped } from "./normalize";
-import { computeNextReviewAt } from "./schedule";
+import { computeNextReviewAt, isReviewDue } from "./schedule";
 import { currentRoundProgress } from "./resume-state";
 import { priorMistakeState, prioritizePending } from "./round-priority";
 import { recordAchievementEvent } from "@/lib/badges/repository";
@@ -157,10 +157,7 @@ export async function getDueCards(userId: Types.ObjectId | string, cards: Prepar
     { $group: { _id: "$flashcardId", nextReviewAt: { $first: "$nextReviewAt" } } },
   ]);
   const nextReviewByCard = new Map(latest.map((record) => [String(record._id), record.nextReviewAt]));
-  return cards.filter((card) => {
-    const nextReviewAt = nextReviewByCard.get(card.id);
-    return nextReviewAt == null || new Date(nextReviewAt).getTime() <= now.getTime();
-  });
+  return cards.filter((card) => isReviewDue(nextReviewByCard.get(card.id), now));
 }
 
 export async function startSession(userId: Types.ObjectId | string, input: { scope?: unknown; subjectId?: unknown; topicId?: unknown; type?: unknown; reviewFilter?: unknown }) {

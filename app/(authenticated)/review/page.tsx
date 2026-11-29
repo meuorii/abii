@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { getCurrentUser } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -9,27 +8,18 @@ import { ReviewOverview, type ReviewSubjectItem, type ReviewTopicItem } from "@/
 import { getSubjectMastery, listActiveSessions } from "@/lib/quiz/service";
 import { emptyTypeProgress, type ActiveQuizSummary } from "@/lib/quiz/types";
 import { currentConsecutiveDayStreak, getStudyDayWindow, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
+import type { DueReviewQueueCard } from "@/components/review/due-review-queue";
+import { isReviewDue } from "@/lib/quiz/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type ReviewRecordRow = {
   flashcardId: unknown;
-  result: "correct" | "wrong";
-  reviewedAt: Date;
-  nextReviewAt: Date;
+  result?: "correct" | "wrong";
+  reviewedAt?: Date;
+  nextReviewAt?: Date | null;
 };
-
-function ReviewLoadError() {
-  return (
-    <section role="alert" className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">A little hiccup</p>
-      <h2 className="mt-2 text-xl font-semibold text-foreground">Your review overview couldn’t load.</h2>
-      <p className="mt-2 text-sm leading-6 text-muted">Please check your connection and try again. Your study data hasn’t been changed.</p>
-      <Link href="/review" className="mt-5 inline-flex min-h-10 items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">Try again</Link>
-    </section>
-  );
-}
 
 type PageProps = { searchParams: Promise<{ subjectId?: string | string[] }> };
 
@@ -55,6 +45,8 @@ export default async function ReviewPage({ searchParams }: PageProps) {
   let streak = 0;
   let masteryTotal = 0;
   let activeSessions: ActiveQuizSummary[] = [];
+  let dueReviewQueue: DueReviewQueueCard[] = [];
+  let scheduleIssueCount = 0;
 
   try {
     await connectToDatabase();
@@ -97,8 +89,8 @@ export default async function ReviewPage({ searchParams }: PageProps) {
       const cardId = String(record.flashcardId);
       if (!latestByCard.has(cardId)) latestByCard.set(cardId, record);
       reviewedCardIds.add(cardId);
-      const reviewedAt = new Date(record.reviewedAt);
-      if (!Number.isNaN(reviewedAt.getTime())) {
+      const reviewedAt = record.reviewedAt ? new Date(record.reviewedAt) : null;
+      if (reviewedAt && !Number.isNaN(reviewedAt.getTime())) {
         reviewedDays.add(studyDayKey(reviewedAt, timezone));
         if (reviewedAt >= todayStart && reviewedAt < tomorrowStart) {
           reviewAttemptsToday += 1;
@@ -113,17 +105,40 @@ export default async function ReviewPage({ searchParams }: PageProps) {
     for (const record of records) {
       const subjectId = subjectByCard.get(String(record.flashcardId));
       if (!subjectId) continue;
-      const reviewedAt = new Date(record.reviewedAt).getTime();
-      latestSubjectActivity.set(subjectId, Math.max(latestSubjectActivity.get(subjectId) ?? 0, reviewedAt || 0));
+      const reviewedAt = record.reviewedAt ? new Date(record.reviewedAt).getTime() : 0;
+      latestSubjectActivity.set(subjectId, Math.max(latestSubjectActivity.get(subjectId) ?? 0, Number.isFinite(reviewedAt) ? reviewedAt : 0));
       const set = reviewedBySubject.get(subjectId) ?? new Set<string>();
       set.add(String(record.flashcardId));
       reviewedBySubject.set(subjectId, set);
     }
 
-    for (const card of cards) {
+    const subjectNames = new Map(subjectDocs.map((subject) => [String(subject._id), subject.name]));
+    const topicNames = new Map(topicDocs.map((topic) => [String(topic._id), topic.name]));
+    dueReviewQueue = cards.flatMap((card) => {
       const latest = latestByCard.get(card.id);
-      if (!latest || new Date(latest.nextReviewAt).getTime() <= now.getTime()) dueCount += 1;
-    }
+      let category: DueReviewQueueCard["category"];
+      if (!latest) {
+        category = "new";
+      } else {
+        const nextReviewAt = latest.nextReviewAt;
+        if (nextReviewAt != null && Number.isNaN(new Date(nextReviewAt).getTime())) {
+          scheduleIssueCount += 1;
+          return [];
+        }
+        if (!isReviewDue(nextReviewAt, now)) return [];
+        category = nextReviewAt == null ? "unclassified" : latest.result === "correct" ? "scheduled" : latest.result === "wrong" ? "practice" : "unclassified";
+      }
+      return [{
+        id: card.id,
+        question: card.question,
+        subjectId: card.subjectId,
+        subjectName: subjectNames.get(card.subjectId) ?? "Subject unavailable",
+        topicId: card.topicId,
+        topicName: card.topicId ? topicNames.get(card.topicId) ?? null : null,
+        category,
+      }];
+    });
+    dueCount = dueReviewQueue.length;
 
     reviewedUniqueCount = reviewedCardIds.size;
     reviewedTodayUnique = reviewedTodayCardIds.size;
@@ -147,7 +162,6 @@ export default async function ReviewPage({ searchParams }: PageProps) {
       .sort((a, b) => (b.lastReviewedAt - a.lastReviewedAt) || a.name.localeCompare(b.name))
       .slice(0, 4);
 
-    const subjectNames = new Map(subjectDocs.map((subject) => [String(subject._id), subject.name]));
     topics = topicDocs
       .map((topic) => {
         const id = String(topic._id);
@@ -185,8 +199,7 @@ export default async function ReviewPage({ searchParams }: PageProps) {
           priority
         />
 
-        {loadFailed ? <ReviewLoadError /> : (
-          <ReviewOverview
+        <ReviewOverview
             subjects={subjects}
             topics={topics}
             totalCards={totalCards}
@@ -199,8 +212,10 @@ export default async function ReviewPage({ searchParams }: PageProps) {
             wrongCount={wrongCount}
             streak={streak}
             activeSessions={activeSessions}
+            dueReviewQueue={dueReviewQueue}
+            scheduleIssueCount={scheduleIssueCount}
+            loadFailed={loadFailed}
           />
-        )}
       </div>
     
   );

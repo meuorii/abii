@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Clock3, Play, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Button, buttonClassNames } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
@@ -21,7 +23,7 @@ function relativeDate(value: string) {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-export function ActiveSessions({ sessions }: { sessions: ActiveQuizSummary[] }) {
+export function ActiveSessions({ sessions, loadFailed = false }: { sessions: ActiveQuizSummary[]; loadFailed?: boolean }) {
   const [items, setItems] = useState(sessions);
   const [discarding, setDiscarding] = useState<ActiveQuizSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,17 +58,17 @@ export function ActiveSessions({ sessions }: { sessions: ActiveQuizSummary[] }) 
     finally { setBusy(false); setPendingAction(null); }
   }
   return <>
-    <section aria-labelledby="continue-learning-title">
-      <div className="mb-4 flex items-start gap-3"><span className="mt-1 text-primary"><BookOpen className="h-6 w-6" aria-hidden="true" /></span><div><h2 id="continue-learning-title" className="text-lg font-bold text-foreground sm:text-xl">Continue Learning</h2><p className="mt-0.5 text-xs text-muted sm:text-sm">Pick up where you left off.</p></div></div>
-      {error && <p role="status" className="mb-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-error-text">{error}</p>}
-      {items.length ? <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map((session, index) => <StaggerItem key={session.id} index={index}><article className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+    <section aria-labelledby="continue-learning-title" className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary-surface text-primary"><BookOpen className="h-4 w-4" aria-hidden="true" /></span><div><h2 id="continue-learning-title" className="text-base font-bold text-foreground sm:text-lg">Continue Learning</h2><p className="mt-0.5 text-xs text-muted">{loadFailed ? "Unfinished-session count unavailable" : `${items.length} unfinished ${items.length === 1 ? "session" : "sessions"}`}</p></div></div>{(items.length > 0 || loadFailed) && <Link href="/review/setup" className={buttonClassNames({ variant: "outline", size: "sm", className: "rounded-full" })}>Start New Quiz</Link>}</header>
+      {error && <p role="status" className="mb-3 rounded-xl border border-border bg-background px-4 py-3 text-sm text-error-text">{error}</p>}
+      {loadFailed ? <div role="status" className="flex min-h-[160px] items-center justify-center rounded-xl bg-background p-4 text-center text-sm text-muted">Your unfinished sessions couldn’t load. Please try again.</div> : items.length ? <StaggerContainer className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map((session, index) => <StaggerItem key={session.id} index={index}><article className="flex min-w-0 flex-col rounded-2xl border border-border bg-background p-4 sm:p-5">
         <h3 className="truncate text-sm font-bold text-foreground">{session.subjectName}</h3><p className="mt-0.5 truncate text-xs text-muted">{session.scope === "all" ? "All Topics" : session.topicName ?? (session.scope === "subject" ? "All Topics" : "Topic")}</p>
         <p className="mt-3 text-xs font-semibold text-primary">{QUIZ_TYPE_LABELS[session.type as QuizMode]} · Round {session.currentRound}</p>
         <div className="mt-4 flex items-center justify-between gap-3 text-xs"><span className="text-muted">{session.readyToFinish ? "Ready to finish" : "Questions answered"}</span><span className="font-bold tabular-nums text-foreground">{session.progress}%</span></div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Quiz completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={session.progress}><div className="h-full rounded-full bg-primary" style={{ width: `${session.progress}%` }} /></div>
         <div className="mt-2 flex justify-between gap-2 text-[11px] text-muted"><span>{session.answeredCount} of {session.totalQuestions} answered</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3 w-3" aria-hidden="true" />{relativeDate(session.lastActivityAt)}</span></div>
-        <div className="mt-4 flex items-center justify-between gap-2"><button type="button" disabled={busy} onClick={() => void resume(session)} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"><Play className="h-3.5 w-3.5" aria-hidden="true" />{pendingAction?.id === session.id && pendingAction.kind === "resume" ? "Resuming Review…" : "Resume Review"}</button><button type="button" disabled={busy} onClick={() => setDiscarding(session)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-error-text hover:bg-background disabled:opacity-60"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />Discard</button></div>
-      </article></StaggerItem>)}</StaggerContainer> : <div className="rounded-2xl border border-dashed border-border bg-surface px-5 py-7 text-center"><p className="font-semibold text-foreground">You’re all caught up!</p><p className="mt-1 text-sm text-muted">No unfinished quizzes. Start a new review whenever you’re ready.</p><a href="/review/setup" className="mt-4 inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Start New Quiz</a></div>}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-4"><Button type="button" size="sm" disabled={busy} onClick={() => void resume(session)} className="rounded-full"><Play className="h-3.5 w-3.5" aria-hidden="true" />{pendingAction?.id === session.id && pendingAction.kind === "resume" ? "Resuming Quiz…" : "Resume Quiz"}</Button><Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setDiscarding(session)} className="rounded-full"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />Discard</Button></div>
+      </article></StaggerItem>)}</StaggerContainer> : <div className="flex min-h-[160px] flex-col items-start justify-center gap-1 rounded-xl bg-background px-4 py-5 sm:flex-row sm:items-center sm:gap-4"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary-surface text-primary"><BookOpen className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p className="font-semibold text-foreground">No unfinished sessions</p><p className="mt-1 text-sm text-muted">Your in-progress quizzes will appear here.</p></div><Link href="/review/setup" className={buttonClassNames({ variant: "outline", size: "sm", className: "mt-3 shrink-0 rounded-full sm:mt-0" })}>Start New Quiz</Link></div>}
     </section>
     <Modal open={Boolean(discarding)} onClose={() => !busy && setDiscarding(null)} action="delete" title="Discard this unfinished quiz?" description="This will remove the unfinished session." busy={busy} alert footer={<><button type="button" disabled={busy} onClick={() => setDiscarding(null)} className={modalCancelClass}>Keep Session</button><button type="button" disabled={busy} onClick={() => void discard()} className={modalDangerClass}><ModalButtonContent loading={busy} label="Discard Quiz" loadingLabel="Discarding Quiz…" /></button></>}><p className="text-sm leading-6 text-muted">Answers you already submitted will remain in your study history.</p></Modal>
   </>;
