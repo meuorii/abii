@@ -56,18 +56,15 @@ export function ReviewSkeleton() {
 export function ProgressSkeleton() {
   return <div className="space-y-5 p-4 sm:p-6 xl:p-7">
     <MainPageHeroSkeleton variant="progress" />
-    <section data-skeleton-section="summary" className="grid grid-cols-2 gap-3 xl:grid-cols-5">{[0,1,2,3].map(i=><Panel key={i} className="min-h-[110px]"><Bar className="h-3 w-24"/><Bar className="mt-4 h-7 w-16"/><Bar className="mt-2 h-3 w-20"/></Panel>)}<Panel><Bar className="h-3 w-24"/><Bar className="mt-4 h-7 w-16"/><Bar className="mt-2 h-3 w-20"/></Panel></section>
-    <section data-skeleton-section="featured-badges"><FeaturedBadgesSkeletonContent /></section>
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(300px,.95fr)]">
-      <div className="space-y-5">
-        <section data-skeleton-section="study-activity"><Panel className="min-h-[330px]"><div className="flex flex-wrap items-center justify-between gap-3"><div><Bar className="h-5 w-36"/><Bar className="mt-2 h-3 w-56"/></div><Bar className="h-9 w-36 rounded-full"/></div><div aria-hidden="true" className="mt-5 flex h-[205px] flex-col justify-evenly gap-3 border-b border-l border-border px-4 py-3">{[0,1,2,3,4].map(i=><Bar key={i} className="h-px w-full rounded-none opacity-70"/>)}</div><div className="mt-4 grid grid-cols-2 gap-3"><Bar className="h-14 rounded-xl"/><Bar className="h-14 rounded-xl"/></div></Panel></section>
-        <section data-skeleton-section="subject-performance"><Panel><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-        <section data-skeleton-section="topic-mastery"><Panel><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      </div>
-      <div className="space-y-5">
-        <section data-skeleton-section="needs-more-practice"><Panel><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-        <section data-skeleton-section="recent-sessions"><Panel><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      </div>
+    <section data-skeleton-section="summary" className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-5">{[0,1,2,3,4].map(i=><Panel key={i} className={`min-h-[126px] ${i === 4 ? "col-span-2 xl:col-span-1" : ""}`}><div className="flex items-center gap-2"><Bar className="h-8 w-8 shrink-0 rounded-xl"/><Bar className="h-3 w-24"/></div><Bar className="mt-3 h-7 w-16"/><Bar className="mt-auto h-3 w-20"/></Panel>)}</section>
+    <div className="grid min-w-0 items-stretch gap-3 xl:grid-cols-12 xl:gap-4">
+      <section data-skeleton-section="study-activity" className="min-w-0 xl:col-span-8"><Panel className="h-full min-h-[330px]"><div className="flex flex-wrap items-center justify-between gap-3"><div><Bar className="h-5 w-36"/><Bar className="mt-2 h-3 w-56"/></div><Bar className="h-9 w-36 rounded-full"/></div><div aria-hidden="true" className="mt-5 flex h-[205px] flex-col justify-evenly gap-3 border-b border-l border-border px-4 py-3">{[0,1,2,3,4].map(i=><Bar key={i} className="h-px w-full rounded-none opacity-70"/>)}</div><div className="mt-4 grid grid-cols-2 gap-3"><Bar className="h-14 rounded-xl"/><Bar className="h-14 rounded-xl"/></div></Panel></section>
+      <section data-skeleton-section="overall-mastery" className="min-w-0 xl:col-span-4"><Panel className="h-full min-h-[330px]"><Bar className="h-5 w-40"/><Bar className="mx-auto mt-6 h-44 w-44 rounded-full"/><div className="mt-auto grid grid-cols-2 gap-3"><Bar className="h-14 rounded-xl"/><Bar className="h-14 rounded-xl"/></div></Panel></section>
+      <section data-skeleton-section="subject-performance" className="min-w-0 xl:col-span-7"><Panel className="h-full"><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
+      <section data-skeleton-section="topic-mastery" className="min-w-0 xl:col-span-5"><Panel className="h-full"><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
+      <section data-skeleton-section="needs-more-practice" className="min-w-0 xl:col-span-6"><Panel className="h-full"><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
+      <section data-skeleton-section="recent-sessions" className="min-w-0 xl:col-span-6"><Panel className="h-full"><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
+      <section data-skeleton-section="featured-badges" className="min-w-0 xl:col-span-12"><FeaturedBadgesSkeletonContent surface="progress" /></section>
     </div>
   </div>;
 }

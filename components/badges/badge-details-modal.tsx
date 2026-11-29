@@ -27,13 +27,13 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
       open
       onClose={onClose}
       action="view"
-      size="md"
+      size="lg"
       headerLayout="badge-details"
       title={badge.name}
       description={badge.unlocked ? "An achievement you've earned on your learning journey." : "Discover what it takes to earn this achievement."}
     >
-      <div className="space-y-5 sm:space-y-6">
-        <div className="relative mx-auto flex w-full max-w-[340px] flex-col items-center overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,var(--surface)_0%,var(--background)_38%,var(--secondary-surface)_100%)] px-4 py-4 sm:py-5">
+      <div className="grid min-w-0 gap-5 sm:grid-cols-12 sm:items-start sm:gap-6">
+        <div className="relative mx-auto flex w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,var(--surface)_0%,var(--background)_38%,var(--secondary-surface)_100%)] px-4 py-4 sm:col-span-5 sm:py-5">
           <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-5 h-28 w-28 -translate-x-1/2 rounded-full bg-surface/80 blur-2xl sm:top-6 sm:h-36 sm:w-36" />
           <div className="abii-enter-art relative z-10 h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40">
             <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full" priority />
@@ -48,6 +48,7 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
           {date && <p className="relative z-10 mt-2 text-sm text-muted"><time dateTime={date.dateTime}>Earned {date.label}</time></p>}
         </div>
 
+        <div className="min-w-0 space-y-5 sm:col-span-7">
         <section className="abii-enter abii-enter-2" aria-labelledby="badge-about-heading">
           <h3 id="badge-about-heading" className="text-sm font-semibold text-foreground">About This Achievement</h3>
           <p className="mt-1.5 break-words text-sm leading-[1.6] text-muted">{badge.description}</p>
@@ -68,6 +69,7 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
           <div className="mt-2.5"><BadgeProgress badge={badge} /></div>
           <p className="mt-2.5 break-words text-sm leading-[1.55] text-muted">{remainingRequirement(badge)}</p>
         </section>}
+        </div>
       </div>
     </Modal>
   );

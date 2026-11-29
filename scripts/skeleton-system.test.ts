@@ -78,7 +78,7 @@ test("main page skeletons follow each real page's primary section order", async 
   assertSectionOrder(source, "DashboardSkeleton", ["hero", "statistics", "due-review", "weekly-activity", "subjects", "featured-badges"]);
   assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
-  assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "featured-badges", "study-activity", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions"]);
+  assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "data-privacy"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
@@ -112,7 +112,7 @@ test("Featured Badges keeps one streamed fallback implementation for route and l
     readFile(`${root}/components/badges/featured-badges-skeleton-content.tsx`, "utf8"),
   ]);
   assert.match(stream, /<SkeletonRegion label=\{`Loading \$\{title\}`\}/);
-  assert.match(stream, /<FeaturedBadgesSkeletonContent\s*\/>/);
+  assert.match(stream, /<FeaturedBadgesSkeletonContent surface=\{surface\}\s*\/>/);
   assert.match(content, /export function FeaturedBadgesSkeletonContent/);
   assert.match(content, /UnknownCollectionPlaceholder/);
 });

@@ -28,6 +28,7 @@ export function FeaturedBadges({ surface, initialShowcase, initialError = false 
   const [loading, setLoading] = useState(false);
   const [selectionOpen, setSelectionOpen] = useState(false);
   const [detailsBadgeId, setDetailsBadgeId] = useState<BadgePageItem["id"] | null>(null);
+  const initialShowcaseSnapshot = JSON.stringify(initialShowcase);
   const detailsBadge = detailsBadgeId ? showcase?.earnedBadges.find((badge) => badge.id === detailsBadgeId) ?? null : null;
   const { toast } = useToast();
   const dashboard = surface === "dashboard";
@@ -56,9 +57,9 @@ export function FeaturedBadges({ surface, initialShowcase, initialError = false 
   }, [refresh]);
 
   useEffect(() => {
-    setShowcase(initialShowcase);
+    setShowcase(initialShowcaseSnapshot ? JSON.parse(initialShowcaseSnapshot) as FeaturedBadgeShowcase : null);
     setLoadError(initialError ? "Your badges could not be loaded." : "");
-  }, [initialShowcase, initialError]);
+  }, [initialShowcaseSnapshot, initialError]);
 
   async function customize() {
     setSelectionOpen(true);
@@ -85,7 +86,7 @@ export function FeaturedBadges({ surface, initialShowcase, initialError = false 
     toast({ kind: "success", title: "Badges Updated", message: `Your featured badges have been updated on the ${showcaseName}.` });
   }
 
-  return <section aria-labelledby={`${surface}-featured-title`} className="min-w-0 rounded-[18px] border border-border bg-surface p-4 sm:p-5">
+  return <section data-selection-open={selectionOpen} aria-labelledby={`${surface}-featured-title`} className="min-w-0 rounded-[18px] border border-border bg-surface p-4 sm:p-5">
     <ScrollReveal className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary-surface text-primary"><Award aria-hidden="true" className="h-[19px] w-[19px]" /></span>
@@ -94,7 +95,10 @@ export function FeaturedBadges({ surface, initialShowcase, initialError = false 
       <button type="button" onClick={() => void customize()} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-primary transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2"><Pencil aria-hidden="true" className="h-3.5 w-3.5" />Customize</button>
     </ScrollReveal>
 
-    {loadError && !showcase ? <div role="alert" className="rounded-xl border border-border bg-background p-4"><p className="text-xs leading-5 text-error-text">{loadError}</p><button type="button" onClick={() => void refresh().catch(() => {})} disabled={loading} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-60">{loading ? <RotateCw aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />}{loading ? "Loading…" : "Try again"}</button></div>
+    {!dashboard ? <>
+      {loadError && !showcase && <div role="alert" className="mb-3 rounded-xl border border-border bg-background p-4"><p className="text-xs leading-5 text-error-text">{loadError}</p><button type="button" onClick={() => void refresh().catch(() => {})} disabled={loading} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-60">{loading ? <RotateCw aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />}{loading ? "Loading…" : "Try again"}</button></div>}
+      <div className="grid min-w-0 grid-cols-3 items-stretch gap-2.5">{[0, 1, 2].map((index) => { const badge = showcase?.featuredBadges[index]; return badge ? <StaggerItem key={badge.id} index={index} className="h-full min-w-0"><FeaturedBadgeCard badge={badge} onSelect={(item) => setDetailsBadgeId(item.id)} /></StaggerItem> : <div key={`progress-slot-${index}`} className="flex min-h-[88px] min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-2 py-3 text-center text-[10px] leading-4 text-muted sm:min-h-[106px] sm:text-[11px]">{showcase?.earnedBadges.length === 0 ? "Earn a badge to fill this spot" : "Choose an earned badge"}</div>; })}</div>
+    </> : loadError && !showcase ? <div role="alert" className="rounded-xl border border-border bg-background p-4"><p className="text-xs leading-5 text-error-text">{loadError}</p><button type="button" onClick={() => void refresh().catch(() => {})} disabled={loading} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-60">{loading ? <RotateCw aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />}{loading ? "Loading…" : "Try again"}</button></div>
       : showcase?.earnedBadges.length === 0 ? <div className="rounded-xl border border-dashed border-border bg-background px-4 py-6 text-center"><p className="text-sm font-semibold text-foreground">Your first achievement is waiting</p><p className="mt-1 text-xs leading-5 text-muted">Earn a badge as you study, then feature it here.</p><Link href="/badges" className="mt-3 inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Explore Badges</Link></div>
       : showcase?.featuredBadges.length ? <div className={`grid min-w-0 items-stretch gap-2.5 ${dashboard ? "grid-cols-1" : "grid-cols-1 min-[390px]:grid-cols-2 xl:grid-cols-3"}`}>{showcase.featuredBadges.map((badge, index) => <StaggerItem key={badge.id} index={index} className="h-full w-full"><FeaturedBadgeCard badge={badge} onSelect={(item) => setDetailsBadgeId(item.id)} /></StaggerItem>)}{dashboard && Array.from({ length: Math.max(0, 3 - showcase.featuredBadges.length) }, (_, index) => <div key={`available-${index}`} className="flex min-h-[88px] items-center justify-center rounded-xl border border-dashed border-border bg-background px-3 text-center text-[11px] leading-4 text-muted sm:min-h-[106px]">Choose another earned badge to fill this spot</div>)}</div>
       : <div className="rounded-xl bg-background px-4 py-6 text-center"><p className="text-sm font-semibold text-foreground">No badges selected</p><p className="mt-1 text-xs leading-5 text-muted">Choose up to three earned badges to feature on your {showcaseName.toLowerCase()}.</p></div>}

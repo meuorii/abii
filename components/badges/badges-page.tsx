@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Award, Check, RotateCw } from "lucide-react";
-import { BADGE_CATEGORIES_METADATA } from "@/lib/badges/catalog";
+import { BADGE_CATALOG, BADGE_CATEGORIES_METADATA } from "@/lib/badges/catalog";
 import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { BadgeCard } from "./badge-card";
 import { BadgeDetailsModal } from "./badge-details-modal";
@@ -12,13 +12,16 @@ import type { BadgeCategory, BadgeRarity } from "@/lib/badges/types";
 import { countBadgeStatuses, filterBadges, type BadgeCategoryFilter, type BadgeRarityFilter, type BadgeStatusFilter } from "./filtering";
 import { subscribeToAchievementActivity } from "@/lib/badges/client-sync";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+import type { EChartsOption } from "echarts";
+import { LearnerEChart } from "@/components/charts/learner-echart";
+import { learnerChartColors } from "@/components/charts/learner-chart-colors";
 
 type StatusFilter = BadgeStatusFilter;
 type RarityFilter = BadgeRarityFilter;
 type CategoryFilter = BadgeCategoryFilter;
 
 const rarityOrder: BadgeRarity[] = ["common", "uncommon", "rare", "legendary"];
-const categoryOrder: BadgeCategory[] = ["getting-started", "study-consistency", "quiz-performance", "mastery"];
+const categoryOrder: BadgeCategory[] = Array.from(new Set(BADGE_CATALOG.map((badge) => badge.category)));
 const EMPTY_BADGES: BadgePageItem[] = [];
 
 function Statistics({ badges }: { badges: BadgePageItem[] }) {
@@ -46,28 +49,29 @@ function Statistics({ badges }: { badges: BadgePageItem[] }) {
 function CollectionProgress({ badges }: { badges: BadgePageItem[] }) {
   const total = badges.length;
   const unlocked = badges.filter((badge) => badge.unlocked).length;
+  const locked = total - unlocked;
   const percent = total ? Math.round((unlocked / total) * 100) : 0;
-  return <section className="rounded-2xl border border-border bg-background p-4 sm:p-5" aria-labelledby="collection-progress-title">
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-      <div><h2 id="collection-progress-title" className="text-base font-bold text-foreground sm:text-lg">Collection Progress</h2><p className="mt-1 text-xs text-muted sm:text-sm">Every step forward adds to your collection.</p></div>
-      <p className="text-sm font-bold tabular-nums text-primary">{unlocked} of {total} badges <span className="ml-1 text-lg">{percent}%</span></p>
-    </div>
-    <div role="progressbar" aria-label="Badge collection completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={`${unlocked} of ${total} badges, ${percent}% complete`} className="mt-4 h-3 overflow-hidden rounded-full bg-surface shadow-inner">
-      <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
+  const option = useMemo<EChartsOption>(() => ({ color: [learnerChartColors.primary, learnerChartColors.remaining], tooltip: { trigger: "item", formatter: "{b}: {c}" }, series: [{ type: "pie", radius: ["64%", "84%"], center: ["50%", "50%"], label: { show: false }, itemStyle: { borderColor: "#FFFFFF", borderWidth: 3 }, data: [{ name: "Unlocked", value: unlocked }, { name: "Locked", value: locked }] }], graphic: [{ type: "text", left: "center", top: "middle", style: { text: `${percent}%`, fill: learnerChartColors.foreground, font: "700 26px Onest, sans-serif", textAlign: "center", textVerticalAlign: "middle" } }] }), [locked, percent, unlocked]);
+  return <section className="h-full rounded-2xl border border-border bg-background p-4 sm:p-5" aria-labelledby="collection-progress-title">
+    <h2 id="collection-progress-title" className="text-base font-bold text-foreground sm:text-lg">Collection Progress</h2><p className="mt-1 text-xs text-muted sm:text-sm">Every step forward adds to your collection.</p>
+    <div className="mt-2 grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-1">
+      <LearnerEChart option={option} label={`${percent}% of badges unlocked; ${unlocked} of ${total} badges`} className="h-40" />
+      <div className="space-y-3 text-sm"><p className="font-bold tabular-nums text-primary">{unlocked} of {total} badges · {percent}%</p><p className="text-xs leading-5 text-muted">{locked} {locked === 1 ? "achievement remains" : "achievements remain"} in your collection.</p><div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted"><span><span className="mr-1.5 inline-block size-2 rounded-full bg-primary"/>Unlocked</span><span><span className="mr-1.5 inline-block size-2 rounded-full bg-secondary-surface"/>Locked</span></div></div>
     </div>
   </section>;
 }
 
 function RarityOverview({ badges }: { badges: BadgePageItem[] }) {
-  return <section aria-label="Badge rarity overview" className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+  return <section aria-label="Badge rarity overview" className="h-full rounded-2xl border border-border bg-surface p-4 sm:p-5">
     <ScrollReveal className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-bold text-foreground">Rarity Collection</h2><p className="mt-1 text-xs text-muted">Earn badges at every rarity level.</p></div></ScrollReveal>
     <StaggerContainer className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" stagger={0.1}>
       {rarityOrder.map((rarity) => {
         const group = badges.filter((badge) => badge.rarity === rarity);
         const earned = group.filter((badge) => badge.unlocked).length;
-        return <StaggerItem key={rarity} index={rarityOrder.indexOf(rarity)} className="flex min-w-0 items-center justify-between gap-1.5 rounded-xl bg-background px-2.5 py-2 sm:px-3">
-          <RarityIndicator rarity={rarity} size="md" />
-          <span className="shrink-0 text-xs font-bold tabular-nums text-muted">{earned}/{group.length}</span>
+        const progress = group.length ? Math.round(earned / group.length * 100) : 0;
+        return <StaggerItem key={rarity} index={rarityOrder.indexOf(rarity)} className="flex min-w-0 flex-col justify-center gap-2 rounded-xl bg-background p-2.5 sm:p-3">
+          <div className="flex min-w-0 items-center justify-between gap-1"><RarityIndicator rarity={rarity} size="md" /><span className="shrink-0 text-xs font-bold tabular-nums text-muted">{earned}/{group.length}</span></div>
+          <p className="truncate text-xs font-semibold text-foreground">{RARITY_DEFINITIONS[rarity].label}</p><div role="progressbar" aria-label={`${RARITY_DEFINITIONS[rarity].label} badges`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 overflow-hidden rounded-full bg-secondary-surface"><div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} /></div>
         </StaggerItem>;
       })}
     </StaggerContainer>
@@ -124,8 +128,7 @@ export function BadgesPage({ initialData, initialError = false }: { initialData:
       <button type="button" disabled={retrying} onClick={() => void retry()} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">{retrying ? <RotateCw aria-hidden="true" className="h-4 w-4 animate-spin" /> : <RotateCw aria-hidden="true" className="h-4 w-4" />}{retrying ? "Trying again…" : "Try again"}</button>
     </section> : <>
       <Statistics badges={badges} />
-      <ScrollReveal><CollectionProgress badges={badges} /></ScrollReveal>
-      <RarityOverview badges={badges} />
+      <div className="grid min-w-0 items-stretch gap-3 xl:grid-cols-12 xl:gap-4"><div className="min-w-0 xl:col-span-5"><ScrollReveal className="h-full"><CollectionProgress badges={badges} /></ScrollReveal></div><div className="min-w-0 xl:col-span-7"><RarityOverview badges={badges} /></div></div>
 
       <section aria-labelledby="badge-collection-title" className="space-y-4">
         <ScrollReveal className="flex flex-wrap items-end justify-between gap-3">

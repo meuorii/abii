@@ -38,6 +38,20 @@ Phase 02 adds `npx playwright test tests/e2e/dashboard-v2.spec.ts` for populated
 
 Phase 03 adds `npx playwright test tests/e2e/subjects-v2.spec.ts`. It covers all five Subjects routes at desktop and mobile sizes, independent route statistics, owner/subject scope, all four Subject Details tabs, moving a subject between unfiled and folder collections, topic discoverability through expansion/search/sorting/tab changes, zero-card topics, review destinations, Standard and Enumeration editor layouts, locked Topic Detail context, subject-level topic selection, visible modal button labels, protected deletion confirmation, and narrow/tablet toolbar overflow. Screenshots use only the isolated synthetic fixture and are saved under `docs/ABII_V2/evidence/phase03-`.
 
+## Phase 05 Progress and Badges
+
+Run `npx playwright test tests/e2e/progress-badges-phase05.spec.ts` against the existing root Playwright configuration and isolated in-memory MongoDB fixture. The spec covers the populated learner at 1440px, 390px, and 320px, including five-card equality, paired desktop panel geometry, live chart resize and 7/30/90-day controls, topic subject filtering, badge counts/filters, locked and unlocked details, featured selection draft/cancel/save, and independent Progress versus Dashboard selection. Its new-learner test covers true zero data and the retained 90-day zero-activity chart. It captures synthetic evidence under `docs/ABII_V2/evidence/phase05-*`.
+
+The final populated route test passed after the responsive/topic-filter and showcase persistence checks were included. The Progress save regression also confirms a saved two-badge selection remains rendered as two cards after client rerenders. The separate empty-learner test passed. Focused data regressions passed **12/12**; the authenticated Badges route regression also passed **1/1** with `node --test scripts/badges-route.test.mjs`:
+
+```text
+node --conditions=react-server --import ./scripts/register-typescript.mjs --test --test-concurrency=1 scripts/progress-analytics.test.ts scripts/mastery.test.ts scripts/badge-page.test.ts scripts/badge-evaluator.test.ts scripts/badge-reconciliation.test.ts scripts/achievements-persistence.test.ts scripts/badges.test.ts
+```
+
+`npm run typecheck`, targeted ESLint, `npm run test:style-compliance` (**2/2**), `npm run test:skeleton` (**18/18**), and `git diff --check` passed. The standard `npm run build` succeeded after retrying with workspace permission for `.next` output; it generated all 44 static pages and reported three pre-existing warnings documented in the implementation log. Phase 05 still awaits owner visual review on localhost.
+
+Phase 04 status reconciliation: the owner approved its localhost visuals. The one-time `npm run test:quiz-browser` rerun verified actual navigation from Dashboard into Review Setup and the due-review selection. It then failed later in the Reduced Motion Subject setup case because Start Review remained disabled. This automated verification item remains open; the same script was not repeatedly rerun.
+
 ## Artifacts
 
 - Failure screenshots, traces, videos, and HTML reports: `test-results/` and `playwright-report/` (ignored by Git).

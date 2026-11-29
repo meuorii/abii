@@ -7,15 +7,21 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 01 | Global Design System Foundation | Medium–High | Complete | `01-design-system/` |
 | 02 | Application Shell, Dashboard & Unified Modals | Medium–High | Complete | `02-dashboard/`, `09-shared-modals/` |
 | 03 | Complete My Subjects Ecosystem | High | Complete | `03-subjects/`, relevant shared modals |
-| 04 | Complete Review & Quiz Ecosystem | High | Implemented — Pending Visual Approval | `04-review/`, relevant shared modals |
-| 05 | Progress & Badges | Medium–High | Not Started | `05-progress/`, `06-badges/` |
+| 04 | Complete Review & Quiz Ecosystem | High | Implemented — Pending Automated Verification | `04-review/`, relevant shared modals |
+| 05 | Progress & Badges | Medium–High | Implemented — Pending Owner Visual Review | `05-progress/`, `06-badges/` |
 | 06 | Settings & Profile | Medium–High | Not Started | `07-settings/`, `07-profile/` |
 | 07 | Notification Center & Shared Feedback | Medium | Not Started | `08-notifications/` |
 | 08 | Global Refinement & Regression Validation | Medium–High | Not Started | Entire finalized set, inspected selectively |
 
 Reference paths are relative to `docs/wireframes/learner-v2/`.
 
-Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 implementation, focused E2E, topic regressions, screenshots, static checks, and production build are complete; manual visual approval remains pending. The refined queue/sidebar E2E passes; the separate legacy due-review browser script still fails at Dashboard link navigation, so Phase 04 is not marked Complete. Details are recorded in the implementation log. Phases 05–08 remain Not Started, so this roadmap does not represent the V2 redesign as complete.
+Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 has manual visual approval; its one-time legacy browser rerun verified Dashboard due-review navigation and intent, then failed in a later reduced-motion setup scenario. Phase 05 implementation, focused isolated browser checks, and screenshot review are complete; owner visual review remains pending. Phases 06–08 remain Not Started, so this roadmap does not represent the V2 redesign as complete.
+
+## Phase status reconciliation and Phase 05 (2026-11-29)
+
+The owner manually approved Phase 04's localhost visuals. The legacy `test:quiz-browser` rerun now completes Dashboard Start Due Review navigation to Review Setup with the due filter selected, but fails later when the Reduced Motion Subject has no eligible quiz and Start Review remains disabled. That later blocker remains an automated verification item; navigation was verified and assertions were not weakened.
+
+Phase 05 implements the Progress analytics dashboard, ECharts activity/mastery/subject charts, the responsive 5/7 badges summaries, official-asset rarity progress, responsive badge details and featured selection modals, and matching skeletons. Focused Playwright uses isolated synthetic learners and saves reviewed evidence under `docs/ABII_V2/evidence/phase05-*`. Typecheck, targeted ESLint, style and skeleton suites, data regressions, browser checks, build, and diff results are recorded in the implementation log and testing guide. The owner has not yet reviewed Phase 05 visuals.
 
 Phase 03 is Complete after the Subjects routes, responsive statistics, scoped metrics, flashcard management, skeleton alignment, isolated browser suite, topic regressions, production build, and visual evidence review recorded in the implementation log.
 
