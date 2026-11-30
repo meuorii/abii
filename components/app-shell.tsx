@@ -54,14 +54,14 @@ function Brand({ compact = false }: { compact?: boolean }) {
       href="/dashboard"
       aria-label="Abii dashboard"
       className={`flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${
-        compact ? "gap-2" : "flex-col items-start gap-1"
+        compact ? "gap-2" : "w-full flex-col items-start gap-1"
       }`}
     >
       <WorkspaceBrandMark alt="Abii mascot" />
 
       {!compact && (
         <span className={workspaceBrandSubtitle}>
-          Learn a little, remember a lot.
+          Learn a little, Remember a lot
         </span>
       )}
     </Link>

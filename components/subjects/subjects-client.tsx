@@ -14,6 +14,7 @@ import { notifyAchievementActivity } from "@/lib/badges/client-sync";
 import { notifyStateChanged } from "@/components/notifications/notification-context";
 import { SubjectFolderCreateModal } from "@/components/subjects/subject-folder-create-modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
+import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import type { SubjectFolderSummary } from "@/components/subjects/subject-folders-overview";
 
 export type SubjectItem = {
@@ -223,8 +224,8 @@ export function SubjectsClient({ initialSubjects, initialLayout, subjectFolderId
             )}
           </div>
         ) : (
-          <StaggerContainer className={layout === "grid" ? "grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3" : "flex flex-col gap-3"}>
-            {filteredSubjects.map((subject, index) => (
+          <PaginatedCollection items={filteredSubjects} pageSize={6} itemLabel="subjects" navigationLabel={folderDetail ? "Subject folder pagination" : "Unfiled subjects pagination"}>{pageSubjects => <StaggerContainer className={layout === "grid" ? "grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3" : "flex flex-col gap-3"}>
+            {pageSubjects.map((subject, index) => (
               <StaggerItem key={subject.id} index={index}>
               <article
                 className={`group block rounded-2xl border border-border bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-[0_8px_28px_rgba(92,49,66,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${
@@ -249,7 +250,7 @@ export function SubjectsClient({ initialSubjects, initialLayout, subjectFolderId
                 </div>
               </article></StaggerItem>
             ))}
-          </StaggerContainer>
+          </StaggerContainer>}</PaginatedCollection>
         )}
       </section></ScrollReveal>
 

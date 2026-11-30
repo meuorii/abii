@@ -11,7 +11,8 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 05 | Progress & Badges | Medium–High | Complete | `05-progress/`, `06-badges/` |
 | 06 | Settings & Profile | Medium–High | Complete | `07-settings/`, `07-profile/` |
 | 07 | Notification Center & Shared Feedback | Medium | Complete | `08-notifications/` |
-| 08 | Global Refinement & Regression Validation | Medium–High | Not Started | Entire finalized set, inspected selectively |
+| 08A | Global Layout, Collection Pagination, Flashcard Studio & Due Review Queue | Medium–High | In Progress — Verification Pending | Dashboard, Subjects, Review |
+| 08B | Remaining Global Refinement & Regression Validation | Medium–High | Not Started | Entire finalized set, inspected selectively |
 
 Reference paths are relative to `docs/wireframes/learner-v2/`.
 

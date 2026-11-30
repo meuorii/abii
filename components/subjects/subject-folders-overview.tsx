@@ -10,6 +10,7 @@ import { Modal, modalCancelClass, modalDangerClass, modalPrimaryClass } from "@/
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { PaginatedCollection } from "@/components/ui/paginated-collection";
 
 export type SubjectFolderSummary = { id: string; name: string; description: string; position: number; updatedAt: string; subjectCount: number; topicCount: number; flashcardCount: number };
 
@@ -121,15 +122,15 @@ export function SubjectFoldersOverview({ initialFolders, initialUnfiledCount, in
 
       <section aria-labelledby="subject-folders-heading" className="space-y-3">
         <div><h2 id="subject-folders-heading" className="text-lg font-bold text-foreground">Collections</h2><p className="mt-1 text-sm text-muted">Folders keep related subjects together.</p></div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {shownFolders.map(folder => <ScrollReveal key={folder.id}><article className="relative min-h-[168px] rounded-2xl border border-border bg-surface p-5">
+        <PaginatedCollection items={shownFolders} pageSize={3} itemLabel="folders" navigationLabel="Collections pagination">{pageFolders => <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {pageFolders.map(folder => <ScrollReveal key={folder.id}><article className="relative min-h-[168px] rounded-2xl border border-border bg-surface p-5">
             <button type="button" aria-label={`Options for ${folder.name}`} onClick={() => setMenu(menu === folder.id ? null : folder.id)} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-lg text-primary hover:bg-secondary-surface"><MoreHorizontal aria-hidden="true" /></button>
             {menu === folder.id && <div className="absolute right-3 top-12 z-10 rounded-xl border border-border bg-surface p-1 shadow-lg"><button type="button" onClick={() => edit(folder)} className="block min-h-10 px-3 text-sm text-foreground hover:bg-secondary-surface">Edit Folder</button><button type="button" onClick={() => { setDeleting(folder); setMenu(null); }} className="block min-h-10 px-3 text-sm text-primary hover:bg-secondary-surface">Delete Folder</button></div>}
             <Link href={`/subjects/folders/${folder.id}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-secondary-surface text-primary"><Folder /></span><h3 className="mt-3 break-words pr-8 font-bold text-foreground">{folder.name}</h3>{folder.description && <p className="mt-1 break-words text-xs text-muted">{folder.description}</p>}<p className="mt-2 text-xs text-muted">{folder.subjectCount} subjects · {folder.topicCount} topics · {folder.flashcardCount} flashcards</p><span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Open Folder <FolderOpen aria-hidden="true" className="h-4 w-4" /></span></Link>
           </article></ScrollReveal>)}
           {!normalizedQuery && folders.length === 0 && <p className="col-span-full rounded-2xl border border-dashed border-border p-6 text-sm text-muted">No folders yet. You can keep subjects unfiled or create a folder.</p>}
           {normalizedQuery && !shownFolders.length && <p className="col-span-full rounded-2xl border border-dashed border-border p-6 text-sm text-muted">No folders match this search.</p>}
-        </div>
+        </div>}</PaginatedCollection>
         {normalizedQuery && <button type="button" onClick={() => setQuery("")} className="text-sm font-semibold text-primary underline">Clear Search</button>}
       </section>
 

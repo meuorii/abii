@@ -21,7 +21,7 @@ export function WorkspaceBrandMark({ alt = "" }: { alt?: string }) {
   );
 }
 
-export const workspaceBrandSubtitle = "pl-[48px] text-[10px] leading-4 text-muted";
+export const workspaceBrandSubtitle = "w-full whitespace-nowrap text-[10px] leading-4 text-muted";
 
 export function WorkspaceSidebarFooter({ className = "" }: { className?: string }) {
   return (

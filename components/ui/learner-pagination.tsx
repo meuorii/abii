@@ -11,12 +11,13 @@ export type LearnerPaginationProps = {
   onPrevious: () => void;
   onNext: () => void;
   className?: string;
+  navigationLabel?: string;
 };
 
-export function LearnerPagination({ currentPage, itemCount, itemLabel = "items", hasPrevious, hasNext, pending = false, onPrevious, onNext, className = "" }: LearnerPaginationProps) {
+export function LearnerPagination({ currentPage, itemCount, itemLabel = "items", hasPrevious, hasNext, pending = false, onPrevious, onNext, className = "", navigationLabel = "Pagination" }: LearnerPaginationProps) {
   const noun = itemCount === 1 ? itemLabel.replace(/s$/, "") : itemLabel;
   const countLabel = itemCount === undefined ? pending ? "Loading items…" : "Item count unavailable" : `${itemCount} ${noun} on this page`;
-  return <nav aria-label="Pagination" className={`flex min-w-0 items-center justify-between gap-3 border-t border-border px-4 py-4 sm:px-5 ${className}`}>
+  return <nav aria-label={navigationLabel} className={`flex min-w-0 items-center justify-between gap-3 border-t border-border px-4 py-4 sm:px-5 ${className}`}>
     <div className="min-w-0" aria-live="polite" aria-atomic="true">
       <p className="text-sm font-semibold text-foreground">Page {currentPage}</p>
       <p className="text-xs leading-5 text-muted">{countLabel}</p>

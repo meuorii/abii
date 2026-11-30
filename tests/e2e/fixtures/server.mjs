@@ -80,6 +80,24 @@ try {
   const legacyCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is an ionic bond?", answer: "An electrostatic attraction." });
   const newCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is a covalent bond?", answer: "A shared pair of electrons." });
   const practiceCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "How are cells grouped?", answer: "Into tissues." });
+  if (process.env.ABII_TEST_PHASE08A_FIXTURE === "1") {
+    await SubjectFolder.create([
+      { userId: user._id, name: "Phase 08A Collection Three", normalizedName: "phase 08a collection three", position: 2 },
+      { userId: user._id, name: "Phase 08A Collection Four", normalizedName: "phase 08a collection four", position: 3 },
+    ]);
+    await Subject.create(Array.from({ length: 6 }, (_, index) => ({ userId: user._id, name: "Phase 08A Unfiled Subject " + (index + 1) })));
+    await Subject.create(Array.from({ length: 6 }, (_, index) => ({ userId: user._id, subjectFolderId: subjectFolder._id, name: "Phase 08A Folder Subject " + (index + 1) })));
+    await Topic.create(Array.from({ length: 3 }, (_, index) => ({ userId: user._id, subjectId: subject._id, folderId: folder._id, name: "Phase 08A Folder Topic " + (index + 1), description: "Synthetic pagination item", position: index + 1 })));
+    await Topic.create(Array.from({ length: 3 }, (_, index) => ({ userId: user._id, subjectId: subject._id, name: "Phase 08A Unfiled Topic " + (index + 1), description: "Synthetic pagination item", position: index + 1 })));
+    await Flashcard.create(Array.from({ length: 5 }, (_, index) => ({
+      userId: user._id,
+      subjectId: subject._id,
+      topicId: topic._id,
+      question: "Phase 08A synthetic question " + (index + 1),
+      answer: "Phase 08A synthetic answer " + (index + 1),
+      hint: "Synthetic hint " + (index + 1),
+    })));
+  }
   const fixtureNow = new Date();
   for (const card of [standardCard, itemsCard]) {
     for (const ageHours of [73, 49, 25]) {

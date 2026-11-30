@@ -22,3 +22,12 @@ Before learner interface work, read `docs/design-system.md`, `docs/wireframes/le
 - Run Playwright against the isolated synthetic fixtures in `tests/e2e/fixtures/`. Do not reuse an arbitrary development server, `.env.local` database credentials, or real learner/Admin accounts.
 - Observe real animation and reduced-motion behavior in browser checks. Do not disable animations or alter protected motion definitions to make assertions pass.
 - Do not deploy without explicit approval, run destructive tests against real user data, or modify approved references without explicit authorization.
+
+## Phase 08A learner refinements
+
+- Keep the expanded learner sidebar tagline on one readable line across the brand section; preserve compact and mobile behavior.
+- Dashboard My Subjects uses full-width clickable editorial subject rows with the existing mastery progress component and four-item preview.
+- Reuse `components/ui/paginated-collection.tsx` with `LearnerPagination` for locally loaded collections. Filter and sort the complete collection first, slice only for rendering, hide pagination for a single page, and clamp the visible page after mutations. Keep independently paginated nested topic folders mounted while collapsed so their page state survives reopening.
+- Approved local page limits: subject collection folders 3; unfiled and subject-folder subjects 6; topics in each folder, standalone topic folders and unfiled topics 3; Topic Detail and Subject Detail flashcards 6. Notifications keeps its separate server-cursor six-item contract.
+- Topic Detail and Subject Detail flashcards share `components/subjects/flashcard-studio-rows.tsx`; enumeration previews use `parseEnumeration`, while View Details retains full answers and hints.
+- Due Review Queue uses four counted category filters, keeps unclassified data warnings separate, and explains scheduling in a collapsed disclosure. Continue Learning remains available.

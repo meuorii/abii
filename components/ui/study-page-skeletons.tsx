@@ -4,6 +4,7 @@ import { UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collectio
 import { QUIZ_MODES } from "@/lib/quiz/types";
 import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
 import { LearnerStatCardSkeleton } from "@/components/ui/learner-stat-card";
+import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 
 function HeroMascotSkeleton({ src = "/dashboard-hero/my-subjects.png" }: { src?: string }) {
   const frame = getLearnerHeroMascotFrame(src);
@@ -69,7 +70,7 @@ export function SubjectFolderDetailSkeleton() {
       <Bar className="h-11 w-full max-w-xl rounded-xl" />
       <div className="flex justify-end gap-2"><Bar className="h-9 w-9 rounded-lg" /><Bar className="h-9 w-9 rounded-lg" /></div>
     </section>
-    <section data-skeleton-section="subjects" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /></section>
+    <section data-skeleton-section="subjects" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
   </div>;
 }
 
@@ -82,7 +83,7 @@ export function TopicFolderDetailSkeleton() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 space-y-2"><Bar className="h-5 w-28" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><Bar className="h-11 w-36 rounded-xl" /></div>
       <Bar className="h-11 w-full rounded-xl" />
     </section>
-    <section data-skeleton-section="topics" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /></section>
+    <section data-skeleton-section="topics" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
   </div>;
 }
 
@@ -96,7 +97,7 @@ export function TopicDetailSkeleton() {
       <div className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12"><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-6"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/></div>
       <div className="flex flex-wrap gap-2"><Bar className="h-10 w-20 rounded-full"/><Bar className="h-10 w-24 rounded-full"/><Bar className="h-10 w-28 rounded-full"/></div>
     </section>
-    <section data-skeleton-section="flashcards" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /></section>
+    <section data-skeleton-section="flashcards" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
   </div>;
 }
 
