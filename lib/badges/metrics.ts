@@ -112,16 +112,21 @@ function isValidCardId(value: string) { return mongoose.isValidObjectId(value); 
 export async function calculateAchievementMetrics(userId: string, now = new Date(), baseline?: AchievementBaseline): Promise<AchievementMetrics> {
   if (!mongoose.isValidObjectId(userId)) throw new TypeError("A valid authenticated user ID is required.");
   const owner = new mongoose.Types.ObjectId(userId);
-  const account = await measureServerOperation("badge timezone lookup", () => User.findById(owner).select("settings.studyTimezone").lean(), { database: true });
+  const account = await measureServerOperation("badge timezone lookup", () => User.findById(owner).select("settings.studyTimezone +studyHistoryClearedAt").lean(), { database: true });
   if (!account) throw new Error("User was not found.");
   const timezone = normalizeStudyTimezone(account.settings?.studyTimezone);
+  const historyBoundary = account.studyHistoryClearedAt;
+  const visibleEventFilter = historyBoundary ? { $or: [
+    { sessionStartedAt: { $gt: historyBoundary } },
+    { sessionId: { $exists: false }, occurredAt: { $gt: historyBoundary } },
+  ] } : {};
 
   const [subjects, cards, creationEvents, factsRows, reviewRows, completedSessions, mastery] = await Promise.all([
     measureServerOperation("badge subjects query", () => Subject.find({ userId: owner }).select("_id createdAt").lean(), { database: true }),
     measureServerOperation("badge flashcards query", () => Flashcard.find({ userId: owner }).select("_id subjectId flashcardType createdAt").lean(), { database: true }),
-    measureServerOperation("badge creation events query", () => AchievementEvent.find({ userId: owner, kind: { $in: ["subject-created", "flashcard-created"] }, ...(baseline ? { createdAt: { $gt: baseline.recordedAt } } : {}) }).select("kind idempotencyKey subjectId occurredAt").lean(), { database: true }),
+    measureServerOperation("badge creation events query", () => AchievementEvent.find({ userId: owner, kind: { $in: ["subject-created", "flashcard-created"] }, ...(baseline ? { createdAt: { $gt: baseline.recordedAt } } : {}), ...visibleEventFilter }).select("kind idempotencyKey subjectId occurredAt").lean(), { database: true }),
     measureServerOperation("badge event facts aggregation", () => AchievementEvent.aggregate<CompactEventFacts>([
-      { $match: { userId: owner, ...(baseline ? { createdAt: { $gt: baseline.recordedAt } } : {}) } },
+      { $match: { userId: owner, ...(baseline ? { createdAt: { $gt: baseline.recordedAt } } : {}), ...visibleEventFilter } },
       { $group: {
         _id: null,
         studyDayKeys: { $addToSet: { $cond: [{ $eq: ["$kind", "study-day"] }, "$dayKey", null] } },
@@ -152,7 +157,7 @@ export async function calculateAchievementMetrics(userId: string, now = new Date
       } },
       { $project: { studyDays: { $map: { input: "$studyDays", as: "day", in: "$$day._id" } }, correctAnswers: { $ifNull: [{ $arrayElemAt: ["$correctAnswers.count", 0] }, 0] }, enumerationCorrect: { $ifNull: [{ $arrayElemAt: ["$enumerationCorrect.count", 0] }, 0] } } },
     ]), { database: true }),
-    measureServerOperation("badge completed sessions query", () => QuizSession.find({ userId: owner, status: "completed", completedAt: { $type: "date" }, expiresAt: { $gt: now } }).select("_id completedAt resumedAt questions.flashcardId questions.type questions.round questions.origin questions.answered questions.correct questions.answeredAt").lean(), { database: true }),
+    measureServerOperation("badge completed sessions query", () => QuizSession.find({ userId: owner, status: "completed", completedAt: { $type: "date" }, expiresAt: { $gt: now }, ...(historyBoundary ? { createdAt: { $gt: historyBoundary } } : {}) }).select("_id completedAt resumedAt questions.flashcardId questions.type questions.round questions.origin questions.answered questions.correct questions.answeredAt").lean(), { database: true }),
     getSubjectMastery(owner),
   ]);
 

@@ -95,6 +95,14 @@ test("retroactive metrics use only verified owner data and reconciliation awards
     assert.equal(afterDeletion.enumerationFullyCorrectAnswers, 4, "repeated event submission counts one original enumeration question");
     assert.equal(afterDeletion.distinctSubjectsWithFlashcards, 4);
 
+    const erasedAt = new Date(Date.now() + 1000);
+    await User.updateOne({ _id: user._id }, { $set: { studyHistoryClearedAt: erasedAt } });
+    const delayedSessionId = new Types.ObjectId();
+    await QuizSession.create({ userId: user._id, subjectId: subjects[0]._id, subjectName: "Erased in-flight session", type: "random", status: "completed", completedAt: new Date(Date.now() + 2000), expiresAt: new Date(Date.now() + 86_400_000), questions: [] });
+    await AchievementEvent.create({ userId: user._id, idempotencyKey: `quiz-completed:${delayedSessionId}`, kind: "quiz-completed", sessionId: delayedSessionId, sessionStartedAt: new Date(Date.now() - 5000), occurredAt: new Date(Date.now() + 2000), subjectName: "Erased in-flight session", quizType: "random", answeredCount: 0, correctCount: 0 });
+    const afterHistoryClear = await calculateAchievementMetrics(String(user._id), new Date(Date.now() + 3000));
+    assert.equal(afterHistoryClear.completedQuizCount, 0, "badge metrics ignore delayed completion evidence from sessions begun before history clear");
+
     const empty = await User.create({ name: "No Activity", email: "empty@example.invalid", passwordHash: "hash" });
     const emptyMetrics = await calculateAchievementMetrics(String(empty._id), new Date("2024-04-04T12:00:00Z"));
     assert.equal(evaluateBadgeCatalog(emptyMetrics).filter((badge) => badge.unlocked).length, 0);

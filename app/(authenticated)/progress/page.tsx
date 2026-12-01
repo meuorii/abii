@@ -124,7 +124,7 @@ export default async function ProgressPage() {
 
   const lowerAccuracySubjects = subjectPerformance.filter((s) => s.accuracy !== null && (subjectStats.get(s.id)?.answered ?? 0) >= 3).slice(0, 3);
   const serializedSessions = sessionAnalytics.recentSessions.map((session) => {
-    const type = session.quizType === "multiple-choice" ? "Multiple Choice" : session.quizType === "true-false" ? "True or False" : session.quizType === "identification" ? "Identification" : "Random";
+    const type = session.quizType === "multiple-choice" ? "Multiple Choice" : session.quizType === "true-false" ? "True or False" : session.quizType === "identification" ? "Identification" : session.quizType === "random" ? "Random" : "Quiz";
     return { id: session.id, subject: session.subject, type, date: session.date.toISOString(), correct: session.correct, answered: session.answered, accuracy: percent(session.correct, session.answered) };
   });
 

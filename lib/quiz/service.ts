@@ -73,6 +73,7 @@ type SessionDoc = {
   resumedAt?: Date | null;
   expiresAt?: Date;
   lastActivityAt?: Date;
+  createdAt?: Date;
 };
 
 const activeExpiry = (now = new Date()) => new Date(now.getTime() + ACTIVE_SESSION_INACTIVITY_DAYS * 86_400_000);
@@ -706,6 +707,7 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
         dayKey,
         ...(session.subjectId ? { subjectId: String(session.subjectId) } : {}),
         sessionId: String(session._id),
+        ...(session.createdAt ? { sessionStartedAt: session.createdAt } : {}),
         questionIdentity: String(q.origin ?? index),
         // Recall milestones count original first-round answers; retries never inflate this total.
         correct: (q.round ?? 1) === 1 && correct,
@@ -714,7 +716,7 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
         const originalCard = await measureServerOperation("enumeration metadata lookup", () => Flashcard.findOne({ _id: q.flashcardId, userId }).select("flashcardType").lean(), { database: true });
         if (originalCard?.flashcardType === "items") await measureServerOperation("enumeration achievement persistence", () => recordAchievementEvent(String(userId), {
           idempotencyKey: `enumeration-correct:${String(session._id)}:${String(q.origin ?? index)}`,
-          kind: "quiz-answer", occurredAt: now, dayKey, ...(session.subjectId ? { subjectId: String(session.subjectId) } : {}), sessionId: String(session._id),
+          kind: "quiz-answer", occurredAt: now, dayKey, ...(session.subjectId ? { subjectId: String(session.subjectId) } : {}), sessionId: String(session._id), ...(session.createdAt ? { sessionStartedAt: session.createdAt } : {}),
           questionIdentity: String(q.origin ?? index), correct: false, enumerationFullyCorrect: true,
         }));
       }
@@ -796,6 +798,12 @@ export async function finishSession(userId: Types.ObjectId | string, sessionId: 
       occurredAt: fresh.completedAt ?? new Date(),
       dayKey: completedDay,
       ...(fresh.subjectId ? { subjectId: String(fresh.subjectId) } : {}),
+      sessionId: String(fresh._id),
+      ...(fresh.createdAt ? { sessionStartedAt: fresh.createdAt } : {}),
+      subjectName: fresh.subjectName,
+      quizType: fresh.type,
+      answeredCount: fresh.questions.filter((question) => question.answered).length,
+      correctCount: fresh.questions.filter((question) => question.answered && question.correct === true).length,
       originalQuestionCount: originalQuestions.length,
       firstAttemptCorrectCount,
       scorePercent,
@@ -807,11 +815,14 @@ export async function finishSession(userId: Types.ObjectId | string, sessionId: 
       occurredAt: fresh.completedAt ?? new Date(),
       dayKey: completedDay,
       ...(fresh.subjectId ? { subjectId: String(fresh.subjectId) } : {}),
+      sessionId: String(fresh._id),
+      ...(fresh.createdAt ? { sessionStartedAt: fresh.createdAt } : {}),
       resumed: true,
     }));
   } catch (eventError) {
-    // Completion is already committed. The surviving session or a client retry can repair its compact evidence.
+    // Keep the client in a retryable state so the completed session can repair its durable evidence.
     console.error("Quiz completed; durable achievement evidence could not be recorded yet.", eventError);
+    return fail(503, "The quiz is complete, but its study history could not be saved. Please retry to finish syncing it.");
   }
   return { ok: true as const, done: true as const, transitioned, summary: publicSession.summary, session: publicSession };
 }

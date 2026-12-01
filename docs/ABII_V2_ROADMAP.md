@@ -12,11 +12,11 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 06 | Settings & Profile | Medium–High | Complete | `07-settings/`, `07-profile/` |
 | 07 | Notification Center & Shared Feedback | Medium | Complete | `08-notifications/` |
 | 08A | Global Layout, Collection Pagination, Flashcard Studio & Due Review Queue | Medium–High | In Progress — Verification Pending | Dashboard, Subjects, Review |
-| 08B | Remaining Global Refinement & Regression Validation | Medium–High | Not Started | Entire finalized set, inspected selectively |
+| 08B | Flashcard Studio Refinement & Progress Reliability | Medium–High | Partially Complete | Subject Detail, Topic Detail, Progress |
 
 Reference paths are relative to `docs/wireframes/learner-v2/`.
 
-Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 has manual visual approval; its one-time legacy browser rerun verified Dashboard due-review navigation and intent, then failed in a later reduced-motion setup scenario. Phase 05 is complete following the owner's approval of the final statistic-card and Rarity Collection refinement. Phase 06 is Complete following explicit owner visual approval; the legacy profile browser script still stops at an outdated mascot selector before account workflows. Phase 07 is Complete following focused isolated verification, reviewed screenshots, and a successful production build. Phase 08 remains Not Started.
+Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 has manual visual approval; its one-time legacy browser rerun verified Dashboard due-review navigation and intent, then failed in a later reduced-motion setup scenario. Phase 05 is complete following the owner's approval of the final statistic-card and Rarity Collection refinement. Phase 06 is Complete following explicit owner visual approval; the legacy profile browser script still stops at an outdated mascot selector before account workflows. Phase 07 is Complete following focused isolated verification, reviewed screenshots, and a successful production build. Phase 08A remains In Progress pending owner review. Phase 08B is Partially Complete: focused implementation and synthetic checks passed, while the intermittent outer-page scroll issue was not reproduced and separate skeleton/empty-state screenshot evidence is outstanding.
 
 ## Phase status reconciliation and Phase 05 (2026-11-29)
 

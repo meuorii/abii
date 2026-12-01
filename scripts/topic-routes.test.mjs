@@ -187,6 +187,8 @@ test("real authenticated Next.js routes and legacy Subject/Flashcard contracts",
     assert.equal((await request("/api/quiz/start", "POST", { scope: "topic", subjectId: subject.body.subject.id, topicId: String(foreignTopicId), type: "random" })).status, 404);
     assert.equal((await request("/api/quiz/start", "POST", { scope: "subject", subjectId: otherSubject.body.subject.id, type: "random" })).status, 422);
     assert.equal((await request("/api/quiz/start", "POST", { scope: "topic", subjectId: subject.body.subject.id, topicId: source.body.topic.id, type: "random" })).status, 422);
+    const legacyHistory = await db.collection("quizsessions").findOne({ userId, status: "completed", "questions.prompt": "Stored question snapshot" });
+    await db.collection("achievementevents").insertOne({ userId, idempotencyKey: `quiz-completed:${legacyHistory._id}`, kind: "quiz-completed", sessionId: legacyHistory._id, sessionStartedAt: legacyHistory.createdAt, occurredAt: legacyHistory.completedAt, subjectName: legacyHistory.subjectName, quizType: legacyHistory.type, answeredCount: 1, correctCount: 1, originalQuestionCount: 1, firstAttemptCorrectCount: 1, scorePercent: 100 });
     const exported = await request("/api/data/export");
     assert.equal(exported.status, 200);
     assert.ok(Array.isArray(exported.body.topics));
@@ -195,7 +197,8 @@ test("real authenticated Next.js routes and legacy Subject/Flashcard contracts",
     assert.equal(JSON.stringify(exported.body).includes("never-export-this"), false);
     assert.ok(exported.body.completedStudySessions.some((session) => session.questions.some((question) => question.prompt === "Stored question snapshot")));
     assert.ok(exported.body.completedStudySessions.some((session) => session.scope === undefined), "legacy completed sessions should export without requiring scope metadata");
-    const legacyHistory = await db.collection("quizsessions").findOne({ userId, status: "completed", "questions.prompt": "Stored question snapshot" });
+    assert.ok(Array.isArray(exported.body.durableCompletedSessionEvidence));
+    assert.ok(exported.body.durableCompletedSessionEvidence.length > 0, "completed quiz events survive independently of temporary session copies");
     const legacyLoaded = await request(`/api/quiz/${String(legacyHistory._id)}/finish`);
     assert.equal(legacyLoaded.status, 200);
     assert.equal(legacyLoaded.body.session.scope, "subject");
@@ -265,6 +268,20 @@ test("real authenticated Next.js routes and legacy Subject/Flashcard contracts",
     assert.equal(materialClear.status, 200);
     for (const collection of ["subjects", "topics", "flashcards", "reviewrecords", "quizsessions", "subjectfolders"]) assert.equal(await db.collection(collection).countDocuments({ userId }), 0, `${collection} should be cleared for this user`);
     assert.equal(await db.collection("topics").countDocuments({ userId: foreignUserId }), 1, "clearing materials must preserve another user's topics");
+
+    const erasedSessionId = new mongoose.Types.ObjectId();
+    const sessionStartedAt = new Date(Date.now() - 60_000);
+    const completedAt = new Date();
+    await db.collection("quizsessions").insertOne({ _id: erasedSessionId, userId, subjectName: "Pre-clear session", type: "random", status: "completed", createdAt: sessionStartedAt, completedAt, expiresAt: new Date(Date.now() + 60_000), questions: [] });
+    await db.collection("achievementevents").insertOne({ userId, idempotencyKey: `quiz-completed:${erasedSessionId}`, kind: "quiz-completed", sessionId: erasedSessionId, sessionStartedAt, occurredAt: completedAt, subjectName: "Pre-clear session", quizType: "random", answeredCount: 0, correctCount: 0 });
+    assert.equal((await request("/api/data/history", "DELETE")).status, 200);
+    assert.equal(await db.collection("achievementevents").countDocuments({ userId, kind: "quiz-completed" }), 0);
+    const lateSessionId = new mongoose.Types.ObjectId();
+    await db.collection("quizsessions").insertOne({ _id: lateSessionId, userId, subjectName: "Delayed pre-clear session", type: "random", status: "completed", createdAt: sessionStartedAt, completedAt: new Date(Date.now() + 1), expiresAt: new Date(Date.now() + 60_000), questions: [] });
+    await db.collection("achievementevents").insertOne({ userId, idempotencyKey: `quiz-completed:${lateSessionId}`, kind: "quiz-completed", sessionId: lateSessionId, sessionStartedAt, occurredAt: new Date(Date.now() + 1), subjectName: "Delayed pre-clear session", quizType: "random", answeredCount: 0, correctCount: 0 });
+    const afterClearExport = await request("/api/data/export");
+    assert.equal(afterClearExport.body.durableCompletedSessionEvidence.length, 0, "delayed completion events from sessions started before erasure remain excluded");
+    assert.equal(afterClearExport.body.completedStudySessions.length, 0, "retained pre-clear session copies remain excluded");
 
     const accountSubject = await request("/api/subjects", "POST", { name: "Account cleanup" });
     const accountTopic = await request(`/api/subjects/${accountSubject.body.subject.id}/topics`, "POST", { name: "Account topic" });

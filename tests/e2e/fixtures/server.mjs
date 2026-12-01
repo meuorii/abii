@@ -16,6 +16,7 @@ import { Topic } from "../../../models/Topic.ts";
 import { Flashcard } from "../../../models/Flashcard.ts";
 import { ReviewRecord } from "../../../models/ReviewRecord.ts";
 import { Notification } from "../../../models/Notification.ts";
+import { AchievementEvent } from "../../../models/AchievementEvent.ts";
 
 const port = Number(process.env.ABII_PLAYWRIGHT_PORT ?? 4174);
 const baseURL = "http://127.0.0.1:" + port;
@@ -99,6 +100,29 @@ try {
     })));
   }
   const fixtureNow = new Date();
+  if (process.env.ABII_TEST_PHASE08B_FIXTURE === "1") {
+    await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, flashcardType: "items", question: "Name five cell structures.", answer: "Nucleus\nMembrane\nMitochondrion\nRibosome\nGolgi apparatus" });
+    for (const [ageDays, idSuffix] of [[2, "01"], [18, "02"], [45, "03"], [110, "04"]]) {
+      const sessionId = new mongoose.Types.ObjectId("0000000000000000000003" + idSuffix);
+      const occurredAt = new Date(fixtureNow.getTime() - ageDays * 86_400_000);
+      await AchievementEvent.create({
+        userId: user._id,
+        idempotencyKey: "quiz-completed:" + String(sessionId),
+        kind: "quiz-completed",
+        sessionId,
+        occurredAt,
+        subjectId: subject._id,
+        subjectName: subject.name,
+        quizType: "identification",
+        answeredCount: 6,
+        correctCount: 4,
+        originalQuestionCount: 6,
+        firstAttemptCorrectCount: 4,
+        scorePercent: 400 / 6,
+      });
+      if (idSuffix === "01") await AchievementEvent.create({ userId: user._id, idempotencyKey: "resumed-quiz-completed:" + String(sessionId), kind: "resumed-quiz-completed", sessionId, occurredAt, resumed: true });
+    }
+  }
   for (const card of [standardCard, itemsCard]) {
     for (const ageHours of [73, 49, 25]) {
       const reviewedAt = new Date(fixtureNow.getTime() - ageHours * 60 * 60 * 1000);

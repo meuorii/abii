@@ -9,6 +9,7 @@ import { QuizSession } from "../models/QuizSession";
 import { ReviewRecord } from "../models/ReviewRecord";
 import { Flashcard } from "../models/Flashcard";
 import { Subject } from "../models/Subject";
+import { AchievementEvent } from "../models/AchievementEvent";
 
 test("Progress analytics match legacy current-card, retained-session, and timezone semantics", { timeout: 60000 }, async () => {
   const server = await MongoMemoryServer.create();
@@ -89,6 +90,60 @@ test("Progress analytics match legacy current-card, retained-session, and timezo
     assert.equal(actual.sessionCount, legacySessions.length);
     assert.deepEqual(actual.sessionActivity, [{ date: "2025-03-10", count: 1 }]);
     assert.deepEqual(actual.recentSessions.map((item) => ({ id: item.id, subject: item.subject, quizType: item.quizType, date: item.date.toISOString(), answered: item.answered, correct: item.correct })), expectedSessions.map((item) => ({ ...item, date: item.date.toISOString() })));
+  } finally {
+    await mongoose.disconnect();
+    await server.stop();
+    delete process.env.MONGODB_URI;
+  }
+});
+
+test("Progress analytics retain verified completion events after quiz-session TTL and deduplicate retained sessions", { timeout: 60000 }, async () => {
+  const server = await MongoMemoryServer.create();
+  try {
+    process.env.MONGODB_URI = server.getUri("abii_progress_durable_test");
+    await mongoose.connect(process.env.MONGODB_URI);
+    const owner = new Types.ObjectId("000000000000000000000111");
+    const otherOwner = new Types.ObjectId("000000000000000000000112");
+    const clearedOwner = new Types.ObjectId("000000000000000000000113");
+    const subjectId = new Types.ObjectId("000000000000000000000411");
+    const durableSessionId = new Types.ObjectId("000000000000000000000311");
+    const retainedSessionId = new Types.ObjectId("000000000000000000000312");
+    const historicalSessionId = new Types.ObjectId("000000000000000000000313");
+    const erasedAt = new Date("2025-03-10T00:00:00Z");
+    await mongoose.connection.db!.collection("users").insertMany([{ _id: owner, name: "Owner" }, { _id: otherOwner, name: "Other" }, { _id: clearedOwner, name: "Cleared", studyHistoryClearedAt: erasedAt }]);
+    assert.deepEqual(await loadProgressSessionAnalytics(owner, "Asia/Manila", "2025-03-10"), { sessionCount: 0, sessionActivity: [], recentSessions: [] });
+    const recentAt = new Date("2025-03-09T16:30:00Z");
+    const oldAt = new Date("2024-12-01T08:00:00Z");
+    const events = mongoose.connection.db!.collection("achievementevents");
+    await events.insertMany([
+      { userId: owner, idempotencyKey: `quiz-completed:${durableSessionId}`, kind: "quiz-completed", sessionId: durableSessionId, occurredAt: recentAt, dayKey: "2025-03-10", subjectId, subjectName: "Biology", quizType: "identification", answeredCount: 4, correctCount: 3, originalQuestionCount: 2, firstAttemptCorrectCount: 1, scorePercent: 50 },
+      { userId: owner, idempotencyKey: `quiz-completed:${historicalSessionId}`, kind: "quiz-completed", occurredAt: oldAt, dayKey: "2024-12-01", originalQuestionCount: 3, firstAttemptCorrectCount: 2, scorePercent: 66.67 },
+      { userId: owner, idempotencyKey: `resumed-quiz-completed:${durableSessionId}`, kind: "resumed-quiz-completed", sessionId: durableSessionId, occurredAt: recentAt, resumed: true },
+      { userId: otherOwner, idempotencyKey: `quiz-completed:${new Types.ObjectId()}`, kind: "quiz-completed", sessionId: new Types.ObjectId(), occurredAt: recentAt, dayKey: "2025-03-10", subjectName: "Private", quizType: "random", answeredCount: 1, correctCount: 1, originalQuestionCount: 1, firstAttemptCorrectCount: 1, scorePercent: 100 },
+      { userId: owner, idempotencyKey: "quiz-completed:malformed", kind: "quiz-completed", occurredAt: recentAt, answeredCount: -1, correctCount: 4 },
+      { userId: owner, idempotencyKey: `quiz-completed:${new Types.ObjectId()}`, sessionId: new Types.ObjectId(), kind: "quiz-completed", occurredAt: recentAt, answeredCount: 1, correctCount: 1 },
+    ]);
+    const erasedSessionId = new Types.ObjectId("000000000000000000000399");
+    await events.insertOne({ userId: clearedOwner, idempotencyKey: `quiz-completed:${erasedSessionId}`, kind: "quiz-completed", sessionId: erasedSessionId, sessionStartedAt: new Date(erasedAt.getTime() - 10), occurredAt: new Date(erasedAt.getTime() + 1), subjectName: "Erased", quizType: "random", answeredCount: 1, correctCount: 1 });
+    await mongoose.connection.db!.collection("quizsessions").insertMany([
+      { _id: durableSessionId, userId: owner, subjectName: "Legacy session copy", type: "random", status: "completed", completedAt: recentAt, createdAt: recentAt, questions: [{ answered: true, correct: true }] },
+      { _id: retainedSessionId, userId: owner, subjectName: "Unindexed subject", type: "true-false", status: "completed", completedAt: new Date("2025-03-10T02:00:00Z"), createdAt: new Date("2025-03-10T02:00:00Z"), questions: [{ answered: true, correct: false, round: 1 }, { answered: true, correct: true, round: 2 }] },
+      { userId: owner, subjectName: "Still active", type: "identification", status: "active", createdAt: recentAt, questions: [{ answered: true, correct: true }] },
+    ]);
+    await mongoose.connection.db!.collection("quizsessions").insertOne({ _id: erasedSessionId, userId: clearedOwner, subjectName: "Erased retained copy", type: "random", status: "completed", completedAt: new Date(erasedAt.getTime() + 2), createdAt: new Date(erasedAt.getTime() - 10), questions: [{ answered: true, correct: true }] });
+
+    const actual = await loadProgressSessionAnalytics(owner, "Asia/Manila", "2025-03-10");
+    assert.equal(actual.sessionCount, 3, "durable, retained-only, and old verified completions count once each");
+    assert.deepEqual(actual.sessionActivity, [{ date: "2025-03-10", count: 2 }]);
+    assert.deepEqual(actual.recentSessions.map(({ subject, quizType, answered, correct }) => ({ subject, quizType, answered, correct })), [
+      { subject: "Unindexed subject", quizType: "true-false", answered: 2, correct: 1 },
+      { subject: "Biology", quizType: "identification", answered: 4, correct: 3 },
+      { subject: "Study session", quizType: "unknown", answered: 3, correct: 2 },
+    ]);
+    assert.ok(await AchievementEvent.exists({ userId: owner, idempotencyKey: `quiz-completed:${retainedSessionId}` }), "retained completed sessions recover a missing durable completion record");
+    const retried = await loadProgressSessionAnalytics(owner, "Asia/Manila", "2025-03-10");
+    assert.deepEqual(retried, actual, "replayed recovery stays idempotent");
+    assert.deepEqual(await loadProgressSessionAnalytics(clearedOwner, "Asia/Manila", "2025-03-10"), { sessionCount: 0, sessionActivity: [], recentSessions: [] }, "a delayed completion or retained copy from before history erasure stays hidden");
   } finally {
     await mongoose.disconnect();
     await server.stop();

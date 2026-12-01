@@ -219,6 +219,8 @@ test("nested study skeletons mirror their route content order without inventing 
   assertSectionOrder(source, "SubjectFolderDetailSkeleton", ["breadcrumb", "hero", "subject-controls", "subjects"]);
   assertSectionOrder(source, "TopicFolderDetailSkeleton", ["breadcrumb", "hero", "topic-actions", "topics"]);
   assertSectionOrder(source, "TopicDetailSkeleton", ["breadcrumb", "hero", "flashcard-controls", "flashcards"]);
+  assert.match(source, /function FlashcardStudioListSkeleton[\s\S]*?data-skeleton-flashcard[\s\S]*?bg-secondary-surface/);
+  assert.match(source, /data-skeleton-section="flashcards"[\s\S]*?FlashcardStudioListSkeleton/);
   assert.match(source, /UnknownCollectionPlaceholder/);
   assert.doesNotMatch(source, /\[0,\s*1,\s*2,\s*3,\s*4,\s*5\]/);
 });

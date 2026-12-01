@@ -12,7 +12,8 @@ const validBadgeIds = new Set<string>(BADGE_IDS);
 export type AchievementEventKind = (typeof ACHIEVEMENT_EVENT_KINDS)[number];
 export type AchievementEventInput = {
   idempotencyKey: string; kind: AchievementEventKind; occurredAt: Date; dayKey?: string; subjectId?: string;
-  sessionId?: string; questionIdentity?: string;
+  sessionId?: string; sessionStartedAt?: Date; questionIdentity?: string;
+  subjectName?: string; quizType?: "multiple-choice" | "identification" | "true-false" | "random"; answeredCount?: number; correctCount?: number;
   originalQuestionCount?: number; firstAttemptCorrectCount?: number; scorePercent?: number; correct?: boolean;
   enumerationFullyCorrect?: boolean; resumed?: boolean; masteryPercent?: number; masteryThreshold?: 25 | 50 | 75 | 100;
 };
@@ -70,10 +71,16 @@ export async function awardBadgeIdempotently(userId: string, input: { badgeId: B
 /** Append compact verified facts; duplicate idempotency keys return the original event. */
 export async function recordAchievementEvent(userId: string, input: AchievementEventInput, session?: ClientSession) {
   const owner = ownedUserId(userId);
+  const completionFacts = input.kind === "quiz-completed" ? Object.fromEntries(
+    Object.entries({ sessionId: input.sessionId, sessionStartedAt: input.sessionStartedAt, subjectName: input.subjectName, quizType: input.quizType, answeredCount: input.answeredCount, correctCount: input.correctCount })
+      .filter(([, value]) => value !== undefined),
+  ) : {};
+  const setOnInsert = { userId: owner, ...input } as Record<string, unknown>;
+  for (const key of Object.keys(completionFacts)) delete setOnInsert[key];
   try {
     return await measureServerOperation("achievement event upsert", () => AchievementEvent.findOneAndUpdate(
       { userId: owner, idempotencyKey: input.idempotencyKey },
-      { $setOnInsert: { userId: owner, ...input } },
+      { $setOnInsert: setOnInsert, ...(Object.keys(completionFacts).length ? { $set: completionFacts } : {}) },
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, ...(session ? { session } : {}) },
     ).lean(), { database: true });
   } catch (error) {
@@ -84,7 +91,14 @@ export async function recordAchievementEvent(userId: string, input: AchievementE
 
 /** Stats are derived from the append-only event ledger to avoid counter drift and double writes. */
 export async function readDurableAchievementStats(userId: string): Promise<DurableAchievementStats> {
-  const events = await AchievementEvent.find({ userId: ownedUserId(userId) }).select("kind dayKey subjectId originalQuestionCount firstAttemptCorrectCount scorePercent correct enumerationFullyCorrect resumed masteryPercent masteryThreshold").lean();
+  const owner = ownedUserId(userId);
+  const account = await User.findById(owner).select("+studyHistoryClearedAt").lean();
+  const boundary = account?.studyHistoryClearedAt;
+  const visibleEventFilter = boundary ? { $or: [
+    { sessionStartedAt: { $gt: boundary } },
+    { sessionId: { $exists: false }, occurredAt: { $gt: boundary } },
+  ] } : {};
+  const events = await AchievementEvent.find({ userId: owner, ...visibleEventFilter }).select("kind dayKey subjectId originalQuestionCount firstAttemptCorrectCount scorePercent correct enumerationFullyCorrect resumed masteryPercent masteryThreshold").lean();
   const flashcardEvents = events.filter((event) => event.kind === "flashcard-created");
   const quizEvents = events.filter((event) => event.kind === "quiz-completed");
   const qualifyingQuizzes = quizEvents.filter((event) => (event.originalQuestionCount ?? 0) >= 10 && typeof event.scorePercent === "number");

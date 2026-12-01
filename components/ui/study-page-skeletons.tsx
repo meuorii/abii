@@ -87,6 +87,14 @@ export function TopicFolderDetailSkeleton() {
   </div>;
 }
 
+function FlashcardStudioListSkeleton() {
+  return <ul className="space-y-3">{[0, 1, 2].map(card => <li key={card} data-skeleton-flashcard className="rounded-xl border border-border bg-surface p-3 sm:p-4">
+    <div className="flex items-center justify-between gap-3"><Bar className="h-4 w-20"/><div className="flex gap-1"><Bar className="size-10 rounded-lg"/><Bar className="size-10 rounded-lg"/><Bar className="size-10 rounded-lg"/></div></div>
+    <div className="mt-3 space-y-2"><Bar className="h-4 w-full max-w-[90%]"/><Bar className="h-4 w-3/5"/></div>
+    <div className="mt-3 flex min-h-11 min-w-0 flex-wrap items-center gap-3 rounded-lg bg-secondary-surface px-3 py-3"><Bar className="h-3 w-12 shrink-0"/><Bar className="h-4 w-1/2 max-w-[260px] bg-border"/></div>
+  </li>)}</ul>;
+}
+
 export function TopicDetailSkeleton() {
   return <div className="min-w-0 space-y-5">
     <Breadcrumb count={3} />
@@ -97,7 +105,7 @@ export function TopicDetailSkeleton() {
       <div className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12"><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-6"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/></div>
       <div className="flex flex-wrap gap-2"><Bar className="h-10 w-20 rounded-full"/><Bar className="h-10 w-24 rounded-full"/><Bar className="h-10 w-28 rounded-full"/></div>
     </section>
-    <section data-skeleton-section="flashcards" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
+    <section data-skeleton-section="flashcards" aria-hidden="true"><FlashcardStudioListSkeleton /><LearnerPaginationSkeleton /></section>
   </div>;
 }
 
