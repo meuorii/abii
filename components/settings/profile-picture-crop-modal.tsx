@@ -191,32 +191,30 @@ export function ProfilePictureCropModal({ file, onClose, onSave }: { file: File;
   const percentage = Math.round((zoom - 1) / 2 * 100);
 
   return <Modal presentation="editorial" open onClose={() => { if (!busy) onClose(); }} action="update" size="lg" title="Edit Profile Photo" description="Adjust the crop and preview the saved square image." busy={busy} footer={<><button type="button" disabled={busy} onClick={onClose} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy || !dimensions.width} onClick={() => void save()} className={modalPrimaryClass}><ModalButtonContent loading={busy} label="Save Photo" loadingLabel="Saving Photo…" /></button></>}>
-    <div data-testid="profile-photo-editor" className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start sm:gap-5">
-      <div className="min-w-0 sm:col-span-7">
-        <div ref={attachViewport} tabIndex={0} role="application" aria-label="Photo crop editor. Drag to reposition, pinch or scroll to zoom, or use arrow keys and the zoom controls." onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag} className={`relative mx-auto aspect-square w-full max-w-[340px] touch-none select-none overflow-hidden rounded-2xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
+    <div data-testid="profile-photo-editor" className="min-w-0 pb-3">
+      <div ref={attachViewport} tabIndex={0} role="application" aria-label="Photo crop editor. Drag to reposition, pinch or scroll to zoom, or use arrow keys and the zoom controls." onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag} className={`relative mx-auto aspect-square w-full touch-none select-none overflow-hidden rounded-2xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={imageRef} src={objectUrl || undefined} alt="Selected photo to crop" draggable={false} onLoad={(event) => { setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }); cropRef.current = { zoom: 1, offset: { x: 0, y: 0 } }; setZoom(1); setOffset({ x: 0, y: 0 }); setPreviewError(""); }} onError={() => { const message = "This image could not be decoded. Choose another JPG, PNG, or WebP file."; setError(message); setPreviewError(message); }} className="origin-center pointer-events-none absolute left-1/2 top-1/2 max-w-none" style={{ width: fitWidth, height: fitHeight, transform }} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute inset-0 bg-foreground/35" style={{ maskImage: "radial-gradient(circle at center, transparent 49.7%, black 50.2%)" }} />
             <div className="absolute inset-[1px] rounded-full border-2 border-surface/95 shadow-[0_0_0_1px_rgba(24,56,77,.15)]" />
           </div>
+          <div aria-label="Live profile preview" className="pointer-events-none absolute left-3 top-3 flex h-[88px] w-[88px] flex-col items-center gap-1.5 rounded-xl border border-border bg-surface/95 p-1.5 shadow-sm max-[359px]:h-[72px] max-[359px]:w-[72px] max-[359px]:gap-1 max-[359px]:p-1">
+            <canvas ref={previewCanvasRef} width={176} height={176} role="img" aria-label="Circular profile photo preview" className="h-16 w-16 shrink-0 rounded-full border-2 border-surface object-cover max-[359px]:h-12 max-[359px]:w-12" />
+            <span className="text-[10px] font-semibold leading-3 text-foreground">Live Preview</span>
+            {!dimensions.width && !previewError && <span className="sr-only">Loading preview…</span>}
+            {previewError && <span role="alert" className="sr-only">Preview unavailable</span>}
+          </div>
           {!dimensions.width && <div className="absolute inset-0 grid place-items-center text-xs text-muted"><ImagePlus className="mr-2 inline h-4 w-4" />Preparing photo…</div>}
         </div>
-        <div className="mt-4">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted"><label htmlFor="profilePhotoZoom">Zoom</label><span>{zoom.toFixed(1)}×</span></div>
-          <div className="flex items-center gap-3"><button type="button" aria-label="Zoom out" disabled={busy || zoom <= 1} onClick={() => updateZoom(zoom - 0.1)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-surface text-primary disabled:opacity-40"><Minus className="h-4 w-4" /></button><input id="profilePhotoZoom" aria-label="Zoom" type="range" min="1" max="3" step="0.01" value={zoom} disabled={busy || !dimensions.width} onChange={(event) => updateZoom(Number(event.target.value))} className={`${rangeInputClassName} min-w-0 flex-1`} style={{ "--volume-progress": `${percentage}%` } as React.CSSProperties} /><button type="button" aria-label="Zoom in" disabled={busy || zoom >= 3} onClick={() => updateZoom(zoom + 0.1)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-surface text-primary disabled:opacity-40"><Plus className="h-4 w-4" /></button></div>
-          <p className="mt-2 text-[11px] text-muted">Scroll or pinch with two fingers to zoom. Drag to reposition, or use the arrow keys.</p>
-        </div>
       </div>
-      <section aria-labelledby="profile-preview-label" className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 sm:col-span-5 sm:flex-col sm:gap-3 sm:p-4">
-        <div id="profile-preview-label" className="text-xs font-semibold text-foreground">Profile Preview</div>
-        <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border-2 border-surface bg-secondary-surface shadow-[0_0_0_1px_var(--border)]">
-          <canvas ref={previewCanvasRef} width={176} height={176} role="img" aria-label="Circular profile photo preview" className="h-full w-full rounded-full object-cover" />
-          {!dimensions.width && !previewError && <span className="absolute inset-0 grid place-items-center px-1 text-center text-[10px] text-muted">Loading preview…</span>}
-          {previewError && <span role="alert" className="absolute inset-0 grid place-items-center bg-background px-2 text-center text-[10px] leading-4 text-error-text">Preview unavailable</span>}
+      <div className="mt-3 grid min-w-0 grid-cols-1 items-end gap-y-2 sm:mt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4 sm:gap-y-3">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted"><label htmlFor="profilePhotoZoom">Zoom</label><span>{zoom.toFixed(1)}×</span></div>
+          <div className="flex min-w-0 items-center gap-3"><button type="button" aria-label="Zoom out" disabled={busy || zoom <= 1} onClick={() => updateZoom(zoom - 0.1)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-surface text-primary disabled:opacity-40"><Minus className="h-4 w-4" /></button><input id="profilePhotoZoom" aria-label="Zoom" type="range" min="1" max="3" step="0.01" value={zoom} disabled={busy || !dimensions.width} onChange={(event) => updateZoom(Number(event.target.value))} className={`${rangeInputClassName} min-w-0 flex-1`} style={{ "--volume-progress": `${percentage}%` } as React.CSSProperties} /><button type="button" aria-label="Zoom in" disabled={busy || zoom >= 3} onClick={() => updateZoom(zoom + 0.1)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-surface text-primary disabled:opacity-40"><Plus className="h-4 w-4" /></button></div>
+          <p className="mt-1.5 text-[11px] leading-4 text-muted sm:mt-2">Scroll or pinch with two fingers to zoom. Drag to reposition, or use the arrow keys.</p>
         </div>
-        <button type="button" disabled={busy} onClick={() => { pointers.current.clear(); gesture.current = null; setDragging(false); commit({ zoom: 1, offset: { x: 0, y: 0 } }); setError(""); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-surface disabled:opacity-50 sm:mt-1"><RotateCcw className="h-3.5 w-3.5" />Reset Crop</button>
-      </section>
+        <button type="button" disabled={busy} onClick={() => { pointers.current.clear(); gesture.current = null; setDragging(false); commit({ zoom: 1, offset: { x: 0, y: 0 } }); setError(""); }} className="inline-flex min-h-9 items-center gap-1.5 justify-self-start rounded-lg px-2 text-xs font-semibold text-primary hover:bg-surface disabled:opacity-50 sm:justify-self-end"><RotateCcw className="h-3.5 w-3.5" />Reset Crop</button>
     </div>
     <p className="mt-3 text-[11px] text-muted">Source: JPG, PNG, or WebP · up to 15 MB and 20 megapixels. Saved crop: square JPEG · up to 1 MB.</p>
     {(error || previewError) && <p role="alert" className="mt-3 rounded-xl border border-border bg-error-bg px-3.5 py-2.5 text-sm text-error-text">{error || previewError}</p>}
