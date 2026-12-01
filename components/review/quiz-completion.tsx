@@ -81,7 +81,6 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
   }), [attempts]);
   const filtered = useMemo(() => attempts.filter((attempt) => (!filterType || attempt.question.type === filterType) && (resultFilter === "all" || attempt.result.correct === (resultFilter === "correct"))), [attempts, filterType, resultFilter]);
   const completedDate = session.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.completedAt)) : null;
-  const greeting = pct >= 90 ? "Amazing work" : pct >= 60 ? "Great effort" : "Nice work finishing";
   const resultOption = useMemo<EChartsOption>(() => ({
     color: [chart.primary, chart.secondary],
     tooltip: { trigger: "item", confine: true, formatter: "{b}: {c} ({d}%)" },
@@ -107,13 +106,14 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
   return <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-3 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-7 lg:pb-7">
     <Link href="/review" className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold text-foreground transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><ArrowLeft aria-hidden="true" className="h-4 w-4 text-primary" />Back to Review</Link>
 
+    <p className="text-sm text-muted">{session.subjectName} · {QUIZ_TYPE_LABELS[session.type]}</p>
     <AbiiPageHero
       variant="completion"
       headingId="completion-hero-title"
-      title={<h1 className="abii-hero-heading">{greeting}, {firstName}!<br /><span className="abii-hero-emphasis">You did it!</span></h1>}
-      description={<p className="max-w-[440px]">Every review brings you one step closer to mastering what you&apos;ve learned. Keep up the great work!</p>}
-      metadata={<p>{session.subjectName} &middot; {QUIZ_TYPE_LABELS[session.type]}</p>}
-      mascotSrc="/dashboard-hero/complete.png"
+      eyebrow={<p>{firstName?.trim() && firstName !== "there" ? `Great effort, ${firstName}!` : "Great effort!"}</p>}
+      title={<h1 className="abii-hero-heading">Another step forward. <span className="abii-hero-emphasis">You did it!</span></h1>}
+      description={<p className="max-w-[440px]">Every review brings you closer to mastery.</p>}
+      mascotSrc="/dashboard-hero/review.png"
       mascotAlt=""
       priority
     />

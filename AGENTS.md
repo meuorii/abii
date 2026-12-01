@@ -28,6 +28,15 @@ Before learner interface work, read `docs/design-system.md`, `docs/wireframes/le
 - Keep the expanded learner sidebar tagline on one readable line across the brand section; preserve compact and mobile behavior.
 - Dashboard My Subjects uses full-width clickable editorial subject rows with the existing mastery progress component and four-item preview.
 - Reuse `components/ui/paginated-collection.tsx` with `LearnerPagination` for locally loaded collections. Filter and sort the complete collection first, slice only for rendering, hide pagination for a single page, and clamp the visible page after mutations. Keep independently paginated nested topic folders mounted while collapsed so their page state survives reopening.
-- Approved local page limits: subject collection folders 3; unfiled and subject-folder subjects 6; topics in each folder, standalone topic folders and unfiled topics 3; Topic Detail and Subject Detail flashcards 6. Notifications keeps its separate server-cursor six-item contract.
+- Approved local page limits: subject collection folders 3; unfiled and subject-folder subjects 6; topics in each folder, standalone topic folders and unfiled topics 3; Topic Detail and Subject Detail flashcards 10. Notifications keeps its separate server-cursor six-item contract.
 - Topic Detail and Subject Detail flashcards share `components/subjects/flashcard-studio-rows.tsx`; enumeration previews use `parseEnumeration`, while View Details retains full answers and hints.
 - Due Review Queue uses four counted category filters, keeps unclassified data warnings separate, and explains scheduling in a collapsed disclosure. Continue Learning remains available.
+
+## Phase 08C.2 learner refinements
+
+- Subject Detail All Flashcards and Topic Detail Flashcard Studio use the shared spacious editorial flashcard presentation, with one full-width card per row and at most ten cards per page at every viewport. Topic metadata appears only in Subject Detail; per-card actions are View, Edit, and Delete.
+- Subject Overview and Review Reminder occupy an independent, content-driven summary region above the Subject Detail toolbar and collection. Their heights do not depend on flashcard pagination or content height.
+
+## Phase 08C.3 Subject Summary
+
+- Subject Detail's independent 8/4 summary uses a balanced internal 2/2/4 row for Total Flashcards, Due for Review, and Overall Mastery. Mastery by Quiz Mode sits beneath a semantic divider in a full-width row, with horizontal icon/label indicators (four columns on wider screens and 2×2 on mobile). Preserve existing reminder states, official mascot, CTA behavior, and the C.4 flashcard workspace.

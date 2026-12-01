@@ -67,17 +67,73 @@ try {
   const subjectFolderTwo = await SubjectFolder.create({ userId: user._id, name: "Earth Studies", normalizedName: "earth studies", position: 1 });
   const unfiledSubject = await Subject.create({ userId: user._id, name: "Unfiled Chemistry" });
   const secondSubject = await Subject.create({ userId: user._id, subjectFolderId: subjectFolderTwo._id, name: "Earth Science" });
+  const emptyNoTopicSubject = await Subject.create({ userId: user._id, name: "Empty Practice Subject" });
+  const emptyWithTopicSubject = await Subject.create({ userId: user._id, name: "Empty Subject with Topic" });
   const folder = await Folder.create({ userId: user._id, subjectId: subject._id, name: "Cellular Biology" });
   const topic = await Topic.create({ userId: user._id, subjectId: subject._id, folderId: folder._id, name: "Long Synthetic Topic Name for Hero Wrapping Checks" });
   const unfiledTopic = await Topic.create({ userId: user._id, subjectId: subject._id, name: "Unfiled Cell Biology" });
   const unfiledSubjectTopic = await Topic.create({ userId: user._id, subjectId: unfiledSubject._id, name: "Chemical Bonds" });
   const emptyTopic = await Topic.create({ userId: user._id, subjectId: secondSubject._id, name: "Empty Practice Topic" });
+  await Topic.create({ userId: user._id, subjectId: emptyWithTopicSubject._id, name: "Ready for Flashcards" });
   const singleQuestionTopic = await Topic.create({ userId: user._id, subjectId: secondSubject._id, name: "Single Question Practice" });
+  let editorialSubjectId;
+  let editorialTopicId;
+  let caughtUpSubjectId;
+  let caughtUpCard;
+  let singularDueSubjectId;
+  let partialMasterySubjectId;
+  let partialMasteryCards;
+  let completeMasterySubjectId;
+  let completeMasteryCards;
+  if (process.env.ABII_TEST_PHASE08C2_FIXTURE === "1") {
+    const editorialSubject = await Subject.create({ userId: user._id, name: "Phase 08C2 Editorial Library" });
+    const editorialTopic = await Topic.create({ userId: user._id, subjectId: editorialSubject._id, name: "A long synthetic Algorithms and Data Structures topic name for wrapping checks" });
+    editorialSubjectId = String(editorialSubject._id);
+    editorialTopicId = String(editorialTopic._id);
+    const caughtUpSubject = await Subject.create({ userId: user._id, name: "Phase 08C3 Caught Up Subject" });
+    caughtUpSubjectId = String(caughtUpSubject._id);
+    caughtUpCard = await Flashcard.create({ userId: user._id, subjectId: caughtUpSubject._id, question: "Phase 08C3 future review card", answer: "Already scheduled for later." });
+    const singularDueSubject = await Subject.create({ userId: user._id, name: "Phase 08C3 Singular Due Subject" });
+    singularDueSubjectId = String(singularDueSubject._id);
+    await Flashcard.create({ userId: user._id, subjectId: singularDueSubject._id, question: "Phase 08C3 single due card", answer: "Ready for review." });
+    const partialMasterySubject = await Subject.create({ userId: user._id, name: "Phase 08C3 Partial Mastery Subject" });
+    partialMasterySubjectId = String(partialMasterySubject._id);
+    partialMasteryCards = await Flashcard.create([
+      { userId: user._id, subjectId: partialMasterySubject._id, question: "Phase 08C3 partial mastery alpha", answer: "Alpha" },
+      { userId: user._id, subjectId: partialMasterySubject._id, question: "Phase 08C3 partial mastery beta", answer: "Beta" },
+    ]);
+    const completeMasterySubject = await Subject.create({ userId: user._id, name: "Phase 08C3 Complete Mastery Subject" });
+    completeMasterySubjectId = String(completeMasterySubject._id);
+    completeMasteryCards = await Flashcard.create([
+      { userId: user._id, subjectId: completeMasterySubject._id, question: "Phase 08C3 complete mastery alpha", answer: "Alpha" },
+      { userId: user._id, subjectId: completeMasterySubject._id, question: "Phase 08C3 complete mastery beta", answer: "Beta" },
+    ]);
+    await Flashcard.create(Array.from({ length: 12 }, (_, index) => ({
+      userId: user._id,
+      subjectId: editorialSubject._id,
+      topicId: editorialTopic._id,
+      question: `Phase 08C2 editorial card ${index + 1} ${Array.from({ length: Math.max(0, 10 - index) }, (_, count) => `count-${String(count + index + 1).padStart(2, "0")}`).join(" ")}: explain the algorithm and its behavior as input grows.`,
+      answer: index === 0 ? "A long standard answer explains how each operation proceeds, why its invariant holds, and how the cost changes as the input grows while preserving correctness across realistic edge cases." : index === 1 ? "Partition the input around a selected pivot.\nRecursively sort the smaller partitions.\nCombine the ordered ranges while preserving every item.\nVerify the result against the original input." : index === 5 ? "A_VeryLongUnbrokenSyntheticAnswerForCheckingNaturalTextWrappingWithoutHorizontalOverflowOrClippingInTheEditorialCardLayout" : `Phase 08C2 editorial answer ${index + 1}`,
+      flashcardType: index === 1 ? "items" : "standard",
+    })));
+  }
   const standardCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, question: "What is the basic unit of life?", answer: "The cell." });
   const itemsCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, flashcardType: "items", question: "Name two cell structures.", answer: "Nucleus\nMembrane" });
   const unfiledCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "What surrounds a cell?", answer: "The cell membrane." });
   const crossSubjectCard = await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: null, question: "What is a tectonic plate?", answer: "A moving piece of lithosphere." });
-  await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: singleQuestionTopic._id, question: "What travels in an earthquake?", answer: "Seismic waves carry energy through Earth." });
+  const earthquakeCard = await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: singleQuestionTopic._id, question: "What travels in an earthquake?", answer: "Seismic waves carry energy through Earth." });
+  const futureReviewAt = new Date(Date.now() + 7 * 86_400_000);
+  await ReviewRecord.create([crossSubjectCard, earthquakeCard].map((card) => ({ userId: user._id, flashcardId: card._id, result: "correct", questionType: "identification", reviewedAt: new Date(), nextReviewAt: futureReviewAt })));
+  if (caughtUpCard) await ReviewRecord.create({ userId: user._id, flashcardId: caughtUpCard._id, result: "correct", questionType: "identification", reviewedAt: new Date(), nextReviewAt: futureReviewAt });
+  const masteryRecords = [];
+  for (const [subjectCards, cardsToMaster] of [[partialMasteryCards, 1], [completeMasteryCards, 2]]) {
+    for (const card of subjectCards.slice(0, cardsToMaster)) {
+      for (const [modeIndex, questionType] of ["multiple-choice", "identification", "true-false", "random"].entries()) {
+        for (let attempt = 0; attempt < 3; attempt += 1) masteryRecords.push({ userId: user._id, flashcardId: card._id, result: "correct", questionType, reviewedAt: new Date(Date.UTC(2025, 3, modeIndex * 3 + attempt + 1)), nextReviewAt: futureReviewAt });
+      }
+    }
+  }
+  if (masteryRecords.length) await ReviewRecord.create(masteryRecords);
   const legacyCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is an ionic bond?", answer: "An electrostatic attraction." });
   const newCard = await Flashcard.create({ userId: user._id, subjectId: unfiledSubject._id, topicId: unfiledSubjectTopic._id, question: "What is a covalent bond?", answer: "A shared pair of electrons." });
   const practiceCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "How are cells grouped?", answer: "Into tissues." });
@@ -86,16 +142,16 @@ try {
       { userId: user._id, name: "Phase 08A Collection Three", normalizedName: "phase 08a collection three", position: 2 },
       { userId: user._id, name: "Phase 08A Collection Four", normalizedName: "phase 08a collection four", position: 3 },
     ]);
-    await Subject.create(Array.from({ length: 6 }, (_, index) => ({ userId: user._id, name: "Phase 08A Unfiled Subject " + (index + 1) })));
-    await Subject.create(Array.from({ length: 6 }, (_, index) => ({ userId: user._id, subjectFolderId: subjectFolder._id, name: "Phase 08A Folder Subject " + (index + 1) })));
+    await Subject.create(Array.from({ length: 12 }, (_, index) => ({ userId: user._id, name: "Phase 08A Unfiled Subject " + (index + 1) })));
+    await Subject.create(Array.from({ length: 12 }, (_, index) => ({ userId: user._id, subjectFolderId: subjectFolder._id, name: "Phase 08A Folder Subject " + (index + 1) })));
     await Topic.create(Array.from({ length: 3 }, (_, index) => ({ userId: user._id, subjectId: subject._id, folderId: folder._id, name: "Phase 08A Folder Topic " + (index + 1), description: "Synthetic pagination item", position: index + 1 })));
     await Topic.create(Array.from({ length: 3 }, (_, index) => ({ userId: user._id, subjectId: subject._id, name: "Phase 08A Unfiled Topic " + (index + 1), description: "Synthetic pagination item", position: index + 1 })));
     await Flashcard.create(Array.from({ length: 5 }, (_, index) => ({
       userId: user._id,
       subjectId: subject._id,
       topicId: topic._id,
-      question: "Phase 08A synthetic question " + (index + 1),
-      answer: "Phase 08A synthetic answer " + (index + 1),
+      question: "Phase 08A synthetic question " + (index + 1) + (index === 0 ? ". Explain how a cell membrane regulates the movement of water, nutrients, and waste while maintaining a stable internal environment." : ""),
+      answer: index === 0 ? "The selectively permeable membrane controls what enters and leaves the cell. It allows needed water and nutrients through, removes waste products, and helps keep internal conditions stable as the surrounding environment changes." : "Phase 08A synthetic answer " + (index + 1),
       hint: "Synthetic hint " + (index + 1),
     })));
   }
@@ -181,7 +237,7 @@ try {
   })));
   await mongoose.disconnect();
   await mkdir(dirname(fixturePath), { recursive: true });
-  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, profileToken, notificationToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
+  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, profileToken, notificationToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), emptyNoTopicSubjectId: String(emptyNoTopicSubject._id), emptyWithTopicSubjectId: String(emptyWithTopicSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), editorialSubjectId, editorialTopicId, caughtUpSubjectId, singularDueSubjectId, partialMasterySubjectId, completeMasterySubjectId, standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
 
   const isolatedEnv = {
     ...process.env,

@@ -191,9 +191,9 @@ export default async function ReviewPage({ searchParams }: PageProps) {
         <AbiiPageHero
           variant="review"
           headingId="review-hero-title"
-          eyebrow={<p>Keep going, {firstName}!</p>}
-          title={<h1 className="abii-hero-heading">Review your cards<br />and make them <span className="abii-hero-emphasis">stick!</span></h1>}
-          description={<p className="max-w-[500px]">Revisit what you’ve learned to strengthen recall and spot what needs more practice.</p>}
+          eyebrow={<p>{firstName === "there" ? "Keep going!" : `Keep going, ${firstName}!`}</p>}
+          title={<h1 className="abii-hero-heading">Review your cards and make them <span className="abii-hero-emphasis">stick!</span></h1>}
+          description={<p className="max-w-[500px]">Practice what you&apos;ve learned and strengthen your recall.</p>}
           mascotSrc="/dashboard-hero/review.png"
           mascotAlt=""
           priority

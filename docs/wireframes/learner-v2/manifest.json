@@ -127,21 +127,21 @@
   },
   {
     "file": "03-subjects/subject-detail-all-flashcards-desktop.svg",
-    "title": "Subject Detail · All Flashcards",
+    "title": "Subject Detail · All Flashcards — Phase 08C.3 Option A / A.3 / C.4",
     "route": "/subjects/[subjectId]",
     "viewport": "desktop",
     "state": "default",
     "width": 1440,
-    "height": 1068
+    "height": 980
   },
   {
     "file": "03-subjects/subject-detail-all-flashcards-mobile.svg",
-    "title": "Subject Detail · All Flashcards",
+    "title": "Subject Detail · All Flashcards — Phase 08C.3 Option A / A.3 / C.4",
     "route": "/subjects/[subjectId]",
     "viewport": "mobile",
     "state": "default",
     "width": 390,
-    "height": 1366
+    "height": 1320
   },
   {
     "file": "03-subjects/subject-detail-progress-desktop.svg",
@@ -262,12 +262,12 @@
   },
   {
     "file": "03-subjects/topic-detail-desktop.svg",
-    "title": "Topic Detail",
+    "title": "Topic Detail — Phase 08C.2 C.4",
     "route": "/subjects/[subjectId]/topics/[topicId]",
     "viewport": "desktop",
     "state": "default",
     "width": 1440,
-    "height": 1102
+    "height": 720
   },
   {
     "file": "03-subjects/topic-detail-mobile-skeleton.svg",
@@ -280,12 +280,12 @@
   },
   {
     "file": "03-subjects/topic-detail-mobile.svg",
-    "title": "Topic Detail",
+    "title": "Topic Detail — Phase 08C.2 C.4",
     "route": "/subjects/[subjectId]/topics/[topicId]",
     "viewport": "mobile",
     "state": "default",
     "width": 390,
-    "height": 1336
+    "height": 850
   },
   {
     "file": "03-subjects/topic-folder-desktop-skeleton.svg",

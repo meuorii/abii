@@ -469,14 +469,15 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => hasDraft ? setExitConfirm(true) : router.push("/review")} className="ml-auto shrink-0 rounded-full text-[11px] sm:text-xs">Exit Quiz</Button>
       </nav>
 
+      <p className="text-sm text-muted">{total} {total === 1 ? "question" : "questions"}</p>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <AbiiPageHero
           variant="quiz-session"
           headingId="quiz-hero-title"
-          eyebrow={<p className="break-words">{initial.subjectName} · {total} {total === 1 ? "question" : "questions"} · {typeLabel}</p>}
-          title={<h1 className="abii-hero-heading">Let&apos;s review!</h1>}
-          description={<p className="max-w-xs">Take your time, think it through, you&apos;ll do great!</p>}
-          mascotSrc="/dashboard-hero/my-subjects.png"
+          eyebrow={<p>One question at a time</p>}
+          title={<h1 className="abii-hero-heading">Let&apos;s put your knowledge to the <span className="abii-hero-emphasis">test!</span></h1>}
+          description={<p className="max-w-xs">Take your time and trust what you&apos;ve learned.</p>}
+          mascotSrc="/dashboard-hero/review.png"
           mascotAlt=""
           priority
           className="order-1 lg:col-span-12 lg:col-start-1 lg:row-start-1"

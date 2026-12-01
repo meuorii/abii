@@ -118,7 +118,7 @@ export function SettingsClient({ initialUser }: { initialUser: InitialUser }) {
   ] as const;
 
   return <div className="mx-auto w-full min-w-0 space-y-4 p-4 sm:space-y-5 sm:p-6 xl:px-6 xl:py-7">
-    <AbiiPageHero variant="settings" headingId="settings-hero-title" title={<h1 className="abii-hero-heading">Make Abii Feel Like Yours</h1>} description={<p className="max-w-[390px]">Set your study preferences and manage your saved learning data.</p>} mascotSrc="/dashboard-hero/settings.png" mascotAlt="Abii holding a settings gear" priority />
+    <AbiiPageHero variant="settings" headingId="settings-hero-title" eyebrow={<p>Your preferences</p>} title={<h1 className="abii-hero-heading">Make Abii feel <span className="abii-hero-emphasis">like yours.</span></h1>} description={<p className="max-w-[390px]">Personalize your study experience and manage your data.</p>} mascotSrc="/dashboard-hero/settings.png" mascotAlt="Abii holding a settings gear" priority />
 
     <div className="space-y-2" aria-live="polite">{(Object.entries(notices) as [NoticeKey, Notice][]).filter((entry) => entry[1]).map(([key, item]) => <InlineNotice key={key} notice={item} />)}</div>
 

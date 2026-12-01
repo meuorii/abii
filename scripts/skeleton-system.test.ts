@@ -48,7 +48,7 @@ test("learner hero skeletons share the rendered hero's responsive dimensions and
   assert.match(hero, /left-\[60%\].*right-3.*sm:right-6.*lg:right-8/);
   assert.match(main, /getLearnerHeroMascotFrame\(src\)/);
   assert.match(study, /getLearnerHeroMascotFrame\(src\)/);
-  assert.match(study, /HeroMascotSkeleton src="\/dashboard-hero\/complete\.png"/);
+  assert.match(study, /HeroMascotSkeleton src="\/dashboard-hero\/review\.png"/);
   assert.match(main, /frame\.fit === "contain" \? "object-contain object-bottom" : "object-cover object-bottom"/);
   assert.match(study, /frame\.fit === "contain" \? "object-contain object-bottom" : "object-cover object-bottom"/);
 });

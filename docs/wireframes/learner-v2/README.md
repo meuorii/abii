@@ -29,3 +29,9 @@ Extract the ZIP, open `index.html` locally in a browser, and open any SVG at ful
 
 ## Scope and caveats
 The exported codebase confirms 13 rendered authenticated learner routes plus `/favorites`, which redirects to `/dashboard`; completion and quiz formats are states of the same quiz route. No separate Favorites or Quiz Completion route is required. Dialogs are grouped by reusable patterns; the implementation agent must inventory all actual consumers and adapt their real fields, labels, validation, and actions. No application code was edited, no runtime behavior was tested, and no production deployment was performed. Final approved conversation decisions override incidental sample copy or drawing differences. The layout is a visual reference, not pixel-perfect production UI.
+
+## Phase 08C.2 — Current flashcard workspace specification
+
+The current approved Subject Detail All Flashcards and Topic Detail Flashcard Studio references are **A.3 Editorial Library** and **C.4 Spacious Editorial List**. These replace the earlier Phase 08C/08C.1 bento, shared-row, and compact-list arrangements. Subject Overview and Review Reminder form an independent, content-sized 8/4 summary region above Subject Detail controls. Both workspaces use the same single-column, full-width card presentation and a maximum of ten cards per page. Topic name metadata appears only on Subject Detail cards. Reference cards are abbreviated for legibility; this does not change the ten-card page size.
+
+Phase 08C.3 refines the Subject Overview within that same 8/4 summary: Total Flashcards and Due for Review occupy the first two compact tracks, Overall Mastery fills the next four tracks, and Mastery by Quiz Mode spans the full row below. Mobile uses equal count tiles, full-width mastery, and a readable 2×2 mode layout. Review Reminder remains below the Overview on mobile and preserves its official mascot and adaptive actions.

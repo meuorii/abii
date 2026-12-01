@@ -41,7 +41,7 @@ export function TypeIcon({ type, className = "h-6 w-6" }: { type: QuizMode | imp
 }
 
 /** Completion pills for every mode that applies to at least one card. */
-export function MasteryPills({ progress, size = "sm", className = "flex flex-wrap gap-1", showUnavailable = false }: { progress: TypeProgress; size?: "sm" | "md"; className?: string; showUnavailable?: boolean }) {
+export function MasteryPills({ progress, size = "sm", className = "flex flex-wrap gap-1", showUnavailable = false, showLabels = false, labelOrientation = "stacked" }: { progress: TypeProgress; size?: "sm" | "md"; className?: string; showUnavailable?: boolean; showLabels?: boolean; labelOrientation?: "stacked" | "horizontal" }) {
   const dims = size === "md" ? "size-9 text-sm" : "size-7 text-[11px]";
   return (
     <span className={className} aria-label="Question type completion">
@@ -49,7 +49,14 @@ export function MasteryPills({ progress, size = "sm", className = "flex flex-wra
         // Newly created subjects may not have saved progress for every quiz mode yet.
         const { done, total } = progress?.[mode] ?? { done: 0, total: 0 };
         const complete = done === total;
-        return (
+        return showLabels ? (
+          <span key={mode} title={`${QUIZ_TYPE_LABELS[mode]}: ${done}/${total} cards complete`} aria-label={`${QUIZ_TYPE_LABELS[mode]} ${complete ? "complete" : "not complete"}: ${done}/${total}`} className={`flex min-w-0 ${labelOrientation === "horizontal" ? "flex-row items-center gap-2" : "flex-col items-center gap-1 text-center"}`}>
+            <span className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full border font-bold ${complete ? "border-border bg-secondary-surface text-primary" : "border-border bg-border text-muted"}`}>
+              <TypeIcon type={mode} className="size-4" />
+            </span>
+            <span className={`min-w-0 break-words text-muted ${labelOrientation === "horizontal" ? "text-[11px] leading-4" : "max-w-full text-[10px] leading-3"}`}>{QUIZ_TYPE_LABELS[mode]}</span>
+          </span>
+        ) : (
           <span key={mode} title={`${QUIZ_TYPE_LABELS[mode]}: ${done}/${total} cards complete`} aria-label={`${QUIZ_TYPE_LABELS[mode]} ${complete ? "complete" : "not complete"}: ${done}/${total}`} className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-full border font-bold ${complete ? "border-border bg-secondary-surface text-primary" : "border-border bg-border text-muted"}`}>
             <TypeIcon type={mode} className="size-4" />
           </span>
@@ -129,10 +136,10 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible =
     <AbiiPageHero
       variant="review-setup"
       headingId="setup-hero-title"
-      eyebrow={<p>Ready, {firstName}?</p>}
+      eyebrow={<p>{firstName && firstName !== "there" ? `Ready, ${firstName}?` : "Ready?"}</p>}
       title={<h1 className="abii-hero-heading">Let’s <span className="abii-hero-emphasis">review!</span></h1>}
-      description={<p className="max-w-sm">Choose which flashcards to practice and a review mode. Available modes depend on the questions and answers in your library.</p>}
-      mascotSrc="/dashboard-hero/my-subjects.png"
+      description={<p className="max-w-sm">Choose your flashcards and preferred review mode.</p>}
+      mascotSrc="/dashboard-hero/review.png"
       mascotAlt=""
       priority
     />

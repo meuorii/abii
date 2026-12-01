@@ -34,8 +34,9 @@ export default async function SubjectFolderPage({params}:Props){
  <AbiiPageHero
    variant="subject-folder"
    headingId="subject-folder-hero-title"
-   title={<h1 className="abii-hero-heading break-words">{title}</h1>}
-   description={<p>Keep your subjects together and make every study session count.</p>}
+   eyebrow={<p>Your subject collection</p>}
+   title={<h1 className="abii-hero-heading">Keep your subjects <span className="abii-hero-emphasis">organized.</span></h1>}
+   description={<p>{unfiled ? "Manage subjects that aren’t in a folder yet." : `Explore and manage your subjects in ${folder!.name}.`}</p>}
    mascotSrc="/dashboard-hero/my-subjects.png"
    mascotAlt=""
    priority

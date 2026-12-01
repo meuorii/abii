@@ -1,0 +1,134 @@
+{
+  "/dashboard-390": {
+    "hero": {
+      "x": 16,
+      "y": 92,
+      "width": 358,
+      "height": 210.890625
+    },
+    "mascot": {
+      "x": 230.59375,
+      "y": 93,
+      "width": 130.40625,
+      "height": 208.890625
+    },
+    "image": {
+      "x": 211.015625,
+      "y": 100.6875,
+      "width": 177.15625,
+      "height": 201.203125
+    },
+    "objectFit": "contain",
+    "objectPosition": "50% 100%"
+  },
+  "/subjects-390": {
+    "hero": {
+      "x": 16,
+      "y": 92,
+      "width": 358,
+      "height": 201.78125
+    },
+    "mascot": {
+      "x": 230.59375,
+      "y": 93,
+      "width": 130.40625,
+      "height": 199.78125
+    },
+    "image": {
+      "x": 212.296875,
+      "y": 104.515625,
+      "width": 158,
+      "height": 188.265625
+    },
+    "objectFit": "cover",
+    "objectPosition": "50% 100%"
+  },
+  "/review-390": {
+    "hero": {
+      "x": 16,
+      "y": 92,
+      "width": 358,
+      "height": 259.375
+    },
+    "mascot": {
+      "x": 230.59375,
+      "y": 93,
+      "width": 130.40625,
+      "height": 257.375
+    },
+    "image": {
+      "x": 211.84375,
+      "y": 99.171875,
+      "width": 161.84375,
+      "height": 251.203125
+    },
+    "objectFit": "cover",
+    "objectPosition": "50% 100%"
+  },
+  "/dashboard-1440": {
+    "hero": {
+      "x": 261,
+      "y": 113,
+      "width": 1138,
+      "height": 280
+    },
+    "mascot": {
+      "x": 943.59375,
+      "y": 114,
+      "width": 422.40625,
+      "height": 278
+    },
+    "image": {
+      "x": 1076.28125,
+      "y": 118.140625,
+      "width": 342.1875,
+      "height": 273.859375
+    },
+    "objectFit": "contain",
+    "objectPosition": "50% 100%"
+  },
+  "/subjects-1440": {
+    "hero": {
+      "x": 265,
+      "y": 121,
+      "width": 1130,
+      "height": 280
+    },
+    "mascot": {
+      "x": 942.796875,
+      "y": 122,
+      "width": 419.203125,
+      "height": 278
+    },
+    "image": {
+      "x": 1138.890625,
+      "y": 132.078125,
+      "width": 237.0625,
+      "height": 267.921875
+    },
+    "objectFit": "cover",
+    "objectPosition": "50% 100%"
+  },
+  "/review-1440": {
+    "hero": {
+      "x": 265,
+      "y": 121,
+      "width": 1130,
+      "height": 280
+    },
+    "mascot": {
+      "x": 942.796875,
+      "y": 122,
+      "width": 419.203125,
+      "height": 278
+    },
+    "image": {
+      "x": 1157.359375,
+      "y": 122.5,
+      "width": 222.0625,
+      "height": 277.5
+    },
+    "objectFit": "cover",
+    "objectPosition": "50% 100%"
+  }
+}

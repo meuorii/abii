@@ -88,10 +88,10 @@ export function TopicFolderDetailSkeleton() {
 }
 
 function FlashcardStudioListSkeleton() {
-  return <ul className="space-y-3">{[0, 1, 2].map(card => <li key={card} data-skeleton-flashcard className="rounded-xl border border-border bg-surface p-3 sm:p-4">
-    <div className="flex items-center justify-between gap-3"><Bar className="h-4 w-20"/><div className="flex gap-1"><Bar className="size-10 rounded-lg"/><Bar className="size-10 rounded-lg"/><Bar className="size-10 rounded-lg"/></div></div>
-    <div className="mt-3 space-y-2"><Bar className="h-4 w-full max-w-[90%]"/><Bar className="h-4 w-3/5"/></div>
-    <div className="mt-3 flex min-h-11 min-w-0 flex-wrap items-center gap-3 rounded-lg bg-secondary-surface px-3 py-3"><Bar className="h-3 w-12 shrink-0"/><Bar className="h-4 w-1/2 max-w-[260px] bg-border"/></div>
+  return <ul className="space-y-4">{[0, 1, 2].map(card => <li key={card} data-skeleton-flashcard className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border pb-3"><Bar className="h-4 w-20"/><div className="flex gap-1"><Bar className="size-11 rounded-lg"/><Bar className="size-11 rounded-lg"/><Bar className="size-11 rounded-lg"/></div></div>
+    <div className="mt-5 space-y-2"><Bar className="h-4 w-full max-w-[90%]"/><Bar className="h-4 w-3/5"/></div>
+    <div className="mt-5 flex min-h-14 min-w-0 flex-wrap items-center gap-3 rounded-lg bg-secondary-surface p-4"><Bar className="h-3 w-12 shrink-0"/><Bar className="h-4 w-1/2 max-w-[260px] bg-border"/></div>
   </li>)}</ul>;
 }
 
@@ -101,9 +101,8 @@ export function TopicDetailSkeleton() {
     <StudyHero kind="topic" />
     <StudyStatisticsSkeleton count={4} label="Loading topic statistics" variant="topic-detail" />
     <section data-skeleton-section="flashcard-controls" aria-hidden="true" className="min-w-0 space-y-4">
-      <Bar className="h-5 w-32" />
-      <div className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12"><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-6"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/></div>
-      <div className="flex flex-wrap gap-2"><Bar className="h-10 w-20 rounded-full"/><Bar className="h-10 w-24 rounded-full"/><Bar className="h-10 w-28 rounded-full"/></div>
+      <div className="flex items-end justify-between gap-2"><div className="space-y-2"><Bar className="h-5 w-32"/><Bar className="h-4 w-64 max-w-[60vw]"/></div><Bar className="h-4 w-20"/></div>
+      <div className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12"><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-5"/><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-2"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-2"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/></div>
     </section>
     <section data-skeleton-section="flashcards" aria-hidden="true"><FlashcardStudioListSkeleton /><LearnerPaginationSkeleton /></section>
   </div>;
@@ -147,7 +146,7 @@ export function QuizSessionSkeleton() {
 const finishGridClass = "grid min-w-0 grid-cols-1 items-stretch gap-3 lg:grid-cols-12 [&>*]:min-w-0";
 
 function CompletionHero() {
-  return <section data-skeleton-section="completion-hero" aria-hidden="true" className="relative isolate grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px]"><div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8"><Bar className="h-7 w-4/5 max-w-[340px] bg-border sm:h-10"/><Bar className="h-3 w-full max-w-[360px]"/><Bar className="h-3 w-2/3 max-w-[280px]"/></div><HeroMascotSkeleton src="/dashboard-hero/complete.png" /></section>;
+  return <section data-skeleton-section="completion-hero" aria-hidden="true" className="relative isolate grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px]"><div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8"><Bar className="h-7 w-4/5 max-w-[340px] bg-border sm:h-10"/><Bar className="h-3 w-full max-w-[360px]"/><Bar className="h-3 w-2/3 max-w-[280px]"/></div><HeroMascotSkeleton src="/dashboard-hero/review.png" /></section>;
 }
 
 function ResultPanel() {

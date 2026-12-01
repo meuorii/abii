@@ -19,8 +19,6 @@ export function PaginatedCollection<T>({ items, pageSize, itemLabel, navigationL
   }, [currentPage, page]);
   const pageItems = useMemo(() => items.slice((currentPage - 1) * pageSize, currentPage * pageSize), [currentPage, items, pageSize]);
 
-  return <div className={className}>
-    {children(pageItems)}
-    {pageCount > 1 && <LearnerPagination currentPage={currentPage} itemCount={pageItems.length} itemLabel={itemLabel} navigationLabel={navigationLabel} hasPrevious={currentPage > 1} hasNext={currentPage < pageCount} onPrevious={() => setPage(value => Math.max(1, value - 1))} onNext={() => setPage(value => Math.min(pageCount, value + 1))} />}
-  </div>;
+  const content = children(pageItems);
+  return <div className={className}>{content}{pageCount > 1 && <LearnerPagination currentPage={currentPage} itemCount={pageItems.length} itemLabel={itemLabel} navigationLabel={navigationLabel} hasPrevious={currentPage > 1} hasNext={currentPage < pageCount} onPrevious={() => setPage(value => Math.max(1, value - 1))} onNext={() => setPage(value => Math.min(pageCount, value + 1))} />}</div>;
 }

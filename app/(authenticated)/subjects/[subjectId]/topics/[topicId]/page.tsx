@@ -47,8 +47,9 @@ export default async function TopicPage({ params }: Props) {
       <AbiiPageHero
         variant="topic-detail"
         headingId="topic-hero-title"
-        title={<><h1 className="abii-hero-heading break-words">{topic.name}</h1><p className="abii-hero-subheading break-words">{subject.name}</p></>}
-        description={topic.description ? <p className="max-w-xl break-words">{topic.description}</p> : undefined}
+        eyebrow={<p>Your learning materials</p>}
+        title={<h1 className="abii-hero-heading">Learn a little, <span className="abii-hero-emphasis">remember more.</span></h1>}
+        description={<p className="max-w-xl break-words">Practice {topic.name} in {subject.name}.</p>}
         mascotSrc="/dashboard-hero/my-subjects.png"
         mascotAlt=""
         priority

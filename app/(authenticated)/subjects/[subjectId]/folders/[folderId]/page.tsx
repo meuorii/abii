@@ -37,8 +37,9 @@ export default async function FolderDetailPage({ params }: PageProps) {
     <AbiiPageHero
       variant="topic-folder"
       headingId="topic-folder-hero-title"
-      title={<h1 className="abii-hero-heading break-words">{title}</h1>}
-      description={<p className="max-w-sm">{subject.name} · Keep your topics organized and ready for your next study session.</p>}
+      eyebrow={<p>Your topic collection</p>}
+      title={<h1 className="abii-hero-heading">Keep your topics <span className="abii-hero-emphasis">together.</span></h1>}
+      description={<p className="max-w-sm">{unfiled ? "Organize topics that aren’t in a folder yet." : `Explore topics in ${folder!.name} for ${subject.name}.`}</p>}
       mascotSrc="/dashboard-hero/my-subjects.png"
       mascotAlt=""
       priority

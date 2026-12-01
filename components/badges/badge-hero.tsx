@@ -5,9 +5,9 @@ export function BadgeHero() {
     <AbiiPageHero
       variant="badges"
       headingId="badges-hero-title"
-      eyebrow={<p>YOUR ACHIEVEMENTS</p>}
-      title={<h1 className="abii-hero-heading max-w-[620px]">Every Milestone Matters!</h1>}
-      description={<p className="max-w-[480px]">Celebrate your progress, collect achievements, and discover how far your learning journey has come.</p>}
+      eyebrow={<p>Your achievements</p>}
+      title={<h1 className="abii-hero-heading max-w-[620px]">Every milestone <span className="abii-hero-emphasis">matters!</span></h1>}
+      description={<p className="max-w-[480px]">Celebrate the achievements you&apos;ve earned along the way.</p>}
       mascotSrc="/dashboard-hero/badges.png"
       mascotAlt="Abii celebrating your learning achievements"
       priority

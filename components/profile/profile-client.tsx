@@ -172,7 +172,7 @@ export function ProfileClient({ initialUser }: { initialUser: InitialUser }) {
   const initial = name.trim().charAt(0).toUpperCase() || "A";
 
   return <div className="mx-auto w-full min-w-0 max-w-[1500px] space-y-4 px-4 py-4 pb-24 sm:space-y-5 sm:px-6 sm:py-6 xl:px-6 xl:py-7">
-    <AbiiPageHero variant="profile" title={<h1 className="abii-hero-heading">Your Profile, Your Space.</h1>} description={<p className="max-w-[48ch]">Manage your identity, profile photo, and account security.</p>} mascotSrc="/dashboard-hero/profile-hero.png" mascotAlt="Abii the pink otter smiling and waving" />
+    <AbiiPageHero variant="profile" eyebrow={<p>A little about you</p>} title={<h1 className="abii-hero-heading">Your profile, <span className="abii-hero-emphasis">your space.</span></h1>} description={<p className="max-w-[48ch]">Manage your personal information and profile photo.</p>} mascotSrc="/dashboard-hero/profile-hero.png" mascotAlt="Abii the pink otter smiling and waving" />
 
     <ScrollReveal preset="card" delay={0.12}><section aria-labelledby="account-overview-heading" data-testid="account-overview" className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <h2 id="account-overview-heading" className="mb-4 text-base font-semibold tracking-[-0.02em] text-foreground">Account Overview</h2>

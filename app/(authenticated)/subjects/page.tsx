@@ -71,7 +71,6 @@ export default async function SubjectsPage() {
     loadFailed = true;
   }
 
-  const firstName = user.name.trim().split(/\s+/)[0] || "there";
 
   return (
     
@@ -79,9 +78,9 @@ export default async function SubjectsPage() {
         <AbiiPageHero
           variant="subjects"
           headingId="subjects-hero-title"
-          eyebrow={<p>Hello, {firstName}!</p>}
-          title={<h1 className="abii-hero-heading">Your subjects,<br />your <span className="abii-hero-emphasis">progress.</span></h1>}
-          description={<p className="max-w-[460px]">Keep your subjects and topics together so each study session is easy to find.</p>}
+          eyebrow={<p>Your study library</p>}
+          title={<h1 className="abii-hero-heading">Your subjects, your <span className="abii-hero-emphasis">progress.</span></h1>}
+          description={<p className="max-w-[460px]">Organize your subjects and topics in one place.</p>}
           mascotSrc="/dashboard-hero/my-subjects.png"
           mascotAlt="Abii the pink otter holding a book"
           priority

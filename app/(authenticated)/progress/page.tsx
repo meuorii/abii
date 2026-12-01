@@ -143,8 +143,9 @@ export default async function ProgressPage() {
         <AbiiPageHero
           variant="progress"
           headingId="progress-hero-title"
-          title={<><h1 className="abii-hero-heading">Your Learning Journey</h1><p className="abii-hero-subheading">Looks Great!</p></>}
-          description={<p className="max-w-md">You&apos;re making steady progress! Keep going and let&apos;s reach your next goal!</p>}
+          eyebrow={<p>Your learning journey</p>}
+          title={<h1 className="abii-hero-heading">See how far you&apos;ve <span className="abii-hero-emphasis">come.</span></h1>}
+          description={<p className="max-w-md">Track your study habits and mastery progress.</p>}
           mascotSrc="/dashboard-hero/progress.png"
           mascotAlt="Abii cheering you on"
           priority

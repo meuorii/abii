@@ -188,7 +188,7 @@ export function NotificationCenter() {
   const retryPage = () => pageError && failedDirection ? void navigatePage(failedDirection) : undefined;
 
   return <div className="mx-auto w-full min-w-0 space-y-5 p-4 sm:space-y-6 sm:p-6 xl:px-6 xl:py-7">
-    <AbiiPageHero variant="notifications" headingId="notifications-hero-title" eyebrow={<p>Your learning updates</p>} title={<h1 className="abii-hero-heading">A little update, <span className="abii-hero-emphasis">just for you!</span></h1>} description={<p>Stay on top of reminders, achievements and everything new in Abii.</p>} mascotSrc="/dashboard-hero/notifications.png" mascotAlt="Abii sharing learning updates" priority />
+    <AbiiPageHero variant="notifications" headingId="notifications-hero-title" eyebrow={<p>Your learning updates</p>} title={<h1 className="abii-hero-heading">A little update, <span className="abii-hero-emphasis">just for you!</span></h1>} description={<p>Stay up to date with reminders and achievements.</p>} mascotSrc="/dashboard-hero/notifications.png" mascotAlt="Abii sharing learning updates" priority />
     <div className="grid min-w-0 grid-cols-4 items-stretch gap-3 lg:grid-cols-12 lg:gap-4">
       <aside aria-label="Notification summary and guide" className="contents lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
         <section aria-label="Unread notifications summary" className="order-1 col-span-4 min-w-0 lg:order-none lg:col-span-12">

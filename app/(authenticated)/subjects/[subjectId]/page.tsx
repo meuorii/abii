@@ -86,8 +86,9 @@ export default async function SubjectDetailPage({ params }: PageProps) {
         <AbiiPageHero
           variant="subject-detail"
           headingId="subject-hero-title"
-          title={<h1 className="abii-hero-heading break-words">{subject.name}</h1>}
-          description={<p className="max-w-sm">Keep practicing and build your confidence.</p>}
+          eyebrow={<p>Your subject workspace</p>}
+          title={<h1 className="abii-hero-heading">Build your <span className="abii-hero-emphasis">knowledge.</span></h1>}
+          description={<p className="max-w-sm">Explore topics and flashcards in {subject.name}.</p>}
           mascotSrc="/dashboard-hero/my-subjects.png"
           mascotAlt=""
           priority

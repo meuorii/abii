@@ -13,8 +13,11 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 07 | Notification Center & Shared Feedback | Medium | Complete | `08-notifications/` |
 | 08A | Global Layout, Collection Pagination, Flashcard Studio & Due Review Queue | Medium–High | In Progress — Verification Pending | Dashboard, Subjects, Review |
 | 08B | Flashcard Studio Refinement & Progress Reliability | Medium–High | Partially Complete | Subject Detail, Topic Detail, Progress |
+| 08C | Subject Detail All Flashcards — Balanced Editorial Bento | Medium | Superseded by 08C.2 | Subject Detail |
+| 08C.1 | Subject Detail All Flashcards — Refined Editorial Workspace | Medium | Superseded by 08C.2 | Subject Detail |
+| 08C.2 | Unified Editorial Flashcard Workspace | Medium | Implemented — Owner Visual Review Pending | Subject Detail, Topic Detail |
 
-Reference paths are relative to `docs/wireframes/learner-v2/`.
+Reference paths are relative to `docs/wireframes/learner-v2/`. The 08C and 08C.1 bento/refinement directions are historical and superseded by 08C.2. Phase 08C.2 uses A.3 Editorial Library and C.4 Spacious Editorial List: an independent 8/4 Subject Detail summary above controls, shared one-column full-width cards, and ten-item pagination for Subject Detail and Topic Detail. Focused synthetic browser evidence and final verification are recorded below and in the testing guide; owner visual acceptance remains pending.
 
 Status values: Not Started, In Progress, Complete, Partially Complete, Blocked. Phases 01–03 are complete after their responsive checks, isolated E2E suites, builds, and evidence reviews. Phase 04 has manual visual approval; its one-time legacy browser rerun verified Dashboard due-review navigation and intent, then failed in a later reduced-motion setup scenario. Phase 05 is complete following the owner's approval of the final statistic-card and Rarity Collection refinement. Phase 06 is Complete following explicit owner visual approval; the legacy profile browser script still stops at an outdated mascot selector before account workflows. Phase 07 is Complete following focused isolated verification, reviewed screenshots, and a successful production build. Phase 08A remains In Progress pending owner review. Phase 08B is Partially Complete: focused implementation and synthetic checks passed, while the intermittent outer-page scroll issue was not reproduced and separate skeleton/empty-state screenshot evidence is outstanding.
 
@@ -55,3 +58,13 @@ Final global learner hero refinement is implemented and validated. Phase 01 is C
 ## Phase 02 foundation milestone (2026-11-28)
 
 The Dashboard V2 foundation, four independent statistics, responsive activity/subject/badge panels, honest empty/failure behavior, matching skeleton, and learner-only unified modal layout were implemented and validated. The final styling verification and closure are recorded in the implementation log. Phase 02 is Complete; Phase 03 remains Not Started.
+
+## Phase 08C.2 — Unified Editorial Flashcard Workspace (2026-12-01)
+
+The owner-reported excessive Overview spacing and card/sidebar height dependency were confirmed in the prior `justify-between` panel and shared subgrid/row-span implementation. Phase 08C.2 removes that bento coupling. Subject Overview and Review Reminder are now content-sized siblings in an 8/4 desktop summary row above the toolbar. Subject Detail and Topic Detail share C.4 full-width rows, topic metadata remains Subject-only, per-card actions remain View/Edit/Delete, and both local collections page at ten. The Topic Detail toolbar uses 5/2/2/3 tracks with a counted All Types selector; the Subject toolbar remains 5/3/2/2. Shared pagination drops the obsolete range/layout hooks; unrelated page sizes and notification cursors remain intact.
+
+The Topic Detail loader uses the revised shared-list skeleton. The Subject Detail route loader remains Topics-first; its client-selected All Flashcards tab does not have an independently reachable loading state. Existing shell scroll ownership, hero/statistics, CRUD/review actions, filters, editor context, and backend contracts are preserved. Phase 08A remains In Progress and Phase 08B remains Partially Complete; this phase does not close either status or complete the overall roadmap.
+
+## Phase 08C.3 — Subject Summary Refinement (2026-12-01)
+
+The Subject Overview’s two small count tiles beside a tall mastery column left unused space below the counts. Option A restructures it to an 8-column internal grid: Total Flashcards and Due for Review use two tracks each, Overall Mastery uses four, and Mastery by Quiz Mode occupies a full-width row below a divider. On mobile the tiles stay equal, mastery spans the row, and quiz modes use 2×2 horizontal icon/label items. Review Reminder retains its official mascot, adaptive states, and subject-scoped actions while aligning its title with Subject Overview. C.4 cards, ten-item paging, toolbar, Topic Detail, and scroll ownership remain unchanged. Status: **Implemented — Owner Visual Review Pending**; Phase 08A/08B statuses remain unchanged.

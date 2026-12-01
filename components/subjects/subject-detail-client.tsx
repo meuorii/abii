@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { TypeProgress } from "@/lib/quiz/types";
@@ -19,6 +18,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion
 import { StudyStatistics } from "@/components/subjects/study-statistics";
 import { CreditCard } from "lucide-react";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
+import { Mascot } from "@/components/ui/mascot";
 
 type FlashcardItem = EditableFlashcard;
 export type SubjectDetailData = {
@@ -28,10 +28,6 @@ export type SubjectDetailData = {
 type Tab = "topics" | "flashcards" | "progress" | "settings";
 type FlashcardKindFilter = "all" | "standard" | "items";
 
-
-function IconCircle({ children }: { children: React.ReactNode }) {
-  return <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-lg font-semibold text-primary">{children}</span>;
-}
 
 export function SubjectDetailClient({ initialData }: { initialData: SubjectDetailData }) {
   const [data, setData] = useState(initialData);
@@ -130,43 +126,40 @@ setSavingSettings(true); setError("");
       {notice && <p role="status" className="rounded-xl border border-success bg-success-bg px-4 py-3 text-sm text-success-text">{notice}</p>}
       {error && <p role="alert" className="rounded-xl border border-border bg-error-bg px-4 py-3 text-sm text-error-text">{error}</p>}
 
-      {tab === "flashcards" && <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_245px] xl:grid-cols-[minmax(0,1fr)_265px] 2xl:grid-cols-[minmax(0,1fr)_285px]">
-        <section className="min-w-0" aria-labelledby="flashcards-heading">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><h2 id="flashcards-heading" className="text-lg font-bold tracking-[-0.035em] text-foreground">All Flashcards</h2><p className="mt-1 text-xs text-muted">Practice recalling answers before revealing them.</p></div></div>
-          <div className="mb-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-12">
-          <ScrollReveal className="relative sm:col-span-9">
+      {tab === "flashcards" && <div data-testid="subject-flashcards-workspace" className="space-y-4">
+        <header className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+          <div><h2 id="flashcards-heading" className="text-lg font-bold tracking-[-0.035em] text-foreground">All Flashcards</h2><p className="mt-1 text-sm text-muted">Manage your questions and review your knowledge.</p></div>
+          <p className="shrink-0 text-sm font-semibold tabular-nums text-muted">{data.flashcardCount} {data.flashcardCount === 1 ? "flashcard" : "flashcards"}</p>
+        </header>
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
+          <section data-testid="subject-overview-panel" className="min-w-0 space-y-4 rounded-[17px] border border-border bg-surface p-4 sm:p-5 xl:col-span-8" aria-labelledby="subject-overview-heading">
+            <div className="flex items-center justify-between gap-2"><h3 id="subject-overview-heading" className="text-base font-semibold text-foreground">Subject Overview</h3><button type="button" onClick={() => setTab("settings")} className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Edit</button></div>
+            <div data-testid="subject-summary-grid" className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-8">
+              <article data-testid="subject-flashcard-stat" className="col-span-2 min-w-0 rounded-xl bg-background p-3"><div className="flex min-w-0 items-center gap-2 text-muted"><BookOpen aria-hidden="true" className="size-4 shrink-0 text-primary"/><span className="min-w-0 break-words text-xs font-medium leading-4">Total flashcards</span></div><p className="mt-2 break-words text-3xl font-bold leading-9 tabular-nums text-foreground">{data.flashcardCount}</p></article>
+              <article data-testid="subject-due-stat" className="col-span-2 min-w-0 rounded-xl bg-secondary-surface p-3"><div className="flex min-w-0 items-center gap-2 text-muted"><Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary"/><span className="min-w-0 break-words text-xs font-medium leading-4">Due for review</span></div><p className="mt-2 break-words text-3xl font-bold leading-9 tabular-nums text-foreground">{data.dueCount}</p></article>
+              <div data-testid="subject-mastery-group" className="col-span-4 min-w-0 rounded-xl bg-background p-3 sm:col-span-4"><div className="flex min-w-0 items-center justify-between gap-3"><p className="text-xs font-medium text-muted">Overall mastery</p><p data-testid="subject-overall-mastery" className="text-3xl font-bold leading-9 tabular-nums text-foreground">{Math.round(data.progress)}%</p></div><div className="mt-2"><MasteryProgressBar label="Overall mastery" ariaLabel={`${data.name} mastery progress`} progress={data.progress} showSummary={false} size="md" /></div><p className="mt-2 text-xs leading-4 text-muted">{data.masteredCount} of {data.flashcardCount} cards fully mastered</p></div>
+              <section data-testid="subject-mode-mastery" className="col-span-4 min-w-0 border-t border-border pt-4 sm:col-span-8" aria-labelledby="subject-mode-mastery-heading"><div className="flex min-w-0 flex-col gap-3"><h4 id="subject-mode-mastery-heading" className="text-[13px] font-semibold leading-4 text-foreground">Mastery by quiz mode</h4><MasteryPills progress={data.typeMastery} showLabels labelOrientation="horizontal" className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4" /></div></section>
+            </div>
+          </section>
+          <section data-testid="subject-review-reminder" className="flex min-w-0 flex-col rounded-[17px] border border-border bg-secondary-surface p-4 sm:p-5 xl:col-span-4">
+            <h3 className="text-base font-semibold text-foreground">Review Reminder</h3>
+            <div className="mt-2 flex min-w-0 items-center justify-between gap-3"><div className="min-w-0">{data.dueCount > 0 ? <p className="flex flex-wrap items-baseline gap-x-2 text-foreground"><span data-testid="subject-due-count" className="text-4xl font-bold leading-[44px] tabular-nums">{data.dueCount}</span><span className="text-sm font-semibold">{data.dueCount === 1 ? "card due" : "cards due"}</span></p> : <p className="text-2xl font-bold leading-8 text-foreground">{data.flashcardCount > 0 ? "All caught up!" : "Your first review starts here."}</p>}</div><Mascot state="review-reminder" size="md" className="size-24 shrink-0 sm:size-28" alt="" /></div>
+            <p className="mt-2 text-sm leading-5 text-muted">{data.dueCount > 0 ? "A little practice today makes remembering easier tomorrow." : data.flashcardCount > 0 ? "Keep learning at your own pace." : "Add your first flashcard to begin reviewing."}</p>
+            <div className="mt-4">{data.flashcardCount > 0 ? <a href={`/review/setup?subjectId=${data.id}`} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{data.dueCount > 0 ? "Start Review" : "Practice Again"}<ArrowRight aria-hidden="true" className="size-4" /></a> : <button type="button" onClick={() => data.topics.length ? setModalOpen(true) : setTab("topics")} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2"><Plus aria-hidden="true" className="size-4" />{data.topics.length ? "Add Flashcard" : "Create a topic"}</button>}</div>
+          </section>
+        </div>
+        <div role="group" aria-label="Flashcard search and filters" className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-12">
+          <ScrollReveal className="relative col-span-2 min-w-0 xl:col-span-5">
             <label htmlFor="flashcard-search" className="sr-only">Search flashcards</label><Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input id="flashcard-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search flashcards..." className="min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary-hover/20" />
           </ScrollReveal>
-          <button type="button" onClick={() => { setNotice(""); setError(""); if (data.topics.length) setModalOpen(true); else setTab("topics"); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover sm:col-span-3"><Plus className="h-4 w-4"/> {data.topics.length ? "Add Flashcard" : "Create a topic first"}</button>
-          </div>
-          <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label htmlFor="flashcard-topic-filter" className="sr-only">Filter by topic</label><select id="flashcard-topic-filter" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value)} className="min-h-11 min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-hover/20"><option value="all">All Topics</option>{data.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}{data.cards.some((card) => !card.topicId) && <option value="unassigned">Unassigned (legacy)</option>}</select>
-            <label htmlFor="flashcard-type-filter" className="sr-only">Filter by type</label><select id="flashcard-type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as FlashcardKindFilter)} className="min-h-11 min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-hover/20"><option value="all">All Types</option><option value="standard">Standard</option><option value="items">Enumeration</option></select>
-          </div>
-          {data.cards.length === 0 ? <div className="rounded-[20px] border border-dashed border-border bg-background px-5 py-8 text-center sm:py-10">
-            <div className="relative mx-auto h-28 w-28"><Image src="/dashboard-hero/my-subjects.png" alt="Abii is ready to help you get started" fill sizes="112px" className="object-contain" /></div>
-            <h3 className="mt-2 text-lg font-bold tracking-[-0.03em] text-foreground">Your first flashcard starts here.</h3><p className="mt-1.5 text-sm text-muted">Add a question and start building your knowledge.</p>
-            <button type="button" onClick={() => setModalOpen(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">＋ Add Flashcard</button>
-          </div> : filteredCards.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-surface px-5 py-10 text-center"><p className="font-semibold text-foreground">No flashcards match these filters.</p><p className="mt-1 text-sm text-muted">Try another search or clear the filters.</p><button type="button" onClick={() => { setQuery(""); setTopicFilter("all"); setTypeFilter("all"); }} className="mt-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Clear filters</button></div> : <PaginatedCollection items={filteredCards} pageSize={6} itemLabel="flashcards" navigationLabel="Subject flashcard pagination">{pageCards => <FlashcardStudioRows cards={pageCards} onView={setViewingCard} onEdit={setEditingCard} onDelete={setDeletingCard} reviewHref={card => `/review?subjectId=${data.id}&flashcardId=${card.id}`} showTopicName />}</PaginatedCollection>}
-        </section>
-
-        <aside className="space-y-3">
-          <section className="rounded-[17px] border border-border bg-surface p-3.5 sm:p-4">
-            <div className="flex items-center justify-between"><h3 className="text-sm font-bold text-foreground">Subject Overview</h3><button type="button" onClick={() => setTab("settings")} className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Edit</button></div>
-            <div className="mt-3 space-y-2">
-              <StatRow icon={<BookOpen className="h-4 w-4"/>} value={String(data.flashcardCount)} label="Total Flashcards" />
-              <StatRow icon={<Clock3 className="h-4 w-4"/>} value={String(data.dueCount)} label="Due for Review" />
-              <MasteryProgressBar label="Mastery" ariaLabel={`${data.name} mastery progress`} progress={data.progress} className="px-1 py-1" />
-              <MasteryPills progress={data.typeMastery} className="flex flex-wrap gap-2" />
-              
-            </div>
-          </section>
-          <section className="rounded-[17px] border border-border bg-background p-4">
-            <div className="flex items-start gap-3"><div className="relative h-12 w-12 shrink-0"><Image src="/dashboard-hero/my-subjects.png" alt="" fill sizes="48px" className="object-contain" /></div><div><h3 className="text-sm font-bold text-foreground">Review Reminder</h3><p className="mt-1 text-xs leading-5 text-muted">{data.dueCount ? `You have ${data.dueCount} ${data.dueCount === 1 ? "card" : "cards"} due. Keep up the great work!` : data.flashcardCount ? "You’re all caught up for now. Keep learning at your pace!" : "Add your first flashcard to begin reviewing."}</p></div></div>
-            <a href={`/review/setup?subjectId=${data.id}`} className="mt-3 flex min-h-9 items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">Start Review <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-          </section>
-        </aside>
+          <label htmlFor="flashcard-topic-filter" className="sr-only">Filter by topic</label><select id="flashcard-topic-filter" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value)} className="min-h-11 min-w-0 sm:col-span-1 xl:col-span-3 rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-hover/20"><option value="all">All Topics</option>{data.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}{data.cards.some((card) => !card.topicId) && <option value="unassigned">Unassigned (legacy)</option>}</select>
+          <label htmlFor="flashcard-type-filter" className="sr-only">Filter by type</label><select id="flashcard-type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as FlashcardKindFilter)} className="min-h-11 min-w-0 sm:col-span-1 xl:col-span-2 rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-hover/20"><option value="all">All Types</option><option value="standard">Standard</option><option value="items">Enumeration</option></select>
+          <button type="button" onClick={() => { setNotice(""); setError(""); if (data.topics.length) setModalOpen(true); else setTab("topics"); }} className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover xl:col-span-2"><Plus aria-hidden="true" className="h-4 w-4" />{data.topics.length ? "Add Flashcard" : "Create a topic first"}</button>
+        </div>
+        <PaginatedCollection items={filteredCards} pageSize={10} itemLabel="flashcards" navigationLabel="Subject flashcard pagination">
+          {pageCards => data.cards.length === 0 ? <div className="rounded-[20px] border border-dashed border-border bg-background px-5 py-8 text-center sm:py-10"><Mascot state="empty" size="md" className="mx-auto" /><h3 className="mt-2 text-lg font-bold tracking-[-0.03em] text-foreground">Your first flashcard starts here.</h3><p className="mt-1.5 text-sm text-muted">Add a question and start building your knowledge.</p><button type="button" onClick={() => data.topics.length ? setModalOpen(true) : setTab("topics")} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2"><Plus aria-hidden="true" className="size-4" />{data.topics.length ? "Add Flashcard" : "Create a topic first"}</button></div> : filteredCards.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-surface px-5 py-10 text-center"><p className="font-semibold text-foreground">No flashcards match these filters.</p><p className="mt-1 text-sm text-muted">Try another search or clear the filters.</p><button type="button" onClick={() => { setQuery(""); setTopicFilter("all"); setTypeFilter("all"); }} className="mt-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Clear filters</button></div> : <section className="min-w-0" aria-labelledby="flashcards-heading"><FlashcardStudioRows cards={pageCards} onView={setViewingCard} onEdit={setEditingCard} onDelete={setDeletingCard} showTopicName /></section>}
+        </PaginatedCollection>
       </div>}
 
       {tab === "progress" && <section aria-labelledby="progress-heading" className="abii-enter space-y-4"><div><h2 id="progress-heading" className="text-lg font-bold tracking-[-0.035em] text-foreground">Study Progress</h2><p className="mt-1 text-sm text-muted">A clear view of how much of this subject you’ve practiced.</p></div>
@@ -189,10 +182,6 @@ setSavingSettings(true); setError("");
       <Modal open={Boolean(deletingCard)} onClose={() => { if (!savingSettings) setDeletingCard(null); }} action="delete" title="Delete This Flashcard?" description="This flashcard, its saved review history, and references in active quiz sessions will be removed." alert busy={savingSettings} footer={<><button type="button" disabled={savingSettings} onClick={() => setDeletingCard(null)} className={modalCancelClass}>Cancel</button><button type="button" disabled={savingSettings} onClick={() => void deleteFlashcard()} className={modalDangerClass}><ModalButtonContent loading={savingSettings} label="Delete Flashcard" loadingLabel="Deleting Flashcard…" /></button></>}><div className="rounded-xl bg-background p-4"><p className="text-xs font-semibold">Question</p><p className="mt-1 break-words text-sm">{deletingCard?.question}</p></div></Modal>
     </>
   );
-}
-
-function StatRow({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return <div className="flex items-center gap-2 rounded-xl bg-background p-2.5"><IconCircle>{icon}</IconCircle><div><p className="text-sm font-bold text-foreground">{value}</p><p className="text-[11px] text-muted">{label}</p></div></div>;
 }
 
 
