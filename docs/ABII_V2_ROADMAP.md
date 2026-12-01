@@ -68,3 +68,8 @@ The Topic Detail loader uses the revised shared-list skeleton. The Subject Detai
 ## Phase 08C.3 — Subject Summary Refinement (2026-12-01)
 
 The Subject Overview’s two small count tiles beside a tall mastery column left unused space below the counts. Option A restructures it to an 8-column internal grid: Total Flashcards and Due for Review use two tracks each, Overall Mastery uses four, and Mastery by Quiz Mode occupies a full-width row below a divider. On mobile the tiles stay equal, mastery spans the row, and quiz modes use 2×2 horizontal icon/label items. Review Reminder retains its official mascot, adaptive states, and subject-scoped actions while aligning its title with Subject Overview. C.4 cards, ten-item paging, toolbar, Topic Detail, and scroll ownership remain unchanged. Status: **Implemented — Owner Visual Review Pending**; Phase 08A/08B statuses remain unchanged.
+
+
+### Phase 08E — in progress
+
+Navigation, completion workspace, and mastery-chart refinements are implemented for review. The intermittent outer-document scroll report is not yet reproduced or verified as fixed; remaining acceptance evidence is recorded in the implementation log.

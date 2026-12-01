@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { test as base, expect, type Page } from "@playwright/test";
 
-export type FixtureData = { baseURL: string; token: string; emptyToken: string; profileToken: string; notificationToken: string; subjectId: string; topicId: string; folderId: string; subjectFolderId: string; subjectFolderTwoId: string; unfiledSubjectId: string; secondSubjectId: string; emptyNoTopicSubjectId: string; emptyWithTopicSubjectId: string; unfiledTopicId: string; emptyTopicId: string; singleQuestionTopicId: string; standardCardId: string; itemsCardId: string; newCardId: string; standardAnswer: string; itemsAnswer: string[]; editorialSubjectId?: string; editorialTopicId?: string; caughtUpSubjectId?: string; singularDueSubjectId?: string; partialMasterySubjectId?: string; completeMasterySubjectId?: string };
+export type FixtureData = { phase08eCompletedSessionId?: string; baseURL: string; token: string; emptyToken: string; profileToken: string; notificationToken: string; subjectId: string; topicId: string; folderId: string; subjectFolderId: string; subjectFolderTwoId: string; unfiledSubjectId: string; secondSubjectId: string; emptyNoTopicSubjectId: string; emptyWithTopicSubjectId: string; unfiledTopicId: string; emptyTopicId: string; singleQuestionTopicId: string; standardCardId: string; itemsCardId: string; newCardId: string; standardAnswer: string; itemsAnswer: string[]; editorialSubjectId?: string; editorialTopicId?: string; caughtUpSubjectId?: string; singularDueSubjectId?: string; partialMasterySubjectId?: string; completeMasterySubjectId?: string };
 type AppFixture = { learnerPage: Page };
 
 export async function readFixture(): Promise<FixtureData> {

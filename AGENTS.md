@@ -40,3 +40,11 @@ Before learner interface work, read `docs/design-system.md`, `docs/wireframes/le
 ## Phase 08C.3 Subject Summary
 
 - Subject Detail's independent 8/4 summary uses a balanced internal 2/2/4 row for Total Flashcards, Due for Review, and Overall Mastery. Mastery by Quiz Mode sits beneath a semantic divider in a full-width row, with horizontal icon/label indicators (four columns on wider screens and 2×2 on mobile). Preserve existing reminder states, official mascot, CTA behavior, and the C.4 flashcard workspace.
+
+
+## Phase 08E learner refinements
+
+- Use the shared learner navigation for authenticated Subjects hierarchy and quiz back controls. Resolve actual folder ancestry with ownership-scoped reads, and use deterministic mobile parent destinations.
+- Keep quiz metadata out of the space above learner heroes; preserve guarded quiz exit behavior.
+- Keep completion question-type filtering tied to actual results and use the editorial next-actions hierarchy with natural panel heights.
+- Keep Overall Mastery requirement-based and resize its chart responsively. Preserve learner scroll ownership; do not claim the intermittent outer-scroll issue is fixed without reproduction and verification.

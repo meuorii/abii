@@ -76,14 +76,16 @@ function OverallMastery({ summary }: { summary: ProgressPayload["summary"] }) {
     color: [learnerChartColors.primary, learnerChartColors.remaining],
     tooltip: { trigger: "item", formatter: "{b}: {c}" },
     series: [{ name: "Mastery requirements", type: "pie", radius: ["66%", "84%"], center: ["50%", "50%"], avoidLabelOverlap: true, label: { show: false }, itemStyle: { borderColor: "#FFFFFF", borderWidth: 3 }, data: [{ name: "Completed requirements", value: summary.completedRequirements }, { name: "Remaining requirements", value: Math.max(0, summary.totalRequirements - summary.completedRequirements) }] }],
-    graphic: hasRequirements ? [{ type: "text", left: "center", top: "middle", style: { text: `${summary.masteryProgress}%`, fill: learnerChartColors.foreground, font: "700 28px Onest, sans-serif", textAlign: "center", textVerticalAlign: "middle" } }] : [],
-  }), [hasRequirements, summary.completedRequirements, summary.masteryProgress, summary.totalRequirements]);
+  }), [summary.completedRequirements, summary.totalRequirements]);
 
   return <Panel aria-labelledby="overall-mastery-heading">
     <SectionHeading id="overall-mastery-heading" title="Overall Mastery" subtitle="Requirement-based learning progress." />
     {hasRequirements ? <>
-      <LearnerEChart option={option} label={`Overall mastery ${summary.masteryProgress} percent; ${summary.completedRequirements} of ${summary.totalRequirements} requirements complete`} className="h-52" />
-      <div className="mt-auto grid grid-cols-2 gap-3">
+      <div className="relative mx-auto w-full max-w-80">
+        <LearnerEChart option={option} label={`Overall mastery ${summary.masteryProgress} percent; ${summary.completedRequirements} of ${summary.totalRequirements} requirements complete`} className="h-64 sm:h-80" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"><span className="text-3xl font-bold leading-none text-foreground sm:text-4xl">{summary.masteryProgress}%</span><span className="mt-1 text-xs leading-4 text-muted">Overall<br />mastery</span></div>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Requirements</p><p className="mt-1 font-bold tabular-nums text-foreground">{summary.completedRequirements}/{summary.totalRequirements}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted">Fully mastered</p><p className="mt-1 font-bold tabular-nums text-foreground">{summary.masteredCards}/{summary.totalCards} cards</p></div>
       </div>

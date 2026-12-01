@@ -38,7 +38,8 @@ function StudyHero({ kind = "detail" }: { kind?: "detail" | "folder" | "topic" }
 
 function Breadcrumb({ count = 3 }: { count?: number }) {
   return <div aria-hidden="true" data-skeleton-section="breadcrumb" className="flex min-w-0 items-center gap-1.5 overflow-hidden text-xs sm:gap-2 sm:text-sm">
-    {Array.from({ length: count }, (_, index) => <span key={index} className="flex min-w-0 items-center gap-1.5 sm:gap-2">{index > 0 && <Bar className="h-4 w-4 shrink-0 rounded-full" />}<Bar className={`h-3 ${index === count - 1 ? "w-24 max-w-[28vw]" : "w-20 max-w-[32vw]"}`} /></span>)}
+    <Bar className="size-11 shrink-0 sm:hidden" />
+    {Array.from({ length: count }, (_, index) => <span key={index} className="hidden min-w-0 items-center gap-1.5 sm:flex sm:gap-2">{index > 0 && <Bar className="h-4 w-4 shrink-0 rounded-full" />}<Bar className={`h-3 ${index === count - 1 ? "w-24 max-w-[28vw]" : "w-20 max-w-[32vw]"}`} /></span>)}
   </div>;
 }
 
@@ -127,7 +128,7 @@ function SessionProgressSkeleton() {
 
 export function QuizSessionSkeleton() {
   return <div className="min-w-0 space-y-4">
-    <div data-skeleton-section="session-nav" aria-hidden="true" className="flex min-h-9 min-w-0 items-center gap-2"><Bar className="h-3 w-16 shrink-0" /><Bar className="h-4 w-4 shrink-0 rounded-full" /><Bar className="h-3 w-28 max-w-[30vw]" /><Bar className="ml-auto h-9 w-24 shrink-0 rounded-full" /></div>
+    <div data-skeleton-section="session-nav" aria-hidden="true" className="flex min-h-9 min-w-0 items-center gap-2"><Bar className="size-11 shrink-0 sm:hidden" /><Bar className="hidden h-3 w-16 shrink-0 sm:block" /><Bar className="hidden h-4 w-4 shrink-0 rounded-full sm:block" /><Bar className="hidden h-3 w-28 max-w-[30vw] sm:block" /><Bar className="ml-auto h-9 w-24 shrink-0 rounded-full" /></div>
     <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-12">
       <section data-skeleton-section="session-hero" aria-hidden="true" className="relative isolate order-1 grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:col-span-12 lg:col-start-1 lg:row-start-1 lg:min-h-[280px]"><div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8"><Bar className="h-3 w-28"/><Bar className="h-7 w-4/5 max-w-[260px] bg-border sm:h-9"/><Bar className="h-3 w-full max-w-[220px]"/></div><HeroMascotSkeleton /></section>
       <section data-skeleton-section="question-progress" aria-hidden="true" className="order-2 flex min-h-12 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 lg:col-span-12 lg:col-start-1 lg:row-start-2"><Bar className="h-3 w-16"/><Bar className="h-3 w-28"/><Bar className="h-2 flex-1 rounded-full"/><Bar className="h-3 w-10"/></section>
@@ -156,12 +157,12 @@ function ResultPanel() {
 export function QuizCompletionSkeleton({ knownQuestionCount = 0 }: { knownQuestionCount?: number }) {
   const recentCount = Math.min(5, Math.max(0, Math.floor(knownQuestionCount)));
   return <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-3">
-    <div className="flex min-h-10 items-center px-2"><Bar className="h-3 w-28" /></div>
+    <div className="flex min-h-11 items-center"><Bar className="size-11 sm:hidden" /><Bar className="hidden h-3 w-28 sm:block" /></div>
     <CompletionHero />
     <section data-skeleton-section="result-statistics" aria-hidden="true" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4">{[0,1,2,3].map((item)=><LearnerStatCardSkeleton key={item}/>)}</section>
     <div className={finishGridClass}>
       <ResultPanel />
-      <section data-skeleton-section="performance" aria-hidden="true" className="lg:col-span-6"><Panel className="min-h-[350px] rounded-[18px] border-border p-4 sm:p-5"><Bar className="h-5 w-56 max-w-full" /><Bar className="mt-5 h-56 w-full rounded-xl"/><div className="mt-3 flex gap-2"><Bar className="h-8 w-24 rounded-full"/><Bar className="h-8 w-32 rounded-full"/></div></Panel></section>
+      <section data-skeleton-section="performance" aria-hidden="true" className="lg:col-span-6"><Panel className="min-h-[350px] rounded-[18px] border-border p-4 sm:p-5"><Bar className="h-5 w-56 max-w-full" /><Bar className="mt-5 h-56 w-full rounded-xl"/><div className="mt-4 border-t border-border pt-4"><Bar className="h-4 w-36"/><div className="mt-3 grid gap-3 sm:grid-cols-2"><Bar className="h-16 rounded-xl"/><Bar className="h-16 rounded-xl"/></div></div></Panel></section>
     </div>
     <div className={finishGridClass}>
       <section data-skeleton-section="recent-questions" aria-hidden="true" className="lg:col-span-8"><Panel className="rounded-[18px] border-border p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><Bar className="h-5 w-44 max-w-[60%]" /><Bar className="h-4 w-28 shrink-0" /></div>{recentCount > 0 ? <div className="mt-5 divide-y divide-border rounded-xl border border-border px-3">{Array.from({ length: recentCount }, (_, row) => <div key={row} className="flex min-h-[52px] min-w-0 items-center gap-2 py-2.5"><Bar className="h-7 w-7 shrink-0 rounded-full" /><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-4/5" /><Bar className="h-2.5 w-1/2" /></div><Bar className="h-6 w-[62px] shrink-0 rounded-full" /><Bar className="h-4 w-4 shrink-0 rounded-full" /></div>)}</div> : <UnknownCollectionPlaceholder className="mt-2" />}</Panel></section>

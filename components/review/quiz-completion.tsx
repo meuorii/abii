@@ -1,14 +1,15 @@
 "use client";
 
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, Check, ChevronRight,
+  ArrowLeft, ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Check, ChevronRight,
   Clock3, Layers3, List, Percent,
   RotateCcw, X, Zap,
 } from "lucide-react";
-import { QUIZ_TYPE_LABELS, type PublicQuestion, type PublicSession, type QuestionResult, type QuizType } from "@/lib/quiz/types";
+import { type PublicQuestion, type PublicSession, type QuestionResult, type QuizType } from "@/lib/quiz/types";
 import { QuizCompletionConfetti } from "@/components/review/quiz-completion-confetti";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors as chart } from "@/components/charts/learner-chart-colors";
@@ -91,10 +92,10 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
   const performanceOption = useMemo<EChartsOption>(() => ({
     color: [chart.primary],
     tooltip: { trigger: "axis", confine: true, axisPointer: { type: "shadow" }, formatter: (params) => { const item = Array.isArray(params) ? params[0] : params; const row = perType.find((entry) => typeNames[entry.type] === String(item?.name)); return row ? `${typeNames[row.type]}<br/>${Math.round((row.correct / row.count) * 100)}% · ${row.correct}/${row.count} correct` : ""; } },
-    grid: { left: 8, right: 112, top: 18, bottom: 14, containLabel: true },
+    grid: { left: 8, right: 48, top: 18, bottom: 14, containLabel: true },
     xAxis: { type: "value", max: 100, axisLabel: { color: chart.muted, formatter: "{value}%" }, splitLine: { lineStyle: { color: chart.grid } } },
-    yAxis: { type: "category", data: perType.map((row) => typeNames[row.type]), axisLabel: { color: chart.foreground, width: 145, overflow: "break", lineHeight: 14 }, axisLine: { show: false }, axisTick: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 22, barCategoryGap: "45%", data: perType.map((row) => Math.round((row.correct / row.count) * 100)), itemStyle: { borderRadius: [0, 6, 6, 0] }, label: { show: true, position: "right", distance: 8, color: chart.foreground, fontSize: 11, formatter: (item) => { const row = perType[item.dataIndex]; return `${item.value}% · ${row.correct}/${row.count} correct`; } } }],
+    yAxis: { type: "category", data: perType.map((row) => typeNames[row.type]), axisLabel: { color: chart.foreground, width: 110, overflow: "break", lineHeight: 14 }, axisLine: { show: false }, axisTick: { show: false } },
+    series: [{ type: "bar", barMaxWidth: 22, barCategoryGap: "45%", data: perType.map((row) => Math.round((row.correct / row.count) * 100)), itemStyle: { borderRadius: [0, 6, 6, 0] }, label: { show: true, position: "right", distance: 8, color: chart.foreground, fontSize: 11, formatter: "{c}%" } }],
   }), [perType]);
   if (session.status !== "completed" || !session.summary) {
     return <section role="alert" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-sm">
@@ -104,9 +105,8 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
     </section>;
   }
   return <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-3 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-7 lg:pb-7">
-    <Link href="/review" className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold text-foreground transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><ArrowLeft aria-hidden="true" className="h-4 w-4 text-primary" />Back to Review</Link>
+    <LearnerNavigation items={[{ label: "Back to Review", href: "/review" }]} back={{ label: "Review", href: "/review" }} single />
 
-    <p className="text-sm text-muted">{session.subjectName} · {QUIZ_TYPE_LABELS[session.type]}</p>
     <AbiiPageHero
       variant="completion"
       headingId="completion-hero-title"
@@ -127,7 +127,7 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
       { label: "Cards mastered", value: `${completedSummary.mastered}/${completedSummary.cards}`, description: "Unique flashcards", icon: Layers3 },
     ].map(({ label, value, description, icon, status }) => <LearnerStatCard key={label} label={label} value={value} detail={description} icon={icon} status={status} />)}</section>
 
-    <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 xl:grid-cols-12 [&>*]:min-w-0">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-12 [&>*]:min-w-0">
       <section className={`${cardClass} p-4 sm:p-5 xl:col-span-6`}>
         <header className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Your Quiz Results</h2>{completedDate && <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-[10px] text-muted"><Clock3 className="h-3.5 w-3.5" aria-hidden="true"/><time dateTime={session.completedAt ?? undefined}>{completedDate}</time></span>}</header>
         <p className="sr-only">{completedSummary.correct} correct and {completedSummary.incorrect} incorrect of {totalAttempts} saved answer attempts; {totalAttempts ? `${pct}% accuracy.` : "accuracy unavailable."}</p>
@@ -137,11 +137,11 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
         {againError && <p role="alert" className="mt-3 text-sm text-error-text">{againError}</p>}
       </section>
 
-      <section className={`${cardClass} p-4 sm:p-5 xl:col-span-6`}>
+      <section className={`${cardClass} flex flex-col p-4 sm:p-5 xl:col-span-6 xl:self-stretch`}>
         <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Performance by Question Type</h2>
-        <p className="mt-1 text-xs text-muted">Select a question type to filter the saved review below.</p>
-        {perType.length ? <LearnerEChart option={performanceOption} label={`Question type accuracy bars: ${perType.map(({type,count,correct}) => `${typeNames[type]} ${correct} of ${count}`).join("; ")}`} className="mt-2 h-64" /> : <div className="mt-3 flex h-64 items-center justify-center rounded-xl bg-background text-sm text-muted">No question-type attempts were recorded.</div>}
-        <div className="flex flex-wrap gap-2">{perType.map(({ type, count, correct }) => <button type="button" key={type} onClick={() => setFilterType(filterType === type ? null : type)} aria-pressed={filterType === type} className={`rounded-full border px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${filterType === type ? "border-primary bg-secondary-surface text-primary" : "border-border text-muted hover:bg-background"}`}>{typeNames[type]} · {correct}/{count}</button>)}</div>
+        <p className="mt-1 text-xs text-muted">Compare your accuracy across question types.</p>
+        {perType.length ? <LearnerEChart option={performanceOption} label={`Question type accuracy bars: ${perType.map(({type,count,correct}) => `${typeNames[type]} ${correct} of ${count}`).join("; ")}`} className={perType.length === 1 ? "mt-4 h-48" : "mt-4 h-60 xl:flex-1"} /> : <div className="mt-4 flex min-h-32 items-center justify-center rounded-xl bg-background text-sm text-muted">No question-type attempts were recorded.</div>}
+        {perType.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="text-sm font-semibold text-foreground">Filter question review</h3><div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{perType.map(({ type, count, correct }, index) => <button type="button" key={type} onClick={() => setFilterType(filterType === type ? null : type)} aria-pressed={filterType === type} className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${perType.length % 2 === 1 && index === perType.length - 1 ? "sm:col-span-2" : ""} ${filterType === type ? "border-primary bg-secondary-surface text-primary" : "border-border text-foreground hover:bg-background"}`}><span className="min-w-0"><span className="block break-words text-xs font-semibold">{typeNames[type]}</span><span className="mt-1 block text-xs text-muted">{correct}/{count} correct</span></span><ChevronRight className="size-5 shrink-0" aria-hidden="true" /></button>)}</div></div>}
       </section>
       <section className={`${cardClass} p-4 sm:p-5 xl:col-span-8`}>
         <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 className="flex min-w-0 items-center gap-2.5 text-base font-bold tracking-[-.025em] text-foreground sm:text-lg"><List className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>Question Review</h2><button type="button" onClick={() => setShowAll((value) => !value)} className="inline-flex min-h-10 shrink-0 items-center gap-1 text-[11px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{showAll ? "Show Recent" : "View All Questions"}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true"/></button></header>
@@ -151,11 +151,10 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
 
       <section className={`${cardClass} p-4 sm:p-5 xl:col-span-4`}>
         <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><Zap className="h-5 w-5 fill-primary text-primary" aria-hidden="true"/>What’s Next?</h2>
-        <div className="mt-3 space-y-2">
-          <Button onClick={onAgain} disabled={againBusy} className="w-full rounded-full"><RotateCcw className="h-4 w-4" aria-hidden="true"/>{againBusy ? "Starting…" : "Review Again"}</Button>
-          <Link href="/progress" className={buttonClassNames({ variant: "outline", className: "w-full rounded-full" })}><ChartNoAxesColumnIncreasing className="h-4 w-4" aria-hidden="true"/>View Progress</Link>
-          <Link href="/review" className={buttonClassNames({ variant: "ghost", size: "sm", className: "w-full rounded-full" })}>Back to Review</Link>
-          <Link href={session.subjectId ? `/subjects/${session.subjectId}` : "/subjects"} className={buttonClassNames({ variant: "ghost", size: "sm", className: "w-full rounded-full text-muted" })}>Study This Subject</Link>
+        <p className="mt-1 text-xs text-muted">Keep your learning momentum going.</p>
+        <div className="mt-4 space-y-3">
+          <div className="rounded-xl bg-secondary-surface p-4"><p className="mb-3 text-sm font-semibold text-foreground">Ready for another round?</p><Button onClick={onAgain} disabled={againBusy} className="min-h-11 w-full"><RotateCcw className="h-4 w-4" aria-hidden="true"/>{againBusy ? "Starting…" : "Review Again"}</Button></div>
+          {[{ href: "/progress", label: "View Progress", description: "Track your learning and mastery.", icon: ChartNoAxesColumnIncreasing }, { href: session.subjectId ? `/subjects/${session.subjectId}` : "/subjects", label: session.subjectId ? "Study This Subject" : "Browse Subjects", description: "Explore topics and flashcards.", icon: BookOpen }, { href: "/review", label: "Back to Review", description: "Return to your review workspace.", icon: ArrowLeft }].map(({ href, label, description, icon: Icon }) => <Link key={label} href={href} className="flex min-h-11 items-center gap-3 rounded-xl border border-border p-3 text-foreground transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><Icon className="size-5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs leading-5 text-muted">{description}</span></span><ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" /></Link>)}
         </div>
       </section>
     </div>

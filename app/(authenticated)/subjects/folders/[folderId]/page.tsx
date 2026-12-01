@@ -1,8 +1,7 @@
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
-import Link from "next/link";
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
 import { isValidObjectId } from "mongoose";
 import { notFound, redirect } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { SubjectsClient, type SubjectItem } from "@/components/subjects/subjects-client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -30,7 +29,7 @@ export default async function SubjectFolderPage({params}:Props){
  const subjects:SubjectItem[]=docs.map(s=>{const id=String(s._id),m=mastery.bySubject.get(id);return{id,name:s.name,topicCount:topicCounts.get(id)??0,flashcardCount:cardCounts.get(id)??0,usableCount:m?.usable??0,masteredCount:m?.mastered??0,completedRequirements:m?.completedRequirements??0,totalRequirements:m?.totalRequirements??0,typeMastery:mastery.byTypeBySubject.get(id)??emptyTypeProgress(),progress:m?.progress??0};});
  const title=folder?.name??"Unfiled Subjects";
  const folderTopicCount=topics.reduce((sum,row)=>sum+row.count,0),folderFlashcardCount=cards.reduce((sum,row)=>sum+row.count,0);
- return <div className="space-y-5 p-4 pb-24 sm:p-6 xl:p-7"><nav aria-label="Breadcrumb" className="abii-enter abii-enter-1 flex min-w-0 items-center gap-2 text-sm"><Link href="/subjects" className="shrink-0 text-muted hover:text-primary-hover">My Subjects</Link><ChevronRight className="h-4 w-4 shrink-0 text-muted"/><span aria-current="page" className="truncate font-semibold text-foreground">{title}</span></nav>
+ return <div className="space-y-5 p-4 pb-24 sm:p-6 xl:p-7"><LearnerNavigation items={[{label:"My Subjects",href:"/subjects"},{label:title}]} back={{label:"My Subjects",href:"/subjects"}} />
  <AbiiPageHero
    variant="subject-folder"
    headingId="subject-folder-hero-title"

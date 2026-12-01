@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
+import { SubjectFolder } from "@/models/SubjectFolder";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { SubjectDetailClient, type SubjectDetailData } from "@/components/subjects/subject-detail-client";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -10,7 +11,6 @@ import { Subject } from "@/models/Subject";
 import { Topic } from "@/models/Topic";
 import { getSubjectMastery } from "@/lib/quiz/service";
 import { emptyTypeProgress } from "@/lib/quiz/types";
-import { ChevronRight } from "lucide-react";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,8 +25,9 @@ export default async function SubjectDetailPage({ params }: PageProps) {
   if (!isValidObjectId(subjectId)) notFound();
 
   await connectToDatabase();
-  const subject = await Subject.findOne({ _id: subjectId, userId: user._id }).select("_id name").lean();
+  const subject = await Subject.findOne({ _id: subjectId, userId: user._id }).select("_id name subjectFolderId").lean();
   if (!subject) notFound();
+  const subjectFolder = subject.subjectFolderId ? await SubjectFolder.findOne({ _id: subject.subjectFolderId, userId: user._id }).select("_id name").lean() : null;
 
   const mastery = await getSubjectMastery(user._id, [subject._id]);
   const [topicDocs, cards] = await Promise.all([
@@ -77,11 +78,7 @@ export default async function SubjectDetailPage({ params }: PageProps) {
   return (
     
       <div className="space-y-3 p-4 pb-24 sm:space-y-4 sm:p-5 sm:pb-24 xl:p-6">
-        <nav aria-label="Breadcrumb" className="abii-enter abii-enter-1 flex items-center gap-2 text-xs sm:text-sm">
-          <Link href="/subjects" className="font-medium text-muted transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover rounded">My Subjects</Link>
-          <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted" />
-          <span aria-current="page" className="max-w-[55vw] truncate font-semibold text-foreground">{subject.name}</span>
-        </nav>
+        <LearnerNavigation items={[{ label: "My Subjects", href: "/subjects" }, ...(subjectFolder ? [{ label: subjectFolder.name, href: `/subjects/folders/${subjectFolder._id}` }] : []), { label: subject.name }]} back={subjectFolder ? { label: subjectFolder.name, href: `/subjects/folders/${subjectFolder._id}` } : { label: "My Subjects", href: "/subjects" }} />
 
         <AbiiPageHero
           variant="subject-detail"

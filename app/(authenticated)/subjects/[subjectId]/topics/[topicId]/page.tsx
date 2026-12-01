@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
+import { SubjectFolder } from "@/models/SubjectFolder";
+import { Folder } from "@/models/Folder";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { notFound, redirect } from "next/navigation";
 import { isValidObjectId } from "mongoose";
-import { ChevronRight } from "lucide-react";
 import { TopicDetailClient } from "@/components/subjects/topic-detail-client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -22,14 +23,18 @@ export default async function TopicPage({ params }: Props) {
   const { subjectId, topicId } = await params;
   if (!isValidObjectId(subjectId) || !isValidObjectId(topicId)) notFound();
   await connectToDatabase();
-  const subject = await Subject.findOne({ _id: subjectId, userId: user._id }).select("_id name").lean();
+  const subject = await Subject.findOne({ _id: subjectId, userId: user._id }).select("_id name subjectFolderId").lean();
   if (!subject) notFound();
   const [topic, topicDocs, mastery] = await Promise.all([
-    Topic.findOne({ _id: topicId, subjectId: subject._id, userId: user._id }).select("_id subjectId name description position createdAt updatedAt").lean(),
+    Topic.findOne({ _id: topicId, subjectId: subject._id, userId: user._id }).select("_id subjectId folderId name description position createdAt updatedAt").lean(),
     Topic.find({ userId: user._id, subjectId: subject._id }).select("_id name").sort({ position: 1, _id: 1 }).lean(),
     getSubjectMastery(user._id),
   ]);
   if (!topic) notFound();
+  const [subjectFolder, topicFolder] = await Promise.all([
+    subject.subjectFolderId ? SubjectFolder.findOne({ _id: subject.subjectFolderId, userId: user._id }).select("_id name").lean() : null,
+    topic.folderId ? Folder.findOne({ _id: topic.folderId, subjectId: subject._id, userId: user._id }).select("_id name").lean() : null,
+  ]);
   const cards = await Flashcard.find({ userId: user._id, subjectId: subject._id, topicId: topic._id })
     .select("_id flashcardType question answer hint createdAt").sort({ createdAt: -1 }).lean();
   const reviewed = mastery.reviewedCardIds;
@@ -37,13 +42,7 @@ export default async function TopicPage({ params }: Props) {
   const topicTypeMastery = mastery.byTypeByTopic.get(String(topic._id)) ?? emptyTypeProgress();
   return (
     <div className="min-w-0 space-y-5 p-4 pb-24 sm:p-6 xl:p-7">
-      <nav aria-label="Breadcrumb" className="abii-enter abii-enter-1 flex min-w-0 flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <Link href="/subjects" className="font-medium text-muted hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">My Subjects</Link>
-        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted"/>
-        <Link href={`/subjects/${subject._id}`} className="max-w-[40vw] truncate font-medium text-muted hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{subject.name}</Link>
-        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted"/>
-        <span aria-current="page" className="max-w-[38vw] truncate font-semibold text-foreground">{topic.name}</span>
-      </nav>
+      <LearnerNavigation items={[{ label: "My Subjects", href: "/subjects" }, ...(subjectFolder ? [{ label: subjectFolder.name, href: `/subjects/folders/${subjectFolder._id}` }] : []), { label: subject.name, href: `/subjects/${subject._id}` }, ...(topicFolder ? [{ label: topicFolder.name, href: `/subjects/${subject._id}/folders/${topicFolder._id}` }] : []), { label: topic.name }]} back={topicFolder ? { label: topicFolder.name, href: `/subjects/${subject._id}/folders/${topicFolder._id}` } : { label: subject.name, href: `/subjects/${subject._id}` }} />
       <AbiiPageHero
         variant="topic-detail"
         headingId="topic-hero-title"

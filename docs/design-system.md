@@ -231,3 +231,8 @@ Topic and subject flashcard management share the structured responsive `Flashcar
 ### Phase 08D learner hero content contract
 
 Use the existing `AbiiPageHero` for learner routes, with a primary-pink eyebrow, one inline primary-pink heading accent, and one concise subheader. Subject and topic contexts use available entity names; Review Cycle copy remains purpose-driven and uses `review.png`. Preserve the text-and-official-mascot composition, existing geometry and motion, Onest typography, and the learner 60–30–10 palette. The approved accent on the hero surface has approximately 2.24:1 contrast and does not meet WCAG text contrast thresholds. Phase 08D remains incomplete pending the mobile geometry conflict and completion-state verification recorded in the implementation log.
+
+
+### Phase 08E learning workspace
+
+Nested learner pages use shared hierarchical breadcrumbs on desktop and an accessible 44px chevron-only parent control on mobile. Quiz completion uses an editorial filter region and descriptive action rows; Overall Mastery remains requirement-based with a responsive donut. Keep learner heroes and mascot geometry unchanged, and keep the learner main region as the intended scroll owner. Scroll reliability remains under investigation.

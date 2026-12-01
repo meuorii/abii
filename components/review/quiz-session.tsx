@@ -1,5 +1,7 @@
 "use client";
 
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -114,6 +116,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const [againBusy, setAgainBusy] = useState(false);
   const [againError, setAgainError] = useState("");
   const [exitConfirm, setExitConfirm] = useState(false);
+  const [exitDestination, setExitDestination] = useState("/review");
   const [celebrationSessionId, setCelebrationSessionId] = useState<string | null>(null);
   const busyRef = useRef(false);
   const completionSoundSessionsRef = useRef(new Set<string>());
@@ -230,6 +233,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const hasDraft = !result && (question.type === "identification" ? Boolean(text.trim()) : question.type === "enumeration-identification" ? itemAnswers.some((answer) => answer.trim()) : false);
   const hasSelection = !result && (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice" ? selOption !== null : question.type === "true-false" ? selTruth !== null : false);
   const reactionSeed = question.index * 17 + currentRound * 7 + (selOption ?? (selTruth === true ? 1 : selTruth === false ? 2 : 0));
+  const requestExit = (destination: string) => {
+    if (hasDraft) { setExitDestination(destination); setExitConfirm(true); }
+    else router.push(destination);
+  };
   const reaction = resolveQuizReaction({ gradedResult: result ? { correct: result.correct } : null, hasSelection, hasDraft, seed: reactionSeed });
   const canSubmit = !busy && !result && (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice" ? selectedOption !== null : question.type === "identification" ? text.trim().length > 0 : question.type === "enumeration-identification" ? itemAnswers.some((a) => a.trim().length > 0) : selectedTruth !== null);
 
@@ -460,16 +467,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   return (
     <div className="space-y-3 p-4 pb-24 sm:space-y-4 sm:p-5 xl:p-6">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
-        <Link href="/review" className="shrink-0 rounded font-medium text-muted transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Review</Link>
-        <span aria-hidden="true" className="text-muted">›</span>
-        {initial.subjectId ? <Link href={`/subjects/${initial.subjectId}`} className="max-w-[40vw] truncate rounded font-medium text-muted transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{initial.subjectName}</Link> : <span className="max-w-[40vw] truncate font-medium text-muted">{initial.subjectName}</span>}
-        <span aria-hidden="true" className="text-muted">›</span>
-        <span aria-current="page" className="truncate font-semibold text-foreground">{typeLabel}</span>
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => hasDraft ? setExitConfirm(true) : router.push("/review")} className="ml-auto shrink-0 rounded-full text-[11px] sm:text-xs">Exit Quiz</Button>
-      </nav>
+      <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]} back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => requestExit("/review")} className="shrink-0 rounded-full text-[11px] sm:text-xs">Exit Quiz</Button>} />
 
-      <p className="text-sm text-muted">{total} {total === 1 ? "question" : "questions"}</p>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <AbiiPageHero
           variant="quiz-session"
@@ -693,7 +692,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
         </div>
       </div>
-      <Modal open={exitConfirm} onClose={() => setExitConfirm(false)} action="confirmation" title="Leave this quiz?" description="Your submitted answers are saved." footer={<><button type="button" onClick={() => setExitConfirm(false)} className={modalCancelClass}>Keep Learning</button><button type="button" onClick={() => router.push("/review")} className={modalPrimaryClass}>Exit Quiz</button></>}><p className="text-sm leading-6 text-muted">Your current unsubmitted answer will be lost. You can resume this quiz later from Continue Learning.</p></Modal>
+      <Modal open={exitConfirm} onClose={() => setExitConfirm(false)} action="confirmation" title="Leave this quiz?" description="Your submitted answers are saved." footer={<><button type="button" onClick={() => setExitConfirm(false)} className={modalCancelClass}>Keep Learning</button><button type="button" onClick={() => router.push(exitDestination)} className={modalPrimaryClass}>Exit Quiz</button></>}><p className="text-sm leading-6 text-muted">Your current unsubmitted answer will be lost. You can resume this quiz later from Continue Learning.</p></Modal>
     </div>
   );
 }

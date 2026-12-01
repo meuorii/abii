@@ -17,6 +17,7 @@ import { Flashcard } from "../../../models/Flashcard.ts";
 import { ReviewRecord } from "../../../models/ReviewRecord.ts";
 import { Notification } from "../../../models/Notification.ts";
 import { AchievementEvent } from "../../../models/AchievementEvent.ts";
+import { QuizSession } from "../../../models/QuizSession.ts";
 
 const port = Number(process.env.ABII_PLAYWRIGHT_PORT ?? 4174);
 const baseURL = "http://127.0.0.1:" + port;
@@ -119,6 +120,14 @@ try {
   }
   const standardCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, question: "What is the basic unit of life?", answer: "The cell." });
   const itemsCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: topic._id, flashcardType: "items", question: "Name two cell structures.", answer: "Nucleus\nMembrane" });
+  let phase08eCompletedSessionId;
+  if (process.env.ABII_TEST_PHASE08E_FIXTURE === "1") {
+    const completed = await QuizSession.create({ userId: user._id, subjectId: subject._id, subjectName: subject.name, type: "random", status: "completed", completedAt: new Date(), expiresAt: new Date(Date.now() + 86400000), questions: [
+      { flashcardId: standardCard._id, type: "identification", prompt: standardCard.question, expectedAnswer: standardCard.answer, answered: true, correct: true, userAnswer: standardCard.answer, origin: 0 },
+      { flashcardId: itemsCard._id, type: "enumeration-identification", prompt: itemsCard.question, expectedAnswer: itemsCard.answer, answered: true, correct: false, userAnswer: "Nucleus", origin: 1 },
+    ] });
+    phase08eCompletedSessionId = String(completed._id);
+  }
   const unfiledCard = await Flashcard.create({ userId: user._id, subjectId: subject._id, topicId: unfiledTopic._id, question: "What surrounds a cell?", answer: "The cell membrane." });
   const crossSubjectCard = await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: null, question: "What is a tectonic plate?", answer: "A moving piece of lithosphere." });
   const earthquakeCard = await Flashcard.create({ userId: user._id, subjectId: secondSubject._id, topicId: singleQuestionTopic._id, question: "What travels in an earthquake?", answer: "Seismic waves carry energy through Earth." });
@@ -237,7 +246,7 @@ try {
   })));
   await mongoose.disconnect();
   await mkdir(dirname(fixturePath), { recursive: true });
-  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, profileToken, notificationToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), emptyNoTopicSubjectId: String(emptyNoTopicSubject._id), emptyWithTopicSubjectId: String(emptyWithTopicSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), editorialSubjectId, editorialTopicId, caughtUpSubjectId, singularDueSubjectId, partialMasterySubjectId, completeMasterySubjectId, standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
+  await writeFile(fixturePath, JSON.stringify({ baseURL, token, emptyToken, profileToken, notificationToken, subjectId: String(subject._id), topicId: String(topic._id), folderId: String(folder._id), subjectFolderId: String(subjectFolder._id), subjectFolderTwoId: String(subjectFolderTwo._id), unfiledSubjectId: String(unfiledSubject._id), secondSubjectId: String(secondSubject._id), emptyNoTopicSubjectId: String(emptyNoTopicSubject._id), emptyWithTopicSubjectId: String(emptyWithTopicSubject._id), unfiledTopicId: String(unfiledTopic._id), emptyTopicId: String(emptyTopic._id), singleQuestionTopicId: String(singleQuestionTopic._id), editorialSubjectId, editorialTopicId, caughtUpSubjectId, singularDueSubjectId, partialMasterySubjectId, completeMasterySubjectId, phase08eCompletedSessionId, standardCardId: String(standardCard._id), itemsCardId: String(itemsCard._id), newCardId: String(newCard._id), standardAnswer: "The cell.", itemsAnswer: ["Nucleus", "Membrane"] }), "utf8");
 
   const isolatedEnv = {
     ...process.env,
