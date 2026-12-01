@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, LockKeyhole } from "lucide-react";
-import { Modal } from "@/components/ui/modal";
+import { Modal, modalPrimaryClass } from "@/components/ui/modal";
 import { BadgeImage } from "./badge-image";
 import { BadgeProgress, remainingRequirement } from "./badge-progress";
 import { RarityIndicator } from "./rarity-indicator";
@@ -23,19 +23,20 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
   const StatusIcon = badge.unlocked ? CheckCircle2 : LockKeyhole;
 
   return (
-    <Modal
+    <Modal presentation="editorial"
       open
       onClose={onClose}
       action="view"
       size="lg"
       headerLayout="badge-details"
       title={badge.name}
-      description={badge.unlocked ? "An achievement you've earned on your learning journey." : "Discover what it takes to earn this achievement."}
+      eyebrow={badge.unlocked ? "Achievement unlocked" : "Your next achievement"}
+      description={badge.unlocked ? "Celebrate your learning achievement." : "Discover what it takes to earn this badge."}
+      footer={<button type="button" className={modalPrimaryClass} onClick={onClose}>Close</button>}
     >
-      <div className="grid min-w-0 gap-5 sm:grid-cols-12 sm:items-start sm:gap-6">
-        <div className="relative mx-auto flex w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,var(--surface)_0%,var(--background)_38%,var(--secondary-surface)_100%)] px-4 py-4 sm:col-span-5 sm:py-5">
-          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-5 h-28 w-28 -translate-x-1/2 rounded-full bg-surface/80 blur-2xl sm:top-6 sm:h-36 sm:w-36" />
-          <div className="abii-enter-art relative z-10 h-28 w-28 sm:h-36 sm:w-36 lg:h-40 lg:w-40">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start">
+        <div className="relative mx-auto flex w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl bg-secondary-surface px-4 py-4 sm:col-span-5 sm:py-5">
+          <div className="abii-enter-art relative z-10 h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40">
             <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full" priority />
           </div>
           <div className="abii-enter abii-enter-1 relative z-10 mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
@@ -45,7 +46,6 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
             </span>
             <RarityIndicator rarity={badge.rarity} size="md" />
           </div>
-          {date && <p className="relative z-10 mt-2 text-sm text-muted"><time dateTime={date.dateTime}>Earned {date.label}</time></p>}
         </div>
 
         <div className="min-w-0 space-y-5 sm:col-span-7">
@@ -59,6 +59,9 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
           <p className="mt-1.5 break-words text-sm leading-[1.6] text-muted">{badge.instructions}</p>
         </section>
 
+        {date && <section className="border-t border-border pt-4"><h3 className="text-sm font-semibold text-foreground">Date earned</h3><p className="mt-1.5 text-sm text-muted"><time dateTime={date.dateTime}>{date.label}</time></p></section>}
+        </div>
+        <div className="min-w-0 space-y-4 sm:col-span-12">
         {badge.historicalNote && !badge.unlocked && <p className="abii-enter abii-enter-3 rounded-xl bg-background px-3.5 py-3 text-sm leading-[1.55] text-muted">{badge.historicalNote}</p>}
 
         {badge.unlocked ? <div role="status" className="abii-enter abii-enter-4 flex items-start gap-2.5 rounded-xl bg-success-bg px-3.5 py-3 text-sm leading-[1.55] text-success-text">

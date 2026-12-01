@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreditCard, Info, Layers3, ListOrdered, Plus, Search, Sparkles } from "lucide-react";
 import { FlashcardEditorModal, type EditableFlashcard, type FlashcardTopicOption } from "@/components/subjects/flashcard-editor-modal";
-import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
+import { Modal, modalCancelClass, modalDangerClass, modalPrimaryClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
 import { MasteryPills } from "@/components/review/review-setup";
@@ -13,7 +13,7 @@ import type { MasteryStats, TypeProgress } from "@/lib/quiz/types";
 import { StudyStatistics } from "@/components/subjects/study-statistics";
 import { Button, buttonClassNames } from "@/components/ui/button";
 import { Link2 } from "lucide-react";
-import { parseEnumeration } from "@/lib/quiz/normalize";
+import { FlashcardDetailsContent } from "@/components/subjects/flashcard-details-content";
 import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import { FlashcardStudioRows } from "@/components/subjects/flashcard-studio-rows";
 
@@ -82,7 +82,7 @@ export function TopicDetailClient({ subjectId, subjectName, topic, mastery, type
       : filtered.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-surface px-4 py-9 text-center"><p className="font-semibold text-foreground">No flashcards match these filters.</p><button type="button" onClick={() => { setQuery(""); setKind("all"); }} className="mt-2 min-h-10 text-sm font-semibold text-primary underline">Clear search and filters</button></div>
       : <PaginatedCollection items={filtered} pageSize={10} itemLabel="flashcards" navigationLabel="Topic flashcard pagination">{pageCards => <FlashcardStudioRows cards={pageCards} onView={setViewing} onEdit={setEditor} onDelete={setDeleting} />}</PaginatedCollection>}
     {editor && <FlashcardEditorModal key={typeof editor === "string" ? "new" : editor.id} subjectId={subjectId} subjectName={subjectName} topicId={topic.id} topicOptions={topicOptions} initial={typeof editor === "string" ? undefined : editor} onClose={() => setEditor(null)} onSaved={(card) => saved(card)} />}
-    {viewing && <Modal open onClose={() => setViewing(null)} action="view" title="Flashcard Details" description="Review this flashcard's type, question, answer, and hint."><div className="space-y-4"><div><p className="text-xs font-bold uppercase tracking-wide text-muted">Flashcard Type</p><p className="mt-1 text-sm text-foreground">{viewing.flashcardType === "items" ? "Enumeration" : "Standard"}</p></div><div><p className="text-xs font-bold uppercase tracking-wide text-muted">Topic</p><p className="mt-1 text-sm text-foreground">{viewing.topicName ?? topic.name}</p></div><div><p className="text-xs font-bold uppercase tracking-wide text-muted">Question</p><p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{viewing.question}</p></div><div><p className="text-xs font-bold uppercase tracking-wide text-muted">{viewing.flashcardType === "items" ? "Enumeration Answers" : "Answer"}</p>{viewing.flashcardType === "items" ? <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm leading-6 text-foreground">{parseEnumeration(viewing.answer).map((item,index)=><li key={index} className="break-words">{item}</li>)}</ol> : <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{viewing.answer}</p>}</div>{viewing.hint && <div><p className="text-xs font-bold uppercase tracking-wide text-muted">Hint</p><p className="mt-1 break-words text-sm text-muted">{viewing.hint}</p></div>}</div></Modal>}
-    {deleting && <Modal open onClose={() => !busy && setDeleting(null)} action="delete" alert title="Delete this flashcard?" description="Its saved review history and active quiz questions will also be removed." busy={busy} footer={<><button type="button" disabled={busy} onClick={() => setDeleting(null)} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy} onClick={() => void removeCard()} className={modalDangerClass}><ModalButtonContent loading={busy} label="Delete flashcard" loadingLabel="Deleting…" /></button></>}><p className="break-words rounded-xl bg-background p-3 text-sm text-muted">{deleting.question}</p></Modal>}
+    {viewing && <Modal presentation="editorial" open onClose={() => setViewing(null)} action="view" title="Flashcard Details" accent="Details" description="Review this flashcard's full content." footer={<button type="button" className={modalPrimaryClass} onClick={() => setViewing(null)}>Close</button>}><FlashcardDetailsContent card={viewing} topicName={viewing.topicName ?? topic.name} /></Modal>}
+    {deleting && <Modal presentation="editorial" open onClose={() => !busy && setDeleting(null)} action="delete" alert title="Delete this flashcard?" description="Its saved review history and active quiz questions will also be removed." busy={busy} footer={<><button type="button" disabled={busy} onClick={() => setDeleting(null)} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy} onClick={() => void removeCard()} className={modalDangerClass}><ModalButtonContent loading={busy} label="Delete flashcard" loadingLabel="Deleting…" /></button></>}><p className="break-words rounded-xl bg-background p-3 text-sm text-muted">{deleting.question}</p></Modal>}
   </section>;
 }

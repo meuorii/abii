@@ -73,3 +73,8 @@ The Subject Overview’s two small count tiles beside a tall mastery column left
 ### Phase 08E — in progress
 
 Navigation, completion workspace, and mastery-chart refinements are implemented for review. The intermittent outer-document scroll report is not yet reproduced or verified as fixed; remaining acceptance evidence is recorded in the implementation log.
+
+
+### Phase 08F — in progress
+
+The shared editorial modal presentation and initial Subjects, badge, personal, and review consumer changes are implemented. Full thirty-presentation browser coverage, owner review, and remaining acceptance checks are not complete.

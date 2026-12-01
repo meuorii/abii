@@ -167,3 +167,8 @@ Final Phase 08C.3 verification supplement: the single requested production build
 ### Phase 08E focused verification
 
 Use `tests/e2e/phase08e-refinements.spec.ts` with the isolated fixture and `ABII_TEST_PHASE08C2_FIXTURE=1` and `ABII_TEST_PHASE08E_FIXTURE=1`. Evidence lives in `docs/ABII_V2/evidence/phase08e/`. Reproduction of the reported intermittent outer-document scroll remains an open acceptance gate; partial passing measurements must not be treated as proof of a fix.
+
+
+### Phase 08F modal verification
+
+Use the root Playwright configuration and isolated fixtures with `ABII_TEST_PHASE08C2_FIXTURE=1` for `tests/e2e/phase08f-modals.spec.ts`. Representative screenshots and measurements are stored in `docs/ABII_V2/evidence/phase08f/`. Verify all four excluded editor states, Admin/public isolation, focus and scroll behavior, and destructive-operation policies before declaring the phase complete.

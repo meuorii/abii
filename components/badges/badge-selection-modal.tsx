@@ -41,7 +41,7 @@ export function BadgeSelectionModal({ surface, earnedBadges, selectedIds, loadEr
     finally { setSaving(false); }
   }
 
-  return <Modal open action="update" size="lg" title="Choose Your Badges" description={`Select up to three unlocked badges to showcase on your ${showcaseName}.`} busy={saving} onClose={onClose} footer={<><button type="button" disabled={saving} onClick={onClose} className={modalCancelClass}>Cancel</button><button type="button" disabled={saving || loading} onClick={() => void save()} aria-busy={saving} className={modalPrimaryClass}><ModalButtonContent loading={saving} label="Save Changes" loadingLabel="Saving Your Badges…" /></button></>}>
+  return <Modal presentation="editorial" open action="update" size="lg" title="Choose Your Badges" description={`Select up to three unlocked badges to showcase on your ${showcaseName}.`} busy={saving} onClose={onClose} footer={<><button type="button" disabled={saving} onClick={onClose} className={modalCancelClass}>Cancel</button><button type="button" disabled={saving || loading} onClick={() => void save()} aria-busy={saving} className={modalPrimaryClass}><ModalButtonContent loading={saving} label="Save Changes" loadingLabel="Saving Your Badges…" /></button></>}>
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-foreground">{showcaseName} showcase</p><p aria-live="polite" className="shrink-0 text-xs font-bold tabular-nums text-primary">{draft.length} / 3 selected</p></div>
       <div role="group" aria-label={`${showcaseName} badge preview`} className="grid grid-cols-3 gap-2">

@@ -692,7 +692,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
         </div>
       </div>
-      <Modal open={exitConfirm} onClose={() => setExitConfirm(false)} action="confirmation" title="Leave this quiz?" description="Your submitted answers are saved." footer={<><button type="button" onClick={() => setExitConfirm(false)} className={modalCancelClass}>Keep Learning</button><button type="button" onClick={() => router.push(exitDestination)} className={modalPrimaryClass}>Exit Quiz</button></>}><p className="text-sm leading-6 text-muted">Your current unsubmitted answer will be lost. You can resume this quiz later from Continue Learning.</p></Modal>
+      <Modal presentation="editorial" open={exitConfirm} onClose={() => setExitConfirm(false)} action="confirmation" title="Leave this quiz?" description="Your submitted answers are saved." footer={<><button type="button" onClick={() => setExitConfirm(false)} className={modalCancelClass}>Keep Learning</button><button type="button" onClick={() => router.push(exitDestination)} className={modalPrimaryClass}>Exit Quiz</button></>}><p className="text-sm leading-6 text-muted">Your current unsubmitted answer will be lost. You can resume this quiz later from Continue Learning.</p></Modal>
     </div>
   );
 }

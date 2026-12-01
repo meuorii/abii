@@ -47,6 +47,6 @@ export default async function FolderDetailPage({ params }: PageProps) {
       priority
     />
     <StudyStatistics label="Topic folder statistics" columns={2} items={[{ label: "Total Topics", value: topicCount, icon: BookOpen }, { label: "Total Flashcards", value: flashcardCount, icon: CreditCard }]} />
-    <TopicsSection subjectId={String(subject._id)} folderId={unfiled ? "unfiled" : String(folder!._id)} />
+    <TopicsSection subjectId={String(subject._id)} subjectName={subject.name} folderId={unfiled ? "unfiled" : String(folder!._id)} />
   </div>;
 }

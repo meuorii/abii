@@ -1,0 +1,50 @@
+{
+  "subject-390": {
+    "header": {
+      "width": 364,
+      "height": 144
+    },
+    "close": {
+      "width": 44,
+      "height": 44
+    },
+    "closeStyle": "rgba(0, 0, 0, 0)",
+    "mascotVisibleHeight": 112.5,
+    "mascotBottomGap": 0
+  },
+  "editor-390": {
+    "header": {
+      "width": 364,
+      "height": 144
+    },
+    "close": {
+      "width": 36,
+      "height": 36
+    },
+    "closeStyle": "rgb(255, 255, 255)"
+  },
+  "subject-1440": {
+    "header": {
+      "width": 568,
+      "height": 180
+    },
+    "close": {
+      "width": 44,
+      "height": 44
+    },
+    "closeStyle": "rgba(0, 0, 0, 0)",
+    "mascotVisibleHeight": 159.78540772532187,
+    "mascotBottomGap": 0
+  },
+  "editor-1440": {
+    "header": {
+      "width": 568,
+      "height": 168
+    },
+    "close": {
+      "width": 36,
+      "height": 36
+    },
+    "closeStyle": "rgb(255, 255, 255)"
+  }
+}

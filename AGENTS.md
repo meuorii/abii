@@ -48,3 +48,10 @@ Before learner interface work, read `docs/design-system.md`, `docs/wireframes/le
 - Keep quiz metadata out of the space above learner heroes; preserve guarded quiz exit behavior.
 - Keep completion question-type filtering tied to actual results and use the editorial next-actions hierarchy with natural panel heights.
 - Keep Overall Mastery requirement-based and resize its chart responsively. Preserve learner scroll ownership; do not claim the intermittent outer-scroll issue is fixed without reproduction and verification.
+
+
+## Phase 08F learner modal refinements
+
+- Use the explicit editorial presentation on approved learner dialogs while preserving the default Modal presentation for flashcard editors, Admin, public surfaces, and unrelated overlays.
+- Keep the official action-specific mascot bottom-aligned in the blush header and preserve the shared focus, scroll-lock, and animation infrastructure.
+- Reuse the learner transfer and read-only flashcard content patterns; preserve existing handlers, data, and destructive safeguards.

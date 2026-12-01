@@ -236,3 +236,8 @@ Use the existing `AbiiPageHero` for learner routes, with a primary-pink eyebrow,
 ### Phase 08E learning workspace
 
 Nested learner pages use shared hierarchical breadcrumbs on desktop and an accessible 44px chevron-only parent control on mobile. Quiz completion uses an editorial filter region and descriptive action rows; Overall Mastery remains requirement-based with a responsive donut. Keep learner heroes and mascot geometry unchanged, and keep the learner main region as the intended scroll owner. Scroll reliability remains under investigation.
+
+
+### Phase 08F editorial learner modals
+
+Approved learner modal consumers opt into the shared editorial presentation. It uses a blush mascot header, a transparent 44px close target, a neutral scrollable body, and existing footer controls. Flashcard create/edit dialogs retain the original presentation. Transfer dialogs use selected-item context and From/To controls; badge details place real progress or completion information below the artwork and description columns. The approved accent has approximately 2.24:1 contrast on blush and white text approximately 2.60:1 on the accent; these combinations do not meet normal-text contrast thresholds.
