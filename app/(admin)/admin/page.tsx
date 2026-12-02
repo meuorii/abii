@@ -3,9 +3,10 @@ import { AdminPageHero } from "@/components/admin/admin-page-hero";
 import { AdminOverview, OverviewSkeleton } from "@/components/admin/admin-overview";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { readOverview } from "@/lib/admin/overview";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function OverviewData({ period }: { period: string | string[] | undefined }) {
-  return <AdminOverview report={await readOverview(period)} />;
+  return <AdminContentMotion><AdminOverview report={await readOverview(period)} /></AdminContentMotion>;
 }
 
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {

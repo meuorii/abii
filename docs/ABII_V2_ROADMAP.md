@@ -16,6 +16,7 @@ Preferred workflow for all phases: GPT 6 Luna, Medium reasoning. Workload labels
 | 08C | Subject Detail All Flashcards — Balanced Editorial Bento | Medium | Superseded by 08C.2 | Subject Detail |
 | 08C.1 | Subject Detail All Flashcards — Refined Editorial Workspace | Medium | Superseded by 08C.2 | Subject Detail |
 | 08C.2 | Unified Editorial Flashcard Workspace | Medium | Implemented — Owner Visual Review Pending | Subject Detail, Topic Detail |
+| 08J | Global Admin Motion System | Medium | Implemented — Owner Visual Review Pending | Admin Overview, Users, Analytics, Performance, Security, Announcements, Support, Settings |
 
 Reference paths are relative to `docs/wireframes/learner-v2/`. The 08C and 08C.1 bento/refinement directions are historical and superseded by 08C.2. Phase 08C.2 uses A.3 Editorial Library and C.4 Spacious Editorial List: an independent 8/4 Subject Detail summary above controls, shared one-column full-width cards, and ten-item pagination for Subject Detail and Topic Detail. Focused synthetic browser evidence and final verification are recorded below and in the testing guide; owner visual acceptance remains pending.
 

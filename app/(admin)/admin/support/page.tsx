@@ -3,6 +3,7 @@ import { AdminPageHero } from "@/components/admin/admin-page-hero";
 import { AdminSupport, SupportSkeleton } from "@/components/admin/admin-support";
 import { parseSupportQuery, readSupportTickets } from "@/lib/admin/support";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if ((await getAdminPageAccess()).status !== 200) return null;
@@ -13,6 +14,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 }
 
 async function SupportReport({ query }: { query: ReturnType<typeof parseSupportQuery> }) {
-  try { return <AdminSupport query={query} data={await readSupportTickets(query)} />; }
-  catch { return <p role="alert" className="rounded-xl border border-border bg-white p-4 text-sm text-muted">Support storage is unavailable. Reload to try again.</p>; }
+  try { return <AdminContentMotion><AdminSupport query={query} data={await readSupportTickets(query)} /></AdminContentMotion>; }
+  catch { return <AdminContentMotion><p role="alert" className="rounded-xl border border-border bg-white p-4 text-sm text-muted">Support storage is unavailable. Reload to try again.</p></AdminContentMotion>; }
 }

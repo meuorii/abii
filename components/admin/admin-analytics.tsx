@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { AnimatedCard, ScrollReveal } from "@/components/motion/scroll-reveal";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
 import { AnalyticsChart } from "./analytics-chart";
 import { AdminDonut, AdminSparkline, type SparklineUnit } from "./admin-echart";
@@ -53,13 +54,13 @@ function Metric({ label, value, comparison, featured = false, sparkline, unit = 
 function Panel({ id, title, description, alignChart = false, className = "", children }: {
   id: string; title: string; description: string; alignChart?: boolean; className?: string; children: ReactNode;
 }) {
-  return <Card padding="none" className={`flex min-h-0 min-w-0 flex-col p-4 shadow-none sm:p-5 ${className}`}>
+  return <ScrollReveal preset="card" className={`h-full min-w-0 ${className}`}><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="none" className={`flex h-full min-h-0 min-w-0 flex-col p-4 shadow-none sm:p-5 ${className}`}>
     <section aria-labelledby={id} className="flex min-h-0 flex-1 flex-col">
       <h3 id={id} className="text-lg font-bold tracking-tight">{title}</h3>
       <p className={`mt-0.5 max-w-[68ch] text-sm leading-5 text-muted ${alignChart ? "min-[980px]:min-h-10" : ""}`}>{description}</p>
       {children}
     </section>
-  </Card>;
+  </Card></AnimatedCard></ScrollReveal>;
 }
 
 function Unavailable({ result }: { result: MetricResult<unknown> }) {

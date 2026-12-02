@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   WorkspaceBrandMark, WorkspaceSidebarFooter, workspaceBrandSubtitle, workspaceHeader,
@@ -11,6 +12,7 @@ import {
 import { AdminNavigation } from "./admin-navigation";
 import { useToast } from "@/components/ui/toast-provider";
 import { consumeAdminRedirectNotice, storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
+import { ScrollRootProvider } from "@/components/motion/scroll-root-context";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover";
 function announceSession(signal: "refresh" | "invalidate") {
@@ -25,6 +27,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   const { toast } = useToast();
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
+  const workspace = useRef<HTMLElement>(null);
   const openDrawer = useRef<HTMLButtonElement>(null);
   const account = useRef<HTMLDivElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
@@ -126,7 +129,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
 
   return (
     <>
-    <div inert={sessionChecking} className="admin-shell h-dvh overflow-hidden text-foreground sm:p-3 lg:p-4">
+    <ScrollRootProvider rootRef={workspace}><div inert={sessionChecking} className="admin-shell h-dvh overflow-hidden text-foreground sm:p-3 lg:p-4">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-40 focus:rounded-lg focus:bg-white focus:p-3">Skip to main content</a>
       <div className="admin-shell__frame mx-auto flex h-full max-w-[1600px] overflow-hidden sm:rounded-[20px] sm:border sm:shadow-[0_10px_40px_rgba(48,38,43,0.07)]">
         <aside className="admin-shell__sidebar hidden w-[220px] shrink-0 flex-col overflow-y-auto border-r lg:flex">
@@ -157,7 +160,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
                 <span className={`${workspaceAccountName} admin-account-name`}>{name}</span>
                 <ChevronDown aria-hidden="true" className={`${workspaceChevron} admin-account-chevron`} />
               </button>
-              <div id="admin-account" hidden={!menuOpen} className={`${workspaceAccountPanel} admin-account-panel`}>
+              <m.div id="admin-account" initial={false} animate={{ opacity: menuOpen ? 1 : 0, y: 0 }} transition={{ duration: 0.16, ease: "easeOut" }} aria-hidden={!menuOpen} inert={!menuOpen} className={`${workspaceAccountPanel} admin-account-panel ${menuOpen ? "" : "pointer-events-none"}`}>
                 <div className="border-b border-[#E8DDE1] px-3 py-2">
                   <p className="break-words text-sm font-semibold">{name}</p><p className="text-xs text-muted">Administrator</p>
                 </div>
@@ -166,11 +169,11 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
                 </Button>
                 <a href={`/login?adminReauth=1&next=${encodeURIComponent(pathname)}`} className="mt-1 block rounded-lg px-3 py-2 text-sm font-medium hover:bg-pink-soft">Reauthenticate</a>
                 {error && <p role="alert" className="px-3 py-2 text-sm text-error-text">{error}</p>}
-              </div>
+              </m.div>
             </div>
           </header>
 
-          <main id="admin-main" tabIndex={-1} data-authenticated-motion className="admin-shell__workspace min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain outline-offset-[-2px]">
+          <main ref={workspace} id="admin-main" tabIndex={-1} data-authenticated-motion data-admin-scroll-root="true" className="admin-shell__workspace min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain outline-offset-[-2px]">
             <div className="mx-auto w-full max-w-[1536px] px-4 py-4 sm:px-6 sm:py-6 lg:pt-5 lg:pb-8">{children}</div>
           </main>
         </div>
@@ -179,7 +182,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
       <dialog ref={drawer} id="admin-drawer" aria-labelledby="admin-drawer-title"
         onClose={() => { setDrawerOpen(false); if (openDrawer.current?.offsetWidth) openDrawer.current.focus(); }}
         onClick={event => { if (event.target === event.currentTarget) drawer.current?.close(); }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-[#30262B]/40">
+        className="admin-shell__drawer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-[#30262B]/40">
         <div className="admin-shell__sidebar h-full w-[min(290px,88vw)] overflow-y-auto overscroll-contain border-r pb-4 shadow-xl">
           <div className="flex items-center justify-between gap-2 px-4 py-4">
             <WorkspaceBrandMark />
@@ -190,7 +193,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
           <AdminNavigation pathname={pathname} onNavigate={() => drawer.current?.close()} />
         </div>
       </dialog>
-    </div>
+    </div></ScrollRootProvider>
     {sessionChecking && <div role="status" aria-live="polite" className="fixed inset-0 z-[100] grid place-items-center bg-[#30262B]/20 p-4">
       <p className="rounded-xl border border-border bg-white px-5 py-4 text-sm font-semibold text-foreground shadow-sm">Confirming administrator session…</p>
     </div>}

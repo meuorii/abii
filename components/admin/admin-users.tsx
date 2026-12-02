@@ -11,6 +11,7 @@ import { AdminPagination } from "@/components/admin/admin-pagination";
 import { OverviewDonut } from "@/components/admin/overview-chart";
 import { type AccountCounts, type DirectoryUser, type UsersPage, type UsersQuery, userSearchLimit, usersHref, usersPath } from "@/lib/admin/users-contract";
 import { AccountAvatar, AccountFlags, UserDetailSheet, accountDate, control } from "./admin-user-detail";
+import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 
 const number = new Intl.NumberFormat("en-US");
 export function AccountOverview({ counts }: { counts: AccountCounts | null }) {
@@ -18,19 +19,19 @@ export function AccountOverview({ counts }: { counts: AccountCounts | null }) {
   const pct = (value: number) => counts?.total ? Math.round(value / counts.total * 100) : null;
   return <section aria-labelledby="account-overview">
     <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h2 id="account-overview" className="text-lg font-bold tracking-tight">Account Overview</h2><p className="text-xs text-muted">Current account snapshot</p></header>
-    <div className="grid min-w-0 gap-3 min-[1050px]:grid-cols-12">
-      <Card data-overview-feature padding="md" className="grid min-w-0 gap-3 border-transparent bg-[#FFE8EF] min-[1050px]:col-span-5 min-[1050px]:row-span-2">
+    <StaggerContainer className="grid min-w-0 gap-3 min-[1050px]:grid-cols-12">
+      <StaggerItem className="h-full min-[1050px]:col-span-5 min-[1050px]:row-span-2"><Card data-overview-feature padding="md" className="grid h-full min-w-0 gap-3 border-transparent bg-[#FFE8EF]">
         <div><h3 className="text-sm font-semibold">Total Users</h3><p className="mt-2 text-4xl font-semibold leading-none tabular-nums">{counts ? number.format(counts.total) : "Unavailable"}</p><p className="mt-2 text-sm text-muted">Registered learner accounts</p></div>
         <div className="flex items-center gap-3 border-t border-[#F8769C]/30 pt-3">
           {share === null ? <p className="grid size-24 shrink-0 place-items-center rounded-full border-[10px] border-border text-xs text-muted">No eligible accounts</p> : <div className="relative"><OverviewDonut value={counts!.verified} total={counts!.total} label={`${Math.round(share)} percent verified; ${counts!.verified} verified of ${counts!.total} accounts`} /><span className="pointer-events-none absolute inset-0 grid place-items-center text-sm font-semibold tabular-nums">{Math.round(share)}%</span></div>}
           <div><p className="text-sm font-semibold">Email verified</p><p className="mt-1 text-xs text-muted">{counts ? `${number.format(counts.verified)} of ${number.format(counts.total)} users` : "Account totals unavailable"}</p></div>
         </div>
-      </Card>
-      <div className="grid gap-3 sm:grid-cols-2 min-[1050px]:col-span-7">
-        {counts ? ([ ["Verified Users", counts.verified], ["Unverified Users", counts.unverified] ] as const).map(([label, value]) => <Card key={label} padding="md" className="grid content-between gap-4 shadow-none"><div className="flex items-baseline justify-between gap-2"><h3 className="text-sm font-semibold">{label}</h3><span className="text-xs tabular-nums text-muted">{pct(value) === null ? "—" : `${pct(value)}%`}</span></div><p className="text-3xl font-semibold tabular-nums">{number.format(value)}</p><div className="h-2 overflow-hidden rounded-full bg-[#FFE8EF]"><div className="h-full rounded-full bg-[#F8769C]" style={{ width: `${pct(value) ?? 0}%` }} /></div></Card>) : <Card padding="md" className="sm:col-span-2"><p className="text-sm text-muted">Verification counts are unavailable.</p></Card>}
-        <Card padding="md" className="flex items-center justify-between gap-3 shadow-none sm:col-span-2"><div><h3 className="text-sm font-semibold">Suspended Accounts</h3><p className="mt-1 text-xs text-muted">Sign-in restricted</p></div><div className="text-right"><p className="text-3xl font-semibold tabular-nums">{counts ? number.format(counts.suspended) : "Unavailable"}</p><p className="text-xs text-muted">{counts && pct(counts.suspended) !== null ? `${pct(counts.suspended)}% of all accounts` : "Share unavailable"}</p></div></Card>
-      </div>
-    </div>
+      </Card></StaggerItem>
+      <StaggerContainer className="grid gap-3 sm:grid-cols-2 min-[1050px]:col-span-7">
+        {counts ? ([ ["Verified Users", counts.verified], ["Unverified Users", counts.unverified] ] as const).map(([label, value], index) => <StaggerItem key={label} index={index}><Card padding="md" className="grid content-between gap-4 shadow-none"><div className="flex items-baseline justify-between gap-2"><h3 className="text-sm font-semibold">{label}</h3><span className="text-xs tabular-nums text-muted">{pct(value) === null ? "—" : `${pct(value)}%`}</span></div><p className="text-3xl font-semibold tabular-nums">{number.format(value)}</p><div className="h-2 overflow-hidden rounded-full bg-[#FFE8EF]"><div className="h-full rounded-full bg-[#F8769C]" style={{ width: `${pct(value) ?? 0}%` }} /></div></Card></StaggerItem>) : <StaggerItem className="sm:col-span-2"><Card padding="md"><p className="text-sm text-muted">Verification counts are unavailable.</p></Card></StaggerItem>}
+        <StaggerItem index={2} className="sm:col-span-2"><Card padding="md" className="flex items-center justify-between gap-3 shadow-none"><div><h3 className="text-sm font-semibold">Suspended Accounts</h3><p className="mt-1 text-xs text-muted">Sign-in restricted</p></div><div className="text-right"><p className="text-3xl font-semibold tabular-nums">{counts ? number.format(counts.suspended) : "Unavailable"}</p><p className="text-xs text-muted">{counts && pct(counts.suspended) !== null ? `${pct(counts.suspended)}% of all accounts` : "Share unavailable"}</p></div></Card></StaggerItem>
+      </StaggerContainer>
+    </StaggerContainer>
     {!counts && <p role="status" className="mt-2 text-sm text-muted">Account totals are temporarily unavailable. Refresh the page to retry.</p>}
   </section>;
 }

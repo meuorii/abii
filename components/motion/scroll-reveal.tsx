@@ -182,10 +182,10 @@ export function StaggerContainer({ children, stagger = 0.12, className = "", as 
   amount?: number;
   stagger?: number;
   className?: string;
-  as?: "div" | "ol" | "ul" | "section";
+  as?: "div" | "ol" | "ul" | "dl" | "section";
   "aria-label"?: string;
 }) {
-  const Container = as === "ol" ? m.ol : as === "ul" ? m.ul : as === "section" ? m.section : m.div;
+  const Container = as === "ol" ? m.ol : as === "ul" ? m.ul : as === "dl" ? m.dl : as === "section" ? m.section : m.div;
   return <StaggerContext.Provider value={{ stagger }}>
     <Container aria-label={ariaLabel} className={className} initial={false} animate={{ opacity: 1 }}>
       {children}
@@ -217,6 +217,5 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", s
 }
 
 export function AnimatedCard({ children, className = "", ...props }: RevealProps) {
-  const reduceMotion = useReducedMotion();
-  return <m.div {...props} className={className} whileHover={reduceMotion ? undefined : { y: -2 }} whileTap={reduceMotion ? undefined : { scale: 0.99 }} transition={{ duration: 0.16, ease: "easeOut" }}>{children}</m.div>;
+  return <m.div {...props} className={className} whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.16, ease: "easeOut" }}>{children}</m.div>;
 }

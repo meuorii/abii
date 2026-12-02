@@ -122,6 +122,33 @@
 .admin-shell .admin-account-avatar { background-color: var(--admin-secondary); color: var(--admin-accent); }
 .admin-shell .admin-account-trigger:hover { background-color: var(--surface-hover); }
 .admin-shell .admin-account-panel { border-color: var(--admin-border); background-color: var(--admin-surface); }
+.admin-shell__drawer {
+  opacity: 0;
+  transition: opacity 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete;
+}
+.admin-shell__drawer[open] { opacity: 1; }
+.admin-shell dialog:not(.admin-shell__drawer) {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(.22, 1, .36, 1), display 160ms allow-discrete, overlay 160ms allow-discrete;
+}
+.admin-shell dialog:not(.admin-shell__drawer)[open] { opacity: 1; transform: none; }
+.admin-shell__drawer::backdrop {
+  background-color: rgb(48 38 43 / 0%);
+  transition: background-color 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete;
+}
+.admin-shell__drawer[open]::backdrop { background-color: rgb(48 38 43 / 40%); }
+@starting-style {
+  .admin-shell__drawer[open] { opacity: 0; }
+  .admin-shell__drawer[open]::backdrop { background-color: rgb(48 38 43 / 0%); }
+  .admin-shell dialog:not(.admin-shell__drawer)[open] { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell__drawer,
+  .admin-shell dialog:not(.admin-shell__drawer),
+  .admin-shell__drawer::backdrop { transition-duration: 1ms; }
+  .admin-shell dialog:not(.admin-shell__drawer) { transform: none; }
+}
 .admin-shell .admin-sidebar-footer > p { color: var(--admin-muted); }
 .admin-shell .admin-sidebar-footer > p > span { color: var(--admin-accent); }
 .admin-shell .admin-sidebar-footer > div { background-color: var(--surface-hover); }

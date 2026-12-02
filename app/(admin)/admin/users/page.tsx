@@ -6,6 +6,7 @@ import { UsersSkeleton } from "@/components/admin/admin-users-skeleton";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { parseUsersQuery, readAccountCounts, readUsersPage, UsersQueryError, UsersSearchUnavailable } from "@/lib/admin/users";
 import { type UsersPage, usersHref } from "@/lib/admin/users-contract";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if ((await getAdminPageAccess()).status !== 200) return null;
@@ -40,9 +41,9 @@ async function UsersReport({ query, cursor, inputError }: { query: ReturnType<ty
   if (cursor && page?.rows.length === 0) redirect(usersHref(query));
 
   return (
-    <>
+    <AdminContentMotion className="grid min-w-0 gap-5 sm:gap-6">
       <AccountOverview counts={counts.status === "fulfilled" ? counts.value : null} />
       <LearnerDirectory query={query} cursor={cursor} page={page} error={error} />
-    </>
+    </AdminContentMotion>
   );
 }

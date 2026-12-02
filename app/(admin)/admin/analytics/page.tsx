@@ -5,9 +5,10 @@ import { AdminPageHero } from "@/components/admin/admin-page-hero";
 import { readAnalytics } from "@/lib/admin/analytics";
 import { precedingWindow, reportingWindow } from "@/lib/admin/reporting";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function AnalyticsData({ period, now }: { period: string; now: Date }) {
-  return <AdminAnalytics report={await readAnalytics(period, now)} />;
+  return <AdminContentMotion><AdminAnalytics report={await readAnalytics(period, now)} /></AdminContentMotion>;
 }
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {

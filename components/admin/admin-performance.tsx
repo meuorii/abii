@@ -6,6 +6,7 @@ import { adminChartColors as chart } from "@/components/admin/chart-colors";
 import { AdminSparkline } from "@/components/admin/admin-echart";
 import { AdminEmptyState, AdminPanel } from "@/components/admin/admin-ui";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
+import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import type { PerformanceReport } from "@/lib/admin/performance";
 import { emptyLatency, latencyBounds, mergeLatency, percentiles, routeLabels, type HealthState, type Latency, type MonitoringWindow } from "@/lib/performance/monitoring";
 
@@ -79,14 +80,14 @@ export function PerformanceControls({ window }: { window: MonitoringWindow }) {
   );
 }
 
-function Kpi({ label, value, children, featured = false, sparkline }: { label: string; value: string; children: ReactNode; featured?: boolean; sparkline: ReactNode }) {
+function Kpi({ label, value, children, featured = false, sparkline, index = 0 }: { label: string; value: string; children: ReactNode; featured?: boolean; sparkline: ReactNode; index?: number }) {
   return (
-    <div className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
+    <StaggerItem index={index} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
       <dt className="text-sm font-semibold">{label}</dt>
       <dd className={`mt-1.5 tracking-tight tabular-nums ${value === "Unavailable" ? "text-base font-semibold text-muted sm:text-lg" : "text-xl font-semibold sm:text-2xl"}`}>{value}</dd>
       <dd className="mt-1 text-xs leading-5 text-muted">{children}</dd>
       <div className="mt-2">{sparkline}</div>
-    </div>
+    </StaggerItem>
   );
 }
 
@@ -155,14 +156,14 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
         <p><span className="font-semibold">Last collected.</span> <Stamped value={report.lastCollected} precise /></p>
       </div>
 
-      <dl aria-label={`Key indicators for the last ${report.window.period}`} className="grid min-w-0 grid-cols-2 gap-3 min-[1100px]:col-span-12 min-[1100px]:grid-cols-4 [&>div]:min-h-[8.5rem]">
+      <StaggerContainer as="dl" aria-label={`Key indicators for the last ${report.window.period}`} className="grid min-w-0 grid-cols-2 gap-3 min-[1100px]:col-span-12 min-[1100px]:grid-cols-4 [&>div]:min-h-[8.5rem]">
         <Kpi label="Requests" value={number.format(requests)} sparkline={<AdminSparkline name="Observed requests" values={requestTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="count" />}>{count(requests, "observed request")}</Kpi>
-        <Kpi label="p95 Latency" value={ms(p95)} featured sparkline={<AdminSparkline name="Handler latency p95" values={p95Trend} timestamps={dates.map(value => new Date(value).toISOString())} unit="milliseconds" />}>{requests ? `${count(requests, "request")} observed. ${requests < 20 ? "At least 20 samples required." : "Handler duration."}` : coverageText[report.apiCoverage]}</Kpi>
-        <Kpi label="Server error rate" value={requests ? percentage.format(totals.serverErrors / requests) : "Unavailable"} sparkline={<AdminSparkline name="Server error rate" values={errorTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="percent" />}>
+        <Kpi index={1} label="p95 Latency" value={ms(p95)} featured sparkline={<AdminSparkline name="Handler latency p95" values={p95Trend} timestamps={dates.map(value => new Date(value).toISOString())} unit="milliseconds" />}>{requests ? `${count(requests, "request")} observed. ${requests < 20 ? "At least 20 samples required." : "Handler duration."}` : coverageText[report.apiCoverage]}</Kpi>
+        <Kpi index={2} label="Server error rate" value={requests ? percentage.format(totals.serverErrors / requests) : "Unavailable"} sparkline={<AdminSparkline name="Server error rate" values={errorTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="percent" />}>
           {requests ? `${totals.serverErrors} of ${requests} recorded requests. Includes thrown failures.` : "Requires observed quiz API requests."}
         </Kpi>
-        <Kpi label="Database average" value={ms(average(operations))} sparkline={<AdminSparkline name="Database average duration" values={databaseTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="milliseconds" />}>{operations.count ? count(operations.count, "selected database operation") : "No timed query or write observations."}</Kpi>
-      </dl>
+        <Kpi index={2} label="Database average" value={ms(average(operations))} sparkline={<AdminSparkline name="Database average duration" values={databaseTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="milliseconds" />}>{operations.count ? count(operations.count, "selected database operation") : "No timed query or write observations."}</Kpi>
+      </StaggerContainer>
 
       <div className={split}>
         <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-8" title="API Response Latency" description={`Observed p50, p95 and p99 in ${report.window.resolution / 60_000}-minute UTC intervals. The current interval may still be filling.`}>

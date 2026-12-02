@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SkeletonBlock, SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import type { OverviewReport } from "@/lib/admin/overview";
 import { OverviewChart, OverviewSparkline } from "./overview-chart";
+import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 
 const numbers = new Intl.NumberFormat("en");
 const date = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -66,8 +67,8 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
       {error && <p role="status" className="rounded-lg border border-border bg-[var(--overview-pink)] px-4 py-3 text-sm text-muted">Some report sections could not be loaded. <a className="font-semibold text-[var(--overview-accent-ink)] underline underline-offset-2" href={`/admin?period=${window.days}`}>Reload report</a></p>}
     </section>
 
-    <section aria-label="Platform metrics" className="grid min-w-0 gap-3 min-[1100px]:grid-cols-12">
-      <Card padding="md" data-overview-feature className="grid min-h-[280px] min-w-0 content-between gap-5 border-transparent bg-[var(--overview-pink)] shadow-none sm:min-h-[300px] min-[1100px]:col-span-5 min-[1100px]:row-span-2">
+    <StaggerContainer as="section" aria-label="Platform metrics" className="grid min-w-0 gap-3 min-[1100px]:grid-cols-12">
+      <StaggerItem className="h-full min-[1100px]:col-span-5 min-[1100px]:row-span-2"><Card padding="md" data-overview-feature className="grid h-full min-h-[280px] min-w-0 content-between gap-5 border-transparent bg-[var(--overview-pink)] shadow-none sm:min-h-[300px]">
         <div className="grid gap-3"><div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-sm font-semibold">Total Users</h3><span className="text-xs text-muted">Current snapshot</span></div>
           <p className="text-[clamp(2.5rem,5vw,3.25rem)] font-semibold leading-none tracking-[-0.045em] tabular-nums">{totalUsers === null ? <span className="text-base font-medium text-muted">Unavailable</span> : numbers.format(totalUsers)}</p>
           <p className="text-sm text-muted">Registered learner accounts</p>
@@ -75,14 +76,14 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
         </div>
         <OverviewSparkline series={growth} variant="area" label={`Daily retained learner registrations over the last ${window.days} complete days`} />
           <a href="/admin/users" className="w-fit text-sm font-semibold text-[var(--overview-accent-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--overview-accent-ink)]">View users</a>
-      </Card>
-      <div className="grid min-w-0 grid-cols-1 gap-3 min-[450px]:grid-cols-2 min-[1100px]:col-span-7">
-        <MetricCard label="Active Learners" value={reviews?.active ?? null} definition="Distinct learners with a recorded review." trend={trends.activeLearners} series={reviews?.activeSeries ?? null} period={String(window.days)} />
-        <MetricCard label="New Users" value={newAccounts} definition="Retained registrations in this period." trend={trends.registrations} series={growth} period={String(window.days)} zeroLabel="new" />
-        <MetricCard label="Total Flashcards" value={totalFlashcards} definition="Stored inventory, including enumeration. Sparkline: retained cards created." trend={trends.totalFlashcards} series={trends.totalFlashcards.series} period={String(window.days)} />
-        <MetricCard label="Completed Quizzes" value={completedQuizzes} definition="Verified minimum; older evidence may be missing." trend={trends.completedQuizzes} series={trends.completedQuizzes.series} period={String(window.days)} />
-      </div>
-    </section>
+      </Card></StaggerItem>
+      <StaggerContainer className="grid min-w-0 grid-cols-1 gap-3 min-[450px]:grid-cols-2 min-[1100px]:col-span-7">
+        <StaggerItem><MetricCard label="Active Learners" value={reviews?.active ?? null} definition="Distinct learners with a recorded review." trend={trends.activeLearners} series={reviews?.activeSeries ?? null} period={String(window.days)} /></StaggerItem>
+        <StaggerItem index={1}><MetricCard label="New Users" value={newAccounts} definition="Retained registrations in this period." trend={trends.registrations} series={growth} period={String(window.days)} zeroLabel="new" /></StaggerItem>
+        <StaggerItem index={2}><MetricCard label="Total Flashcards" value={totalFlashcards} definition="Stored inventory, including enumeration. Sparkline: retained cards created." trend={trends.totalFlashcards} series={trends.totalFlashcards.series} period={String(window.days)} /></StaggerItem>
+        <StaggerItem index={2}><MetricCard label="Completed Quizzes" value={completedQuizzes} definition="Verified minimum; older evidence may be missing." trend={trends.completedQuizzes} series={trends.completedQuizzes.series} period={String(window.days)} /></StaggerItem>
+      </StaggerContainer>
+    </StaggerContainer>
 
     <div className={panelGrid}>
       <OverviewChart key={`growth-${window.start.toISOString()}`} id="user-growth" title="User Growth" description="New retained learner registrations." series={growth} variant="area" unit="registrations" empty="No retained accounts were created in this period." />

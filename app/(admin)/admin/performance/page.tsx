@@ -4,9 +4,10 @@ import { AdminPageHero } from "@/components/admin/admin-page-hero";
 import { readPerformance } from "@/lib/admin/performance";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { monitoringWindow } from "@/lib/performance/monitoring";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function PerformanceData({ period, now }: { period: string; now: Date }) {
-  return <AdminPerformance report={await readPerformance(period, now)} />;
+  return <AdminContentMotion><AdminPerformance report={await readPerformance(period, now)} /></AdminContentMotion>;
 }
 
 export default async function PerformancePage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {

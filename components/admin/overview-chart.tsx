@@ -7,6 +7,7 @@ import { GridComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { AnimatedCard, ScrollReveal } from "@/components/motion/scroll-reveal";
 import type { DailyCount } from "@/lib/admin/overview";
 import { AdminEmptyState } from "./admin-ui";
 import { adminChartColors as chartColors, adminChartTooltip } from "./chart-colors";
@@ -93,7 +94,7 @@ export function OverviewChart({ id, title, description, series, variant, empty, 
   variant: "area" | "bars"; empty: string; unit: "registrations" | "reviews";
 }) {
   const total = series?.reduce((sum, point) => sum + (point.count ?? 0), 0) ?? 0;
-  return <Card padding="sm" className="flex min-h-0 min-w-0 flex-col sm:p-5">
+  return <ScrollReveal preset="card" className="h-full min-w-0"><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="sm" className="flex h-full min-h-0 min-w-0 flex-col sm:p-5">
     <CardTitle id={id}>{title}</CardTitle><CardDescription>{description}</CardDescription>
     {!series ? <div className="mt-4 flex min-h-[220px] flex-1 flex-col sm:min-h-[240px]"><AdminEmptyState title="Chart unavailable" description="This chart could not be loaded." icon="alert" size="visualization" /></div>
       : total === 0 ? <div className="mt-4 flex min-h-[220px] flex-1 flex-col sm:min-h-[240px]"><AdminEmptyState title={empty} description={`No ${unit} were recorded in this period.`} size="visualization" /></div>
@@ -101,5 +102,5 @@ export function OverviewChart({ id, title, description, series, variant, empty, 
           <p className="my-3 text-sm text-muted"><strong className="mr-1 text-xl font-semibold tabular-nums text-foreground">{numbers.format(total)}</strong>{unit} in period</p>
           <Chart series={series} variant={variant} unit={unit} label={`${title}: ${numbers.format(total)} ${unit} across ${series.length} UTC days`} />
         </>}
-  </Card>;
+  </Card></AnimatedCard></ScrollReveal>;
 }

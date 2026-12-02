@@ -5,13 +5,14 @@ import { parseSecurityQuery, readSecurity, SecurityQueryError, type SecurityQuer
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { securityCollectionEnabled } from "@/lib/auth/security-evidence";
 import { measureServerOperation } from "@/lib/performance/server-timing";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function SecurityData({ query }: { query: SecurityQuery }) {
   try {
     const report = await measureServerOperation("security report", () => readSecurity(query));
-    return <AdminSecurity report={report} collecting={securityCollectionEnabled()} />;
+    return <AdminContentMotion><AdminSecurity report={report} collecting={securityCollectionEnabled()} /></AdminContentMotion>;
   } catch (error) {
-    return <SecurityError message={error instanceof SecurityQueryError ? error.message : "Security evidence could not be loaded."} />;
+    return <AdminContentMotion><SecurityError message={error instanceof SecurityQueryError ? error.message : "Security evidence could not be loaded."} /></AdminContentMotion>;
   }
 }
 

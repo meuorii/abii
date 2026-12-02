@@ -5,13 +5,14 @@ import { AnnouncementInputError } from "@/lib/admin/announcement-contract";
 import { parseAnnouncementQuery, readAnnouncements } from "@/lib/admin/announcements";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { announcementDeliveryEnabled } from "@/lib/notifications/announcement-worker";
+import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function AnnouncementData({ params }: { params: Record<string, string | string[] | undefined> }) {
   try {
     const query = parseAnnouncementQuery(params);
-    return <AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} />;
+    return <AdminContentMotion><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
   } catch (error) {
-    return <AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} />;
+    return <AdminContentMotion><AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></AdminContentMotion>;
   }
 }
 

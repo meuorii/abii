@@ -4,6 +4,7 @@ import { Button, buttonClassNames } from "@/components/ui/button";
 import { AdminEmptyState, AdminPanel } from "@/components/admin/admin-ui";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
+import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { AnnouncementDeliveryActions, AnnouncementEditor } from "@/components/admin/announcement-editor";
 import { announcementDestinations, announcementLabels, type AnnouncementState, type AnnouncementView } from "@/lib/admin/announcement-contract";
 import type { AnnouncementDirectory, AnnouncementQuery } from "@/lib/admin/announcements";
@@ -160,18 +161,18 @@ export function AdminAnnouncements({ query, data, enabled }: { query: Announceme
       <Link href={announcementHref(query, { editor: "new", id: "" })} prefetch={false} className={primary}><Plus size={16} aria-hidden="true" /> New announcement</Link>
     </header>
     {!enabled && <p className="rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-sm text-muted">Delivery is disabled for this deployment. Drafts can still be saved.</p>}
-    <dl aria-label="Announcement totals" className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
+    <StaggerContainer as="dl" aria-label="Announcement totals" className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
       {([
         ["Drafts", data.counts.drafts, "Saved and editable"],
         ["Scheduled", data.counts.scheduled, "Waiting for publication time"],
         ["Published", data.counts.published, "Committed for publication"],
         ["Delivery issues", data.counts.issues, "Failed or incomplete"],
-      ] as const).map(([label, value, description]) => <div key={label} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3.5 py-3.5 sm:px-5 ${label === "Published" ? "bg-[#FFE8EF]" : "bg-white"}`}>
+      ] as const).map(([label, value, description], index) => <StaggerItem key={label} index={Math.min(index, 2)} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3.5 py-3.5 sm:px-5 ${label === "Published" ? "bg-[#FFE8EF]" : "bg-white"}`}>
         <dt className="text-sm font-semibold">{label}</dt>
         <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{numbers.format(value)}</dd>
         <dd className="mt-1 text-xs leading-5 text-muted">{description}</dd>
-      </div>)}
-    </dl>
+      </StaggerItem>)}
+    </StaggerContainer>
     {query.id && !data.selected && <Empty alert>The selected announcement is unavailable.</Empty>}
     {query.editor === "edit" && data.selected && <Empty alert>This announcement is no longer editable.</Empty>}
     <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,1.27fr)_minmax(0,1fr)]">

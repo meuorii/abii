@@ -3,6 +3,7 @@ import { CircleAlert, Inbox, Megaphone } from "lucide-react";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
+import { AnimatedCard, ScrollReveal } from "@/components/motion/scroll-reveal";
 
 type Availability =
   | { kind: "loading" }
@@ -44,6 +45,8 @@ export function AdminPanel({ title, description, actions, children, className = 
   stretch?: boolean; bodyClassName?: string; footer?: ReactNode;
 }) {
   return (
+    <ScrollReveal preset="card" className={`${stretch ? "flex h-full flex-col" : ""} min-w-0 ${className}`}>
+    <AnimatedCard tabIndex={-1} className={`h-full min-w-0 ${stretch ? "flex-1" : ""}`}>
     <Card padding="none" data-admin-panel="true" data-admin-stretch={stretch || undefined} className={`admin-panel min-w-0 overflow-hidden rounded-2xl ${stretch ? "flex h-full flex-col" : ""} ${className}`}>
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div><CardTitle>{title}</CardTitle>{description && <CardDescription>{description}</CardDescription>}</div>
@@ -52,6 +55,8 @@ export function AdminPanel({ title, description, actions, children, className = 
       <div className={`px-4 py-3.5 sm:px-5 sm:py-4 ${stretch ? "flex min-h-0 flex-1 flex-col" : ""} ${bodyClassName}`}>{children}</div>
       {footer && <div className="mt-auto shrink-0 border-t border-border px-4 py-3 sm:px-5">{footer}</div>}
     </Card>
+    </AnimatedCard>
+    </ScrollReveal>
   );
 }
 

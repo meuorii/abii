@@ -2,6 +2,7 @@ import "server-only";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { AdminFeedback, AdminPanel, AdminTable, MetricCard } from "./admin-ui";
 import { AdminPageHero, type AdminPageKey } from "./admin-page-hero";
+import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 export { AdminPageHero } from "./admin-page-hero";
 
 type Page = Exclude<AdminPageKey, "overview" | "users" | "analytics" | "performance" | "security" | "announcements">;
@@ -13,9 +14,9 @@ function Summary({ title, labels, message }: { title: string; labels: string[]; 
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {labels.map(label => <MetricCard key={label} label={label} metric={unavailable(message)} />)}
-      </div>
+      <StaggerContainer className="grid gap-3 sm:grid-cols-3">
+        {labels.map((label, index) => <StaggerItem key={label} index={index}><MetricCard label={label} metric={unavailable(message)} /></StaggerItem>)}
+      </StaggerContainer>
     </section>
   );
 }

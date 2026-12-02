@@ -472,6 +472,10 @@ test("admin routes fail closed, require real MFA, and render the protected works
       }
       await page.evaluate(() => { const main = document.querySelector("main"); if (main) main.scrollTop = 0; window.scrollTo(0, 0); });
       await page.getByRole("heading", { name: region, exact: true }).waitFor();
+      assert.equal(await page.locator("main").getAttribute("data-admin-scroll-root"), "true", `${label} workspace owns the Admin reveal root`);
+      assert.equal(await page.locator("main [data-admin-content-entry]").count(), 1, `${label} resolved content has one destination entrance`);
+      assert.equal(await page.locator("main .admin-panel").evaluateAll(panels => panels.every(panel => panel.parentElement.getAttribute("tabindex") === "-1")), true,
+        `${label} animated panels do not add keyboard stops`);
       const shellSurfaces = await page.evaluate(() => [".admin-shell", ".admin-shell__frame", ".admin-shell__sidebar", ".admin-shell__header", ".admin-shell__workspace"]
         .map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor));
       assert.deepEqual(shellSurfaces, ["rgb(255, 244, 248)", ...Array(4).fill("rgb(255, 249, 252)")], `${label} shell surfaces use the admin frame and workspace backgrounds`);
@@ -627,6 +631,59 @@ test("admin routes fail closed, require real MFA, and render the protected works
         assert.ok(geometry.height >= expectedHeroHeight, `${label} hero height at ${width}px: ${geometry.height}`);
         assert.ok(Object.entries(geometry).every(([key, value]) => ["height", "variant", "background", "overflow", "viewportWidth", "tabletBreakpoint", "desktopBreakpoint", "minHeight"].includes(key) ? true : key === "bottomGap" ? value >= 0 && value <= 4 : value), `${label} at ${width}px: ${JSON.stringify(geometry)}; browserErrors=${pageErrors.slice(-6).join(" | ") || "none"}`);
       }
+    }
+
+    if (process.env.ABII_TEST_ADMIN_MOTION_ONLY === "1") {
+      assert.deepEqual(pageErrors.filter(error => !error.includes("style={{}}")), []);
+      const motionContext = await browser.newContext({ reducedMotion: "no-preference" });
+      await motionContext.addCookies([adminCookie]);
+      const motionPage = await motionContext.newPage();
+      const motionErrors = [];
+      motionPage.on("pageerror", error => motionErrors.push(error.message));
+      await motionPage.goto(base + "/admin", { waitUntil: "domcontentloaded" });
+      await motionPage.locator("main [data-admin-content-entry]").waitFor();
+      assert.equal(await motionPage.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), false, "the normal-motion route check uses the full-motion preference");
+      await motionPage.waitForTimeout(100);
+      const opacitySamples = await motionPage.locator("main [data-admin-content-entry]").evaluate(async entry => {
+        const samples = [];
+        for (let frame = 0; frame < 16; frame++) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          samples.push(Number(getComputedStyle(entry).opacity));
+        }
+        return samples;
+      });
+      assert.ok(opacitySamples.some(opacity => opacity < 0.99), `destination content begins its entrance below full opacity: ${JSON.stringify(opacitySamples)}`);
+      await motionPage.waitForFunction(() => { const entry = document.querySelector("main [data-admin-content-entry]"); return entry && getComputedStyle(entry).opacity === "1"; }, undefined, { timeout: 3_000 });
+      await motionPage.waitForTimeout(900);
+      await motionPage.getByRole("button", { name: "Account menu" }).click();
+      await motionPage.waitForFunction(() => getComputedStyle(document.querySelector("#admin-account")).opacity === "1", undefined, { timeout: 2_000 });
+      await motionPage.keyboard.press("Escape");
+      await motionPage.waitForFunction(() => getComputedStyle(document.querySelector("#admin-account")).opacity === "0");
+      await motionPage.setViewportSize({ width: 375, height: 780 });
+      const drawerButton = motionPage.getByRole("button", { name: "Open admin navigation" });
+      await drawerButton.click();
+      const motionDrawer = motionPage.locator("#admin-drawer");
+      await motionDrawer.waitFor({ state: "visible" });
+      assert.match(await motionDrawer.evaluate(dialog => getComputedStyle(dialog).transitionDuration), /0\.16s/, "the Admin drawer uses the shared 160ms opening and closing duration");
+      await motionPage.getByRole("button", { name: "Close admin navigation" }).click();
+      await motionDrawer.waitFor({ state: "hidden" });
+      assert.equal(await drawerButton.evaluate(element => element === document.activeElement), true, "closing the animated drawer restores focus");
+      await motionPage.goto(base + "/admin/users", { waitUntil: "domcontentloaded" });
+      await motionPage.locator("main [data-admin-content-entry]").waitFor();
+      await motionPage.goto(base + "/admin/analytics", { waitUntil: "domcontentloaded" });
+      await motionPage.locator("main [data-admin-content-entry]").waitFor();
+      await motionPage.goto(base + "/admin/settings", { waitUntil: "domcontentloaded" });
+      await motionPage.locator("main [data-admin-content-entry]").waitFor();
+      await motionPage.getByRole("button", { name: /Change password/ }).click();
+      const passwordDialog = motionPage.getByRole("dialog", { name: "Change administrator password" });
+      await passwordDialog.waitFor({ state: "visible" });
+      assert.match(await passwordDialog.evaluate(dialog => getComputedStyle(dialog).transitionDuration), /0\.16s/, "Admin modal opening uses the shared 160ms motion duration");
+      await motionPage.keyboard.press("Escape");
+      await passwordDialog.waitFor({ state: "hidden" });
+      assert.equal(await motionPage.locator("main [data-admin-content-entry]").count(), 1, "rapid full-document navigation leaves one destination boundary");
+      assert.deepEqual(motionErrors, []);
+      await motionContext.close();
+      return;
     }
 
     if (process.env.ABII_TEST_ADMIN_CHECKBOX_ONLY === "1" && focusedTargets.length === 1 && focusedTargets[0] === "settings") {
