@@ -43,11 +43,12 @@ Use the 60–30–10 balance as a visual guideline. It describes relative visual
 
 | Status | Base | Background | Text |
 | --- | --- | --- | --- |
-| Success | `#5C947A` | `#EDF5EF` | `#3D7259` |
-| Warning | `#B28A54` | `#FBF3E7` | `#8A683B` |
-| Error | `#B42347` | `#FCEDEF` | `#8A1F36` |
+| Success / Correct | `#69CFA5` | `#EAF8F0` | `#245E45` |
+| Warning | `#F2C66A` | `#FFF7E5` | `#775315` |
+| Error / Wrong | `#F07875` | `#FFF0EF` | `#8A3535` |
+| Info | `#F8769C` | `#FFF1F5` | `#30262B` |
 
-Semantic color should always be paired with a clear label, icon, or explanatory message. Do not use these colors for decoration.
+Use base colors for borders, icons, and status marks; pair backgrounds with the darker text colors. Success describes a successful operation or progress state; Correct describes a quiz response. Error describes a failure; Wrong describes an incorrect quiz response. Info uses the brand accent. The specified text/background pairs have calculated WCAG contrast ratios of 6.95:1 (success), 6.49:1 (warning), 7.18:1 (error), and 13.32:1 (info), meeting WCAG AA for normal text. These ratios do not apply when the base color is used for text. Always pair color with a label, icon, or explanatory message. Do not use semantic colors decoratively.
 
 ## 3. Typography
 
@@ -201,7 +202,7 @@ Visit `/design-system` to inspect the final palette, typography, button states, 
 - Learner typography tokens live in `.learner-theme` in `app/globals.css`: eyebrow 14px / 12px at weight 600; descriptions 16px / 14px at weight 400; section headings 20px / 18px at weight 600; card headings 16px at weight 600; statistics 28px / 24px at weight 700; body and button labels 14px; form labels 14px at weight 500; helper text 12px. Use unitless line heights and allow content to wrap.
 - Primary buttons use `#F8769C` with white text, `#EC658D` hover, and `#D9547D` pressed. Secondary, outline, and ghost variants use approved blush and neutral surfaces. Disabled actions remain visibly inactive.
 - All learner destructive entry points use brand outline or ghost appearances. Explicit delete, remove, clear, and discard confirmations use brand primary styling. Preserve danger intent internally and retain existing confirmation text, typed confirmation, focus, pending guards, server validation, authorization, transactions, and errors. Admin consumers retain their existing appearance.
-- Success uses `#5C947A` / `#EDF5EF` / `#3D7259`; warning uses `#B28A54` / `#FBF3E7` / `#8A6B3B`; error uses `#B42347` / `#FCEDEF` / `#8A1F36`. Preserve official badge artwork and rarity treatment.
+- Success / Correct uses `#69CFA5` / `#EAF8F0` / `#245E45`; warning uses `#F2C66A` / `#FFF7E5` / `#775315`; error / Wrong uses `#F07875` / `#FFF0EF` / `#8A3535`; Info uses `#F8769C` / `#FFF1F5` / `#30262B`. Preserve official badge artwork and rarity treatment.
 - Analytical charts use `#F8769C`, `#EC658D`, and `#D9547D`, with `#FFE8EF` fills, `#6F5964` labels, and `#E8DDE1` guides. Keep series distinguishable by labels, patterns, and line styles.
 - Keep existing animation definitions, wrappers, triggers, timings, easing, stagger, and reduced-motion behavior unchanged. Preserve page geometry, skeleton parity, and scroll ownership until the relevant phase.
 - Avatar fallback uses the user's initial on an approved blush surface with brand accents; preserve uploaded profile images and their crop behavior.

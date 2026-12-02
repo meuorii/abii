@@ -140,7 +140,7 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
         </div>
       </>}
 
-      {error && <p role="alert" aria-live="assertive" className="auth-error-enter rounded-lg border border-[#F1C9D4] bg-[#FFF4F6] px-3.5 py-3 text-sm text-[#963A55]">{error}</p>}
+      {error && <p role="alert" aria-live="assertive" className="auth-error-enter rounded-lg border border-error bg-error-bg px-3.5 py-3 text-sm text-error-text">{error}</p>}
       <button type="submit" disabled={busy || ((mode === "verify" || step === "code") && code.length !== 6)} className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C65380] px-5 py-3 text-sm font-bold text-white transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#AA416B] active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F4C4D7] disabled:cursor-not-allowed disabled:opacity-60 ${recoveryTransition ? "" : mode === "forgot" ? "abii-enter auth-enter-5" : mode === "reset" ? "abii-enter auth-enter-6" : "abii-enter auth-enter-5"}`}>
         {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
         <span>{busy ? "Please wait…" : mode === "verify" ? "Verify Email" : mode === "forgot" ? step === "email" ? "Send Code" : "Verify Code" : "Reset Password"}</span>

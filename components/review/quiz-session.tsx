@@ -67,7 +67,7 @@ function SelectionMark({ reduceMotion }: { reduceMotion: boolean }) {
 }
 
 function GradedMark({ correct, reduceMotion }: { correct: boolean; reduceMotion: boolean }) {
-  return <m.span initial={reduceMotion ? false : { opacity: 0, scale: 0.78 }} animate={{ opacity: 1, scale: 1 }} transition={reduceMotion ? { duration: 0.01 } : { type: "spring", duration: 0.28, bounce: 0.12 }} className={correct ? "text-success" : "text-primary"}>
+  return <m.span initial={reduceMotion ? false : { opacity: 0, scale: 0.78 }} animate={{ opacity: 1, scale: 1 }} transition={reduceMotion ? { duration: 0.01 } : { type: "spring", duration: 0.28, bounce: 0.12 }} className={correct ? "text-success" : "text-error"}>
     {correct ? <CheckIcon /> : <CrossIcon />}
   </m.span>;
 }
@@ -449,8 +449,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   function letterClass(i: number) {
     const base = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold";
     if (result) {
-      if (i === result.correctIndex) return `${base} bg-success text-primary-foreground`;
-      if (i === selOption) return `${base} bg-primary text-primary-foreground`;
+      if (i === result.correctIndex) return `${base} border-success bg-success-bg text-success-text`;
+      if (i === selOption) return `${base} border-error bg-error-bg text-error-text`;
       return `${base} bg-border text-muted`;
     }
     return `${base} bg-secondary-surface text-primary`;

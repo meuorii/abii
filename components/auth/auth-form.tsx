@@ -93,12 +93,12 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       {isRegister && <div className="abii-enter abii-enter-1">
         <label htmlFor="name" className="text-sm font-semibold text-[#39323A]">Your name</label>
         <input id="name" name="name" autoComplete="name" placeholder="What should we call you?" value={name} onChange={e => setName(e.target.value)} className={fieldClass} maxLength={80} required disabled={busy} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
-        {errors.name && <p id="name-error" className="mt-1.5 text-sm text-[#B42345]">{errors.name}</p>}
+        {errors.name && <p id="name-error" className="mt-1.5 text-sm text-error-text">{errors.name}</p>}
       </div>}
       <div className="abii-enter abii-enter-2">
         <label htmlFor="email" className="text-sm font-semibold text-[#39323A]">Email address</label>
         <input id="email" name="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} className={fieldClass} maxLength={254} required disabled={busy} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
-        {errors.email && <p id="email-error" className="mt-1.5 text-sm text-[#B42345]">{errors.email}</p>}
+        {errors.email && <p id="email-error" className="mt-1.5 text-sm text-error-text">{errors.email}</p>}
       </div>
       <div className="abii-enter abii-enter-3">
         <label htmlFor="password" className="text-sm font-semibold text-[#39323A]">Password</label>
@@ -106,11 +106,11 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
           <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={isRegister ? "At least 8 characters" : "Enter your password"} value={password} onChange={e => setPassword(e.target.value)} className={`${fieldClass} mt-0 pr-12`} minLength={isRegister ? 8 : undefined} maxLength={128} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
           <button type="button" onClick={() => setShowPassword(v => !v)} disabled={busy} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#827681] transition-colors duration-150 hover:text-[#C65380] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C65380] disabled:cursor-not-allowed disabled:opacity-60" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><EyeIcon visible={showPassword} /></button>
         </div>
-        {errors.password && <p id="password-error" className="mt-1.5 text-sm text-[#B42345]">{errors.password}</p>}
+        {errors.password && <p id="password-error" className="mt-1.5 text-sm text-error-text">{errors.password}</p>}
         {!isRegister && <div className="mt-2 text-right"><Link href="/forgot-password" className="rounded-sm text-xs font-semibold text-[#B74672] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C65380]">Forgot password?</Link></div>}
         {isRegister && <p className="mt-2 text-xs text-[#8B818A]">Use 8–128 characters.</p>}
       </div>
-      {message && <p role="alert" aria-live="assertive" className="rounded-lg border border-[#F1C9D4] bg-[#FFF4F6] px-3.5 py-3 text-sm leading-5 text-[#963A55]">{message}</p>}
+      {message && <p role="alert" aria-live="assertive" className="rounded-lg border border-error bg-error-bg px-3.5 py-3 text-sm leading-5 text-error-text">{message}</p>}
       <button type="submit" disabled={busy} className="abii-enter abii-enter-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C65380] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#AA416B] active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F4C4D7] disabled:cursor-not-allowed disabled:opacity-65">
         {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
         {busy ? (isRegister ? "Creating Your Account…" : "Signing You In…") : (isRegister ? "Create Account" : "Sign In")}

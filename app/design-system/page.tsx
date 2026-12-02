@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDown, Check, CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorMessage, EmptyState, LoadingState } from "@/components/ui/feedback";
+import { EmptyState, LoadingState } from "@/components/ui/feedback";
 import { Flashcard } from "@/components/ui/flashcard";
 import { TextArea, TextInput } from "@/components/ui/input";
 import { Navigation } from "@/components/ui/navigation";
@@ -20,9 +20,10 @@ const colorGroups = [
 ];
 
 const semantic = [
-  { name: "Success", hex: "#5C947A", bg: "#EDF5EF", text: "#3D7259", icon: CircleCheck, message: "Your progress has been saved." },
-  { name: "Warning", hex: "#B28A54", bg: "#FBF3E7", text: "#8A683B", icon: TriangleAlert, message: "A few answers still need a review." },
-  { name: "Error", hex: "#C76F7D", bg: "#FCECEF", text: "#A94D61", icon: CircleAlert, message: "We couldn’t save this change." },
+  { name: "Success", hex: "#69CFA5", bg: "#EAF8F0", text: "#245E45", icon: CircleCheck, message: "Your progress has been saved." },
+  { name: "Warning", hex: "#F2C66A", bg: "#FFF7E5", text: "#775315", icon: TriangleAlert, message: "A few answers still need a review." },
+  { name: "Error", hex: "#F07875", bg: "#FFF0EF", text: "#8A3535", icon: CircleAlert, message: "We couldn’t save this change." },
+  { name: "Info", hex: "#F8769C", bg: "#FFF1F5", text: "#30262B", icon: CircleAlert, message: "Your next review is scheduled for tomorrow." },
 ];
 
 const typography = [
@@ -110,9 +111,9 @@ export default function DesignSystemPage() {
             </section>
 
             <section id="semantic" className="scroll-mt-8" aria-labelledby="semantic-heading">
-              <SectionHeading eyebrow="05 · Status colors" title="Color with meaning" description="Semantic colors appear only when the interface is communicating a real status. The icon, title, and message carry meaning without relying on color alone." id="semantic-heading" />
-              <div className="mt-6 grid gap-4 md:grid-cols-3">{semantic.map(({ name, hex, bg, text, icon: Icon, message }) => <article key={name} className="rounded-2xl border border-border bg-surface p-5"><div className="flex items-center gap-2"><Icon className="h-5 w-5" style={{ color: hex }} aria-hidden="true" /><h3 className="font-bold">{name}</h3></div><p className="mt-3 rounded-xl px-3 py-3 text-sm leading-5" style={{ color: text, backgroundColor: bg }}>{message}</p><div className="mt-4 flex items-center gap-2"><span className="h-5 w-5 rounded-md" style={{ backgroundColor: hex }} /><code className="text-xs text-muted">{hex} · {bg} · {text}</code></div></article>)}</div>
-              <div className="mt-5 grid gap-4 md:grid-cols-2"><Card><CardTitle>Success answer</CardTitle><div className="mt-4"><Flashcard subject="BIOLOGY · IDENTIFICATION" question="What is the basic unit of life?" answer="The cell." /></div></Card><Card><CardTitle>Error message</CardTitle><div className="mt-4"><ErrorMessage title="Couldn’t save this card" message="Check your connection and try again." /></div></Card></div>
+              <SectionHeading eyebrow="05 · Status colors" title="Color with meaning" description="Use the base for borders, icons, and status marks; pair the pale background with darker text. Success reports progress while Correct marks a right quiz answer. Error reports a failure while Wrong marks an incorrect answer. Info uses Abii pink." id="semantic-heading" />
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{semantic.map(({ name, hex, bg, text, icon: Icon, message }) => <article key={name} className="rounded-2xl border border-border bg-surface p-5"><div className="flex items-center gap-2"><Icon className="h-5 w-5" style={{ color: hex }} aria-hidden="true" /><h3 className="font-bold">{name}</h3></div><p className="mt-3 rounded-xl px-3 py-3 text-sm leading-5" style={{ color: text, backgroundColor: bg }}>{message}</p><div className="mt-4 flex items-center gap-2"><span className="h-5 w-5 rounded-md" style={{ backgroundColor: hex }} /><code className="text-xs text-muted">{hex} · {bg} · {text}</code></div></article>)}</div>
+              <div className="mt-5 grid gap-4 md:grid-cols-2"><Card><CardTitle>Correct answer</CardTitle><p className="mt-3 rounded-xl border border-success bg-success-bg p-3 text-sm font-semibold text-success-text"><CircleCheck className="mr-2 inline size-4" aria-hidden="true" />Correct! The answer is The cell.</p></Card><Card><CardTitle>Wrong answer</CardTitle><p className="mt-3 rounded-xl border border-error bg-error-bg p-3 text-sm font-semibold text-error-text"><CircleAlert className="mr-2 inline size-4" aria-hidden="true" />Not quite. The correct answer is The cell.</p></Card></div>
             </section>
 
             <section id="visualization" className="scroll-mt-8" aria-labelledby="visualization-heading">
