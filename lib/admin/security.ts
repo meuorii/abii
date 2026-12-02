@@ -4,6 +4,7 @@ import type { Document, Filter } from "mongodb";
 import { openUsersToken, sealUsersToken } from "@/lib/admin/users-tokens";
 import { securityDatabase } from "@/lib/auth/security-evidence";
 import { ADMIN_SUBJECT } from "@/models/Admin";
+import { measureServerOperation, measureSyncServerOperation } from "@/lib/performance/server-timing";
 import {
   auditLabels, eventLabels, dayMs, auditRetentionDays, eventRetentionDays, isAccountId, isCorrelationId, isScope,
   securityTimelineIndex, securityCorrelationIndex, securityPeriods, type Actor, type Outcome, type Period, type SecurityRow, type Source,
@@ -179,6 +180,7 @@ type Anchor = { at: number; source: Source; id: string };
 const priority = { audit: 1, event: 0 };
 const sortRows = (a: Anchor, b: Anchor) => b.at - a.at || priority[b.source] - priority[a.source] || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
 type SecurityDocument = Document & { _id: string | Types.ObjectId };
+type ScannedSecurityRow = { at: number; id: string; source: Source; row: SecurityRow | null };
 const collections = { audit: "adminauditlogs", event: "adminsecurityevents" };
 const projections = {
   audit: { occurredAt: 1, actorId: 1, action: 1, targetId: 1, correlationId: 1, outcome: 1 },
@@ -201,7 +203,7 @@ function readCursor(query: SecurityQuery) {
   return { at: value.at, source: value.source, id: value.id, snapshot: value.snapshot, issued: value.issued };
 }
 
-async function scan(source: Source, query: SecurityQuery, limit: number, anchor?: Anchor, exact?: string) {
+async function scan(source: Source, phase: "summary" | "explorer", query: SecurityQuery, limit: number, anchor?: Anchor, exact?: string) {
   const { start, end, retentionAt } = query;
   const filter: Filter<SecurityDocument> = { occurredAt: { $gte: new Date(Math.max(start, retentionAt -
     (source === "audit" ? auditRetentionDays : eventRetentionDays) * dayMs)), $lt: new Date(end) } };
@@ -224,9 +226,10 @@ async function scan(source: Source, query: SecurityQuery, limit: number, anchor?
       filter._id = source === "audit" ? new Types.ObjectId(exact) : exact;
     }
   }
-  const docs = await securityDatabase().collection<SecurityDocument>(collections[source])
+  const db = measureSyncServerOperation(`security ${source} storage handle`, () => securityDatabase());
+  const docs = await measureServerOperation(`security ${phase} ${source} query`, () => db.collection<SecurityDocument>(collections[source])
     .find(filter, { hint, projection: projections[source], collation: { locale: "simple" }, timeoutMS: 1700 })
-    .sort({ occurredAt: -1, _id: -1 }).limit(limit).toArray();
+    .sort({ occurredAt: -1, _id: -1 }).limit(limit).toArray(), { database: true });
   return docs.flatMap(doc => {
     const row = projectSecurity(doc, source);
     // Preserve scan progress without returning invalid or unrecognized data to clients.
@@ -242,9 +245,27 @@ function matches(row: SecurityRow, query: SecurityQuery) {
     (!query.actor || query.actor === row.actor) && (!query.outcome || query.outcome === row.outcome);
 }
 
-async function readPair(query: SecurityQuery, limit: number, anchor?: Anchor, exact?: string) {
-  const result = await Promise.allSettled([scan("audit", query, limit, anchor, exact), scan("event", query, limit, anchor, exact)]);
+async function readPair(phase: "summary" | "explorer", query: SecurityQuery, limit: number, anchor?: Anchor, exact?: string) {
+  const result = await Promise.allSettled([scan("audit", phase, query, limit, anchor, exact), scan("event", phase, query, limit, anchor, exact)]);
   return result.map(item => item.status === "fulfilled" ? item.value : null);
+}
+
+function mergeSecurityCandidates(audit: ScannedSecurityRow[] | null, events: ScannedSecurityRow[] | null, limit: number) {
+  const records: ScannedSecurityRow[] = [];
+  let auditIndex = 0;
+  let eventIndex = 0;
+  while (records.length < limit && (audit?.[auditIndex] || events?.[eventIndex])) {
+    const left = audit?.[auditIndex];
+    const right = events?.[eventIndex];
+    if (!right || (left && sortRows(left, right) <= 0)) {
+      records.push(left!);
+      auditIndex++;
+    } else {
+      records.push(right);
+      eventIndex++;
+    }
+  }
+  return records;
 }
 
 export async function readSecurity(query: SecurityQuery) {
@@ -254,21 +275,27 @@ export async function readSecurity(query: SecurityQuery) {
     category: query.category, kind: query.kind, outcome: query.outcome, actor: query.actor, q: query.q }, new Date(snapshot)),
     retentionAt: query.retentionAt, token: query.token } : query;
   if (cursor && (cursor.at < view.start || cursor.at >= view.end)) throw new SecurityQueryError("This page link is outside the current date range.");
-  const [audit, events] = await readPair(view, summaryLimit + 1);
+  const [audit, events] = await readPair("summary", view, summaryLimit + 1);
   const takeRows = (items: typeof audit) => (items ?? []).slice(0, summaryLimit).flatMap(item => item.row ? [item.row] : []);
-  const summary = summarizeSecurity(view, takeRows(audit), takeRows(events), [audit, events].some(items => (items?.length ?? 0) > summaryLimit));
-  const [auditPage, eventPage] = await readPair(view, candidates + 1, cursor ?? undefined, view.q || undefined);
-  const records = [...(auditPage ?? []), ...(eventPage ?? [])].sort(sortRows);
-  const rows: SecurityRow[] = [];
-  let examined = 0;
-  while (examined < Math.min(records.length, candidates) && rows.length < pageSize) {
-    const row = records[examined++].row;
-    if (row && matches(row, view)) rows.push(row);
-  }
+  const summary = measureSyncServerOperation("security summary processing", () => summarizeSecurity(view, takeRows(audit), takeRows(events), [audit, events].some(items => (items?.length ?? 0) > summaryLimit)));
+  const canReuseSummary = !cursor && !view.q && audit !== null && events !== null;
+  const [auditPage, eventPage] = canReuseSummary
+    ? [audit, events]
+    : await readPair("explorer", view, candidates + 1, cursor ?? undefined, view.q || undefined);
+  const records = measureSyncServerOperation("security explorer merge", () => mergeSecurityCandidates(auditPage, eventPage, candidates + 1));
+  const { rows, examined } = measureSyncServerOperation("security explorer filtering", () => {
+    const rows: SecurityRow[] = [];
+    let examined = 0;
+    while (examined < Math.min(records.length, candidates) && rows.length < pageSize) {
+      const row = records[examined++].row;
+      if (row && matches(row, view)) rows.push(row);
+    }
+    return { rows, examined };
+  });
   const last = records[examined - 1];
   const next = last && auditPage && eventPage && examined < records.length
     ? sealUsersToken({ at: last.at, id: last.id, source: last.source, snapshot, issued: cursor?.issued ?? snapshot }, cursorContext(query)) : null;
-  return { query: view, summary, auditAvailable: audit !== null, eventsAvailable: events !== null,
-    explorerAvailable: auditPage !== null || eventPage !== null, explorerPartial: auditPage === null || eventPage === null, rows, next };
+  return measureSyncServerOperation("security report construction", () => ({ query: view, summary, auditAvailable: audit !== null, eventsAvailable: events !== null,
+    explorerAvailable: auditPage !== null || eventPage !== null, explorerPartial: auditPage === null || eventPage === null, rows, next }));
 }
 export type SecurityReport = Awaited<ReturnType<typeof readSecurity>>;

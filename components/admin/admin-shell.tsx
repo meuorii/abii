@@ -30,6 +30,8 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   const accountButton = useRef<HTMLButtonElement>(null);
   const signOutButton = useRef<HTMLButtonElement>(null);
   const signOutLock = useRef(false);
+  const lastActivityRequestAt = useRef(0);
+  const activityExpired = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,41 +63,35 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   }, []);
 
   useEffect(() => {
-    let lastActivityRequest = 0;
-    let expired = false;
-    const recordActivity = () => {
-      if (expired || document.visibilityState !== "visible" || Date.now() - lastActivityRequest < 120_000) return;
-      lastActivityRequest = Date.now();
+    const recordActivity = (event?: Event) => {
+      // Let the destination document record a link navigation instead of posting twice.
+      if (event?.target instanceof Element && event.target.closest("a[href]")) return;
+      if (activityExpired.current || document.visibilityState !== "visible" || Date.now() - lastActivityRequestAt.current < 120_000) return;
+      lastActivityRequestAt.current = Date.now();
       void fetch("/api/auth/admin-activity", { method: "POST", cache: "no-store", credentials: "same-origin" })
         .then(response => {
           if (response.status === 401) {
-            expired = true;
+            activityExpired.current = true;
             announceSession("invalidate");
             const next = `${window.location.pathname}${window.location.search}`;
             window.location.replace(`/login?sessionExpired=1&next=${encodeURIComponent(next)}`);
-          } else if (response.ok) announceSession("refresh");
-        }).catch(() => undefined);
+          } else if (response.ok) {
+            void response.json().then(value => { if (value.updated === true) announceSession("refresh"); })
+              .catch(() => { lastActivityRequestAt.current = 0; });
+          } else {
+            lastActivityRequestAt.current = 0;
+          }
+        }).catch(() => { lastActivityRequestAt.current = 0; });
     };
     document.addEventListener("pointerdown", recordActivity, { passive: true });
     document.addEventListener("keydown", recordActivity);
     window.addEventListener("focus", recordActivity);
+    recordActivity();
     return () => {
       document.removeEventListener("pointerdown", recordActivity);
       document.removeEventListener("keydown", recordActivity);
       window.removeEventListener("focus", recordActivity);
     };
-  }, []);
-
-  useEffect(() => {
-    if (document.visibilityState !== "visible") return;
-    void fetch("/api/auth/admin-activity", { method: "POST", cache: "no-store", credentials: "same-origin" })
-      .then(response => {
-        if (response.status === 401) {
-          announceSession("invalidate");
-          const next = `${window.location.pathname}${window.location.search}`;
-          window.location.replace(`/login?sessionExpired=1&next=${encodeURIComponent(next)}`);
-        } else if (response.ok) announceSession("refresh");
-      }).catch(() => undefined);
   }, [pathname]);
 
   useEffect(() => {

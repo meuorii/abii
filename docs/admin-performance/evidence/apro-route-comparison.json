@@ -1,0 +1,1486 @@
+﻿{
+    "initiative":  "APRO",
+    "generatedAt":  "2026-12-02T10:27:04.6279816Z",
+    "comparisonMode":  "development-to-development; isolated MongoMemoryReplSet; identical seeded data and 3 cold/5 warm browser samples per route",
+    "baseline":  "apro-benchmark-before.json",
+    "optimized":  "apro-benchmark-after.json",
+    "limitations":  [
+                        "Cold means a fresh browser cache over a warmed server and database, not a cold process.",
+                        "Development server metrics include framework overhead and must not be compared with production budgets.",
+                        "No field INP or browser hydration/render-count instrumentation is available."
+                    ],
+    "routes":  [
+                   {
+                       "route":  "/admin",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  3559.54,
+                                                         "afterMedian":  14025.33,
+                                                         "absoluteChange":  10465.79,
+                                                         "reductionPercent":  -294.02
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  12879.04,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  3166.35,
+                                                                   "afterMedian":  12894.1,
+                                                                   "absoluteChange":  9727.75,
+                                                                   "reductionPercent":  -307.22
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  3501.65,
+                                                                          "afterMedian":  13977.25,
+                                                                          "absoluteChange":  10475.6,
+                                                                          "reductionPercent":  -299.16
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  2239.3,
+                                                            "afterMedian":  12053,
+                                                            "absoluteChange":  9813.7,
+                                                            "reductionPercent":  -438.25
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  3038.7,
+                                                                                  "afterMedian":  12764.8,
+                                                                                  "absoluteChange":  9726.1,
+                                                                                  "reductionPercent":  -320.07
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  185004,
+                                                             "afterMedian":  184897,
+                                                             "absoluteChange":  -107,
+                                                             "reductionPercent":  0.06
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6726964,
+                                                                          "afterMedian":  6721110,
+                                                                          "absoluteChange":  -5854,
+                                                                          "reductionPercent":  0.09
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  419,
+                                                             "afterMedian":  518,
+                                                             "absoluteChange":  99,
+                                                             "reductionPercent":  -23.63
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  16,
+                                                              "afterMedian":  16
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  1397,
+                                                           "afterMedian":  1278
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  13443,
+                                                            "afterMedian":  13413
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  12153,
+                                                            "afterMedian":  12123
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  4,
+                                                             "afterMedian":  4
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  7,
+                                                          "afterMedian":  7
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  18,
+                                                            "afterMedian":  18
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1294.49,
+                                                         "afterMedian":  2495.35,
+                                                         "absoluteChange":  1200.86,
+                                                         "reductionPercent":  -92.77
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1921.53,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1081.72,
+                                                                   "afterMedian":  1930.48,
+                                                                   "absoluteChange":  848.76,
+                                                                   "reductionPercent":  -78.46
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1267.72,
+                                                                          "afterMedian":  2387.89,
+                                                                          "absoluteChange":  1120.17,
+                                                                          "reductionPercent":  -88.36
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  221.7,
+                                                            "afterMedian":  1282.4,
+                                                            "absoluteChange":  1060.7,
+                                                            "reductionPercent":  -478.44
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  916.9,
+                                                                                  "afterMedian":  1878.7,
+                                                                                  "absoluteChange":  961.8,
+                                                                                  "reductionPercent":  -104.9
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  184964,
+                                                             "afterMedian":  184898,
+                                                             "absoluteChange":  -66,
+                                                             "reductionPercent":  0.04
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6726964,
+                                                                          "afterMedian":  6721112,
+                                                                          "absoluteChange":  -5852,
+                                                                          "reductionPercent":  0.09
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  264,
+                                                             "afterMedian":  266,
+                                                             "absoluteChange":  2,
+                                                             "reductionPercent":  -0.76
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  15,
+                                                              "afterMedian":  15
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  952,
+                                                           "afterMedian":  1068
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  13442,
+                                                            "afterMedian":  13412
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  12152,
+                                                            "afterMedian":  12122
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  2,
+                                                             "afterMedian":  2
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  7,
+                                                          "afterMedian":  7
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  18,
+                                                            "afterMedian":  22
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/users",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  2068.76,
+                                                         "afterMedian":  2855.02,
+                                                         "absoluteChange":  786.26,
+                                                         "reductionPercent":  -38.01
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  2006.04,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1114.84,
+                                                                   "afterMedian":  2020.63,
+                                                                   "absoluteChange":  905.79,
+                                                                   "reductionPercent":  -81.25
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  2028.92,
+                                                                          "afterMedian":  2828.14,
+                                                                          "absoluteChange":  799.22,
+                                                                          "reductionPercent":  -39.39
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  298.6,
+                                                            "afterMedian":  1468.5,
+                                                            "absoluteChange":  1169.9,
+                                                            "reductionPercent":  -391.8
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  477.9,
+                                                                                  "afterMedian":  1863.2,
+                                                                                  "absoluteChange":  1385.3,
+                                                                                  "reductionPercent":  -289.87
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  168367,
+                                                             "afterMedian":  197002,
+                                                             "absoluteChange":  28635,
+                                                             "reductionPercent":  -17.01
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6850997,
+                                                                          "afterMedian":  6845180,
+                                                                          "absoluteChange":  -5817,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  223,
+                                                             "afterMedian":  291,
+                                                             "absoluteChange":  68,
+                                                             "reductionPercent":  -30.49
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  8,
+                                                              "afterMedian":  22
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  11,
+                                                           "afterMedian":  1267
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  6012,
+                                                            "afterMedian":  19423
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1,
+                                                            "afterMedian":  12122
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  3,
+                                                             "afterMedian":  4
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  1,
+                                                          "afterMedian":  1
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  19
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/users",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1066,
+                                                         "afterMedian":  2231.14,
+                                                         "absoluteChange":  1165.14,
+                                                         "reductionPercent":  -109.3
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1704.45,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  865.61,
+                                                                   "afterMedian":  1737.15,
+                                                                   "absoluteChange":  871.54,
+                                                                   "reductionPercent":  -100.69
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1038.27,
+                                                                          "afterMedian":  2195.83,
+                                                                          "absoluteChange":  1157.56,
+                                                                          "reductionPercent":  -111.49
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  174.7,
+                                                            "afterMedian":  1081,
+                                                            "absoluteChange":  906.3,
+                                                            "reductionPercent":  -518.78
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  282.9,
+                                                                                  "afterMedian":  1268,
+                                                                                  "absoluteChange":  985.1,
+                                                                                  "reductionPercent":  -348.21
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  167973,
+                                                             "afterMedian":  197120,
+                                                             "absoluteChange":  29147,
+                                                             "reductionPercent":  -17.35
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6850997,
+                                                                          "afterMedian":  6845180,
+                                                                          "absoluteChange":  -5817,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  212,
+                                                             "afterMedian":  218,
+                                                             "absoluteChange":  6,
+                                                             "reductionPercent":  -2.83
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  8,
+                                                              "afterMedian":  15
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  8,
+                                                           "afterMedian":  23
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  6012,
+                                                            "afterMedian":  12023
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1,
+                                                            "afterMedian":  1
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  1,
+                                                             "afterMedian":  1
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  1,
+                                                          "afterMedian":  1
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  23
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/analytics",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  2622.89,
+                                                         "afterMedian":  2574.23,
+                                                         "absoluteChange":  -48.66,
+                                                         "reductionPercent":  1.86
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  2185.65,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  2145.44,
+                                                                   "afterMedian":  2200.07,
+                                                                   "absoluteChange":  54.63,
+                                                                   "reductionPercent":  -2.55
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  2567.82,
+                                                                          "afterMedian":  2541.99,
+                                                                          "absoluteChange":  -25.83,
+                                                                          "reductionPercent":  1.01
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  278,
+                                                            "afterMedian":  1186,
+                                                            "absoluteChange":  908,
+                                                            "reductionPercent":  -326.62
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  2053.9,
+                                                                                  "afterMedian":  1804.8,
+                                                                                  "absoluteChange":  -249.1,
+                                                                                  "reductionPercent":  12.13
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  210104,
+                                                             "afterMedian":  209253,
+                                                             "absoluteChange":  -851,
+                                                             "reductionPercent":  0.41
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6952756,
+                                                                          "afterMedian":  6946963,
+                                                                          "absoluteChange":  -5793,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  323,
+                                                             "afterMedian":  243,
+                                                             "absoluteChange":  -80,
+                                                             "reductionPercent":  24.77
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  14,
+                                                              "afterMedian":  21
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  1927,
+                                                           "afterMedian":  1273
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  13898,
+                                                            "afterMedian":  19879
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  10331,
+                                                            "afterMedian":  10301
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  4,
+                                                             "afterMedian":  3
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  10,
+                                                          "afterMedian":  10
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  19
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/analytics",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1296.38,
+                                                         "afterMedian":  2179.39,
+                                                         "absoluteChange":  883.01,
+                                                         "reductionPercent":  -68.11
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1527.84,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  949.15,
+                                                                   "afterMedian":  1720.42,
+                                                                   "absoluteChange":  771.27,
+                                                                   "reductionPercent":  -81.26
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1243.91,
+                                                                          "afterMedian":  2117.19,
+                                                                          "absoluteChange":  873.28,
+                                                                          "reductionPercent":  -70.2
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  171.8,
+                                                            "afterMedian":  983,
+                                                            "absoluteChange":  811.2,
+                                                            "reductionPercent":  -472.18
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  863.1,
+                                                                                  "afterMedian":  1463.7,
+                                                                                  "absoluteChange":  600.6,
+                                                                                  "reductionPercent":  -69.59
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  209429,
+                                                             "afterMedian":  209402,
+                                                             "absoluteChange":  -27,
+                                                             "reductionPercent":  0.01
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6952756,
+                                                                          "afterMedian":  6946962,
+                                                                          "absoluteChange":  -5794,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  227,
+                                                             "afterMedian":  208,
+                                                             "absoluteChange":  -19,
+                                                             "reductionPercent":  8.37
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  14,
+                                                              "afterMedian":  27
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  1270,
+                                                           "afterMedian":  2474
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  13898,
+                                                            "afterMedian":  27734
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  10331,
+                                                            "afterMedian":  20600
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  2,
+                                                             "afterMedian":  2
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  10,
+                                                          "afterMedian":  10
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  23
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/announcements",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1163.57,
+                                                         "afterMedian":  1434.76,
+                                                         "absoluteChange":  271.19,
+                                                         "reductionPercent":  -23.31
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1395.33,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1130.39,
+                                                                   "afterMedian":  1407.83,
+                                                                   "absoluteChange":  277.44,
+                                                                   "reductionPercent":  -24.54
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1130.39,
+                                                                          "afterMedian":  1407.84,
+                                                                          "absoluteChange":  277.45,
+                                                                          "reductionPercent":  -24.54
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  266.4,
+                                                            "afterMedian":  873.9,
+                                                            "absoluteChange":  607.5,
+                                                            "reductionPercent":  -228.04
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  539.1,
+                                                                                  "afterMedian":  1245.8,
+                                                                                  "absoluteChange":  706.7,
+                                                                                  "reductionPercent":  -131.09
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  240717,
+                                                             "afterMedian":  240548,
+                                                             "absoluteChange":  -169,
+                                                             "reductionPercent":  0.07
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5180860,
+                                                                          "afterMedian":  1049080,
+                                                                          "absoluteChange":  -4131780,
+                                                                          "reductionPercent":  79.75
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  289,
+                                                             "afterMedian":  0,
+                                                             "absoluteChange":  -289,
+                                                             "reductionPercent":  100
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  6,
+                                                              "afterMedian":  17
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  4,
+                                                           "afterMedian":  455
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  2826,
+                                                            "afterMedian":  8487
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  21,
+                                                            "afterMedian":  2075
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  2,
+                                                             "afterMedian":  0
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  17,
+                                                            "afterMedian":  16
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/announcements",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1023.08,
+                                                         "afterMedian":  1883.83,
+                                                         "absoluteChange":  860.75,
+                                                         "reductionPercent":  -84.13
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1451.27,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  983.62,
+                                                                   "afterMedian":  1816.77,
+                                                                   "absoluteChange":  833.15,
+                                                                   "reductionPercent":  -84.7
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  983.62,
+                                                                          "afterMedian":  1816.77,
+                                                                          "absoluteChange":  833.15,
+                                                                          "reductionPercent":  -84.7
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  175.6,
+                                                            "afterMedian":  1071,
+                                                            "absoluteChange":  895.4,
+                                                            "reductionPercent":  -509.91
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  392.2,
+                                                                                  "afterMedian":  1295.6,
+                                                                                  "absoluteChange":  903.4,
+                                                                                  "reductionPercent":  -230.34
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  240712,
+                                                             "afterMedian":  240345,
+                                                             "absoluteChange":  -367,
+                                                             "reductionPercent":  0.15
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5180860,
+                                                                          "afterMedian":  5174789,
+                                                                          "absoluteChange":  -6071,
+                                                                          "reductionPercent":  0.12
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  215,
+                                                             "afterMedian":  230,
+                                                             "absoluteChange":  15,
+                                                             "reductionPercent":  -6.98
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  7,
+                                                              "afterMedian":  13
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  4,
+                                                           "afterMedian":  7
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  2827,
+                                                            "afterMedian":  5653
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  22,
+                                                            "afterMedian":  43
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  1,
+                                                             "afterMedian":  1
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  22
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/support",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1045.64,
+                                                         "afterMedian":  1709.09,
+                                                         "absoluteChange":  663.45,
+                                                         "reductionPercent":  -63.45
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1582.55,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1022.22,
+                                                                   "afterMedian":  1682.67,
+                                                                   "absoluteChange":  660.45,
+                                                                   "reductionPercent":  -64.61
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1022.22,
+                                                                          "afterMedian":  1682.67,
+                                                                          "absoluteChange":  660.45,
+                                                                          "reductionPercent":  -64.61
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  301,
+                                                            "afterMedian":  953.3,
+                                                            "absoluteChange":  652.3,
+                                                            "reductionPercent":  -216.71
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  416.8,
+                                                                                  "afterMedian":  1159,
+                                                                                  "absoluteChange":  742.2,
+                                                                                  "reductionPercent":  -178.07
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  102377,
+                                                             "afterMedian":  105086,
+                                                             "absoluteChange":  2709,
+                                                             "reductionPercent":  -2.65
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5191283,
+                                                                          "afterMedian":  5186495,
+                                                                          "absoluteChange":  -4788,
+                                                                          "reductionPercent":  0.09
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  212,
+                                                             "afterMedian":  263,
+                                                             "absoluteChange":  51,
+                                                             "reductionPercent":  -24.06
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  6,
+                                                              "afterMedian":  12
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  10,
+                                                           "afterMedian":  12
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  3605,
+                                                            "afterMedian":  6431
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  0,
+                                                            "afterMedian":  21
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  2,
+                                                             "afterMedian":  2
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  17,
+                                                            "afterMedian":  17
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/support",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  859.59,
+                                                         "afterMedian":  1962.9,
+                                                         "absoluteChange":  1103.31,
+                                                         "reductionPercent":  -128.35
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1867.8,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  807.1,
+                                                                   "afterMedian":  1904.18,
+                                                                   "absoluteChange":  1097.08,
+                                                                   "reductionPercent":  -135.93
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  807.1,
+                                                                          "afterMedian":  1904.18,
+                                                                          "absoluteChange":  1097.08,
+                                                                          "reductionPercent":  -135.93
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  155.5,
+                                                            "afterMedian":  1216.2,
+                                                            "absoluteChange":  1060.7,
+                                                            "reductionPercent":  -682.12
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  225.6,
+                                                                                  "afterMedian":  1418.5,
+                                                                                  "absoluteChange":  1192.9,
+                                                                                  "reductionPercent":  -528.77
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  102374,
+                                                             "afterMedian":  105265,
+                                                             "absoluteChange":  2891,
+                                                             "reductionPercent":  -2.82
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5191283,
+                                                                          "afterMedian":  1060779,
+                                                                          "absoluteChange":  -4130504,
+                                                                          "reductionPercent":  79.57
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  191,
+                                                             "afterMedian":  0,
+                                                             "absoluteChange":  -191,
+                                                             "reductionPercent":  100
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  6,
+                                                              "afterMedian":  13
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  3,
+                                                           "afterMedian":  10
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  3605,
+                                                            "afterMedian":  6432
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  0,
+                                                            "afterMedian":  1
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  1,
+                                                             "afterMedian":  0
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  21
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/settings",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  4461.62,
+                                                         "afterMedian":  7522.21,
+                                                         "absoluteChange":  3060.59,
+                                                         "reductionPercent":  -68.6
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  2426.8,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  4448.38,
+                                                                   "afterMedian":  7493.49,
+                                                                   "absoluteChange":  3045.11,
+                                                                   "reductionPercent":  -68.45
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  4448.38,
+                                                                          "afterMedian":  7493.49,
+                                                                          "absoluteChange":  3045.11,
+                                                                          "reductionPercent":  -68.45
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  613.3,
+                                                            "afterMedian":  2031.9,
+                                                            "absoluteChange":  1418.6,
+                                                            "reductionPercent":  -231.31
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  707.5,
+                                                                                  "afterMedian":  2352.2,
+                                                                                  "absoluteChange":  1644.7,
+                                                                                  "reductionPercent":  -232.47
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  70431,
+                                                             "afterMedian":  70417,
+                                                             "absoluteChange":  -14,
+                                                             "reductionPercent":  0.02
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5156961,
+                                                                          "afterMedian":  5152793,
+                                                                          "absoluteChange":  -4168,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  309,
+                                                             "afterMedian":  364,
+                                                             "absoluteChange":  55,
+                                                             "reductionPercent":  -17.8
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  13,
+                                                              "afterMedian":  17
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  14,
+                                                           "afterMedian":  22
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  4873,
+                                                            "afterMedian":  8477
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  63,
+                                                            "afterMedian":  63
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  3,
+                                                             "afterMedian":  4
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  21,
+                                                            "afterMedian":  22
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/settings",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1238.08,
+                                                         "afterMedian":  2660.15,
+                                                         "absoluteChange":  1422.07,
+                                                         "reductionPercent":  -114.86
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1739.04,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1228.4,
+                                                                   "afterMedian":  2645.5,
+                                                                   "absoluteChange":  1417.1,
+                                                                   "reductionPercent":  -115.36
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1228.4,
+                                                                          "afterMedian":  2645.51,
+                                                                          "absoluteChange":  1417.11,
+                                                                          "reductionPercent":  -115.36
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  135.1,
+                                                            "afterMedian":  1078.1,
+                                                            "absoluteChange":  943,
+                                                            "reductionPercent":  -698
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  220,
+                                                                                  "afterMedian":  1200.6,
+                                                                                  "absoluteChange":  980.6,
+                                                                                  "reductionPercent":  -445.73
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  70429,
+                                                             "afterMedian":  70575,
+                                                             "absoluteChange":  146,
+                                                             "reductionPercent":  -0.21
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  5155562,
+                                                                          "afterMedian":  5151395,
+                                                                          "absoluteChange":  -4167,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  209,
+                                                             "afterMedian":  275,
+                                                             "absoluteChange":  66,
+                                                             "reductionPercent":  -31.58
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  11,
+                                                              "afterMedian":  14
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  4,
+                                                           "afterMedian":  11
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  4873,
+                                                            "afterMedian":  7277
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  63,
+                                                            "afterMedian":  62
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  1,
+                                                             "afterMedian":  1
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  0,
+                                                          "afterMedian":  0
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  19,
+                                                            "afterMedian":  24
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/security",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  19053.96,
+                                                         "afterMedian":  5751.45,
+                                                         "absoluteChange":  -13302.51,
+                                                         "reductionPercent":  69.81
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  4355.46,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  18763.79,
+                                                                   "afterMedian":  4373.38,
+                                                                   "absoluteChange":  -14390.41,
+                                                                   "reductionPercent":  76.69
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  18982.58,
+                                                                          "afterMedian":  5665.73,
+                                                                          "absoluteChange":  -13316.85,
+                                                                          "reductionPercent":  70.15
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  1884.5,
+                                                            "afterMedian":  3566,
+                                                            "absoluteChange":  1681.5,
+                                                            "reductionPercent":  -89.23
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  18494,
+                                                                                  "afterMedian":  4210.4,
+                                                                                  "absoluteChange":  -14283.6,
+                                                                                  "reductionPercent":  77.23
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  451248,
+                                                             "afterMedian":  276120,
+                                                             "absoluteChange":  -175128,
+                                                             "reductionPercent":  38.81
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  7011309,
+                                                                          "afterMedian":  7005283,
+                                                                          "absoluteChange":  -6026,
+                                                                          "reductionPercent":  0.09
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  407,
+                                                             "afterMedian":  431,
+                                                             "absoluteChange":  24,
+                                                             "reductionPercent":  -5.9
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  23,
+                                                              "afterMedian":  35
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  65,
+                                                           "afterMedian":  36
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  13867,
+                                                            "afterMedian":  25283
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1842,
+                                                            "afterMedian":  1233
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  5,
+                                                             "afterMedian":  3
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  1,
+                                                          "afterMedian":  1
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  20,
+                                                            "afterMedian":  22
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/security",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1389.61,
+                                                         "afterMedian":  2187.57,
+                                                         "absoluteChange":  797.96,
+                                                         "reductionPercent":  -57.42
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1423.3,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1206.33,
+                                                                   "afterMedian":  1525.83,
+                                                                   "absoluteChange":  319.5,
+                                                                   "reductionPercent":  -26.49
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1347.24,
+                                                                          "afterMedian":  2168.29,
+                                                                          "absoluteChange":  821.05,
+                                                                          "reductionPercent":  -60.94
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  210.4,
+                                                            "afterMedian":  1052.7,
+                                                            "absoluteChange":  842.3,
+                                                            "reductionPercent":  -400.33
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  473.8,
+                                                                                  "afterMedian":  1374.9,
+                                                                                  "absoluteChange":  901.1,
+                                                                                  "reductionPercent":  -190.19
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  277525,
+                                                             "afterMedian":  276266,
+                                                             "absoluteChange":  -1259,
+                                                             "reductionPercent":  0.45
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  7011309,
+                                                                          "afterMedian":  7005282,
+                                                                          "absoluteChange":  -6027,
+                                                                          "reductionPercent":  0.09
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  213,
+                                                             "afterMedian":  221,
+                                                             "absoluteChange":  8,
+                                                             "reductionPercent":  -3.76
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  16,
+                                                              "afterMedian":  17
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  11,
+                                                           "afterMedian":  12
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  9056,
+                                                            "afterMedian":  8478
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1842,
+                                                            "afterMedian":  2465
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  1,
+                                                             "afterMedian":  1
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  1,
+                                                          "afterMedian":  1
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  20,
+                                                            "afterMedian":  24
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/performance",
+                       "category":  "fresh-browser-cache-warm-server",
+                       "sampleCountBefore":  3,
+                       "sampleCountAfter":  3,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  3571.69,
+                                                         "afterMedian":  6868.85,
+                                                         "absoluteChange":  3297.16,
+                                                         "reductionPercent":  -92.31
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  5691.67,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  2386.65,
+                                                                   "afterMedian":  5728.7,
+                                                                   "absoluteChange":  3342.05,
+                                                                   "reductionPercent":  -140.03
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  3463.07,
+                                                                          "afterMedian":  6774.2,
+                                                                          "absoluteChange":  3311.13,
+                                                                          "reductionPercent":  -95.61
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  1779.5,
+                                                            "afterMedian":  4731.4,
+                                                            "absoluteChange":  2951.9,
+                                                            "reductionPercent":  -165.88
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  2217.6,
+                                                                                  "afterMedian":  5451.3,
+                                                                                  "absoluteChange":  3233.7,
+                                                                                  "reductionPercent":  -145.82
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  258053,
+                                                             "afterMedian":  257981,
+                                                             "absoluteChange":  -72,
+                                                             "reductionPercent":  0.03
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6944874,
+                                                                          "afterMedian":  6939311,
+                                                                          "absoluteChange":  -5563,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  299,
+                                                             "afterMedian":  431,
+                                                             "absoluteChange":  132,
+                                                             "reductionPercent":  -44.15
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  26,
+                                                              "afterMedian":  16
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  46,
+                                                           "afterMedian":  81
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  17073,
+                                                            "afterMedian":  7482
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1442,
+                                                            "afterMedian":  2672
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  3,
+                                                             "afterMedian":  3
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  8,
+                                                          "afterMedian":  8
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  20,
+                                                            "afterMedian":  20
+                                                        }
+                                   }
+                   },
+                   {
+                       "route":  "/admin/performance",
+                       "category":  "warm-server-and-browser-cache",
+                       "sampleCountBefore":  5,
+                       "sampleCountAfter":  5,
+                       "failuresBefore":  0,
+                       "failuresAfter":  0,
+                       "metrics":  {
+                                       "elapsedMs":  {
+                                                         "beforeMedian":  1558.84,
+                                                         "afterMedian":  2530.2,
+                                                         "absoluteChange":  971.36,
+                                                         "reductionPercent":  -62.31
+                                                     },
+                                       "authorizedShellMs":  {
+                                                                 "beforeMedian":  null,
+                                                                 "afterMedian":  1583.18,
+                                                                 "absoluteChange":  null,
+                                                                 "reductionPercent":  null
+                                                             },
+                                       "meaningfulContentMs":  {
+                                                                   "beforeMedian":  1090.69,
+                                                                   "afterMedian":  1710.29,
+                                                                   "absoluteChange":  619.6,
+                                                                   "reductionPercent":  -56.81
+                                                               },
+                                       "completeContentAndChartsMs":  {
+                                                                          "beforeMedian":  1504.13,
+                                                                          "afterMedian":  2488.71,
+                                                                          "absoluteChange":  984.58,
+                                                                          "reductionPercent":  -65.46
+                                                                      },
+                                       "serverTtfbMs":  {
+                                                            "beforeMedian":  180.4,
+                                                            "afterMedian":  1101.2,
+                                                            "absoluteChange":  920.8,
+                                                            "reductionPercent":  -510.42
+                                                        },
+                                       "serverResponseToDomContentLoadedMs":  {
+                                                                                  "beforeMedian":  572.9,
+                                                                                  "afterMedian":  1532.1,
+                                                                                  "absoluteChange":  959.2,
+                                                                                  "reductionPercent":  -167.43
+                                                                              },
+                                       "documentBytes":  {
+                                                             "beforeMedian":  258051,
+                                                             "afterMedian":  258115,
+                                                             "absoluteChange":  64,
+                                                             "reductionPercent":  -0.02
+                                                         },
+                                       "javascriptTransferredBytes":  {
+                                                                          "beforeMedian":  6944874,
+                                                                          "afterMedian":  6939309,
+                                                                          "absoluteChange":  -5565,
+                                                                          "reductionPercent":  0.08
+                                                                      },
+                                       "longestTaskMs":  {
+                                                             "beforeMedian":  266,
+                                                             "afterMedian":  317,
+                                                             "absoluteChange":  51,
+                                                             "reductionPercent":  -19.17
+                                                         },
+                                       "operationCount":  {
+                                                              "beforeMedian":  8,
+                                                              "afterMedian":  15
+                                                          },
+                                       "totalMillis":  {
+                                                           "beforeMedian":  12,
+                                                           "afterMedian":  23
+                                                       },
+                                       "docsExamined":  {
+                                                            "beforeMedian":  3846,
+                                                            "afterMedian":  7689
+                                                        },
+                                       "keysExamined":  {
+                                                            "beforeMedian":  1441,
+                                                            "afterMedian":  2879
+                                                        },
+                                       "longTaskCount":  {
+                                                             "beforeMedian":  2,
+                                                             "afterMedian":  2
+                                                         },
+                                       "chartCount":  {
+                                                          "beforeMedian":  8,
+                                                          "afterMedian":  8
+                                                      },
+                                       "requestCount":  {
+                                                            "beforeMedian":  20,
+                                                            "afterMedian":  24
+                                                        }
+                                   }
+                   }
+               ]
+}

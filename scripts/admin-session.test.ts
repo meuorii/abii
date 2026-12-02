@@ -58,7 +58,10 @@ test("admin sessions require the MFA audience, live factor, current scalar accou
     assert.equal(snapshot.freshAuthenticationSeconds, 300);
     assert.equal(snapshot.mfaVerified, true);
     const activityBefore = (await Admin.findById(ADMIN_ID).select("+activeSession").lean())!.activeSession!.lastActivityAt;
-    await recordAdminActivity(token);
+    await Admin.updateOne({ _id: ADMIN_ID }, { $set: { "activeSession.lastActivityAt": new Date() } });
+    assert.equal(await recordAdminActivity(token), false);
+    await Admin.updateOne({ _id: ADMIN_ID }, { $set: { "activeSession.lastActivityAt": new Date(Date.now() - 121_000) } });
+    assert.equal(await recordAdminActivity(token), true);
     const activityAfter = (await Admin.findById(ADMIN_ID).select("+activeSession").lean())!.activeSession!.lastActivityAt;
     assert.ok(activityAfter >= activityBefore);
     await Admin.updateOne({ _id: ADMIN_ID }, { $set: { "activeSession.lastActivityAt": new Date(Date.now() - 31 * 60_000) } });

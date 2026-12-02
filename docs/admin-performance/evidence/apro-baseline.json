@@ -1,0 +1,92 @@
+{
+  "initiative": "APRO",
+  "capturedAt": "2026-12-02",
+  "environment": "local isolated Admin browser harness using MongoMemoryReplSet; not production mode timing",
+  "baselineRun": {
+    "command": "npm run test:admin-ui",
+    "status": "failed-layout-assertion; later standalone route artifacts recovered",
+    "durationMs": 124322.46,
+    "failure": {
+      "file": "scripts/admin-ui.browser.mjs",
+      "line": 618,
+      "route": "/admin/security",
+      "viewportWidth": 768,
+      "expected": "hero height above 180px",
+      "actualPx": 180
+    }
+  },
+  "routeTimingArtifacts": {
+    "before": "apro-benchmark-before-repeat.json",
+    "after": "apro-benchmark-after-final.json",
+    "comparison": "apro-route-comparison.json",
+    "status": "development-only; noisy; after artifact has one failed sample; medians are in ADMIN_PERFORMANCE_ROADMAP.md",
+    "productionTiming": "unmeasured"
+  },
+  "manualDevelopmentObservations": {
+    "securityMs": 14515,
+    "securityCompilationMs": 827,
+    "performanceInitialMs": 2451,
+    "performanceSubsequent7DayMs": 496,
+    "overviewMs": [1418, 803],
+    "usersMs": 2011,
+    "analyticsMs": 1427,
+    "announcementsMs": 2386,
+    "supportMs": 1172,
+    "settingsMs": 1024,
+    "settingsInitialApiMs": 2539,
+    "securitySessionRequests": 5,
+    "typicalAdminActivityRequestsPerNavigation": 2,
+    "subsequentMongoConnectionAcquisitionUsuallyMsBelow": 10,
+    "environment": "user-collected Next.js development-server logs; not production benchmarks"
+  },
+  "manualDevelopmentFollowup": {
+    "securityPageMs": 1340,
+    "securityReportMs": 906.6,
+    "securityReportDominantPhase": "database retrieval, per user observation; phase timings need local recheck",
+    "performanceSubsequentMs": [868, 1063],
+    "performanceIntermittentInitialMs": 15561,
+    "performanceInitialDelay": "unresolved",
+    "usersMs": 559,
+    "analyticsMs": 561,
+    "settingsPageMs": 360,
+    "settingsApiMs": 375,
+    "settingsSnapshotMs": 98.8,
+    "settingsMonitoringReportMs": 36.6,
+    "adminSessionApiMs": 287,
+    "environment": "user-collected subsequent Next.js development-server timings; not controlled production benchmarks"
+  },
+  "securityChange": {
+    "eligiblePath": "default report first page with no exact query and no cursor, when both summary sources succeed",
+    "collectionReadsBefore": 4,
+    "collectionReadsAfter": 2,
+    "basis": "source call topology; database command monitor was not enabled",
+    "reportLatencyBeforeMs": null,
+    "reportLatencyAfterMs": null
+  },
+  "verification": {
+    "securityIntegration": { "passed": 3, "failed": 0 },
+    "performanceIntegration": { "passed": 7, "failed": 0 },
+    "browserRoutes": "partial; recovered standalone samples cover all routes, but one after sample timed out and the full UI run stopped at the pre-existing tablet hero assertion",
+    "securityIntegrationCurrent": { "passed": 3, "failed": 0 },
+    "adminSessionCurrent": { "passed": 4, "failed": 0 },
+    "adminSettingsCurrent": { "passed": 4, "failed": 0 },
+    "targetedEslint": "user-executed against current source: passed with zero errors and three established warnings",
+    "diffCheck": "user-executed against current source: passed with line-ending warnings; documentation reconciliation followed",
+    "performanceIntegrationCurrent": "prior 7/7 pass reused; lib/admin/performance.ts unchanged",
+    "typecheck": "user-executed against current source: npx tsc --noEmit passed",
+    "usersMongoCurrent": { "passed": 2, "failed": 0, "coverage": "directory page boundaries and private learning-data scoping" },
+    "supportMongoCurrent": { "passed": 1, "failed": 0, "coverage": "transaction rollback/atomicity and cursor-paginated activity" },
+    "usersAndSupportUnitCurrent": "Users query validation 1/1 and Support management unit tests 3/3 passed",
+    "adminSessionCurrentCoverage": "4/4: MFA, activity throttle/advance, inactivity, revocation, expiry/fresh-auth safeguards",
+    "productionBuild": "user-executed against current source: npm run build passed; compilation 14.0s and static page generation 44/44",
+    "browserLifecycle": "deferred for resource safety; focused harness starts Next, Chromium, MongoMemoryReplSet and broad flows; available memory about 1.4 GB",
+    "manualRequestCounts": "pending: session/activity request counts, retry, cross-tab refresh, and progressive rendering"
+  },
+  "cleanup": {
+    "aproBaselineSnapshot": "removed after confirming no process referenced it, all non-build snapshot paths existed in the workspace, all APRO-touched tracked files matched Git HEAD, and screenshots were duplicated/preserved",
+    "benchmarkRunner": "removed as temporary synthetic benchmark scaffolding; benchmark JSON evidence retained",
+    "temporaryScreenshots": "moved to evidence/ui-baseline with provenance note; temporary output directory removed",
+    "debugLog": "removed after inspection showed only a disposable browser diagnostic warning",
+    "unownedProcesses": "not terminated"
+  }
+}

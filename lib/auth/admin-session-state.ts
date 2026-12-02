@@ -64,8 +64,7 @@ function adminIdentityFilter(actor: AdminClaims) {
   return { status: "active" as const, _id: ADMIN_ID, sessionVersion: actor.version, "activeSession.sessionId": actor.sessionId };
 }
 
-export async function validateAdminSession(raw: string, fresh = false): Promise<AdminAccess> {
-  const actor = await readAdminClaims(raw);
+async function requireActiveAdminSession(actor: AdminClaims, fresh = false) {
   try {
     await connectToDatabase();
     const account = await readActiveAdmin();
@@ -78,7 +77,7 @@ export async function validateAdminSession(raw: string, fresh = false): Promise<
         active.absoluteExpiresAt.getTime() <= now || active.lastActivityAt.getTime() + ADMIN_INACTIVITY_TIMEOUT_SECONDS * 1000 <= now) throw new AdminAccessError(401);
     await requireAdminAuditStorage();
     if (fresh && Math.floor(Date.now() / 1000) - actor.authenticatedAt >= ADMIN_FRESH_AUTH_SECONDS) throw new AdminAccessError(403);
-    return { ...actor, name: account.name };
+    return account;
   } catch (error) {
     if (!(error instanceof AdminAccessError)) throw new AdminAccessError(503);
     if (error.status !== 503) await recordAdminDenial("access-denied", error.status === 403 ? actor.adminId : undefined, error.status === 403);
@@ -86,32 +85,31 @@ export async function validateAdminSession(raw: string, fresh = false): Promise<
   }
 }
 
-export async function getAdminSessionSnapshot(raw: string) {
-  const actor = await validateAdminSession(raw);
-  try {
-    const account = await readActiveAdmin();
-    const active = account?.activeSession;
-    if (!active || active.sessionId !== actor.sessionId || active.version !== actor.version || active.environment !== actor.environment ||
-        active.authenticatedAt.getTime() !== actor.authenticatedAt * 1000) throw new AdminAccessError(401);
-    return {
-      serverNow: Date.now(),
-      authenticatedAt: active.authenticatedAt.getTime(),
-      absoluteExpiresAt: active.absoluteExpiresAt.getTime(),
-      lastActivityAt: active.lastActivityAt.getTime(),
-      inactivityExpiresAt: active.lastActivityAt.getTime() + ADMIN_INACTIVITY_TIMEOUT_SECONDS * 1000,
-      freshExpiresAt: active.authenticatedAt.getTime() + ADMIN_FRESH_AUTH_SECONDS * 1000,
-      sessionLifetimeSeconds: ADMIN_SESSION_LIFETIME_SECONDS,
-      inactivityTimeoutSeconds: ADMIN_INACTIVITY_TIMEOUT_SECONDS,
-      freshAuthenticationSeconds: ADMIN_FRESH_AUTH_SECONDS,
-      mfaVerified: true,
-    };
-  } catch (error) {
-    if (error instanceof AdminAccessError) throw error;
-    throw new AdminAccessError(503);
-  }
+export async function validateAdminSession(raw: string, fresh = false): Promise<AdminAccess> {
+  const actor = await readAdminClaims(raw);
+  const account = await requireActiveAdminSession(actor, fresh);
+  return { ...actor, name: account.name };
 }
 
-export async function recordAdminActivity(raw: string) {
+export async function getAdminSessionSnapshot(raw: string) {
+  const actor = await readAdminClaims(raw);
+  const account = await requireActiveAdminSession(actor);
+  const active = account.activeSession!;
+  return {
+    serverNow: Date.now(),
+    authenticatedAt: active.authenticatedAt.getTime(),
+    absoluteExpiresAt: active.absoluteExpiresAt.getTime(),
+    lastActivityAt: active.lastActivityAt.getTime(),
+    inactivityExpiresAt: active.lastActivityAt.getTime() + ADMIN_INACTIVITY_TIMEOUT_SECONDS * 1000,
+    freshExpiresAt: active.authenticatedAt.getTime() + ADMIN_FRESH_AUTH_SECONDS * 1000,
+    sessionLifetimeSeconds: ADMIN_SESSION_LIFETIME_SECONDS,
+    inactivityTimeoutSeconds: ADMIN_INACTIVITY_TIMEOUT_SECONDS,
+    freshAuthenticationSeconds: ADMIN_FRESH_AUTH_SECONDS,
+    mfaVerified: true,
+  };
+}
+
+export async function recordAdminActivity(raw: string): Promise<boolean> {
   const actor = await readAdminClaims(raw);
   const now = new Date();
   const notExpiredAt = new Date(now.getTime() - ADMIN_INACTIVITY_TIMEOUT_SECONDS * 1000);
@@ -127,13 +125,14 @@ export async function recordAdminActivity(raw: string) {
     await connectToDatabase();
     const active = await Admin.findOne(sessionFilter).select("+activeSession").read("primary").lean();
     if (!active?.activeSession) throw new AdminAccessError(401);
-    if (active.activeSession.lastActivityAt > writeAfter) return;
+    if (active.activeSession.lastActivityAt > writeAfter) return false;
     const changed = await Admin.updateOne({ ...sessionFilter, "activeSession.lastActivityAt": active.activeSession.lastActivityAt },
       { $max: { "activeSession.lastActivityAt": now } });
     if (!changed.matchedCount) {
       const stillActive = await Admin.exists(sessionFilter).read("primary");
       if (!stillActive) throw new AdminAccessError(401);
     }
+    return changed.matchedCount > 0;
   } catch (error) {
     if (error instanceof AdminAccessError) throw error;
     throw new AdminAccessError(503);

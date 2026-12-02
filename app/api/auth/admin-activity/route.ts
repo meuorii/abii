@@ -11,8 +11,8 @@ export async function POST(request: Request) {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!token) return privateJson({ message: "Administrator session expired." }, 401);
   try {
-    await recordAdminActivity(token);
-    return privateJson({ ok: true });
+    const updated = await recordAdminActivity(token);
+    return privateJson({ ok: true, updated });
   } catch (error) {
     const status = error instanceof AdminAccessError ? error.status : 503;
     return privateJson({ message: status === 401 ? "Administrator session expired." : "Session verification is temporarily unavailable." }, status);

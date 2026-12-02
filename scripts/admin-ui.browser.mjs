@@ -78,6 +78,10 @@ function adminHeroGeometry() {
     preservesFullArtwork: crop.top >= box.top && crop.bottom <= box.bottom && art.width >= crop.width,
     bottomAligned: getComputedStyle(image).objectPosition.endsWith("100%"),
     height: box.height,
+    minHeight: getComputedStyle(hero).minHeight,
+    viewportWidth: innerWidth,
+    tabletBreakpoint: matchMedia("(min-width: 640px)").matches,
+    desktopBreakpoint: matchMedia("(min-width: 1024px)").matches,
     copyFits: copy.every(rect => rect.top >= box.top && rect.bottom <= box.bottom),
     variant: hero.dataset.variant,
     background: getComputedStyle(hero).backgroundColor,
@@ -92,9 +96,10 @@ async function startServer(env, production = false) {
   const { port } = probe.address();
   await new Promise(resolve => probe.close(resolve));
   const base = `http://127.0.0.1:${port}`;
-  const args = production ? ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)] : ["scripts/topic-test-server.mjs", String(port)];
+  const appOrigin = process.env.APRO_ADMIN_TEST_HTTPS_ORIGIN === "1" ? base.replace(/^http:/, "https:") : base;
+  const args = production ? [join(process.cwd(), "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)] : ["scripts/topic-test-server.mjs", String(port)];
   const child = spawn(process.execPath, args, {
-    env: { ...process.env, ...env, APP_BASE_URL: base, NODE_ENV: production ? "production" : "development", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, ...env, APP_BASE_URL: appOrigin, NODE_ENV: production ? "production" : "development", NEXT_TELEMETRY_DISABLED: "1" },
     stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
   });
   let output = "";
@@ -229,8 +234,9 @@ test("admin routes fail closed, require real MFA, and render the protected works
     await outageDb.collection("subjects").insertOne({ _id: quizSubject, userId: quizLearner, name: "Outage fixture" });
     await outageDb.collection("flashcards").insertOne({ userId: quizLearner, subjectId: quizSubject, flashcardType: "standard",
       question: "Fixture prompt", answer: "Durable" });
+    const productionFixture = process.env.ABII_TEST_ADMIN_PRODUCTION === "1";
     server = await startServer({ ...env, MONGODB_URI: outageUri, ABII_ADMIN_UI_ENABLED: "",
-      ABII_PERF_MONGODB_URI: "mongodb://127.0.0.1:1/abii_unreachable_fixture" }, process.env.ABII_TEST_PRODUCTION_GATE === "1");
+      ABII_PERF_MONGODB_URI: "mongodb://127.0.0.1:1/abii_unreachable_fixture" }, productionFixture || process.env.ABII_TEST_PRODUCTION_GATE === "1");
     for (const suffix of ["", "/settings", "/analytics", "/performance", "/security", "/announcements"]) {
       const closed = await fetch(server.base + "/admin" + suffix);
       assert.equal(closed.status, 404);
@@ -268,7 +274,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
     const learnerDetailPath = `/api/admin/users/${learner._id}`;
     assert.equal((await fetch(server.base + learnerDetailPath)).status, 404);
     await server.stop();
-    server = await startServer({ ...env, ABII_ADMIN_UI_ENABLED: "true" }, process.env.ABII_TEST_ADMIN_PRODUCTION === "1");
+    server = await startServer({ ...env, ABII_ADMIN_UI_ENABLED: "true" }, productionFixture);
     const base = server.base;
     const denied = async (suffix, message, cookie, rsc = false) => {
       const response = await fetch(base + "/admin" + suffix, { headers: { ...(cookie ? { Cookie: cookie } : {}), ...(rsc ? { RSC: "1", "Next-Router-Prefetch": "1" } : {}) } });
@@ -306,7 +312,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
     });
     page.on("requestfailed", request => networkErrors.push(`${request.method()} ${new URL(request.url()).pathname}: ${request.failure()?.errorText ?? "failed"}`));
     page.on("response", response => { if (response.status() >= 400 && /_next|admin\/announcements|api\/admin/.test(response.url())) networkErrors.push(`${response.status()} ${new URL(response.url()).pathname}`); });
-    const post = (path, data) => context.request.post(base + path, { data, headers: { Origin: base } });
+    const post = (path, data) => context.request.post(base + path, { data, headers: { Origin: process.env.APRO_ADMIN_TEST_HTTPS_ORIGIN === "1" ? base.replace(/^http:/, "https:") : base } });
 
     if (process.env.ABII_TEST_ADMIN_AUTH_TOASTS_ONLY === "1") {
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -578,6 +584,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
       assert.ok(!(await page.locator("main").innerText()).includes(admin.email));
       for (const width of routeWidths) {
         await page.setViewportSize({ width, height: 880 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         if (["overview", "users", "analytics", "performance"].includes(asset)) {
           try {
             await page.waitForFunction(() => [...document.querySelectorAll("main [role=img]")].every(host => {
@@ -613,10 +620,12 @@ test("admin routes fail closed, require real MFA, and render the protected works
               }) };
           });
         }
-        const expectedHeroHeight = width < 640 ? 180 : width < 1024 ? 240 : 280;
+        assert.equal(geometry.viewportWidth, width, `${label} browser viewport width`);
+        const expectedHeroHeight = geometry.viewportWidth < 640 ? 180 : geometry.viewportWidth < 1024 ? 240 : 280;
         assert.equal(geometry.variant, "admin-overview", `${label} uses the shared admin hero variant`);
+        assert.equal(geometry.minHeight, `${expectedHeroHeight}px`, `${label} shared hero breakpoint at ${width}px (tablet=${geometry.tabletBreakpoint}, desktop=${geometry.desktopBreakpoint})`);
         assert.ok(geometry.height >= expectedHeroHeight, `${label} hero height at ${width}px: ${geometry.height}`);
-        assert.ok(Object.entries(geometry).every(([key, value]) => key === "bottomGap" ? value >= 0 && value <= 4 : ["height", "variant", "background"].includes(key) || key === "overflow" ? true : value), `${label} at ${width}px: ${JSON.stringify(geometry)}; browserErrors=${pageErrors.slice(-6).join(" | ") || "none"}`);
+        assert.ok(Object.entries(geometry).every(([key, value]) => ["height", "variant", "background", "overflow", "viewportWidth", "tabletBreakpoint", "desktopBreakpoint", "minHeight"].includes(key) ? true : key === "bottomGap" ? value >= 0 && value <= 4 : value), `${label} at ${width}px: ${JSON.stringify(geometry)}; browserErrors=${pageErrors.slice(-6).join(" | ") || "none"}`);
       }
     }
 

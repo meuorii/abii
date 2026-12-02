@@ -56,6 +56,7 @@ export function AdminSessionSecurity() {
   const [state, setState] = useState<LoadState>("loading");
   const [now, setNow] = useState(0);
   const requestVersion = useRef(0);
+  const initialLoadStarted = useRef(false);
   const latestServerNow = useRef(0);
   const clockOffset = useRef(0);
   const checkedDeadline = useRef("");
@@ -84,7 +85,11 @@ export function AdminSessionSecurity() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (initialLoadStarted.current) return;
+    initialLoadStarted.current = true;
+    void refresh();
+  }, [refresh]);
   // Anchor each display tick to the server clock estimate captured with its snapshot.
   useEffect(() => {
     if (!snapshot || state !== "ready") return;

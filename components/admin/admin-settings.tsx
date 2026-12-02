@@ -32,12 +32,17 @@ export function AdminSettings() {
   const [platformDraft, setPlatformDraft] = useState<Snapshot["settings"]["platform"] | null>(null);
   const [needsReload, setNeedsReload] = useState(false);
   const [password, setPassword] = useState({ currentPassword: "", newPassword: "", confirmPassword: "", confirmed: false });
+  const initialLoadStarted = useRef(false);
   const passwordDialog = useRef<HTMLDialogElement>(null);
   const actionLock = useRef(false);
   const confirmPasswordInput = useRef<HTMLInputElement>(null);
   const [expiryWarning, setExpiryWarning] = useState(false);
   const expires = useMemo(() => data ? new Date(data.session.expiresAt).getTime() : 0, [data]);
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    if (initialLoadStarted.current) return;
+    initialLoadStarted.current = true;
+    void load();
+  }, []);
   useEffect(() => {
     if (!data?.settings.preferences.sessionWarningEnabled || !expires) return;
     const wait = Math.max(0, expires - Date.now() - data.settings.preferences.sessionWarningLeadMinutes * 60_000);

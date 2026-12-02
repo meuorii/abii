@@ -5,6 +5,7 @@ import { privateJson, trustedAdminOrigin } from "@/lib/auth/admin-http";
 import { changeAdminPassword, readSettingsSnapshot, saveAdminProfile, saveSettings } from "@/lib/admin/settings";
 import { SettingsConflict, SettingsInputError, SettingsRateLimitError } from "@/lib/admin/settings-contract";
 import { SESSION_COOKIE_OPTIONS } from "@/lib/auth/constants";
+import { measureServerOperation } from "@/lib/performance/server-timing";
 
 export const runtime = "nodejs";
 const limit = 8_192;
@@ -26,7 +27,11 @@ function failure(error: unknown) {
 }
 export async function GET() {
   if (process.env.ABII_ADMIN_UI_ENABLED !== "true") return privateJson({ message: "Not found." }, 404);
-  try { const access = await requireAdmin(); return privateJson(await readSettingsSnapshot(access.authenticatedAt)); } catch (error) { return failure(error); }
+  try {
+    const access = await measureServerOperation("admin settings authorization", () => requireAdmin());
+    const snapshot = await measureServerOperation("admin settings snapshot", () => readSettingsSnapshot(access.authenticatedAt));
+    return privateJson(snapshot);
+  } catch (error) { return failure(error); }
 }
 export async function POST(request: Request) {
   if (process.env.ABII_ADMIN_UI_ENABLED !== "true") return privateJson({ message: "Not found." }, 404);

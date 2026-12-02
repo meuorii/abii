@@ -10,6 +10,7 @@ import { readActiveAdmin } from "@/lib/auth/admin-identity";
 import { ADMIN_LIFETIME } from "@/lib/auth/admin-factor";
 import { evaluateMonitoringAlerts, ADMIN_SETTINGS_ID, SettingsConflict, SettingsInputError, SettingsRateLimitError, validateSettingsPatch } from "./settings-contract";
 import { readPerformance } from "./performance";
+import { measureServerOperation } from "@/lib/performance/server-timing";
 
 const defaults = {
   revision: 0,
@@ -44,15 +45,15 @@ export async function readPublicSupportNotice() {
 
 export async function readSettingsSnapshot(authenticatedAt: number) {
   await connectToDatabase();
-  const [admin, row] = await Promise.all([
+  const [admin, row] = await measureServerOperation("settings profile and configuration reads", () => Promise.all([
     Admin.findById(ADMIN_ID).select("name email status lastLoginAt mutationVersion").lean(),
     AdminSettings.findById(ADMIN_SETTINGS_ID).lean(),
-  ]);
+  ]), { database: true });
   if (!admin || admin.status !== "active") throw new SettingsInputError("Administrator account is unavailable.");
   const settings = cleanSettings(row);
   let monitoring: ReturnType<typeof evaluateMonitoringAlerts> = { state: "unknown", alerts: [] };
   try {
-    const report = await readPerformance("1h", new Date());
+    const report = await measureServerOperation("settings monitoring performance report", () => readPerformance("1h", new Date()));
     const p95 = report.totals.latency.count ? (await import("@/lib/performance/monitoring")).percentiles(report.totals.latency).p95 : null;
     monitoring = evaluateMonitoringAlerts({ preferences: settings.monitoring, report: { apiCoverage: report.apiCoverage, jobCoverage: report.jobCoverage, totals: report.totals, p95, incidents: report.incidents } });
   } catch { monitoring = { state: "unavailable", alerts: [] }; }

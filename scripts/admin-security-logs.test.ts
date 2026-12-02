@@ -94,6 +94,16 @@ test("stores verified observations, merges counts, and paginates only projected 
     const rateOnly = await read({ category: "rate" });
     assert.equal(rateOnly.rows.length, 1);
     assert.equal(rateOnly.rows[0].scope, "login");
+    await audits.insertMany(Array.from({ length: 1_500 }, (_, index) => ({
+      occurredAt: new Date(+at - index * 1_000), action: "user.suspend", actorId: "admin:primary",
+      targetId: learner, outcome: "committed",
+    })));
+    const largerPage = await read();
+    assert.equal(largerPage.rows.length, 20);
+    assert.ok(largerPage.next);
+    assert.ok(largerPage.rows.every((row, index, rows) => index === 0 || rows[index - 1].at >= row.at));
+    const largerNextPage = await read({ cursor: largerPage.next });
+    assert.ok(largerNextPage.rows.every(row => !largerPage.rows.some(firstPageRow => firstPageRow.id === row.id)));
     const isoDay = (date: Date) => date.toISOString().slice(0, 10);
     const oldDay = isoDay(new Date(+reference - 100 * 86_400_000));
     assert.equal((await read({ from: oldDay, to: oldDay })).rows.length, 0);
