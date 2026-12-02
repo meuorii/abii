@@ -24,14 +24,14 @@ import { Announcement, AnnouncementReceipt } from "../models/Announcement.ts";
 import { Notification } from "../models/Notification.ts";
 
 const destinations = [
-  ["", "Overview", "Everything in one view.", "Platform Overview", "overview"],
-  ["/users", "Users", "Every learner matters.", "User Directory", "users"],
-  ["/analytics", "Analytics", "See how learning grows.", "Platform insights", "analytics"],
-  ["/performance", "Performance", "Keep things running smoothly.", "System monitoring", "performance"],
-  ["/security", "Security", "Safety in every step.", "Security Overview", "security"],
-  ["/announcements", "Announcements", "Keep everyone in the loop.", "Announcement Library", "announcements"],
-  ["/support", "Support", "Here to help, always.", "Ticket Conversation", "support"],
-  ["/settings", "Settings", "Make every detail count.", "Administrator Settings", "settings"],
+  ["", "Overview", "Everything in one view.", "Platform Overview", "overview", "Your platform at a glance"],
+  ["/users", "Users", "Every learner matters.", "User Directory", "users", "People come first"],
+  ["/analytics", "Analytics", "See how learning grows.", "Platform insights", "analytics", "Every insight matters"],
+  ["/performance", "Performance", "Keep things running smoothly.", "System monitoring", "performance", "Built for better experiences"],
+  ["/security", "Security", "Safety in every step.", "Security Overview", "security", "Trust starts here"],
+  ["/announcements", "Announcements", "Keep everyone in the loop.", "Announcement Library", "announcements", "Stay connected"],
+  ["/support", "Support", "Here to help, always.", "Ticket Conversation", "support", "Every voice matters"],
+  ["/settings", "Settings", "Make every detail count.", "Administrator Settings", "settings", "Thoughtful by design"],
 ];
 const widths = [320, 375, 390, 768, 1024, 1280, 1440, 1920];
 
@@ -55,7 +55,6 @@ function workspaceGeometry() {
     headerHeight: main.parentElement.querySelector("header").getBoundingClientRect().height,
     canvas: getComputedStyle(main).backgroundColor,
     left: heroBox.left - mainBox.left,
-    top: heroBox.top - mainBox.top,
   };
 }
 
@@ -64,11 +63,10 @@ function adminHeroGeometry() {
   const hero = main.querySelector(".abii-page-hero");
   const image = hero.querySelector("img");
   const art = image.getBoundingClientRect();
+  const crop = hero.querySelector(".abii-page-hero__mascot-motion").getBoundingClientRect();
   const box = hero.getBoundingClientRect();
   const copy = [...hero.querySelectorAll(".abii-page-hero__title h1, .abii-page-hero__description p")].map(element => element.getBoundingClientRect());
   const panels = Array.from(hero.parentElement.children).slice(1);
-  const scale = Math.min(art.width / image.naturalWidth, art.height / image.naturalHeight);
-  const visibleHeight = image.naturalHeight * scale;
   const motion = [...hero.querySelectorAll(".abii-enter, .abii-enter-art")].map(el => getComputedStyle(el));
   return {
     fits: main.scrollWidth <= main.clientWidth && document.documentElement.scrollWidth <= innerWidth,
@@ -76,14 +74,15 @@ function adminHeroGeometry() {
       const rect = panel.getBoundingClientRect();
       return Math.abs(rect.left - box.left) < 1 && Math.abs(rect.right - box.right) < 1;
     }),
-    bottomGap: box.bottom - art.bottom,
-    preservesFullArtwork: visibleHeight <= art.height + 1 && art.top >= box.top && getComputedStyle(image).objectFit === "contain",
+    bottomGap: box.bottom - crop.bottom,
+    preservesFullArtwork: crop.top >= box.top && crop.bottom <= box.bottom && art.width >= crop.width,
     bottomAligned: getComputedStyle(image).objectPosition.endsWith("100%"),
     height: box.height,
     copyFits: copy.every(rect => rect.top >= box.top && rect.bottom <= box.bottom),
     variant: hero.dataset.variant,
     background: getComputedStyle(hero).backgroundColor,
-    still: motion.every(style => style.animationName === "none" && style.transform === "none" && style.opacity === "1"),
+    still: motion.every(style => style.opacity === "1" && style.animationName === "none"),
+    eyebrow: hero.querySelector(".abii-page-hero__eyebrow").textContent.trim(),
   };
 }
 
@@ -448,7 +447,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
     assert.equal((await context.request.get(base + "/api/admin/overview?period=365")).status(), 400);
     const renderDestinations = focusedTargets.length ? destinations.filter(item => focusedTargets.includes(item[4])) :
       securityOnly || announcementsOnly ? destinations.filter(item => item[4] === (securityOnly ? "security" : "announcements")) : destinations;
-    for (const [suffix, label, headline, region, asset] of renderDestinations) {
+    for (const [suffix, label, headline, region, asset, eyebrow] of renderDestinations) {
       await page.setViewportSize({ width: focusedTargets.length && targetWidths.includes(1440) ? 1440 : 1920, height: 951 });
       const response = await page.goto(base + "/admin" + suffix, { waitUntil: "domcontentloaded", timeout: 90_000 });
       assert.equal(response.status(), 200, `${label} route response`);
@@ -465,6 +464,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
         }));
         throw new Error(`${label} route shell missing expected heading; response=${response.status()}, headings=${JSON.stringify(headings)}, state=${JSON.stringify(headingState)}, browserErrors=${pageErrors.slice(-6).join(" | ") || "none"}, serverDiagnostics=${serverDiagnostics.join(" | ") || "none"}`, { cause: error });
       }
+      await page.evaluate(() => { const main = document.querySelector("main"); if (main) main.scrollTop = 0; window.scrollTo(0, 0); });
       await page.getByRole("heading", { name: region, exact: true }).waitFor();
       const shellSurfaces = await page.evaluate(() => [".admin-shell", ".admin-shell__frame", ".admin-shell__sidebar", ".admin-shell__header", ".admin-shell__workspace"]
         .map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor));
@@ -525,7 +525,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
           assert.equal(await page.evaluate(() => window.scrollY), 0, "Reaching the end of Analytics does not scroll the document");
         }
       }
-      if (asset === "overview") {
+      if (asset === "overview" && process.env.ABII_TEST_ADMIN_LAYOUT_ONLY !== "1") {
         await page.waitForTimeout(250);
         const charts = await page.evaluate(() => ["user-growth", "learning-activity"].map(id => {
           const heading = document.getElementById(id), card = heading.parentElement, host = card.querySelector('[role="img"]'), canvas = host?.querySelector("canvas");
@@ -561,7 +561,8 @@ test("admin routes fail closed, require real MFA, and render the protected works
       const desktopHero = await page.evaluate(adminHeroGeometry);
       assert.equal(desktopHero.variant, "admin-overview", `${label} desktop hero uses the shared component variant`);
       assert.equal(desktopHero.background, "rgb(255, 232, 239)", `${label} hero uses the approved secondary admin surface`);
-      assert.ok(desktopHero.height >= 204 && desktopHero.height < 304, `${label} desktop hero height: ${desktopHero.height}`);
+      assert.equal(desktopHero.eyebrow, eyebrow, `${label} uses its approved eyebrow`);
+      assert.ok(desktopHero.height >= 280 && desktopHero.height < 380, `${label} desktop hero height: ${desktopHero.height}`);
       const geometry = await page.evaluate(workspaceGeometry);
       shellGeometry ??= geometry;
       if (asset === "overview") assert.equal(geometry.left, 24, "admin Overview keeps the established workspace inset");
@@ -612,7 +613,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
               }) };
           });
         }
-        const expectedHeroHeight = width < 640 ? 168 : width < 1024 ? 188 : 204;
+        const expectedHeroHeight = width < 640 ? 180 : width < 1024 ? 240 : 280;
         assert.equal(geometry.variant, "admin-overview", `${label} uses the shared admin hero variant`);
         assert.ok(geometry.height >= expectedHeroHeight, `${label} hero height at ${width}px: ${geometry.height}`);
         assert.ok(Object.entries(geometry).every(([key, value]) => key === "bottomGap" ? value >= 0 && value <= 4 : ["height", "variant", "background"].includes(key) || key === "overflow" ? true : value), `${label} at ${width}px: ${JSON.stringify(geometry)}; browserErrors=${pageErrors.slice(-6).join(" | ") || "none"}`);

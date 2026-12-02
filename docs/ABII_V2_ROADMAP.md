@@ -78,3 +78,6 @@ Navigation, completion workspace, and mastery-chart refinements are implemented 
 ### Phase 08F — in progress
 
 The shared editorial modal presentation and initial Subjects, badge, personal, and review consumer changes are implemented. Full thirty-presentation browser coverage, owner review, and remaining acceptance checks are not complete.
+### Phase 08I — Global Admin Hero Unification (2026-12-02)
+
+The eight Admin route heroes now share the learner global hero component, measured official mascot crops, approved eyebrow copy, and responsive skeleton. Responsive layout captures are recorded under `docs/ABII_V2/evidence/phase08i/`. Implementation is in place; clean browser regression closure remains pending because the isolated Admin harness reports unrelated hydration warnings and the learner fixture seed currently fails before startup. See the implementation log for verification details.

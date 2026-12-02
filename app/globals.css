@@ -132,33 +132,6 @@
 .admin-shell .admin-refined :focus-visible { outline-color: var(--admin-accent); }
 .admin-loading-refined { --skeleton-base: #E8DDE1; --skeleton-highlight: rgb(255 255 255 / 48%); --skeleton-surface: #FFF1F5; --skeleton-border: #E8DDE1; }
 .admin-shell .admin-overview-workspace [data-overview-feature] { background-color: var(--overview-pink); }
-.admin-shell .admin-page-hero { border-color: var(--admin-border); background-color: var(--admin-secondary); }
-@media (min-width: 640px) and (max-width: 1599.98px) {
-  .admin-page-hero .abii-page-hero__layout { display: grid; grid-template-columns: minmax(0, 1fr) 32%; align-items: stretch; }
-  .admin-page-hero .abii-page-hero__content { width: auto; max-width: none; }
-  .admin-page-hero .abii-page-hero__mascot {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 100%;
-    grid-column: 2;
-  }
-}
-@media (min-width: 1600px) {
-  .admin-page-hero .abii-page-hero__mascot { right: 2%; left: auto; }
-}
-@media (max-width: 639.98px) {
-  .admin-page-hero .abii-page-hero__mascot {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: auto;
-    width: 38%;
-    height: auto;
-    translate: none;
-  }
-}
 
 .abii-skeleton {
   position: relative;
@@ -198,17 +171,6 @@
   .abii-skeleton::after { animation: none; }
 }
 
-
-@media (max-width: 639.98px) {
-  .admin-shell .admin-page-hero .abii-page-hero__eyebrow :is(p, span) { font-size: 11.5px !important; line-height: 1.4 !important; }
-  .admin-shell .admin-page-hero .abii-page-hero__title h1,
-  .admin-shell .admin-page-hero .abii-page-hero__title > h2,
-  .admin-shell .admin-page-hero .abii-page-hero__title .abii-page-hero__title-emphasis { font-size: clamp(19px, 5.35vw, 21px) !important; line-height: 1.17 !important; letter-spacing: -0.035em !important; }
-  .admin-shell .admin-page-hero[data-variant="quiz-session"] .abii-page-hero__title h2 { font-size: 16px !important; line-height: 1.25 !important; }
-  .admin-shell .admin-page-hero .abii-page-hero__description,
-  .admin-shell .admin-page-hero .abii-page-hero__description > p { font-size: 12.5px !important; line-height: 1.5 !important; }
-  .admin-shell .admin-page-hero .abii-page-hero__actions > :is(a, button) { font-size: 12px !important; line-height: 1.25 !important; }
-}
 
 .abii-volume-slider {
   --volume-progress: 0%;
