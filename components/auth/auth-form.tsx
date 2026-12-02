@@ -64,6 +64,7 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       }
       if (response.ok && result.code === "ADMIN_MFA_REQUIRED") {
         const next = safeAdminPath(new URLSearchParams(window.location.search).get("next"));
+        toast({ kind: "info", title: "Password verified", message: "Enter your authenticator code to complete sign-in." });
         router.replace(`/login/mfa?next=${encodeURIComponent(next)}`);
         return;
       }

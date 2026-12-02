@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Button, buttonClassNames } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast-provider";
-import { storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 import {
   announcementContent, announcementDestinations, publicationTime, type AnnouncementContent, type AnnouncementTarget,
   type AnnouncementView, type AudienceEstimate,
@@ -174,14 +173,14 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
       if (!result.announcement) throw new Error("Abii could not confirm this change.");
       clean.current = true;
       setConfirmation(null);
-      storeAdminRedirectNotice({
+      toast({
         kind: "success",
         title: action === "save" ? "Announcement saved" : action === "schedule" ? "Announcement scheduled" : "Announcement queued",
         message: action === "save" ? "Your announcement changes are saved." : action === "schedule" ? "Delivery will begin at the scheduled time." : "The announcement is queued; inbox delivery is not confirmed.",
       });
       const params = new URLSearchParams(back.split("?")[1]?.split("#")[0]);
       params.set("id", result.announcement.id);
-      window.location.replace(`/admin/announcements?${params}#announcement-details`);
+      router.replace(`/admin/announcements?${params}#announcement-details`);
     } catch (error) {
       const conflict = error instanceof Error && "status" in error && error.status === 409;
       setFailure(error instanceof Error ? error.message : "Abii could not save this announcement.");

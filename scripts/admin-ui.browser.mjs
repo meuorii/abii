@@ -297,8 +297,10 @@ test("admin routes fail closed, require real MFA, and render the protected works
     const pageErrors = [];
     const networkErrors = [];
     let expectedSettingsFailure = false;
+    let expectedMfaFailure = false;
     page.on("pageerror", error => pageErrors.push(`${error.message} at ${new URL(page.url()).pathname}: ${error.stack ?? "no stack"}`));
     page.on("console", message => {
+      if (expectedMfaFailure && message.text().includes("401 (Unauthorized)")) { expectedMfaFailure = false; return; }
       if (message.type() === "error" && !(expectedSettingsFailure && message.text().includes("503 (Service Unavailable)"))) {
         pageErrors.push(`${message.text()} at ${new URL(page.url()).pathname}`);
       }
@@ -306,6 +308,70 @@ test("admin routes fail closed, require real MFA, and render the protected works
     page.on("requestfailed", request => networkErrors.push(`${request.method()} ${new URL(request.url()).pathname}: ${request.failure()?.errorText ?? "failed"}`));
     page.on("response", response => { if (response.status() >= 400 && /_next|admin\/announcements|api\/admin/.test(response.url())) networkErrors.push(`${response.status()} ${new URL(response.url()).pathname}`); });
     const post = (path, data) => context.request.post(base + path, { data, headers: { Origin: base } });
+
+    if (process.env.ABII_TEST_ADMIN_AUTH_TOASTS_ONLY === "1") {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(`${base}/login`, { waitUntil: "load" });
+      await page.getByLabel("Email address").fill(admin.email);
+      await page.getByLabel("Password", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Sign In" }).click();
+      await page.waitForURL(/\/login\/mfa/);
+      await page.getByRole("heading", { name: "Password verified" }).waitFor();
+      assert.equal(await page.getByRole("heading", { name: "Welcome back, Admin!" }).count(), 0);
+
+      const codeField = page.getByLabel("Authenticator code");
+      const invalidCode = String((Number(totpAt(seed, Date.now())) + 1) % 1_000_000).padStart(6, "0");
+      await codeField.fill(invalidCode);
+      expectedMfaFailure = true;
+      const rejectedMfa = page.waitForResponse(response => response.url().includes("/api/auth/admin-mfa") && response.status() === 401);
+      await page.getByRole("button", { name: "Verify code" }).click();
+      await rejectedMfa;
+      await page.locator("#verification-error").waitFor();
+      await page.getByRole("heading", { name: "Verification failed" }).waitFor();
+      assert.match(page.url(), /\/login\/mfa/);
+      assert.equal(await codeField.evaluate(element => element === document.activeElement), true);
+
+      await page.evaluate(() => {
+        window.__adminToastTiming = { visible: null, navigation: null };
+        const observer = new MutationObserver(() => {
+          const card = [...document.querySelectorAll(".abii-toast")].find(item => item.querySelector("h2")?.textContent === "Verification successful!");
+          if (card && window.__adminToastTiming.visible === null) {
+            requestAnimationFrame(() => {
+              const rect = card.getBoundingClientRect();
+              if (rect.width && rect.height && Number(getComputedStyle(card).opacity) > 0) window.__adminToastTiming.visible = performance.now();
+            });
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+          const url = typeof input === "string" || input instanceof URL ? input : input.url;
+          if (new URL(url, location.href).pathname.startsWith("/admin") && window.__adminToastTiming.navigation === null) window.__adminToastTiming.navigation = performance.now();
+          return originalFetch(input, init);
+        };
+        for (const method of ["pushState", "replaceState"]) {
+          const original = history[method].bind(history);
+          history[method] = (...args) => {
+            const value = original(...args);
+            if (location.pathname.startsWith("/admin") && window.__adminToastTiming.navigation === null) window.__adminToastTiming.navigation = performance.now();
+            return value;
+          };
+        }
+      });
+      await codeField.fill(totpAt(seed, Date.now()));
+      await page.getByRole("button", { name: "Verify code" }).click();
+      await page.waitForURL(url => new URL(url).pathname.startsWith("/admin"));
+      await page.getByRole("heading", { name: "Verification successful!" }).waitFor();
+      expectedMfaFailure = false;
+      const timing = await page.evaluate(() => window.__adminToastTiming);
+      assert.ok(timing.visible !== null, "success toast was visibly rendered");
+      assert.ok(timing.navigation !== null, "admin navigation was initiated");
+      assert.ok(timing.navigation > timing.visible, `admin navigation started after the success toast became visible: ${JSON.stringify(timing)}`);
+      assert.equal(await page.getByRole("heading", { name: "Verification successful!" }).count(), 1, "toast persists after navigation without a duplicate");
+      assert.deepEqual(pageErrors, []);
+      console.log(`Admin MFA toast-to-navigation: ${(timing.navigation - timing.visible).toFixed(1)} ms`);
+      return;
+    }
 
     const wrong = "fixture wrong password";
     assert.equal((await post("/api/auth/login", { email: learner.email, password: wrong })).status(), 401);
