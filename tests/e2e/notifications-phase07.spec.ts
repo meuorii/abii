@@ -31,7 +31,8 @@ test("@phase7 notifications center, filters, shared header panel, and responsive
   const statBounds = await stat.boundingBox();
   expect(inboxBounds).not.toBeNull(); expect(statBounds).not.toBeNull();
   expect(statBounds!.x).toBeGreaterThan(inboxBounds!.x + inboxBounds!.width);
-  expect(inboxBounds!.width / statBounds!.width).toBeGreaterThan(2.5);
+  expect(inboxBounds!.width / statBounds!.width).toBeGreaterThan(1.7);
+  expect(inboxBounds!.width / statBounds!.width).toBeLessThan(2.3);
   expect(await sidebar.getByRole("heading", { name: "Your Preferences" }).isVisible()).toBe(true);
   expect(await sidebar.getByRole("heading", { name: "What's in your inbox?" }).isVisible()).toBe(true);
   const guide = sidebar.locator("[data-notification-category-guide]");

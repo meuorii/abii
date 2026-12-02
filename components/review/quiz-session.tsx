@@ -28,6 +28,7 @@ import { firstUnansweredQuestion } from "@/lib/quiz/resume-state";
 import { resolveQuizReaction } from "@/lib/quiz/reactions";
 import { QuizReactionIndicator } from "@/components/review/quiz-reaction-indicator";
 import { claimCompletionCelebration } from "@/lib/quiz/completion-celebration.mjs";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { reviewAgainInput } from "@/lib/quiz/restart-input";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 
@@ -482,10 +483,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           className="order-1 lg:col-span-12 lg:col-start-1 lg:row-start-1"
         />
 
-        <section aria-label="Quiz progress" className="order-2 flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 lg:col-span-12 lg:col-start-1 lg:row-start-2">
+        <ScrollReveal className="order-2 min-w-0 lg:col-span-12 lg:col-start-1 lg:row-start-2"><section aria-label="Quiz progress" className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
           <p className="text-xs font-semibold text-foreground">Round {currentRound}</p><p className="text-xs text-muted" aria-live="polite">Question {index + 1} of {total} · {answeredCount} answered</p>
           <div className="h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-secondary-surface" role="progressbar" aria-label="Answered question progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answeredCount}><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPct}%` }} /></div><span className="text-xs font-semibold tabular-nums text-muted">{progressPct}%</span>
-        </section>
+        </section></ScrollReveal>
 
         <div className="order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12">
         <aside aria-label="Quiz session details" className="order-1 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4">
@@ -530,7 +531,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           </section>
         </aside>
 
-        <section aria-labelledby="question-heading" className="order-2 min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1">
+          <ScrollReveal className="order-2 min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><section aria-labelledby="question-heading" className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted" aria-live="polite">Question <span className="font-bold text-foreground">{index + 1}</span> of <span className="font-bold text-foreground">{total}</span></p>
             <span className="inline-flex items-center gap-1" aria-label={`Card mastery ${currentStreak} of ${target}`} title="Correct in a row for this card"><span className="mr-1 text-[11px] text-muted">Mastery</span>{Array.from({ length: target }).map((_, i) => <span key={i} className={`h-2 w-2 rounded-full ${i < currentStreak ? "bg-primary" : "bg-border"}`} />)}</span>
@@ -688,7 +689,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               )}
             </div>
           </form>
-        </section>
+          </section></ScrollReveal>
 
         </div>
       </div>

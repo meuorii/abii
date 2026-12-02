@@ -4,7 +4,8 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useScrollRoot } from "@/components/motion/scroll-root-context";
+import { ScrollRootProvider, useScrollRoot } from "@/components/motion/scroll-root-context";
+import { StaggerItem } from "@/components/motion/scroll-reveal";
 
 export type ModalAction = "create" | "view" | "update" | "delete" | "confirmation" | "information" | "logout";
 const mascot: Record<ModalAction, string> = { create: "/mascot/modal/create.png", view: "/mascot/modal/read.png", update: "/mascot/modal/update.png", delete: "/mascot/modal/delete.png", confirmation: "/mascot/modal/delete.png", information: "/mascot/modal/read.png", logout: "/mascot/modal/delete.png" };
@@ -40,6 +41,7 @@ function lockScroll(target: HTMLElement) {
 export function Modal({ open, onClose, action, title, description, children, footer, busy = false, size = "md", mascotSrc, alert = false, headerLayout = "default", presentation = "default", eyebrow, accent }: {
   open: boolean; onClose: () => void; action: ModalAction; title: string; description?: string; children: ReactNode; footer?: ReactNode; busy?: boolean; size?: "sm" | "md" | "lg"; mascotSrc?: string; alert?: boolean; headerLayout?: "default" | "badge-details"; presentation?: "default" | "editorial"; eyebrow?: string; accent?: string;
 }) {
+  const modalBodyRef = useRef<HTMLDivElement>(null);
   const badgeDetailsHeader = headerLayout === "badge-details";
   const editorial = presentation === "editorial";
   const accentText = accent ?? (title.includes(" ") ? title.slice(title.lastIndexOf(" ") + 1) : undefined);
@@ -57,7 +59,7 @@ export function Modal({ open, onClose, action, title, description, children, foo
     if (!mounted || !present) return;
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setAdminTheme(Boolean(previousFocus.current?.closest(".admin-shell")));
-    setLearnerTheme(Boolean(previousFocus.current?.closest(".learner-theme")));
+    setLearnerTheme(Boolean(scrollRootRef || previousFocus.current?.closest(".learner-theme")));
     const releases = [lockScroll(document.body)];
     const scrollRoot = scrollRootRef?.current;
     if (scrollRoot && scrollRoot !== document.body) releases.push(lockScroll(scrollRoot));
@@ -84,7 +86,13 @@ export function Modal({ open, onClose, action, title, description, children, foo
         <div className={editorial ? "pointer-events-none absolute bottom-0 right-2 h-[125px] w-[34%] sm:right-4 sm:h-[170px] sm:w-[38%]" : `pointer-events-none absolute -bottom-1 right-0 sm:right-5 ${badgeDetailsHeader ? "h-[120px] w-[30%] sm:h-[168px] sm:w-[42%]" : "h-[132px] w-[34%] sm:h-[168px] sm:w-[42%]"}`}><Image src={mascotSrc ?? mascot[action]} alt="" fill sizes="(max-width: 640px) 34vw, 240px" className="object-contain object-bottom" priority /></div>
         <button type="button" aria-label="Close dialog" disabled={busy} onClick={onClose} className={editorial ? "absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50" : "absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-surface text-xl leading-none text-foreground shadow-sm transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"}><X aria-hidden="true" className={editorial ? "h-5 w-5" : "h-4 w-4"} /></button>
       </header>
-      <div className={`abii-modal-content min-h-0 overflow-y-auto ${editorial ? "grid grid-cols-4 content-start gap-4 p-5 sm:grid-cols-12 sm:p-6 [&>*]:col-span-full [&>*]:min-w-0" : learnerTheme ? "grid grid-cols-4 content-start gap-3 p-4 sm:grid-cols-12 sm:gap-4 sm:p-6 [&>*]:col-span-full [&>*]:min-w-0" : "px-5 py-5 sm:px-7 sm:py-5"}`}>{children}</div>
+      <ScrollRootProvider rootRef={modalBodyRef}>
+        <div ref={modalBodyRef} className={`abii-modal-content min-h-0 overflow-y-auto ${editorial ? "grid grid-cols-4 content-start gap-4 p-5 sm:grid-cols-12 sm:p-6 [&>*]:col-span-full [&>*]:min-w-0" : learnerTheme ? "grid grid-cols-4 content-start gap-3 p-4 sm:grid-cols-12 sm:gap-4 sm:p-6 [&>*]:col-span-full [&>*]:min-w-0" : "px-5 py-5 sm:px-7 sm:py-5"}`}>
+          {learnerTheme
+            ? (Array.isArray(children) ? children : [children]).map((child, index) => <StaggerItem key={index} index={index}>{child}</StaggerItem>)
+            : children}
+        </div>
+      </ScrollRootProvider>
       {footer && <footer className={`grid shrink-0 grid-cols-2 gap-3 border-t border-border ${editorial ? "px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5" : "px-5 pb-[max(18px,env(safe-area-inset-bottom))] pt-3 sm:px-7"} [&>button]:inline-flex [&>button]:min-w-0 [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:text-center [&>button]:min-h-11 [&>button]:rounded-xl [&>button]:px-4 [&>button]:text-sm [&>button]:font-semibold [&>button]:transition [&>button]:focus-visible:outline-none [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-primary-hover ${learnerTheme ? "has-[>button:only-child]:grid-cols-1 max-[359px]:grid-cols-1 [&>button:disabled]:bg-border [&>button:disabled]:text-muted [&>button:disabled]:border-border" : ""}`}>{footer}</footer>}
     </section>
   </div>;

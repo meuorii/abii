@@ -2,6 +2,7 @@
 
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { parseEnumeration } from "@/lib/quiz/normalize";
+import { StaggerItem } from "@/components/motion/scroll-reveal";
 
 type StudioCard = { id: string; question: string; answer: string; flashcardType: "standard" | "items"; topicName?: string | null };
 
@@ -16,7 +17,7 @@ export function FlashcardStudioRows<T extends StudioCard>({ cards, onView, onEdi
     <ul className="min-w-0 space-y-4">
       {cards.map((card) => {
         const answers = card.flashcardType === "items" ? parseEnumeration(card.answer) : [];
-        return <li key={card.id} data-studio-card className="min-w-0 rounded-xl border border-border bg-surface p-4 sm:p-5">
+        return <StaggerItem as="li" key={card.id} index={cards.indexOf(card)} data-studio-card className="min-w-0 rounded-xl border border-border bg-surface p-4 sm:p-5">
           <div data-card-header className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <p data-card-type className="min-w-0 break-words text-xs font-medium leading-[18px] text-muted">{card.flashcardType === "items" ? "Enumeration" : "Standard"}</p>
             <div data-card-actions className="flex max-w-full flex-wrap items-center justify-end gap-1">
@@ -38,7 +39,7 @@ export function FlashcardStudioRows<T extends StudioCard>({ cards, onView, onEdi
               </> : <p data-answer-text className="min-w-0 whitespace-pre-wrap break-words text-sm leading-[22px] text-primary">{card.answer}</p>}
             </div>
           </div>
-        </li>;
+        </StaggerItem>;
       })}
     </ul>
   </div>;

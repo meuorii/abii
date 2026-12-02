@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { SkeletonBlock } from "@/components/ui/skeleton";
 import type { NotificationDTO } from "@/lib/notifications/contracts";
 import { NOTIFICATION_CATEGORY, NOTIFICATION_PRESENTATION } from "./notification-display";
+import { StaggerItem } from "@/components/motion/scroll-reveal";
 
 function initialTimestamp(value: string): string {
   const date = new Date(value);
@@ -20,10 +21,11 @@ function relativeTimestamp(value: string, now: number): string {
   return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(amount, unit);
 }
 
-export function NotificationItem({ notification, compact = false, busy = false, onOpen, onMarkRead }: {
+export function NotificationItem({ notification, compact = false, busy = false, reveal = false, onOpen, onMarkRead }: {
   notification: NotificationDTO;
   compact?: boolean;
   busy?: boolean;
+  reveal?: boolean;
   onOpen: (notification: NotificationDTO) => void;
   onMarkRead: (notification: NotificationDTO) => void;
 }) {
@@ -34,13 +36,14 @@ export function NotificationItem({ notification, compact = false, busy = false, 
     <span className={`mt-1 block break-words text-xs leading-[1.5] text-muted ${compact ? "line-clamp-2" : "whitespace-pre-wrap"}`}>{notification.message}</span>
     <span className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1"><span className="rounded-full bg-secondary-surface px-2 py-0.5 text-[10px] font-medium text-primary">{NOTIFICATION_CATEGORY[notification.type]}</span>{unread ? <span className="sr-only">Unread</span> : <span className="text-[10px] text-muted">Read</span>}</span>
   </>;
-  return <article data-notification-id={notification.id} data-notification-type={notification.type} className={`notification-item flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${unread ? "bg-background" : "bg-surface"}`}>
+  const row = <article data-notification-id={notification.id} data-notification-type={notification.type} className={`notification-item flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${unread ? "bg-background" : "bg-surface"}`}>
     <span aria-hidden="true" className={`relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${unread ? "bg-secondary-surface text-primary" : "bg-background text-muted"}`}><Icon className="size-[17px]" strokeWidth={1.9}/></span>
     {notification.target ? <a href={notification.target} onClick={(event) => { event.preventDefault(); onOpen(notification); }} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</a>
       : unread ? <button type="button" onClick={() => onOpen(notification)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</button>
         : <div className="min-w-0 flex-1">{content}</div>}
     <div className="flex shrink-0 flex-col items-center gap-2 pt-1">{unread && <span aria-hidden="true" className="size-2 rounded-full bg-primary"/>}{unread && <button type="button" aria-label={`Mark ${notification.title} as read`} disabled={busy} onClick={() => onMarkRead(notification)} className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-secondary-surface hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"><Check aria-hidden="true" className="size-4"/></button>}</div>
   </article>;
+  return reveal ? <StaggerItem className="min-w-0">{row}</StaggerItem> : row;
 }
 
 export function NotificationItemSkeleton({ compact = false }: { compact?: boolean }) {

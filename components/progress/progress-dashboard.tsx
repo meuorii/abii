@@ -8,6 +8,7 @@ import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors } from "@/components/charts/learner-chart-colors";
 import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
+import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 
 type ActivityPoint = { date: string; label: string; sessions: number; cards: number };
 type SubjectRow = { id: string; name: string; totalCards: number; reviewed: number; accuracy: number | null; progress: number; mastered: number; usable: number; completedRequirements: number; totalRequirements: number };
@@ -28,7 +29,7 @@ const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(va
 const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 function Panel({ children, className = "", ...props }: React.ComponentProps<"section">) {
-  return <section {...props} className={`flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5 ${className}`}>{children}</section>;
+  return <ScrollReveal preset="card" className="h-full min-w-0"><section {...props} className={`flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5 ${className}`}>{children}</section></ScrollReveal>;
 }
 
 function SectionHeading({ title, subtitle, action, id }: { title: string; subtitle?: string; action?: React.ReactNode; id?: string }) {
@@ -176,13 +177,13 @@ function RecentSessions({ sessions }: { sessions: RecentSession[] }) {
 export function ProgressDashboard({ data, featuredBadges }: { data: ProgressPayload; featuredBadges: React.ReactNode }) {
   const summary = data.summary;
   return <div className="w-full min-w-0 space-y-4 sm:space-y-5">
-    <section aria-label="Learning statistics" className="grid min-w-0 grid-cols-2 items-stretch gap-3 xl:grid-cols-5 xl:gap-4">
-      <LearnerStatCard label="Answer Attempts" value={formatNumber(summary.totalReviews)} detail="Recorded responses" icon={Layers3} />
-      <LearnerStatCard label="Overall Accuracy" value={summary.accuracy === null ? "—" : `${summary.accuracy}%`} detail={summary.accuracy === null ? "Complete a review to begin" : "Across answered questions"} icon={Target} />
-      <LearnerStatCard label="Study Sessions" value={formatNumber(summary.sessions)} detail="Completed quizzes" icon={CalendarDays} />
-      <LearnerStatCard label="Current Study Streak" value={`${summary.streak} ${summary.streak === 1 ? "day" : "days"}`} detail={summary.streak ? "Keep it up" : "Start a streak today"} icon={Flame} />
-      <LearnerStatCard label="Mastered Flashcards" value={`${formatNumber(summary.masteredCards)}/${formatNumber(summary.totalCards)}`} detail="Fully mastered cards" icon={Check} className="col-span-2 xl:col-span-1" />
-    </section>
+    <StaggerContainer as="section" aria-label="Learning statistics" className="grid min-w-0 grid-cols-2 items-stretch gap-3 xl:grid-cols-5 xl:gap-4">
+      <StaggerItem index={0} className="h-full"><LearnerStatCard label="Answer Attempts" value={formatNumber(summary.totalReviews)} detail="Recorded responses" icon={Layers3} /></StaggerItem>
+      <StaggerItem index={1} className="h-full"><LearnerStatCard label="Overall Accuracy" value={summary.accuracy === null ? "—" : `${summary.accuracy}%`} detail={summary.accuracy === null ? "Complete a review to begin" : "Across answered questions"} icon={Target} /></StaggerItem>
+      <StaggerItem index={2} className="h-full"><LearnerStatCard label="Study Sessions" value={formatNumber(summary.sessions)} detail="Completed quizzes" icon={CalendarDays} /></StaggerItem>
+      <StaggerItem index={3} className="h-full"><LearnerStatCard label="Current Study Streak" value={`${summary.streak} ${summary.streak === 1 ? "day" : "days"}`} detail={summary.streak ? "Keep it up" : "Start a streak today"} icon={Flame} /></StaggerItem>
+      <StaggerItem index={4} className="col-span-2 h-full xl:col-span-1"><LearnerStatCard label="Mastered Flashcards" value={`${formatNumber(summary.masteredCards)}/${formatNumber(summary.totalCards)}`} detail="Fully mastered cards" icon={Check} /></StaggerItem>
+    </StaggerContainer>
 
     <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
       <div className="min-w-0 xl:col-span-8"><StudyActivity points={data.activity} /></div>

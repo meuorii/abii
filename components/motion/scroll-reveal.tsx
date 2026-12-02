@@ -169,7 +169,7 @@ export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "
   const ref = useRef<HTMLDivElement>(null);
   const controls = useReveal(ref, amount, revealPresets[preset].distance, revealPresets[preset].duration, delay, rootMargin);
   const classes = ["abii-motion-reveal", className].filter(Boolean).join(" ");
-  return <m.div ref={ref} {...props} className={classes} style={style} initial={false} animate={controls}>
+  return <m.div ref={ref} {...props} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
     {children}
   </m.div>;
 }
@@ -177,27 +177,31 @@ export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "
 type StaggerState = { stagger: number };
 const StaggerContext = createContext<StaggerState>({ stagger: 0.12 });
 
-export function StaggerContainer({ children, stagger = 0.12, className = "", as = "div" }: {
+export function StaggerContainer({ children, stagger = 0.12, className = "", as = "div", "aria-label": ariaLabel }: {
   children: ReactNode;
   amount?: number;
   stagger?: number;
   className?: string;
-  as?: "div" | "ol" | "ul";
+  as?: "div" | "ol" | "ul" | "section";
+  "aria-label"?: string;
 }) {
-  const Container = as === "ol" ? m.ol : as === "ul" ? m.ul : m.div;
+  const Container = as === "ol" ? m.ol : as === "ul" ? m.ul : as === "section" ? m.section : m.div;
   return <StaggerContext.Provider value={{ stagger }}>
-    <Container className={className} initial={false} animate={{ opacity: 1 }}>
+    <Container aria-label={ariaLabel} className={className} initial={false} animate={{ opacity: 1 }}>
       {children}
     </Container>
   </StaggerContext.Provider>;
 }
 
-export function StaggerItem({ children, className = "", index = 0, as = "div", style }: {
+export function StaggerItem({ children, className = "", index = 0, as = "div", style, ...dataProps }: {
   children: ReactNode;
   className?: string;
   index?: number;
   as?: "div" | "li";
   style?: React.CSSProperties;
+  "data-studio-card"?: boolean;
+  "data-notification-id"?: string;
+  "data-notification-type"?: string;
 }) {
   const context = useContext(StaggerContext);
   const ref = useRef<HTMLElement>(null);
@@ -207,7 +211,7 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", s
   // Keep delays short and bounded. Every item observes its own viewport entry,
   // so a large grid does not launch animations for offscreen cards at once.
   const classes = ["min-w-0", className].filter(Boolean).join(" ");
-  return <Item ref={ref as never} className={classes} style={style} initial={false} animate={controls}>
+  return <Item ref={ref as never} {...dataProps} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
     {children}
   </Item>;
 }
