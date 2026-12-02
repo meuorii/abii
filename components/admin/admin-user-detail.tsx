@@ -136,16 +136,19 @@ export function UserDetailSheet({ user, onClose, onChanged, onRefresh, fallbackF
     const current = await load(endpoint);
     if (!current) {
       setNotice(message);
+      toast({ kind: "warning", title: "Account change could not be confirmed", message: "Reload account details before trying again." });
       return;
     }
     if (Boolean(current.suspendedAt) === (action === "suspend")) {
       setConfirmation(null);
       setError(null);
       setNotice(`${message} This account is currently ${current.suspendedAt ? "suspended" : "active"}.`);
+      toast({ kind: "success", title: message });
       close.current?.focus();
     } else {
       setNotice("");
       setError({ message: `${message} Review the account before confirming again.` });
+      toast({ kind: "warning", title: "Account status changed", message: "Review the latest account details before continuing." });
       requestAnimationFrame(() => reasonField.current?.focus({ preventScroll: true }));
     }
   }
@@ -172,12 +175,17 @@ export function UserDetailSheet({ user, onClose, onChanged, onRefresh, fallbackF
         setReason("");
         setNotice(result.message);
         close.current?.focus();
-        toast({ kind: "success", title: result.message });
+        toast({ kind: "success", title: suspending ? "Account suspended" : "Account reactivated", message: "The account status change is confirmed." });
         onChanged();
         await load(endpoint);
       } else if (result.code === "stale" || result.code === "unconfirmed") {
         await reconcile(confirmation, result.message);
-      } else setError(result);
+      } else {
+        setError(result);
+        toast(result.code === "reauthenticate"
+          ? { kind: "warning", title: "Fresh authentication required", message: "Sign in again before changing this account." }
+          : { kind: "error", title: "Account change failed", message: "The account status was not confirmed." });
+      }
     } catch {
       await reconcile(confirmation, "The connection was interrupted and Abii could not confirm the change.");
     } finally {

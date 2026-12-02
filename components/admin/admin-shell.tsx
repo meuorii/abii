@@ -9,6 +9,8 @@ import {
   workspaceAccountButton, workspaceAvatar, workspaceAccountName, workspaceChevron, workspaceAccountPanel,
 } from "@/components/ui/workspace-chrome";
 import { AdminNavigation } from "./admin-navigation";
+import { useToast } from "@/components/ui/toast-provider";
+import { consumeAdminRedirectNotice, storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover";
 function announceSession(signal: "refresh" | "invalidate") {
@@ -20,18 +22,25 @@ function announceSession(signal: "refresh" | "invalidate") {
 }
 
 export function AdminShell({ name, children }: { name: string; children: ReactNode }) {
+  const { toast } = useToast();
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const openDrawer = useRef<HTMLButtonElement>(null);
   const account = useRef<HTMLDivElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const signOutButton = useRef<HTMLButtonElement>(null);
+  const signOutLock = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sessionChecking, setSessionChecking] = useState(false);
   const [error, setError] = useState("");
   const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() || "A";
+
+  useEffect(() => {
+    const notice = consumeAdminRedirectNotice();
+    if (notice) toast(notice);
+  }, [toast]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -100,16 +109,20 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   }, [menuOpen]);
 
   async function signOut() {
-    if (busy) return;
+    if (signOutLock.current) return;
+    signOutLock.current = true;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/auth/logout", { method: "POST", cache: "no-store" });
       if (!response.ok) throw new Error();
       announceSession("invalidate");
+      storeAdminRedirectNotice({ kind: "success", destination: "login", title: "Signed out", message: "Your administrator session has ended." });
       window.location.replace("/login");
     } catch {
       setError("Sign-out could not be confirmed. Try again.");
+      toast({ kind: "error", title: "Sign-out could not be confirmed", message: "Try again." });
+      signOutLock.current = false;
       setBusy(false);
       signOutButton.current?.focus();
     }

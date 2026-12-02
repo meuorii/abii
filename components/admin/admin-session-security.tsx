@@ -122,11 +122,21 @@ export function AdminSessionSecurity() {
       ["inactivity", inactivity, 120, "Inactivity sign-out is near", "Continue working to keep this session active."],
       ["fresh", fresh, 30, "Fresh authentication expired", "Reauthenticate before sensitive actions."],
     ] as const;
+    let delivered: Record<string, number> = {};
+    try {
+      const value: unknown = JSON.parse(sessionStorage.getItem("abii.admin.session-warnings") ?? "{}");
+      if (value && typeof value === "object" && !Array.isArray(value)) delivered = value as Record<string, number>;
+    } catch { /* The in-memory guard below still prevents effect replays. */ }
     for (const [key, remaining, threshold, title, message] of warnings) {
-      const id = `${key}:${key === "lifetime" ? snapshot.absoluteExpiresAt : key === "inactivity" ? snapshot.inactivityExpiresAt : snapshot.freshExpiresAt}`;
+      const deadline = key === "lifetime" ? snapshot.absoluteExpiresAt : key === "inactivity" ? snapshot.inactivityExpiresAt : snapshot.freshExpiresAt;
+      const id = `${key}:${deadline}`;
       if (remaining > 0 && remaining <= threshold && !warned.current.has(id)) {
         warned.current.add(id);
-        toast({ kind: "warning", title, message });
+        if (delivered[key] !== deadline) {
+          delivered[key] = deadline;
+          try { sessionStorage.setItem("abii.admin.session-warnings", JSON.stringify(delivered)); } catch { /* Storage only suppresses duplicate warnings across page mounts. */ }
+          toast({ kind: "warning", title, message });
+        }
       }
     }
   }, [absolute, inactivity, fresh, refresh, snapshot, state, toast]);

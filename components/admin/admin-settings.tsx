@@ -7,6 +7,8 @@ import { AdminPanel } from "./admin-ui";
 import { Button } from "@/components/ui/button";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { checkboxClassName } from "@/components/ui/checkbox";
+import { useToast } from "@/components/ui/toast-provider";
+import { storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 
 type Snapshot = {
   profile: { name: string; email: string; status: string; lastLoginAt: string | null; revision: number };
@@ -19,6 +21,7 @@ function stamp(value: string | null) { return value ? new Intl.DateTimeFormat("e
 
 export function AdminSettings() {
   const router = useRouter();
+  const { toast } = useToast();
   const [data, setData] = useState<Snapshot | null>(null);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
@@ -30,6 +33,7 @@ export function AdminSettings() {
   const [needsReload, setNeedsReload] = useState(false);
   const [password, setPassword] = useState({ currentPassword: "", newPassword: "", confirmPassword: "", confirmed: false });
   const passwordDialog = useRef<HTMLDialogElement>(null);
+  const actionLock = useRef(false);
   const confirmPasswordInput = useRef<HTMLInputElement>(null);
   const [expiryWarning, setExpiryWarning] = useState(false);
   const expires = useMemo(() => data ? new Date(data.session.expiresAt).getTime() : 0, [data]);
@@ -47,9 +51,14 @@ export function AdminSettings() {
     catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load settings."); }
   }
   async function save(payload: Record<string, unknown>, kind: string) {
+    if (actionLock.current) return;
+    actionLock.current = true;
     setPending(kind); setError(""); setFeedback("");
-    try { const response = await fetch("/api/admin/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const value = await response.json() as { message?: string; snapshot?: Snapshot; signedOut?: boolean }; if (!response.ok) { setNeedsReload(response.status === 409); throw new Error(value.message || "Unable to save settings."); }
-      if (value.signedOut) { window.location.replace("/login"); return; }
+    try { const response = await fetch("/api/admin/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const value = await response.json() as { message?: string; snapshot?: Snapshot; signedOut?: boolean }; if (!response.ok) { setNeedsReload(response.status === 409); throw Object.assign(new Error(value.message || "Unable to save settings."), { status: response.status }); }
+      if (value.signedOut) {
+        storeAdminRedirectNotice({ kind: "success", destination: "login", title: "Password updated", message: "Your administrator password was changed. Sign in again to continue." });
+        window.location.replace("/login"); return;
+      }
       if (!value.snapshot) throw new Error("Settings were not confirmed. Reload and try again.");
       setData(value.snapshot);
       if (kind === "profile") { setName(value.snapshot.profile.name); router.refresh(); }
@@ -57,8 +66,29 @@ export function AdminSettings() {
       if (kind === "monitoring") setMonitoringDraft(value.snapshot.settings.monitoring);
       if (kind === "platform") setPlatformDraft(value.snapshot.settings.platform);
       setFeedback("Saved successfully.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save settings."); }
-    finally { setPending(""); }
+      toast({ kind: "success", title: "Settings saved successfully" });
+    } catch (reason) {
+      const conflict = reason instanceof Error && "status" in reason && reason.status === 409;
+      setError(reason instanceof Error ? reason.message : "Unable to save settings.");
+      toast(conflict
+        ? { kind: "warning", title: "Settings changed elsewhere", message: "Reload before saving." }
+        : { kind: "error", title: "Unable to save settings", message: "Try again. Your saved settings have not been confirmed." });
+    }
+    finally { actionLock.current = false; setPending(""); }
+  }
+  async function revokeSessions() {
+    if (actionLock.current) return;
+    actionLock.current = true;
+    setPending("logout"); setError("");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error();
+      storeAdminRedirectNotice({ kind: "success", destination: "login", title: "Administrator session revoked", message: "Your administrator session has been ended." });
+      window.location.replace("/login");
+    } catch {
+      setError("Sign-out could not be confirmed.");
+      toast({ kind: "error", title: "Sign-out could not be confirmed", message: "Try again." });
+    } finally { actionLock.current = false; setPending(""); }
   }
   if (!data) return error ? <div className="grid gap-3 rounded-xl border border-error/30 bg-error-bg p-5 text-error-text" role="alert"><p className="text-sm">{error}</p><Button variant="outline" onClick={() => void load()} className="justify-self-start">Retry loading settings</Button></div> : <SettingsSkeleton />;
   const preferences = preferencesDraft ?? data.settings.preferences;
@@ -102,7 +132,7 @@ export function AdminSettings() {
         </div>
       </AdminPanel>
       <AdminPanel className="xl:col-start-2 xl:row-start-2" stretch title="Account Security" description="Manage password and administrator access.">
-        <div className="grid gap-4"><div className="rounded-lg bg-[#FFE8EF] p-3"><p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} aria-hidden="true"/>Multi-factor authentication</p><p className="mt-1 pl-6 text-xs text-muted">Required · Authenticator protected</p></div><div><p className="text-sm font-semibold">Password</p><p className="mt-1 text-xs leading-5 text-muted">Requires your current password and a fresh MFA-backed session.</p><Button variant="outline" onClick={() => { setError(""); passwordDialog.current?.showModal(); }} className="mt-3 w-full">Change password <span aria-hidden="true" className="ml-1">→</span></Button></div><div className="border-t border-border pt-3"><p className="text-sm font-semibold">Administrator sessions</p><p className="mt-1 text-xs leading-5 text-muted">Revoke existing administrator access and sign out.</p><form className="mt-3" onSubmit={event => { event.preventDefault(); if (window.confirm("Sign out and revoke all active administrator sessions?")) void fetch("/api/auth/logout", { method: "POST" }).then(response => response.ok ? window.location.replace("/login") : setError("Sign-out could not be confirmed.")); }}><Button type="submit" variant="outline" className="w-full">Sign out and revoke sessions</Button></form></div></div>
+        <div className="grid gap-4"><div className="rounded-lg bg-[#FFE8EF] p-3"><p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} aria-hidden="true"/>Multi-factor authentication</p><p className="mt-1 pl-6 text-xs text-muted">Required · Authenticator protected</p></div><div><p className="text-sm font-semibold">Password</p><p className="mt-1 text-xs leading-5 text-muted">Requires your current password and a fresh MFA-backed session.</p><Button variant="outline" onClick={() => { setError(""); passwordDialog.current?.showModal(); }} className="mt-3 w-full">Change password <span aria-hidden="true" className="ml-1">→</span></Button></div><div className="border-t border-border pt-3"><p className="text-sm font-semibold">Administrator sessions</p><p className="mt-1 text-xs leading-5 text-muted">Revoke existing administrator access and sign out.</p><form className="mt-3" onSubmit={event => { event.preventDefault(); if (window.confirm("Sign out and revoke all active administrator sessions?")) void revokeSessions(); }}><Button type="submit" variant="outline" disabled={pending !== ""} className="w-full">Sign out and revoke sessions</Button></form></div></div>
       </AdminPanel>
       <div className="xl:col-span-2 xl:row-start-4 rounded-xl border border-border bg-[#FFE8EF] p-3 text-sm leading-6 text-muted"><MonitorCog className="mr-2 inline text-[#F8769C]" aria-hidden="true" /><strong className="text-foreground">Protected configuration.</strong> Credentials, deployment settings, and authentication policies remain operator-managed. Supported alerts are in-dashboard only.</div>
     </div>

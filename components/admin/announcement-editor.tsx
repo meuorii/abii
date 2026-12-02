@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Button, buttonClassNames } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast-provider";
+import { storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 import {
   announcementContent, announcementDestinations, publicationTime, type AnnouncementContent, type AnnouncementTarget,
   type AnnouncementView, type AudienceEstimate,
@@ -24,7 +26,7 @@ async function request(body: object) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const result = await response.json() as ApiReply;
-  if (!response.ok) throw new Error(result.message || "Abii could not confirm this request.");
+  if (!response.ok) throw Object.assign(new Error(result.message || "Abii could not confirm this request."), { status: response.status });
   return result;
 }
 
@@ -71,6 +73,7 @@ function AudiencePreview({ preview }: { preview: Preview | null }) {
 
 export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial: AnnouncementView | null; deliveryEnabled: boolean; back: string }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [message, setMessage] = useState(initial?.message ?? "");
   const [target, setTarget] = useState<AnnouncementTarget | null>(initial?.target ?? null);
@@ -146,7 +149,13 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
       if (!result.estimate || !result.confirmation) throw new Error("Audience estimate could not be confirmed.");
       setPreview({ estimate: result.estimate, confirmation: result.confirmation });
       if (action) setConfirmation(action);
-    } catch (error) { setFailure(error instanceof Error ? error.message : "Audience preview is unavailable."); }
+    } catch (error) {
+      const conflict = error instanceof Error && "status" in error && error.status === 409;
+      setFailure(error instanceof Error ? error.message : "Audience preview is unavailable.");
+      toast(conflict
+        ? { kind: "warning", title: "Announcement changed elsewhere", message: "Reload the announcement before continuing." }
+        : { kind: "error", title: "Announcement preview failed", message: "The audience estimate could not be confirmed." });
+    }
     finally { busy.current = false; setWorking(false); }
   }
 
@@ -165,11 +174,20 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
       if (!result.announcement) throw new Error("Abii could not confirm this change.");
       clean.current = true;
       setConfirmation(null);
+      storeAdminRedirectNotice({
+        kind: "success",
+        title: action === "save" ? "Announcement saved" : action === "schedule" ? "Announcement scheduled" : "Announcement queued",
+        message: action === "save" ? "Your announcement changes are saved." : action === "schedule" ? "Delivery will begin at the scheduled time." : "The announcement is queued; inbox delivery is not confirmed.",
+      });
       const params = new URLSearchParams(back.split("?")[1]?.split("#")[0]);
       params.set("id", result.announcement.id);
       window.location.replace(`/admin/announcements?${params}#announcement-details`);
     } catch (error) {
+      const conflict = error instanceof Error && "status" in error && error.status === 409;
       setFailure(error instanceof Error ? error.message : "Abii could not save this announcement.");
+      toast(conflict
+        ? { kind: "warning", title: "Announcement changed elsewhere", message: "Reload the announcement before saving." }
+        : { kind: "error", title: "Announcement was not saved", message: "The requested change could not be confirmed." });
       setConfirmation(null);
     } finally { busy.current = false; setWorking(false); }
   }
@@ -266,6 +284,8 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
 
 export function AnnouncementDeliveryActions({ row, enabled }: { row: AnnouncementView; enabled: boolean }) {
   const router = useRouter();
+  const { toast } = useToast();
+  const actionLock = useRef(false);
   const [working, setWorking] = useState(false);
   const [action, setAction] = useState<"cancel" | "retry" | null>(null);
   const [failure, setFailure] = useState("");
@@ -278,7 +298,8 @@ export function AnnouncementDeliveryActions({ row, enabled }: { row: Announcemen
   }, [outstanding, router]);
 
   async function commit() {
-    if (!action || working) return;
+    if (!action || actionLock.current) return;
+    actionLock.current = true;
     setWorking(true);
     setFailure("");
     setNotice("");
@@ -286,9 +307,16 @@ export function AnnouncementDeliveryActions({ row, enabled }: { row: Announcemen
       const result = await request({ action, id: row.id, revision: row.revision, confirmed: true });
       if (!result.announcement) throw new Error("The change could not be confirmed.");
       setNotice(action === "retry" ? "Delivery retry queued." : "Schedule canceled.");
+      toast({ kind: "success", title: action === "retry" ? "Delivery retry queued" : "Schedule canceled", message: action === "retry" ? "Delivery is queued; recipient delivery is not confirmed." : "The scheduled announcement was canceled." });
       router.refresh();
-    } catch (error) { setFailure(error instanceof Error ? error.message : "Abii could not confirm the change."); }
-    finally { setWorking(false); setAction(null); }
+    } catch (error) {
+      const conflict = error instanceof Error && "status" in error && error.status === 409;
+      setFailure(error instanceof Error ? error.message : "Abii could not confirm the change.");
+      toast(conflict
+        ? { kind: "warning", title: "Announcement changed elsewhere", message: "Refresh status before trying again." }
+        : { kind: "error", title: "Announcement action failed", message: "The requested change could not be confirmed." });
+    }
+    finally { actionLock.current = false; setWorking(false); setAction(null); }
   }
 
   return <div className="grid min-w-0 gap-2">

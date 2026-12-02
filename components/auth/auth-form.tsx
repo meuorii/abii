@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast-provider";
 import { safeAdminPath, safeNextPath } from "@/lib/auth/redirect";
+import { consumeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 import { Eye, EyeOff } from "lucide-react";
 
 type Mode = "login" | "register";
@@ -25,20 +26,28 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
   const [message, setMessage] = useState(initialMessage);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const isRegister = mode === "register";
+  useEffect(() => {
+    if (mode !== "login") return;
+    const notice = consumeAdminRedirectNotice("login");
+    if (notice) toast(notice);
+  }, [mode, toast]);
   const fieldClass = "mt-2 block min-h-12 w-full rounded-xl border border-[#E9DFE4] bg-white px-4 py-3 text-base text-[#29252B] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[var(--muted)] hover:border-[#DCC8D1] focus:border-[#C65380] focus:ring-4 focus:ring-[#FCE7F3] disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true); setMessage(""); setErrors({});
     if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setErrors({ email: email.trim() ? "Enter a valid email address, such as name@example.com." : "Enter your email address to continue." }); setBusy(false); return;
+      setErrors({ email: email.trim() ? "Enter a valid email address, such as name@example.com." : "Enter your email address to continue." }); setBusy(false); submitting.current = false; return;
     }
     if (isRegister && name.trim().length < 2) {
-      setErrors({ name: "Enter your name using at least 2 characters." }); setBusy(false); return;
+      setErrors({ name: "Enter your name using at least 2 characters." }); setBusy(false); submitting.current = false; return;
     }
     if (password.length < (isRegister ? 8 : 1)) {
-      setErrors({ password: isRegister ? "Your password must contain at least 8 characters." : "Enter your password to sign in." }); setBusy(false); return;
+      setErrors({ password: isRegister ? "Your password must contain at least 8 characters." : "Enter your password to sign in." }); setBusy(false); submitting.current = false; return;
     }
     try {
       const response = await fetch(`/api/auth/${mode}`, {
@@ -50,6 +59,7 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       // verification step, never a fully authenticated login.
       if (result.code === "VERIFICATION_FLOW_UNAVAILABLE") {
         setMessage(result.message || "We couldn't start email verification. Please try again shortly.");
+        if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "Please try again shortly." });
         return;
       }
       if (response.ok && result.code === "ADMIN_MFA_REQUIRED") {
@@ -73,11 +83,13 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       if (!response.ok) {
         setMessage(isRegister ? (result.message || "Couldn't create your account. Check your details and try again.") : "Couldn't sign in. Check your details and try again.");
         setErrors(result.errors || {});
+        if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "Check your details and try again." });
         return;
       }
       if (isRegister) { const next = safeNextPath(new URLSearchParams(window.location.search).get("next")); router.replace(`/verify-email?next=${encodeURIComponent(next)}`); return; }
       if (result.code !== "AUTHENTICATED") {
         setMessage("Couldn't sign in. Check your details and try again.");
+        toast({ kind: "error", title: "Unable to sign in", message: "Check your details and try again." });
         return;
       }
       toast({ kind: "success", title: "Welcome back!", message: "You're signed in and ready to continue." });
@@ -85,7 +97,8 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       router.replace(safeNextPath(next || result.redirectTo));
     } catch {
       setMessage("We couldn't connect just now. Please try again in a moment.");
-    } finally { setBusy(false); }
+      if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "We couldn't connect. Please try again." });
+    } finally { submitting.current = false; setBusy(false); }
   }
 
   return (
