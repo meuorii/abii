@@ -10,6 +10,7 @@ import { checkboxClassName } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/toast-provider";
 import { storeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { AdminPageHero, AdminPageHeroSkeleton } from "@/components/admin/admin-page-hero";
 
 type Snapshot = {
   profile: { name: string; email: string; status: string; lastLoginAt: string | null; revision: number };
@@ -96,11 +97,11 @@ export function AdminSettings() {
       toast({ kind: "error", title: "Sign-out could not be confirmed", message: "Try again." });
     } finally { actionLock.current = false; setPending(""); }
   }
-  if (!data) return error ? <div className="grid gap-3 rounded-xl border border-error/30 bg-error-bg p-5 text-error-text" role="alert"><p className="text-sm">{error}</p><Button variant="outline" onClick={() => void load()} className="justify-self-start">Retry loading settings</Button></div> : <SettingsSkeleton />;
+  if (!data) return <>{error ? <AdminPageHero page="settings" /> : <AdminPageHeroSkeleton />}{error ? <div className="grid gap-3 rounded-xl border border-error/30 bg-error-bg p-5 text-error-text" role="alert"><p className="text-sm">{error}</p><Button variant="outline" onClick={() => void load()} className="justify-self-start">Retry loading settings</Button></div> : <SettingsSkeleton />}</>;
   const preferences = preferencesDraft ?? data.settings.preferences;
   const monitoring = monitoringDraft ?? data.settings.monitoring;
   const platform = platformDraft ?? data.settings.platform;
-  return <div className="grid min-w-0 gap-4">
+  return <><AdminPageHero page="settings" /><div className="grid min-w-0 gap-4">
     <ScrollReveal preset="text"><header className="grid gap-1"><h2 className="text-lg font-bold tracking-tight">Administrator Settings</h2><p className="text-sm text-muted">Manage account preferences, security and platform configuration.</p><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FFE8EF] px-3 py-2 text-sm"><span className="inline-flex items-center gap-2 font-semibold"><ShieldCheck size={16} aria-hidden="true"/>Primary Administrator</span><span className="text-xs font-medium">Authenticator protected</span></div></header></ScrollReveal>
     {(feedback || error || (data.settings.preferences.operationalWarnings && (data.monitoring.state === "unavailable" || data.monitoring.state === "unknown"))) && <div role={error || expiryWarning ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm leading-6 ${error ? "border-error/30 bg-error-bg text-error-text" : expiryWarning || data.monitoring.state === "warning" || data.monitoring.state === "unavailable" || data.monitoring.state === "unknown" ? "border-warning/30 bg-warning-bg text-warning-text" : "border-success/30 bg-success-bg text-success-text"}`}>{error || feedback || "Monitoring evidence is incomplete, so Abii is not treating missing telemetry as healthy."}{needsReload && <Button variant="ghost" size="sm" onClick={() => void load()} className="ml-2 min-h-0 px-0 text-xs underline">Reload settings</Button>}</div>}
     {expiryWarning && <div role="alert" className="rounded-xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm leading-6 text-warning-text">Your administrator session is close to expiry. Saving settings will require a fresh sign-in once it expires.</div>}
@@ -142,6 +143,7 @@ export function AdminSettings() {
       </AdminPanel>
       <ScrollReveal preset="card" className="xl:col-span-2 xl:row-start-4"><div className="rounded-xl border border-border bg-[#FFE8EF] p-3 text-sm leading-6 text-muted"><MonitorCog className="mr-2 inline text-[#F8769C]" aria-hidden="true" /><strong className="text-foreground">Protected configuration.</strong> Credentials, deployment settings, and authentication policies remain operator-managed. Supported alerts are in-dashboard only.</div></ScrollReveal>
     </div>
+    </div>
     <dialog ref={passwordDialog} aria-labelledby="password-dialog-title" aria-describedby="password-dialog-description" className="m-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-border bg-white p-0 text-foreground shadow-xl backdrop:bg-[#30262B]/30">
       <div className="border-b border-border px-5 py-4"><h3 id="password-dialog-title" className="text-lg font-bold">Change administrator password</h3><p id="password-dialog-description" className="mt-1 text-sm text-muted">Your current password and a fresh MFA-backed session are required.</p></div>
       <form className="grid gap-3 p-5" onSubmit={event => { event.preventDefault(); if (password.newPassword !== password.confirmPassword) { confirmPasswordInput.current?.focus(); setError("New passwords must match."); return; } void save({ action: "password", ...password }, "password"); }}>
@@ -153,7 +155,7 @@ export function AdminSettings() {
         <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={() => passwordDialog.current?.close()}>Cancel</Button><Button type="submit" disabled={pending !== "" || !password.confirmed}><KeyRound size={16} aria-hidden="true"/> {pending === "password" ? "Changing…" : "Change password and sign out"}</Button></div>
       </form>
     </dialog>
-  </div></div>;
+  </div></>;
 }
 export function SettingsSkeleton({ includeHero = false }: { includeHero?: boolean }) {
   return <SkeletonRegion label="Loading administrator settings" className="grid min-w-0 gap-4">{includeHero && <SkeletonBlock className="h-[168px] rounded-[18px] sm:h-[188px] lg:h-[204px]"/>}<div className="grid gap-2"><SkeletonBlock className="h-6 w-56 rounded"/><SkeletonBlock className="h-4 w-96 max-w-full rounded"/><SkeletonBlock className="h-9 rounded-lg"/></div><div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"><div className="grid content-start gap-4 rounded-2xl border border-border bg-white p-5"><SkeletonBlock className="h-7 w-2/3 rounded"/><SkeletonBlock className="h-4 w-3/4 rounded"/><SkeletonBlock className="h-16 rounded-lg"/><div className="grid gap-3 sm:grid-cols-2"><SkeletonBlock className="h-16 rounded-lg"/><SkeletonBlock className="h-16 rounded-lg"/></div><SkeletonBlock className="h-10 w-32 rounded-lg"/></div><div className="grid content-start gap-4 rounded-2xl border border-border bg-white p-5"><SkeletonBlock className="h-7 w-3/4 rounded"/><SkeletonBlock className="h-4 w-4/5 rounded"/><SkeletonBlock className="h-16 rounded-lg"/>{[0,1,2].map(key=><SkeletonBlock key={key} className="h-10 rounded-lg"/>)}<SkeletonBlock className="h-10 w-36 rounded-lg"/></div><div className="grid content-start gap-4 rounded-2xl border border-border bg-white p-5"><SkeletonBlock className="h-7 w-1/2 rounded"/><SkeletonBlock className="h-4 w-4/5 rounded"/>{[0,1,2,3].map(key=><SkeletonBlock key={key} className="h-10 rounded-lg"/>)}<SkeletonBlock className="h-10 w-40 rounded-lg"/></div><div className="grid content-start gap-4 rounded-2xl border border-border bg-white p-5"><SkeletonBlock className="h-7 w-1/2 rounded"/><SkeletonBlock className="h-4 w-4/5 rounded"/>{[0,1,2,3].map(key=><SkeletonBlock key={key} className="h-10 rounded-lg"/>)}<SkeletonBlock className="h-10 w-40 rounded-lg"/></div><div className="col-span-full grid content-start gap-4 rounded-2xl border border-border bg-white p-5"><SkeletonBlock className="h-7 w-1/3 rounded"/><SkeletonBlock className="h-4 w-1/2 rounded"/><div className="grid gap-3 sm:grid-cols-2"><SkeletonBlock className="h-24 rounded-lg"/><SkeletonBlock className="h-24 rounded-lg"/></div><SkeletonBlock className="h-10 w-48 justify-self-end rounded-lg"/></div><SkeletonBlock className="col-span-full h-10 rounded-lg"/></div></SkeletonRegion>;

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AdminPageHero } from "@/components/admin/admin-page-hero";
+import { AdminPageHero, AdminPageHeroSkeleton } from "@/components/admin/admin-page-hero";
 import { AdminSecurity, SecurityControls, SecurityError, SecuritySkeleton } from "@/components/admin/admin-security";
 import { parseSecurityQuery, readSecurity, SecurityQueryError, type SecurityQuery } from "@/lib/admin/security";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
@@ -10,9 +10,9 @@ import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 async function SecurityData({ query }: { query: SecurityQuery }) {
   try {
     const report = await measureServerOperation("security report", () => readSecurity(query));
-    return <AdminContentMotion routeEntry={false} editorialV2><AdminSecurity report={report} collecting={securityCollectionEnabled()} /></AdminContentMotion>;
+    return <AdminContentMotion routeEntry={false} editorialV2 className="grid min-w-0 gap-5 sm:gap-6"><AdminPageHero page="security" /><section aria-labelledby="security-overview" className="grid min-w-0 gap-4"><SecurityControls query={query} /><AdminSecurity report={report} collecting={securityCollectionEnabled()} /></section></AdminContentMotion>;
   } catch (error) {
-    return <AdminContentMotion routeEntry={false}><SecurityError message={error instanceof SecurityQueryError ? error.message : "Security evidence could not be loaded."} /></AdminContentMotion>;
+    return <div className="grid min-w-0 gap-5 sm:gap-6"><AdminPageHero page="security" /><SecurityError message={error instanceof SecurityQueryError ? error.message : "Security evidence could not be loaded."} /></div>;
   }
 }
 
@@ -25,10 +25,6 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
     return <div className="grid min-w-0 gap-5"><AdminPageHero page="security" /><SecurityError message={error instanceof SecurityQueryError ? error.message : "Invalid security filters."} /></div>;
   }
   return <div className="admin-refined grid min-w-0 gap-5 sm:gap-6">
-    <AdminPageHero page="security" />
-    <section aria-labelledby="security-overview" className="grid min-w-0 gap-4">
-      <SecurityControls query={query} />
-      <Suspense fallback={<SecuritySkeleton />}><SecurityData query={query} /></Suspense>
-    </section>
+    <Suspense fallback={<div className="grid min-w-0 gap-5 sm:gap-6"><AdminPageHeroSkeleton /><SecuritySkeleton controls /></div>}><SecurityData query={query} /></Suspense>
   </div>;
 }

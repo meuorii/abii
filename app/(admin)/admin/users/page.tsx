@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { AdminPageHero } from "@/components/admin/admin-page-hero";
+import { AdminPageHero, AdminPageHeroSkeleton } from "@/components/admin/admin-page-hero";
 import { AccountOverview, LearnerDirectory } from "@/components/admin/admin-users";
 import { UsersSkeleton } from "@/components/admin/admin-users-skeleton";
 import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
@@ -21,8 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { query, cursor } = parsed;
   return (
     <div className="admin-overview-workspace admin-refined grid min-w-0 gap-5 sm:gap-6">
-      <AdminPageHero page="users" />
-      <Suspense fallback={<UsersSkeleton />}>
+      <Suspense fallback={<div className="grid min-w-0 gap-5 sm:gap-6"><AdminPageHeroSkeleton /><UsersSkeleton /></div>}>
         <UsersReport query={query} cursor={cursor} inputError={inputError} />
       </Suspense>
     </div>
@@ -42,6 +41,7 @@ async function UsersReport({ query, cursor, inputError }: { query: ReturnType<ty
 
   return (
     <AdminContentMotion routeEntry={false} editorialV2 className="grid min-w-0 gap-5 sm:gap-6">
+      <AdminPageHero page="users" />
       <AccountOverview counts={counts.status === "fulfilled" ? counts.value : null} />
       <LearnerDirectory query={query} cursor={cursor} page={page} error={error} />
     </AdminContentMotion>

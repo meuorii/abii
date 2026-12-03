@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AdminPageHero } from "@/components/admin/admin-page-hero";
+import { AdminPageHero, AdminPageHeroSkeleton } from "@/components/admin/admin-page-hero";
 import { AdminAnnouncements, AnnouncementEditorSkeleton, AnnouncementsSkeleton, AnnouncementsUnavailable } from "@/components/admin/admin-announcements";
 import { AnnouncementInputError } from "@/lib/admin/announcement-contract";
 import { parseAnnouncementQuery, readAnnouncements } from "@/lib/admin/announcements";
@@ -10,9 +10,12 @@ import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 async function AnnouncementData({ params }: { params: Record<string, string | string[] | undefined> }) {
   try {
     const query = parseAnnouncementQuery(params);
-    return <AdminContentMotion routeEntry={false} editorialV2><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
+    const editing = query.editor === "new" || query.editor === "edit";
+    const data = await readAnnouncements(query);
+    return <AdminContentMotion routeEntry={false} editorialV2 className="grid min-w-0 gap-5 sm:gap-6">{!editing && <AdminPageHero page="announcements" />}<AdminAnnouncements query={query} data={data} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
   } catch (error) {
-    return <AdminContentMotion routeEntry={false}><AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></AdminContentMotion>;
+    const editing = params.editor === "new" || params.editor === "edit";
+    return <div className="grid min-w-0 gap-5 sm:gap-6">{!editing && <AdminPageHero page="announcements" />}<AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></div>;
   }
 }
 
@@ -21,7 +24,6 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const params = await searchParams;
   const editing = params.editor === "new" || params.editor === "edit";
   return <div className="admin-refined grid min-w-0 gap-5 sm:gap-6">
-    {!editing && <AdminPageHero page="announcements" />}
-    <Suspense fallback={editing ? <AnnouncementEditorSkeleton /> : <AnnouncementsSkeleton />}><AnnouncementData params={params} /></Suspense>
+    <Suspense fallback={<div className="grid min-w-0 gap-5 sm:gap-6">{!editing && <AdminPageHeroSkeleton />}{editing ? <AnnouncementEditorSkeleton /> : <AnnouncementsSkeleton />}</div>}><AnnouncementData params={params} /></Suspense>
   </div>;
 }

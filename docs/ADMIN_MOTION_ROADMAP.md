@@ -29,6 +29,7 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 - AMR Phase 02: `npm run typecheck`, targeted ESLint on the three route files and announcement editor, and `git diff --check` passed. Browser timing and visual acceptance are intentionally deferred by the phase execution policy.
 - AMR Phase 03: `npm run typecheck`, targeted ESLint on Support/Settings route and component files, `git diff --check`, and `npm run build` passed. The build generated all 44 static pages and reported existing warnings in `components/app-shell.tsx`, `lib/mongodb.ts`, and `lib/quiz/normalize.ts`. No browser checks or screenshots were run; final visual acceptance is deferred to the user.
 - AMR Phase 03.1: typecheck, targeted ESLint on both hero components, and `git diff --check` passed. Manual visual acceptance remains pending.
+- AMR Phase 03.2: initial route content and its hero now resolve within the same readiness scope; route Suspense fallbacks pair the existing hero and report skeletons. Settings pairs its client loading skeleton with the hero skeleton. Editorial V2 hero entrances wait until reveal controls are prepared, while pre-hydration Admin content reveals stay hidden to avoid visible-hidden-visible transitions. Create/Edit Announcement remains hero-free. Typecheck, targeted ESLint, and `git diff --check` passed. No visual checks were run.
 - User-reported status: AMR Phases 01–02 are accepted. Phase 03 implementation is complete; visual acceptance remains outstanding.
 
 ## Scope controls

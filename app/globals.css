@@ -330,6 +330,12 @@
 
 .quiz-answer-feedback-enter { animation: quiz-answer-feedback-in 200ms ease-out both; }
 
+/* Keep streamed Admin reveals hidden until their route content has hydrated. */
+.admin-shell [data-admin-motion-scope]:not([data-admin-motion-ready="true"]) [data-motion-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .abii-enter { animation: abii-enter 640ms cubic-bezier(.22, 1, .36, 1) both; }
   .abii-enter-1 { animation-delay: 70ms; }
@@ -367,6 +373,7 @@
     animation-name: admin-hero-enter;
     animation-duration: 1050ms;
     animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    animation-play-state: paused;
   }
   .admin-page-hero .abii-page-hero__eyebrow { animation-delay: 0ms; }
   .admin-page-hero .abii-page-hero__title { animation-delay: 180ms; }
@@ -376,7 +383,12 @@
     animation-duration: 1200ms;
     animation-delay: 180ms;
     animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    animation-play-state: paused;
   }
+  [data-admin-motion-ready="true"] .admin-page-hero .abii-page-hero__eyebrow,
+  [data-admin-motion-ready="true"] .admin-page-hero .abii-page-hero__title,
+  [data-admin-motion-ready="true"] .admin-page-hero .abii-page-hero__description,
+  [data-admin-motion-ready="true"] .admin-page-hero .abii-page-hero__mascot-motion { animation-play-state: running; }
 }
 
 /* Auth-only timing: keep shared app entrances unchanged while making the

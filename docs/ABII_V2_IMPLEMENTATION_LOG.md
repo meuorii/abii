@@ -433,3 +433,13 @@ Enabled Editorial V2 only on Support and Settings using `AdminContentMotion` wit
 Added centralized `.admin-page-hero` animation overrides for all eight Admin heroes: eyebrow 1050 ms/0 ms, heading 1050 ms/180 ms, description 1050 ms/360 ms, and mascot 1200 ms/180 ms. Text moves 24 px and mascot 18 px with `cubic-bezier(0.33, 1, 0.68, 1)`. The hero surface stays visible; only the existing independent text/art elements animate. Learner, public, authentication, and Admin content motion remain unchanged. Existing reduced-motion rules still disable hero entrances.
 
 Typecheck, targeted ESLint on the Admin and shared hero components, and `git diff --check` passed. No visual browser review was run; manual visual acceptance remains pending.
+
+### AMR Phase 03.2 — Global Admin Loading & Motion Synchronization (2026-12-03)
+
+Aligned each of the eight Admin route heroes with its initial resolved content inside one `AdminContentMotion` readiness scope. Suspense fallbacks now pair the existing page hero skeleton with the relevant report skeleton, including controls where needed. Settings renders its hero skeleton alongside `SettingsSkeleton` until its first client data fetch resolves. Create/Edit Announcement remains hero-free.
+
+Admin motion scopes keep streamed reveal targets hidden before hydration and pause hero CSS entrances until layout effects prepare the reveal controls; the shared ready marker then releases both in the same commit. Existing viewport observers remain fail-open, while reduced-motion rules remain intact. Filtering, ticket selection, typing, saves, and refreshes do not remount the readiness scope in their existing client state flows. No navigation, authorization, backend, APRO, or session-security behavior changed.
+
+Final `npm run typecheck` and targeted ESLint on Admin motion/settings and all eight route files passed. `git diff --check` is being run after this documentation update. No servers, browser checks, screenshots, benchmarks, builds, or deployment were used; manual visual acceptance remains pending.
+
+AMR Phase 03.2 validation complete: typecheck, targeted ESLint, and `git diff --check` all passed. Manual visual acceptance remains pending.
