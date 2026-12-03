@@ -415,3 +415,9 @@ The complete legacy Admin behavioral browser script was not green: after its rou
 Added an opt-in Editorial V2 reveal settings context to the existing pooled viewport motion primitives and enabled it only for Overview, Users, and Analytics. The preset uses 1050 ms text, 1200 ms cards, 1100 ms stagger items, 180 ms increments capped at 360 ms, an 80 ms reveal delay, 24 px movement, and `cubic-bezier(0.33, 1, 0.68, 1)`. Delays are applied after each element's own viewport entry; existing one-time reveal behavior, focus reveal, reduced motion, observer cleanup, and shared defaults are retained. Phase 02 announcement work remains deferred.
 
 TypeScript, targeted ESLint, and `git diff --check` passed. No app/browser visual verification was run for this phase; visual timing and scroll review remain deferred.
+
+### AMR Phase 02 — Monitoring & Announcement Motion (2026-12-03)
+
+Enabled the existing Editorial V2 preset on System Performance, Security & Logs, and Announcements. Existing statistics, monitoring charts and panels, session security, evidence panels, and announcement panels keep their own one-time viewport reveals. The announcement editor now reveals its heading, primary fields, Notification Preview, Audience Preview, and action footer independently; its form handlers, controlled state, immediate error feedback, and confirmations remain intact. Security and announcement data error branches remain immediately visible outside the preset. Other Admin routes were unchanged.
+
+TypeScript, targeted ESLint, and `git diff --check` passed. Browser timing and visual acceptance remain deferred by the execution policy. Phase 01 verification is recorded in the AMR roadmap: static checks passed; browser timing and visual acceptance were not run.

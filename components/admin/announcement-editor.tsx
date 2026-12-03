@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Button, buttonClassNames } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast-provider";
+import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
 import {
   announcementContent, announcementDestinations, publicationTime, type AnnouncementContent, type AnnouncementTarget,
   type AnnouncementView, type AudienceEstimate,
@@ -196,13 +197,13 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
 
   return <section aria-labelledby="announcement-editor" data-editor-ready={editorReady ? "true" : undefined} className="grid min-w-0 gap-4">
     <div className="flex flex-wrap flex-col-reverse items-start justify-between gap-x-4">
-      <h2 id="announcement-editor" className="text-xl font-semibold tracking-tight sm:text-2xl">{initial ? "Edit Announcement" : "Create Announcement"}</h2>
+      <ScrollReveal preset="text"><h2 id="announcement-editor" className="text-xl font-semibold tracking-tight sm:text-2xl">{initial ? "Edit Announcement" : "Create Announcement"}</h2></ScrollReveal>
       <a href={back} onClick={event => { if (!dirty) { event.preventDefault(); router.push(back); } }} className={link}>Back to announcements</a>
     </div>
     <Message message={failure} />
     <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className={`${panel} grid gap-4`}>
+        <StaggerItem index={0} revealOnFocus className={`${panel} grid gap-4`}>
           <div>
             <label htmlFor="announcement-title" className="text-sm font-semibold">Announcement title</label>
             <input ref={titleInput} id="announcement-title" value={title} maxLength={120} required disabled={working}
@@ -242,29 +243,29 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
             <p id="announcement-schedule-help" className={`mt-2 text-xs leading-5 ${errors.schedule ? "text-error-text" : "text-muted"}`}>
               {errors.schedule ?? "Delivery starts at or after this time. The scheduler checks every 15 minutes."}</p>
           </fieldset>
-        </div>
+        </StaggerItem>
         <aside className="grid min-w-0 gap-4">
-        <div className={panel}>
+        <StaggerItem index={1} revealOnFocus className={panel}>
           <h3 className="mb-3 text-base font-semibold">Notification Preview</h3>
             <NotificationPreview title={title} message={message} target={target} />
-          </div>
-          <div className={`${panel} grid gap-3`}>
+          </StaggerItem>
+          <StaggerItem index={2} revealOnFocus className={`${panel} grid gap-3`}>
             <h3 className="text-base font-semibold">Audience Preview</h3>
             <p className="text-sm font-medium">Verified learners</p>
             <p className="text-xs leading-5 text-muted">Learners must have an active account and allow What’s New notifications. The administrator is excluded.</p>
         <div className="rounded-lg border border-border bg-[#FFE8EF] px-3 py-3"><AudiencePreview preview={preview} /></div>
             <Button type="button" variant="outline" className="justify-self-start px-3.5" disabled={working} onClick={() => void loadPreview()}>{preview ? "Refresh estimate" : "Estimate audience"}</Button>
-          </div>
+          </StaggerItem>
         </aside>
       </div>
-      <div className="flex flex-wrap justify-between gap-3 rounded-xl border border-border bg-[#FFFFFF] px-3.5 py-3">
+      <StaggerItem index={3} revealOnFocus className="flex flex-wrap justify-between gap-3 rounded-xl border border-border bg-[#FFFFFF] px-3.5 py-3">
         <p role="status" className="self-center text-xs leading-5 text-muted">{working ? "Working…" : !deliveryEnabled ? "Delivery is disabled for this deployment." : dirty ? "Unsaved changes" : scheduled ? "Schedule saved" : initial ? "Draft saved" : "New draft"}</p>
         <div className="flex flex-wrap gap-2">
           {!scheduled && <Button type="submit" variant="outline" className="px-3.5" disabled={working}>Save draft</Button>}
           <Button type="button" variant="outline" className="px-3.5" disabled={working || !deliveryEnabled} onClick={event => { confirmTrigger.current = event.currentTarget; void loadPreview("schedule"); }}>{scheduled ? "Update schedule" : "Schedule"}</Button>
           <Button type="button" disabled={working || !deliveryEnabled} onClick={event => { confirmTrigger.current = event.currentTarget; void loadPreview("publish"); }}>Publish now</Button>
         </div>
-      </div>
+      </StaggerItem>
     </form>
     {confirmation && <Confirmation heading={confirmation === "publish" ? "Publish this announcement?" : "Confirm publication schedule"}
       label={confirmation === "publish" ? "Confirm publication" : "Confirm schedule"} busy={working}

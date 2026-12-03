@@ -10,7 +10,7 @@ import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 async function AnnouncementData({ params }: { params: Record<string, string | string[] | undefined> }) {
   try {
     const query = parseAnnouncementQuery(params);
-    return <AdminContentMotion routeEntry={false}><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
+    return <AdminContentMotion routeEntry={false} editorialV2><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
   } catch (error) {
     return <AdminContentMotion routeEntry={false}><AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></AdminContentMotion>;
   }

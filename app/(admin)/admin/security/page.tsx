@@ -10,7 +10,7 @@ import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 async function SecurityData({ query }: { query: SecurityQuery }) {
   try {
     const report = await measureServerOperation("security report", () => readSecurity(query));
-    return <AdminContentMotion routeEntry={false}><AdminSecurity report={report} collecting={securityCollectionEnabled()} /></AdminContentMotion>;
+    return <AdminContentMotion routeEntry={false} editorialV2><AdminSecurity report={report} collecting={securityCollectionEnabled()} /></AdminContentMotion>;
   } catch (error) {
     return <AdminContentMotion routeEntry={false}><SecurityError message={error instanceof SecurityQueryError ? error.message : "Security evidence could not be loaded."} /></AdminContentMotion>;
   }
