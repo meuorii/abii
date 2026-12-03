@@ -14,6 +14,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 }
 
 async function SupportReport({ query }: { query: ReturnType<typeof parseSupportQuery> }) {
-  try { return <AdminContentMotion><AdminSupport query={query} data={await readSupportTickets(query)} /></AdminContentMotion>; }
-  catch { return <AdminContentMotion><p role="alert" className="rounded-xl border border-border bg-white p-4 text-sm text-muted">Support storage is unavailable. Reload to try again.</p></AdminContentMotion>; }
+  try { return <AdminContentMotion routeEntry={false} editorialV2><AdminSupport query={query} data={await readSupportTickets(query)} /></AdminContentMotion>; }
+  catch { return <AdminContentMotion routeEntry={false}><p role="alert" className="rounded-xl border border-border bg-white p-4 text-sm text-muted">Support storage is unavailable. Reload to try again.</p></AdminContentMotion>; }
 }

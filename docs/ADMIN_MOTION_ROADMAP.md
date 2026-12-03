@@ -8,7 +8,7 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 | --- | --- | --- |
 | AMR-01 | Overview, Users, Analytics | Editorial V2 strict viewport reveals for report metrics, charts, account directory, tables, and lower activity panels. Resolve route-level opacity overlap. |
 | AMR-02 | Performance, Security, Announcements | Editorial V2 independent reveals for monitoring, session security, evidence, announcement panels, and Create/Edit Announcement sections. |
-| AMR-03 | Support, Settings | Apply the same rules to the remaining support and administrator settings workspaces. |
+| AMR-03 | Support, Settings | Complete Editorial V2 on Support and Settings. Implementation and static/build validation are complete; final visual acceptance is deferred to the user. |
 
 ## Shared motion contract
 
@@ -25,6 +25,8 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 
 - AMR Phase 01: `npm run typecheck`, targeted ESLint on the motion primitive, Admin content wrapper, and three route files, and `git diff --check` passed. Browser timing and visual acceptance were deferred by the phase execution policy.
 - AMR Phase 02: `npm run typecheck`, targeted ESLint on the three route files and announcement editor, and `git diff --check` passed. Browser timing and visual acceptance are intentionally deferred by the phase execution policy.
+- AMR Phase 03: `npm run typecheck`, targeted ESLint on Support/Settings route and component files, `git diff --check`, and `npm run build` passed. The build generated all 44 static pages and reported existing warnings in `components/app-shell.tsx`, `lib/mongodb.ts`, and `lib/quiz/normalize.ts`. No browser checks or screenshots were run; final visual acceptance is deferred to the user.
+- User-reported status: AMR Phases 01–02 are accepted. Phase 03 implementation is complete; visual acceptance remains outstanding.
 
 ## Scope controls
 
