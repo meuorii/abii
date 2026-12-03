@@ -11,9 +11,10 @@ type OtpInputProps = {
   hasError?: boolean;
   className?: string;
   autoFocus?: boolean;
+  describedBy?: string;
 };
 
-export function OtpInput({ value, onChange, disabled = false, label = "Six-digit code", hasError = false, className = "", autoFocus = false }: OtpInputProps) {
+export function OtpInput({ value, onChange, disabled = false, label = "Six-digit code", hasError = false, className = "", autoFocus = false, describedBy }: OtpInputProps) {
   const input = useRef<HTMLInputElement>(null);
   const [digitVersions, setDigitVersions] = useState([0, 0, 0, 0, 0, 0]);
   const [digitDelays, setDigitDelays] = useState([0, 0, 0, 0, 0, 0]);
@@ -63,7 +64,7 @@ export function OtpInput({ value, onChange, disabled = false, label = "Six-digit
         const filled = Boolean(value[index]);
         const active = value.length < 6 && index === Math.min(caretPosition, value.length);
         const digitStyle = { animationDelay: `${digitDelays[index]}ms` } as CSSProperties;
-        return <span key={index} className={`otp-digit-slot flex h-[clamp(46px,13vw,58px)] w-[clamp(38px,11vw,52px)] items-center justify-center rounded-xl border border-[#E9DFE4] bg-white text-xl font-bold tracking-wide text-[#D9366D] ${filled ? "otp-slot-filled" : ""} ${active ? "otp-slot-active" : ""}`}>
+        return <span key={index} className={`otp-digit-slot flex h-[clamp(46px,13vw,58px)] w-[clamp(38px,11vw,52px)] items-center justify-center rounded-xl border border-border bg-surface text-xl font-bold tracking-wide text-primary ${filled ? "otp-slot-filled" : ""} ${active ? "otp-slot-active" : ""}`}>
           <span key={`${index}-${digitVersions[index]}`} className={filled ? "otp-digit-pop" : ""} style={digitStyle}>{value[index] || ""}</span>
         </span>;
       })}
@@ -82,6 +83,7 @@ export function OtpInput({ value, onChange, disabled = false, label = "Six-digit
       autoComplete="one-time-code"
       aria-label={label}
       aria-invalid={hasError}
+      aria-describedby={describedBy}
       className="absolute inset-0 h-full w-full cursor-text opacity-[0.015] outline-none"
     />
     <span className="sr-only" aria-live="polite">{value.length} of 6 digits entered</span>

@@ -72,12 +72,12 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
           </picture>
           <div className="auth-brand-copy auth-brand-enter">
             <div className="auth-brand-header">
-              <div className="auth-wordmark font-brand">abii<span>.</span></div>
+              <div className="auth-wordmark font-brand text-primary">abii<span className="text-primary">.</span></div>
               <p className="auth-brand-descriptor">Your active recall companion</p>
             </div>
             <div className="auth-brand-message">
-              <p className="auth-brand-eyebrow">{copy.eyebrow}</p>
-              <h2>{copy.brandHeading}</h2>
+              <p className={`auth-brand-eyebrow ${mode === "login" || mode === "register" ? "text-primary" : "text-muted"}`}>{copy.eyebrow}</p>
+              <h2>{mode === "login" ? <>Good to see you <span className="text-primary">again.</span></> : mode === "register" ? <>Small steps start <span className="text-primary">big things.</span></> : copy.brandHeading}</h2>
               <p className="auth-brand-description">{copy.brandDescription}</p>
             </div>
           </div>
@@ -85,10 +85,10 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
 
         <section className="auth-form-panel">
           <div className="w-full max-w-[410px]">
-            <p className={`text-sm font-semibold text-[#B74672] ${isFlowPage ? "abii-enter abii-enter-1" : "abii-enter"}`}>
+            <p className={`text-sm font-semibold text-muted ${isFlowPage ? "abii-enter abii-enter-1" : "abii-enter"}`}>
               {copy.formEyebrow}
             </p>
-            <h1 className={`mt-2 text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[2.15rem] ${isFlowPage ? "abii-enter abii-enter-2" : "abii-enter abii-enter-1"}`}>
+            <h1 className={`mt-2 text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.035em] text-foreground sm:text-[2.15rem] ${isFlowPage ? "abii-enter abii-enter-2" : "abii-enter abii-enter-1"}`}>
               {copy.heading}
             </h1>
             <p className={`mb-7 mt-2 text-sm leading-6 text-[var(--muted)] ${isFlowPage ? "abii-enter abii-enter-3" : "abii-enter abii-enter-2"}`}>

@@ -1,5 +1,9 @@
 # Abii email verification and password recovery
 
+## Authentication interface styling
+
+Login, registration, email verification, password recovery/reset, and Admin MFA use the shared Abii surface, text, border, and action tokens. Their main actions use the shared `Button` variants and retain existing pending states. Login and registration keep their copy and layout while using pink eyebrow and heading accents in the left mascot branding panel; the right form eyebrow and heading remain muted and foreground. The `abii` wordmark retains its brand typeface and uses the primary pink token. Email verification and recovery codes share the animated six-slot `OtpInput`, now also used by Admin MFA. It retains numeric sanitizing, paste/autofill, caret navigation, per-digit motion, and reduced-motion behavior. Auth styles stay scoped to the auth components and OTP technical states.
+
 ## Environment
 
 Set `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (a sender verified in Brevo), `BREVO_SENDER_NAME`, `AUTH_OTP_SECRET`, `AUTH_SECRET`, and `APP_BASE_URL`. Keep `AUTH_SECRET` stable and use a different random value for `AUTH_OTP_SECRET`; both must contain at least 32 characters. `APP_BASE_URL` is the app origin. `EMAIL_ASSET_BASE_URL` is the optional public HTTPS origin serving `/email/verification-mascot.png` and `/email/password-reset-mascot.png`. Do not configure localhost as the email asset origin.
