@@ -427,3 +427,9 @@ TypeScript, targeted ESLint, and `git diff --check` passed. Browser timing and v
 Enabled Editorial V2 only on Support and Settings using `AdminContentMotion` with `routeEntry={false}` and `editorialV2`. Support headings and statistics now use text/stagger reveals; Ticket Directory and Ticket Conversation retain their independent AdminPanel reveals. Settings heading and protected-configuration notice reveal independently; Administrator Profile, Monitoring Alerts, Session & Preferences, and Account Security retain independent AdminPanel reveals. Alerts, feedback, unavailable-data errors, and the password dialog stay immediate. Draft state, ticket selection, settings forms, sessions, and existing panel geometry were left in place. Previously accepted Phases 01–02 were preserved.
 
 `npm run typecheck`, targeted ESLint on Support/Settings route and component files, and `git diff --check` passed. The single final `npm run build` passed and generated all 44 static pages. It reported existing warnings in `components/app-shell.tsx`, `lib/mongodb.ts`, and `lib/quiz/normalize.ts`. No browser checks or screenshots were run. User reports Phases 01–02 accepted; final visual acceptance for Phase 03 is deferred to the user.
+
+### AMR Phase 03.1 — Admin Hero Motion Calibration (2026-12-03)
+
+Added centralized `.admin-page-hero` animation overrides for all eight Admin heroes: eyebrow 1050 ms/0 ms, heading 1050 ms/180 ms, description 1050 ms/360 ms, and mascot 1200 ms/180 ms. Text moves 24 px and mascot 18 px with `cubic-bezier(0.33, 1, 0.68, 1)`. The hero surface stays visible; only the existing independent text/art elements animate. Learner, public, authentication, and Admin content motion remain unchanged. Existing reduced-motion rules still disable hero entrances.
+
+Typecheck, targeted ESLint on the Admin and shared hero components, and `git diff --check` passed. No visual browser review was run; manual visual acceptance remains pending.

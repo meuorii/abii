@@ -360,6 +360,25 @@
   [data-authenticated-motion] .abii-page-hero .abii-enter-art { animation-duration: 880ms; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .admin-page-hero .abii-page-hero__eyebrow,
+  .admin-page-hero .abii-page-hero__title,
+  .admin-page-hero .abii-page-hero__description {
+    animation-name: admin-hero-enter;
+    animation-duration: 1050ms;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .admin-page-hero .abii-page-hero__eyebrow { animation-delay: 0ms; }
+  .admin-page-hero .abii-page-hero__title { animation-delay: 180ms; }
+  .admin-page-hero .abii-page-hero__description { animation-delay: 360ms; }
+  .admin-page-hero .abii-page-hero__mascot-motion {
+    animation-name: admin-hero-mascot-enter;
+    animation-duration: 1200ms;
+    animation-delay: 180ms;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+}
+
 /* Auth-only timing: keep shared app entrances unchanged while making the
    split-panel welcome and each form step feel responsive. */
 @media (prefers-reduced-motion: no-preference) {
@@ -383,6 +402,8 @@
 
 @keyframes abii-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes abii-enter-art { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes admin-hero-enter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes admin-hero-mascot-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes auth-entry { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes auth-art-entry { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes auth-flow-step-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }

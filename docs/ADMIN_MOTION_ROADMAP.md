@@ -9,11 +9,13 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 | AMR-01 | Overview, Users, Analytics | Editorial V2 strict viewport reveals for report metrics, charts, account directory, tables, and lower activity panels. Resolve route-level opacity overlap. |
 | AMR-02 | Performance, Security, Announcements | Editorial V2 independent reveals for monitoring, session security, evidence, announcement panels, and Create/Edit Announcement sections. |
 | AMR-03 | Support, Settings | Complete Editorial V2 on Support and Settings. Implementation and static/build validation are complete; final visual acceptance is deferred to the user. |
+| AMR-03.1 | All eight Admin heroes | Independently calibrate the eyebrow, heading, description, and mascot entrance while leaving hero backgrounds and Admin content reveals independent. |
 
 ## Shared motion contract
 
 - AMR Phase 01 uses an opt-in Editorial V2 preset on Overview, Users, and Analytics: text 1050 ms, cards 1200 ms, staggered entrances 1100 ms, 180 ms stagger capped at 360 ms, 80 ms base delay, 24 px movement, and `cubic-bezier(0.33, 1, 0.68, 1)` easing. Values begin only after each target independently enters the viewport.
 - AMR Phase 02 uses the same opt-in preset on Performance, Security, and Announcements. Create/Edit Announcement reveals its heading, main form column, Notification Preview, Audience Preview, and action footer independently; feedback and confirmation dialogs remain immediate.
+- AMR Phase 03.1 scopes hero-only entrance overrides to `.admin-page-hero`: eyebrow 1050/0 ms, heading 1050/180 ms, description 1050/360 ms, and mascot 1200/180 ms. Text moves 24 px, mascot 18 px, with `cubic-bezier(0.33, 1, 0.68, 1)` easing. The blush background does not animate, and reduced-motion rules remain active.
 - Other Admin routes retain their existing motion calibration until their AMR phase. Learner and public defaults remain unchanged.
 - Every animated card or section observes its own visibility against the Admin workspace scroll root. Tall targets use the existing adaptive threshold and `-10%` bottom root margin.
 - Each logical stagger group resets its offsets. Phase 01 uses 180 ms steps capped at 360 ms; later phases retain their established calibration until updated.
@@ -26,6 +28,7 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 - AMR Phase 01: `npm run typecheck`, targeted ESLint on the motion primitive, Admin content wrapper, and three route files, and `git diff --check` passed. Browser timing and visual acceptance were deferred by the phase execution policy.
 - AMR Phase 02: `npm run typecheck`, targeted ESLint on the three route files and announcement editor, and `git diff --check` passed. Browser timing and visual acceptance are intentionally deferred by the phase execution policy.
 - AMR Phase 03: `npm run typecheck`, targeted ESLint on Support/Settings route and component files, `git diff --check`, and `npm run build` passed. The build generated all 44 static pages and reported existing warnings in `components/app-shell.tsx`, `lib/mongodb.ts`, and `lib/quiz/normalize.ts`. No browser checks or screenshots were run; final visual acceptance is deferred to the user.
+- AMR Phase 03.1: typecheck, targeted ESLint on both hero components, and `git diff --check` passed. Manual visual acceptance remains pending.
 - User-reported status: AMR Phases 01–02 are accepted. Phase 03 implementation is complete; visual acceptance remains outstanding.
 
 ## Scope controls
