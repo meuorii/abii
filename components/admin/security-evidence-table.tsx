@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
+import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { auditRetentionDays, eventRetentionDays, type SecurityRow } from "@/lib/admin/security-contract";
 
 const timestamp = new Intl.DateTimeFormat("en-GB", {
@@ -43,7 +44,7 @@ export function SecurityEvidenceTable({ rows }: { rows: SecurityRow[] }) {
           <tr>{["Time (UTC)", "Event", "Actor", "Target", "Outcome"].map(label => <th scope="col" key={label} className="px-3 py-3 font-semibold">{label}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {rows.length ? rows.map(row => <tr key={`${row.source}-${row.id}`} className="hover:bg-[#FFF1F5]">
+          {rows.length ? rows.map((row, index) => <StaggerItem as="tr" layer="inner" index={index % 4} key={`${row.source}-${row.id}`} className="hover:bg-[#FFF1F5]">
             <td className="whitespace-nowrap px-3 py-1 text-xs tabular-nums text-muted"><time dateTime={new Date(row.at).toISOString()}>{timestamp.format(row.at)}</time></td>
             <th scope="row" className="px-3 py-1">
               <Button type="button" variant="ghost" size="sm" onClick={event => show(row, event)} aria-haspopup="dialog"
@@ -56,7 +57,7 @@ export function SecurityEvidenceTable({ rows }: { rows: SecurityRow[] }) {
             <td className="px-3 py-1 text-xs text-muted">{actorLabel(row)}</td>
             <td className="px-3 py-1 text-xs text-muted">{row.target?.kind ?? "—"}</td>
             <td className={`whitespace-nowrap px-3 py-1 text-xs font-semibold ${outcomeColors[row.outcome]}`}>{outcomeLabels[row.outcome]}</td>
-          </tr>) : <tr><td colSpan={5} className="h-44 px-3 text-center"><AdminEmptyState size="compact" title="No evidence in this view" description="No security evidence was returned for the selected filters." /></td></tr>}
+          </StaggerItem>) : <tr><td colSpan={5} className="h-44 px-3 text-center"><AdminEmptyState size="compact" title="No evidence in this view" description="No security evidence was returned for the selected filters." /></td></tr>}
         </tbody>
       </table>
     </div>

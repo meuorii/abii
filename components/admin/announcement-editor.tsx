@@ -197,7 +197,7 @@ export function AnnouncementEditor({ initial, deliveryEnabled, back }: { initial
 
   return <section aria-labelledby="announcement-editor" data-editor-ready={editorReady ? "true" : undefined} className="grid min-w-0 gap-4">
     <div className="flex flex-wrap flex-col-reverse items-start justify-between gap-x-4">
-      <ScrollReveal preset="text"><h2 id="announcement-editor" className="text-xl font-semibold tracking-tight sm:text-2xl">{initial ? "Edit Announcement" : "Create Announcement"}</h2></ScrollReveal>
+      <ScrollReveal preset="inner"><h2 id="announcement-editor" className="text-xl font-semibold tracking-tight sm:text-2xl">{initial ? "Edit Announcement" : "Create Announcement"}</h2></ScrollReveal>
       <a href={back} onClick={event => { if (!dirty) { event.preventDefault(); router.push(back); } }} className={link}>Back to announcements</a>
     </div>
     <Message message={failure} />

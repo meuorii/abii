@@ -10,12 +10,14 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 | AMR-02 | Performance, Security, Announcements | Editorial V2 independent reveals for monitoring, session security, evidence, announcement panels, and Create/Edit Announcement sections. |
 | AMR-03 | Support, Settings | Complete Editorial V2 on Support and Settings. Implementation and static/build validation are complete; final visual acceptance is deferred to the user. |
 | AMR-03.1 | All eight Admin heroes | Independently calibrate the eyebrow, heading, description, and mascot entrance while leaving hero backgrounds and Admin content reveals independent. |
+| AMR-03.3 | All eight Admin pages and Create/Edit Announcement | Unify viewport-aware outer motion and opacity-free inner motion across Admin content while preserving hero and loading handoff timing. |
 
 ## Shared motion contract
 
 - AMR Phase 01 uses an opt-in Editorial V2 preset on Overview, Users, and Analytics: text 1050 ms, cards 1200 ms, staggered entrances 1100 ms, 180 ms stagger capped at 360 ms, 80 ms base delay, 24 px movement, and `cubic-bezier(0.33, 1, 0.68, 1)` easing. Values begin only after each target independently enters the viewport.
 - AMR Phase 02 uses the same opt-in preset on Performance, Security, and Announcements. Create/Edit Announcement reveals its heading, main form column, Notification Preview, Audience Preview, and action footer independently; feedback and confirmation dialogs remain immediate.
 - AMR Phase 03.1 scopes hero-only entrance overrides to `.admin-page-hero`: eyebrow 1050/0 ms, heading 1050/180 ms, description 1050/360 ms, and mascot 1200/180 ms. Text moves 24 px, mascot 18 px, with `cubic-bezier(0.33, 1, 0.68, 1)` easing. The blush background does not animate, and reduced-motion rules remain active.
+- AMR Phase 03.3 keeps the shared outer layer at 1050/1200/1100 ms, 80 ms base delay, 180 ms grid steps capped at 360 ms, and 24 px movement. The inner Editorial V2 preset uses an 800 ms, 8 px translation with local offsets of 80/180/280/360 ms; it preserves opacity so nested content does not compound fades. Headings, reporting controls, the announcement workspace toolbar, learner directory rows, security evidence rows, and support conversation items use the inner layer. Both layers use `cubic-bezier(0.33, 1, 0.68, 1)` and each reveal observes its own viewport eligibility. Hero CSS timing and Phase 03.2 readiness handling stay independent.
 - Other Admin routes retain their existing motion calibration until their AMR phase. Learner and public defaults remain unchanged.
 - Every animated card or section observes its own visibility against the Admin workspace scroll root. Tall targets use the existing adaptive threshold and `-10%` bottom root margin.
 - Each logical stagger group resets its offsets. Phase 01 uses 180 ms steps capped at 360 ms; later phases retain their established calibration until updated.
@@ -30,6 +32,8 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 - AMR Phase 03: `npm run typecheck`, targeted ESLint on Support/Settings route and component files, `git diff --check`, and `npm run build` passed. The build generated all 44 static pages and reported existing warnings in `components/app-shell.tsx`, `lib/mongodb.ts`, and `lib/quiz/normalize.ts`. No browser checks or screenshots were run; final visual acceptance is deferred to the user.
 - AMR Phase 03.1: typecheck, targeted ESLint on both hero components, and `git diff --check` passed. Manual visual acceptance remains pending.
 - AMR Phase 03.2: initial route content and its hero now resolve within the same readiness scope; route Suspense fallbacks pair the existing hero and report skeletons. Settings pairs its client loading skeleton with the hero skeleton. Editorial V2 hero entrances wait until reveal controls are prepared, while pre-hydration Admin content reveals stay hidden to avoid visible-hidden-visible transitions. Create/Edit Announcement remains hero-free. Typecheck, targeted ESLint, and `git diff --check` passed. No visual checks were run.
+- AMR Phase 03.3: shared inner translation preset and route heading/control/list applications are recorded in the implementation log. Static validation passed; no browser or visual checks were run.
+- AMR Phase 03.3: shared inner translation preset and route heading/control applications are recorded in the implementation log. Static validation passed; no browser or visual checks were run.
 - User-reported status: AMR Phases 01–02 are accepted. Phase 03 implementation is complete; visual acceptance remains outstanding.
 
 ## Scope controls

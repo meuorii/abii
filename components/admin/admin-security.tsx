@@ -38,14 +38,14 @@ function Stamp({ time }: { time: number }) {
 
 export function SecurityControls({ query }: { query: SecurityQuery }) {
   const { period, from } = query;
-  return <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+  return <ScrollReveal as="header" preset="inner" className="flex min-w-0 flex-wrap items-center justify-between gap-3">
     <h2 id="security-overview" className="text-xl font-semibold tracking-tight sm:text-2xl">Security Overview</h2>
     <nav aria-label="Security reporting period" className="inline-flex rounded-xl border border-border bg-white p-1">
       {periods.map(([key, label, display]) => <Link key={key} href={href(query, { period: key, from: "", to: "" })} prefetch={false}
         aria-current={!from && period === key ? "page" : undefined}
         aria-label={label} className={`grid min-h-11 place-items-center whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold ${focus} ${!from && period === key ? "bg-[#FFE8EF] text-primary" : "text-muted hover:bg-[#FFF1F5]"}`}>{display}</Link>)}
     </nav>
-  </header>;
+  </ScrollReveal>;
 }
 
 function Indicator({ label, value, children, icon: Icon, index }: { label: string; value: number | null; children: ReactNode; icon: typeof Activity; index: number }) {

@@ -52,7 +52,7 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
   return <div className="grid min-w-0 gap-4 sm:gap-5">
     <section aria-labelledby="platform-overview" className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <ScrollReveal preset="text" className="min-w-0"><h2 id="platform-overview" className="text-xl font-bold tracking-tight sm:text-2xl">Platform Overview</h2>
+        <ScrollReveal preset="inner" className="min-w-0"><h2 id="platform-overview" className="text-xl font-bold tracking-tight sm:text-2xl">Platform Overview</h2>
           <p className="mt-1 text-sm text-muted"><time dateTime={window.start.toISOString()}>{date.format(window.start)}</time> – <time dateTime={lastDate.toISOString()}>{date.format(lastDate)}</time> · UTC</p>
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><Clock3 size={14} aria-hidden="true" />Last updated <time dateTime={readAt.toISOString()}>{when}</time> UTC</p>
         </ScrollReveal>

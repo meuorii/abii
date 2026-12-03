@@ -443,3 +443,8 @@ Admin motion scopes keep streamed reveal targets hidden before hydration and pau
 Final `npm run typecheck` and targeted ESLint on Admin motion/settings and all eight route files passed. `git diff --check` is being run after this documentation update. No servers, browser checks, screenshots, benchmarks, builds, or deployment were used; manual visual acceptance remains pending.
 
 AMR Phase 03.2 validation complete: typecheck, targeted ESLint, and `git diff --check` all passed. Manual visual acceptance remains pending.
+### AMR Phase 03.3 - Global Unified Layered Motion (2026-12-03)
+
+Centralized the Admin inner reveal calibration in the existing shared motion primitive: 800 ms duration, 8 px translation, 80/180/280/360 ms local offsets, and the existing Editorial V2 easing. Inner reveals keep opacity constant, so headings, reporting controls, announcement actions, learner directory rows, security evidence rows, and ticket conversation entries can move independently inside outer panels without a second fade. Reused the existing independent viewport observer and reduced-motion/fail-open behavior. Preserved the outer Editorial V2 durations, capped grid stagger, per-row group reset, route readiness marker, hero CSS sequence, announcement editor's immediate critical feedback, APRO, and all non-Admin callers.
+
+Typecheck, targeted ESLint on the shared motion primitive and changed Admin components, and `git diff --check` passed. No servers, fixtures, browser checks, screenshots, benchmarks, builds, or deployments were used; manual visual acceptance remains pending.

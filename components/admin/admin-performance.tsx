@@ -6,7 +6,7 @@ import { adminChartColors as chart } from "@/components/admin/chart-colors";
 import { AdminSparkline } from "@/components/admin/admin-echart";
 import { AdminEmptyState, AdminPanel } from "@/components/admin/admin-ui";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
-import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import type { PerformanceReport } from "@/lib/admin/performance";
 import { emptyLatency, latencyBounds, mergeLatency, percentiles, routeLabels, type HealthState, type Latency, type MonitoringWindow } from "@/lib/performance/monitoring";
 
@@ -59,7 +59,7 @@ function plotIntervals(report: PerformanceReport) {
 
 export function PerformanceControls({ window }: { window: MonitoringWindow }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+    <ScrollReveal as="header" preset="inner" className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
         <h2 id="system-monitoring" className="text-xl font-semibold tracking-tight sm:text-2xl">System monitoring</h2>
         <p className="mt-1 flex flex-wrap gap-x-1 text-xs leading-5 text-muted">
@@ -76,7 +76,7 @@ export function PerformanceControls({ window }: { window: MonitoringWindow }) {
             {label}
           </Link>)}
       </nav>
-    </header>
+    </ScrollReveal>
   );
 }
 

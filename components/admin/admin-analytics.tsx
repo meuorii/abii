@@ -84,7 +84,7 @@ function TrendBody({ title, label, trend, kind, color, empty }: {
 const accuracy = (totals: ReviewTotals): Fraction => ({ counted: totals.correct, eligible: totals.correct + totals.wrong });
 
 export function AnalyticsControls({ window, previous }: { window: ReportingWindow; previous: ReportingWindow }) {
-  return <header className="flex flex-wrap items-end justify-between gap-3">
+  return <ScrollReveal as="header" preset="inner" className="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h2 id="platform-insights" className="text-xl font-bold tracking-tight">Platform insights</h2>
       <p className="mt-1 text-sm leading-5 text-muted"><span className="font-semibold text-foreground">{periodRange(window)} UTC</span></p>
@@ -95,7 +95,7 @@ export function AnalyticsControls({ window, previous }: { window: ReportingWindo
         aria-label={`${days} days`} aria-current={days === window.days ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-xs font-semibold sm:px-4 sm:text-sm ${focus} ${days === window.days
           ? "bg-[#FFE8EF] text-primary" : "text-muted hover:bg-white hover:text-foreground"}`}>{days}D</Link>)}
     </nav>
-  </header>;
+  </ScrollReveal>;
 }
 
 export function AdminAnalytics({ report }: { report: AnalyticsReport }) {

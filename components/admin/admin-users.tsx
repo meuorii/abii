@@ -18,7 +18,7 @@ export function AccountOverview({ counts }: { counts: AccountCounts | null }) {
   const share = counts?.total ? counts.verified / counts.total * 100 : null;
   const pct = (value: number) => counts?.total ? Math.round(value / counts.total * 100) : null;
   return <section aria-labelledby="account-overview">
-    <ScrollReveal preset="text" className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h2 id="account-overview" className="text-lg font-bold tracking-tight">Account Overview</h2><p className="text-xs text-muted">Current account snapshot</p></ScrollReveal>
+    <ScrollReveal preset="inner" className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h2 id="account-overview" className="text-lg font-bold tracking-tight">Account Overview</h2><p className="text-xs text-muted">Current account snapshot</p></ScrollReveal>
     <StaggerContainer className="grid min-w-0 gap-3 min-[1050px]:grid-cols-12">
       <StaggerItem revealOnFocus exposeTiming className="h-full min-[1050px]:col-span-5 min-[1050px]:row-span-2"><Card data-overview-feature padding="md" className="grid h-full min-w-0 gap-3 border-transparent bg-[#FFE8EF]">
         <div><h3 className="text-sm font-semibold">Total Users</h3><p className="mt-2 text-4xl font-semibold leading-none tabular-nums">{counts ? number.format(counts.total) : "Unavailable"}</p><p className="mt-2 text-sm text-muted">Registered learner accounts</p></div>
@@ -147,24 +147,24 @@ export function LearnerDirectory({ query, cursor, page, error }: { query: UsersQ
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {page.rows.map(user => <tr className="hover:bg-[#FFF1F5]/20" key={user.id}>
+                {page.rows.map((user, index) => <StaggerItem as="tr" layer="inner" index={index % 4} className="hover:bg-[#FFF1F5]/20" key={user.id}>
                   <th scope="row" className="px-5 py-2.5 text-left font-normal"><Identity user={user} /></th>
                   <td className="px-2 py-2"><AccountFlags user={user} kind="verification" /></td>
                   <td className="px-2 py-2"><AccountFlags user={user} kind="status" /></td>
                   <td className="px-2 py-2 text-muted tabular-nums">{accountDate(user.joinedAt)}</td>
                   <td className="px-3 py-2 text-right">{action(user)}</td>
-                </tr>)}
+                </StaggerItem>)}
               </tbody>
             </table>
             <ul aria-label="Learner accounts" className="divide-y divide-border md:hidden">
-              {page.rows.map(user => <li key={user.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 px-4 py-3 text-sm">
+              {page.rows.map((user, index) => <StaggerItem as="li" layer="inner" index={index % 4} key={user.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 px-4 py-3 text-sm">
                 <Identity user={user} />
                 {action(user)}
                 <div className="col-span-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-0.5">
                   <AccountFlags user={user} kind="verification" /><AccountFlags user={user} kind="status" />
                   <span className="ml-auto text-xs text-muted">{user.joinedAt ? `Joined ${accountDate(user.joinedAt)} UTC` : "Join date unavailable"}</span>
                 </div>
-              </li>)}
+              </StaggerItem>)}
             </ul>
             <footer className="px-4 py-3 sm:px-5">
               <AdminPagination label="Directory pagination" result={page.start !== null && page.total !== null && page.start + page.rows.length - 1 <= page.total

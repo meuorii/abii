@@ -4,7 +4,7 @@ import { Button, buttonClassNames } from "@/components/ui/button";
 import { AdminEmptyState, AdminPanel } from "@/components/admin/admin-ui";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
-import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { AnnouncementDeliveryActions, AnnouncementEditor } from "@/components/admin/announcement-editor";
 import { announcementDestinations, announcementLabels, type AnnouncementState, type AnnouncementView } from "@/lib/admin/announcement-contract";
 import type { AnnouncementDirectory, AnnouncementQuery } from "@/lib/admin/announcements";
@@ -156,10 +156,10 @@ export function AdminAnnouncements({ query, data, enabled }: { query: Announceme
     return <AnnouncementEditor initial={query.editor === "edit" ? data.selected : null} deliveryEnabled={enabled} back={back} />;
   }
   return <section aria-labelledby="announcement-management" className="grid min-w-0 gap-4">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    <ScrollReveal as="header" preset="inner" className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 id="announcement-management" className="text-xl font-semibold tracking-tight sm:text-2xl">Announcement Management</h2><p className="mt-1 text-sm text-muted">Create, schedule and manage platform updates.</p></div>
       <Link href={announcementHref(query, { editor: "new", id: "" })} prefetch={false} className={primary}><Plus size={16} aria-hidden="true" /> New announcement</Link>
-    </header>
+    </ScrollReveal>
     {!enabled && <p className="rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-sm text-muted">Delivery is disabled for this deployment. Drafts can still be saved.</p>}
     <StaggerContainer as="dl" aria-label="Announcement totals" className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
       {([
