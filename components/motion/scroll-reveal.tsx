@@ -163,13 +163,14 @@ const revealPresets: Record<RevealPreset, { distance: number; duration: number }
   image: { distance: 18, duration: 0.88 },
 };
 
-type RevealProps = HTMLMotionProps<"div"> & { children: ReactNode; amount?: number; delay?: number; className?: string; preset?: RevealPreset; rootMargin?: string };
+type RevealProps = HTMLMotionProps<"div"> & { children: ReactNode; amount?: number; delay?: number; className?: string; preset?: RevealPreset; rootMargin?: string; revealOnFocus?: boolean };
 
-export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, ...props }: RevealProps) {
+export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, revealOnFocus = false, ...props }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const controls = useReveal(ref, amount, revealPresets[preset].distance, revealPresets[preset].duration, delay, rootMargin);
   const classes = ["abii-motion-reveal", className].filter(Boolean).join(" ");
-  return <m.div ref={ref} {...props} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
+  const focusProps = revealOnFocus ? { onFocusCapture: (event: React.FocusEvent<HTMLDivElement>) => { props.onFocusCapture?.(event); controls.set({ opacity: 1, y: 0 }); } } : {};
+  return <m.div ref={ref} {...props} {...focusProps} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
     {children}
   </m.div>;
 }
@@ -199,6 +200,8 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", s
   index?: number;
   as?: "div" | "li";
   style?: React.CSSProperties;
+  revealOnFocus?: boolean;
+  exposeTiming?: boolean;
   "data-studio-card"?: boolean;
   "data-notification-id"?: string;
   "data-notification-type"?: string;
@@ -208,10 +211,12 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", s
   const delay = Math.min(index % 3, 2) * context.stagger;
   const controls = useReveal(ref, 0.12, 16, 0.82, delay);
   const Item = as === "li" ? m.li : m.div;
+  const { revealOnFocus = false, exposeTiming = false, onFocusCapture, ...itemProps } = dataProps as typeof dataProps & { revealOnFocus?: boolean; exposeTiming?: boolean; onFocusCapture?: React.FocusEventHandler<HTMLElement> };
   // Keep delays short and bounded. Every item observes its own viewport entry,
   // so a large grid does not launch animations for offscreen cards at once.
   const classes = ["min-w-0", className].filter(Boolean).join(" ");
-  return <Item ref={ref as never} {...dataProps} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
+  const focusProps = revealOnFocus ? { onFocusCapture: (event: React.FocusEvent<HTMLElement>) => { onFocusCapture?.(event); controls.set({ opacity: 1, y: 0 }); } } : onFocusCapture ? { onFocusCapture } : {};
+  return <Item ref={ref as never} {...itemProps} {...focusProps} data-motion-reveal="true" data-motion-delay-ms={exposeTiming ? Math.round(delay * 1000) : undefined} className={classes} style={style} initial={false} animate={controls}>
     {children}
   </Item>;
 }

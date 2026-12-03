@@ -472,6 +472,7 @@ test("admin routes fail closed, require real MFA, and render the protected works
       }
       await page.evaluate(() => { const main = document.querySelector("main"); if (main) main.scrollTop = 0; window.scrollTo(0, 0); });
       await page.getByRole("heading", { name: region, exact: true }).waitFor();
+      if (asset === "analytics") await page.locator("#analytics-growth").waitFor();
       assert.equal(await page.locator("main").getAttribute("data-admin-scroll-root"), "true", `${label} workspace owns the Admin reveal root`);
       assert.equal(await page.locator("main [data-admin-content-entry]").count(), 1, `${label} resolved content has one destination entrance`);
       assert.equal(await page.locator("main .admin-panel").evaluateAll(panels => panels.every(panel => panel.parentElement.getAttribute("tabindex") === "-1")), true,
@@ -536,7 +537,8 @@ test("admin routes fail closed, require real MFA, and render the protected works
         }
       }
       if (asset === "overview" && process.env.ABII_TEST_ADMIN_LAYOUT_ONLY !== "1") {
-        await page.waitForTimeout(250);
+        await page.waitForFunction(() => ["user-growth", "learning-activity"].every(id => document.getElementById(id)?.parentElement.querySelector('[role="img"] canvas')),
+          undefined, { timeout: 5_000 });
         const charts = await page.evaluate(() => ["user-growth", "learning-activity"].map(id => {
           const heading = document.getElementById(id), card = heading.parentElement, host = card.querySelector('[role="img"]'), canvas = host?.querySelector("canvas");
           if (!host || !canvas) return { id, host: host && [host.clientWidth, host.clientHeight], canvas: null, pinkMarks: 0, card: null };
@@ -652,8 +654,102 @@ test("admin routes fail closed, require real MFA, and render the protected works
         }
         return samples;
       });
-      assert.ok(opacitySamples.some(opacity => opacity < 0.99), `destination content begins its entrance below full opacity: ${JSON.stringify(opacitySamples)}`);
-      await motionPage.waitForFunction(() => { const entry = document.querySelector("main [data-admin-content-entry]"); return entry && getComputedStyle(entry).opacity === "1"; }, undefined, { timeout: 3_000 });
+      assert.ok(opacitySamples.every(opacity => opacity === 1), `selected Admin report boundary stays fully visible while its children own viewport motion: ${JSON.stringify(opacitySamples)}`);
+      await motionPage.waitForTimeout(900);
+      const viewportRevealCoverage = new Set();
+      for (const width of [1440, 768, 390]) {
+        await motionPage.setViewportSize({ width, height: width === 390 ? 780 : 900 });
+        for (const route of ["/admin", "/admin/users", "/admin/analytics"]) {
+          await motionPage.goto(base + route, { waitUntil: "domcontentloaded" });
+          const entry = motionPage.locator("main [data-admin-content-entry]");
+          await entry.waitFor();
+          await motionPage.locator("main [data-motion-reveal]").first().waitFor();
+          await motionPage.waitForFunction(() => [...document.querySelectorAll("main [data-motion-reveal]")].some(element => Number(getComputedStyle(element).opacity) < 0.01));
+          const pending = await motionPage.locator("main [data-motion-reveal]").evaluateAll(elements => elements
+            .map(element => ({ element, box: element.getBoundingClientRect(), opacity: Number(getComputedStyle(element).opacity) }))
+            .filter(item => item.box.top >= innerHeight * 0.9 && item.opacity < 0.01).length);
+          assert.equal(await entry.evaluate(element => getComputedStyle(element).opacity), "1", `${route} at ${width}px has no parent opacity animation`);
+          if (!pending) continue;
+          viewportRevealCoverage.add(route);
+          const pendingIndex = await motionPage.locator("main [data-motion-reveal]").evaluateAll(elements => elements.findIndex(element => {
+            const box = element.getBoundingClientRect();
+            return box.top >= innerHeight * 0.9 && Number(getComputedStyle(element).opacity) < 0.01;
+          }));
+          const targetReveal = motionPage.locator("main [data-motion-reveal]").nth(pendingIndex);
+          const reservedGeometry = await targetReveal.evaluate(element => [element.offsetTop, element.offsetLeft, element.offsetWidth, element.offsetHeight]);
+          await targetReveal.evaluate(element => element.scrollIntoView({ block: "center" }));
+          await motionPage.waitForFunction(index => getComputedStyle(document.querySelectorAll("main [data-motion-reveal]")[index]).opacity === "1", pendingIndex, { timeout: 2_500 });
+          assert.deepEqual(await targetReveal.evaluate(element => [element.offsetTop, element.offsetLeft, element.offsetWidth, element.offsetHeight]), reservedGeometry,
+            `${route} at ${width}px reserves the target's layout geometry throughout its reveal`);
+          const offscreenVisible = await motionPage.locator("main [data-motion-reveal]").evaluateAll(elements => elements.some(element => {
+            const box = element.getBoundingClientRect();
+            return box.top >= innerHeight * 0.9 && Number(getComputedStyle(element).opacity) >= 0.01;
+          }));
+          assert.equal(offscreenVisible, false, `${route} at ${width}px keeps every still-offscreen item hidden after one card enters`);
+          if (route === "/admin/analytics" && width === 768) {
+            const slowIndex = await motionPage.locator("main [data-motion-reveal]").evaluateAll(elements => elements.findLastIndex(element => {
+              const box = element.getBoundingClientRect();
+              return box.top >= innerHeight * 0.9 && Number(getComputedStyle(element).opacity) < 0.01;
+            }));
+            assert.ok(slowIndex >= 0, "the Analytics page has a later reveal to enter during a gradual scroll");
+            for (let step = 0; step < 24; step++) {
+              await motionPage.evaluate(() => { const main = document.querySelector("main"); main.scrollTop = Math.min(main.scrollTop + 120, main.scrollHeight - main.clientHeight); });
+              await motionPage.waitForTimeout(80);
+              const reached = await motionPage.locator("main [data-motion-reveal]").nth(slowIndex).evaluate(element => element.getBoundingClientRect().top < innerHeight * 0.9);
+              if (reached) break;
+            }
+            await motionPage.waitForFunction(index => getComputedStyle(document.querySelectorAll("main [data-motion-reveal]")[index]).opacity === "1", slowIndex, { timeout: 2_500 });
+          }
+          await motionPage.evaluate(() => { const main = document.querySelector("main"); main.scrollTop = main.scrollHeight; main.scrollTop = 0; });
+          await motionPage.waitForTimeout(900);
+        }
+      }
+      for (const route of ["/admin", "/admin/users", "/admin/analytics"]) assert.ok(viewportRevealCoverage.has(route), `${route} has below-fold motion coverage at a responsive viewport`);
+      await motionPage.setViewportSize({ width: 1440, height: 900 });
+      await motionPage.addInitScript(() => {
+        const starts = new WeakMap();
+        const hidden = new WeakSet();
+        window.__abiiMotionStarts = starts;
+        function sample() {
+          for (const element of document.querySelectorAll('section[aria-labelledby="account-overview"] [data-motion-reveal]')) {
+            if (Number(getComputedStyle(element).opacity) < 0.01) hidden.add(element);
+            else if (hidden.has(element) && !starts.has(element)) starts.set(element, performance.now());
+          }
+          requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      });
+      await motionPage.goto(base + "/admin/users", { waitUntil: "domcontentloaded" });
+      const accountReveals = motionPage.locator('section[aria-labelledby="account-overview"] > div:nth-child(2) > div:last-child > [data-motion-reveal]');
+      await accountReveals.first().waitFor();
+      const staggerOffsets = await accountReveals.evaluateAll(elements => elements.slice(0, 3).map(element => Number(element.getAttribute("data-motion-delay-ms"))));
+      assert.deepEqual(staggerOffsets, [0, 120, 240], `Admin stagger starts are independently delayed at 120ms intervals and capped at 240ms: ${staggerOffsets.join(", ")}`);
+      await motionPage.waitForFunction(() => [...document.querySelectorAll('section[aria-labelledby="account-overview"] > div:nth-child(2) > div:last-child > [data-motion-reveal]')].slice(0, 3).every(element => window.__abiiMotionStarts?.has(element)), undefined, { timeout: 3_000 });
+      const staggerStarts = await accountReveals.evaluateAll(elements => elements.slice(0, 3).map(element => window.__abiiMotionStarts.get(element)));
+      assert.ok(staggerStarts.slice(1).every((start, index) => Math.abs(start - staggerStarts[index] - 120) < 80), `browser-observed reveal starts stay about 120ms apart: ${staggerStarts.join(", ")}`);
+      await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('section[aria-labelledby="account-overview"] > div:nth-child(2) > [data-motion-reveal]')).opacity === "1", undefined, { timeout: 3_000 });
+      const directory = motionPage.locator("#learner-directory");
+      await directory.focus();
+      assert.equal(await directory.evaluate(element => Number(getComputedStyle(element.closest("[data-motion-reveal]")).opacity)), 1, "keyboard focus reveals its directory immediately");
+      await motionPage.evaluate(() => { const main = document.querySelector("main"); main.scrollTop = main.scrollHeight; });
+      await motionPage.evaluate(() => { const main = document.querySelector("main"); main.scrollTop = 0; });
+      await motionPage.waitForTimeout(1_200);
+      assert.equal(await motionPage.locator('section[aria-labelledby="account-overview"] > div:nth-child(2) > [data-motion-reveal]').first().evaluate(element => getComputedStyle(element).opacity), "1", "reverse scrolling preserves already revealed cards");
+      const reducedContext = await browser.newContext({ reducedMotion: "reduce" });
+      await reducedContext.addCookies([adminCookie]);
+      const reducedPage = await reducedContext.newPage();
+      await reducedPage.goto(base + "/admin/analytics", { waitUntil: "domcontentloaded" });
+      await reducedPage.locator("main [data-motion-reveal]").first().waitFor();
+      await reducedPage.waitForFunction(() => [...document.querySelectorAll("main [data-motion-reveal]")].every(element => getComputedStyle(element).opacity === "1"));
+      await reducedContext.close();
+      const fallbackContext = await browser.newContext({ reducedMotion: "no-preference" });
+      await fallbackContext.addCookies([adminCookie]);
+      const fallbackPage = await fallbackContext.newPage();
+      await fallbackPage.addInitScript(() => { Object.defineProperty(window, "IntersectionObserver", { configurable: true, value: undefined }); });
+      await fallbackPage.goto(base + "/admin/users", { waitUntil: "domcontentloaded" });
+      await fallbackPage.locator("main [data-motion-reveal]").first().waitFor();
+      await fallbackPage.waitForFunction(() => [...document.querySelectorAll("main [data-motion-reveal]")].every(element => getComputedStyle(element).opacity === "1"));
+      await fallbackContext.close();
       await motionPage.waitForTimeout(900);
       await motionPage.getByRole("button", { name: "Account menu" }).click();
       await motionPage.waitForFunction(() => getComputedStyle(document.querySelector("#admin-account")).opacity === "1", undefined, { timeout: 2_000 });

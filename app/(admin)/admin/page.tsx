@@ -6,7 +6,7 @@ import { readOverview } from "@/lib/admin/overview";
 import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function OverviewData({ period }: { period: string | string[] | undefined }) {
-  return <AdminContentMotion><AdminOverview report={await readOverview(period)} /></AdminContentMotion>;
+  return <AdminContentMotion routeEntry={false}><AdminOverview report={await readOverview(period)} /></AdminContentMotion>;
 }
 
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SkeletonBlock, SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import type { OverviewReport } from "@/lib/admin/overview";
 import { OverviewChart, OverviewSparkline } from "./overview-chart";
-import { StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 
 const numbers = new Intl.NumberFormat("en");
 const date = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -52,10 +52,10 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
   return <div className="grid min-w-0 gap-4 sm:gap-5">
     <section aria-labelledby="platform-overview" className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0"><h2 id="platform-overview" className="text-xl font-bold tracking-tight sm:text-2xl">Platform Overview</h2>
+        <ScrollReveal preset="text" className="min-w-0"><h2 id="platform-overview" className="text-xl font-bold tracking-tight sm:text-2xl">Platform Overview</h2>
           <p className="mt-1 text-sm text-muted"><time dateTime={window.start.toISOString()}>{date.format(window.start)}</time> – <time dateTime={lastDate.toISOString()}>{date.format(lastDate)}</time> · UTC</p>
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><Clock3 size={14} aria-hidden="true" />Last updated <time dateTime={readAt.toISOString()}>{when}</time> UTC</p>
-        </div>
+        </ScrollReveal>
         <form action="/admin" method="get" className="flex min-w-0 flex-wrap items-end gap-2">
           <label className="grid gap-1 text-xs font-semibold">Reporting period
             <select name="period" defaultValue={String(window.days)} className="min-h-11 max-w-full rounded-lg border border-border bg-white px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--overview-accent-ink)]">
@@ -68,7 +68,7 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
     </section>
 
     <StaggerContainer as="section" aria-label="Platform metrics" className="grid min-w-0 gap-3 min-[1100px]:grid-cols-12">
-      <StaggerItem className="h-full min-[1100px]:col-span-5 min-[1100px]:row-span-2"><Card padding="md" data-overview-feature className="grid h-full min-h-[280px] min-w-0 content-between gap-5 border-transparent bg-[var(--overview-pink)] shadow-none sm:min-h-[300px]">
+      <StaggerItem revealOnFocus className="h-full min-[1100px]:col-span-5 min-[1100px]:row-span-2"><Card padding="md" data-overview-feature className="grid h-full min-h-[280px] min-w-0 content-between gap-5 border-transparent bg-[var(--overview-pink)] shadow-none sm:min-h-[300px]">
         <div className="grid gap-3"><div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-sm font-semibold">Total Users</h3><span className="text-xs text-muted">Current snapshot</span></div>
           <p className="text-[clamp(2.5rem,5vw,3.25rem)] font-semibold leading-none tracking-[-0.045em] tabular-nums">{totalUsers === null ? <span className="text-base font-medium text-muted">Unavailable</span> : numbers.format(totalUsers)}</p>
           <p className="text-sm text-muted">Registered learner accounts</p>
@@ -78,20 +78,20 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
           <a href="/admin/users" className="w-fit text-sm font-semibold text-[var(--overview-accent-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--overview-accent-ink)]">View users</a>
       </Card></StaggerItem>
       <StaggerContainer className="grid min-w-0 grid-cols-1 gap-3 min-[450px]:grid-cols-2 min-[1100px]:col-span-7">
-        <StaggerItem><MetricCard label="Active Learners" value={reviews?.active ?? null} definition="Distinct learners with a recorded review." trend={trends.activeLearners} series={reviews?.activeSeries ?? null} period={String(window.days)} /></StaggerItem>
-        <StaggerItem index={1}><MetricCard label="New Users" value={newAccounts} definition="Retained registrations in this period." trend={trends.registrations} series={growth} period={String(window.days)} zeroLabel="new" /></StaggerItem>
-        <StaggerItem index={2}><MetricCard label="Total Flashcards" value={totalFlashcards} definition="Stored inventory, including enumeration. Sparkline: retained cards created." trend={trends.totalFlashcards} series={trends.totalFlashcards.series} period={String(window.days)} /></StaggerItem>
-        <StaggerItem index={2}><MetricCard label="Completed Quizzes" value={completedQuizzes} definition="Verified minimum; older evidence may be missing." trend={trends.completedQuizzes} series={trends.completedQuizzes.series} period={String(window.days)} /></StaggerItem>
+        <StaggerItem revealOnFocus><MetricCard label="Active Learners" value={reviews?.active ?? null} definition="Distinct learners with a recorded review." trend={trends.activeLearners} series={reviews?.activeSeries ?? null} period={String(window.days)} /></StaggerItem>
+        <StaggerItem revealOnFocus index={1}><MetricCard label="New Users" value={newAccounts} definition="Retained registrations in this period." trend={trends.registrations} series={growth} period={String(window.days)} zeroLabel="new" /></StaggerItem>
+        <StaggerItem revealOnFocus index={2}><MetricCard label="Total Flashcards" value={totalFlashcards} definition="Stored inventory, including enumeration. Sparkline: retained cards created." trend={trends.totalFlashcards} series={trends.totalFlashcards.series} period={String(window.days)} /></StaggerItem>
+        <StaggerItem revealOnFocus index={0}><MetricCard label="Completed Quizzes" value={completedQuizzes} definition="Verified minimum; older evidence may be missing." trend={trends.completedQuizzes} series={trends.completedQuizzes.series} period={String(window.days)} /></StaggerItem>
       </StaggerContainer>
     </StaggerContainer>
 
     <div className={panelGrid}>
-      <OverviewChart key={`growth-${window.start.toISOString()}`} id="user-growth" title="User Growth" description="New retained learner registrations." series={growth} variant="area" unit="registrations" empty="No retained accounts were created in this period." />
-      <OverviewChart key={`activity-${window.start.toISOString()}`} id="learning-activity" title="Learning Activity" description="Recorded flashcard reviews across the platform." series={reviews?.series ?? null} variant="bars" unit="reviews" empty="No flashcard reviews were recorded in this period." />
+      <OverviewChart id="user-growth" title="User Growth" description="New retained learner registrations." series={growth} variant="area" unit="registrations" empty="No retained accounts were created in this period." />
+      <OverviewChart id="learning-activity" title="Learning Activity" description="Recorded flashcard reviews across the platform." series={reviews?.series ?? null} variant="bars" unit="reviews" empty="No flashcard reviews were recorded in this period." />
     </div>
 
     <div className={panelGrid}>
-      <Card padding="sm" className="min-w-0 sm:p-5">
+      <ScrollReveal preset="card" revealOnFocus className="h-full min-w-0"><Card padding="sm" className="h-full min-w-0 sm:p-5">
         <div className="flex items-baseline justify-between gap-3"><CardTitle>Recent Users</CardTitle><a href="/admin/users" className="min-h-11 content-center text-sm font-semibold text-[var(--overview-accent-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[var(--overview-accent-ink)]">View all</a></div>
         <CardDescription>The latest learner accounts on Abii.</CardDescription>
         {recent?.length ? <ul className="mt-2 divide-y divide-border">{recent.map(row => <li key={row.id} className="flex min-w-0 items-center gap-3 py-2.5">
@@ -101,9 +101,9 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{row.name || "Unnamed learner"}</p><time className="text-xs text-muted" dateTime={row.createdAt}>{date.format(new Date(row.createdAt))} UTC</time></div>
           <span className={`shrink-0 text-xs font-medium ${row.status === "Suspended" ? "text-error-text" : "text-muted"}`}>{row.status}</span>
         </li>)}</ul> : <p className="mt-4 text-sm text-muted">{recent ? "There are no dated learner accounts to display." : "Recent users could not be loaded."}</p>}
-      </Card>
+      </Card></ScrollReveal>
 
-      <Card padding="sm" className="min-w-0 sm:p-5">
+      <ScrollReveal preset="card" delay={0.12} revealOnFocus className="h-full min-w-0"><Card padding="sm" className="h-full min-w-0 sm:p-5">
         <CardTitle>Needs Attention</CardTitle><CardDescription>Operational coverage and recent access signals.</CardDescription>
         <ul className="mt-3 divide-y divide-border">
           <li className="flex gap-3 py-3"><ShieldAlert size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" /><div className="min-w-0">
@@ -114,7 +114,7 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
           <li className="flex gap-3 py-3"><span aria-hidden="true" className="mt-1 size-2 shrink-0 rounded-full bg-muted" /><div><p className="text-sm font-semibold">Monitoring unavailable</p><a href="/admin/performance" className="mt-1 inline-block text-xs font-semibold text-[var(--overview-accent-ink)] underline-offset-2 hover:underline">System performance</a></div></li>
           <li className="flex gap-3 py-3"><span aria-hidden="true" className="mt-1 size-2 shrink-0 rounded-full bg-muted" /><div><p className="text-sm font-semibold">Support status unavailable</p><a href="/admin/support" className="mt-1 inline-block text-xs font-semibold text-[var(--overview-accent-ink)] underline-offset-2 hover:underline">Support workspace</a></div></li>
         </ul>
-      </Card>
+      </Card></ScrollReveal>
     </div>
   </div>;
 }

@@ -94,7 +94,7 @@ export function OverviewChart({ id, title, description, series, variant, empty, 
   variant: "area" | "bars"; empty: string; unit: "registrations" | "reviews";
 }) {
   const total = series?.reduce((sum, point) => sum + (point.count ?? 0), 0) ?? 0;
-  return <ScrollReveal preset="card" className="h-full min-w-0"><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="sm" className="flex h-full min-h-0 min-w-0 flex-col sm:p-5">
+  return <ScrollReveal preset="card" delay={id === "learning-activity" ? 0.12 : 0} revealOnFocus className="h-full min-w-0"><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="sm" className="flex h-full min-h-0 min-w-0 flex-col sm:p-5">
     <CardTitle id={id}>{title}</CardTitle><CardDescription>{description}</CardDescription>
     {!series ? <div className="mt-4 flex min-h-[220px] flex-1 flex-col sm:min-h-[240px]"><AdminEmptyState title="Chart unavailable" description="This chart could not be loaded." icon="alert" size="visualization" /></div>
       : total === 0 ? <div className="mt-4 flex min-h-[220px] flex-1 flex-col sm:min-h-[240px]"><AdminEmptyState title={empty} description={`No ${unit} were recorded in this period.`} size="visualization" /></div>

@@ -41,20 +41,20 @@ function rateComparison(value: Comparison<Fraction>) {
   return `${signed(current - previous, " pp")} from prior ${percent(previous)}`;
 }
 
-function Metric({ label, value, comparison, featured = false, sparkline, unit = "count" }: { label: string; value: string | null; comparison: string; featured?: boolean; sparkline?: { day: string; count: number | null }[] | null; unit?: SparklineUnit }) {
-  return <div className={`min-h-[136px] min-w-0 rounded-xl border border-border p-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
+function Metric({ label, value, comparison, featured = false, sparkline, unit = "count", delay = 0 }: { label: string; value: string | null; comparison: string; featured?: boolean; sparkline?: { day: string; count: number | null }[] | null; unit?: SparklineUnit; delay?: number }) {
+  return <ScrollReveal preset="card" delay={delay} revealOnFocus className={`min-h-[136px] min-w-0 rounded-xl border border-border p-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
     <dt className="text-xs font-semibold text-muted sm:text-sm">{label}</dt>
     <dd>
       <p className="mt-1 text-[1.7rem] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[2rem]">{value ?? <span aria-label="Unavailable">—</span>}</p>
       <div className="mt-2 flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2"><p className="min-w-0 max-w-full break-words text-xs leading-5 text-muted">{comparison}</p>{sparkline?.length ? <div className="w-20 shrink-0"><AdminSparkline name={`${label} daily trend`} timestamps={sparkline.map(point => point.day)} values={sparkline.map(point => point.count)} unit={unit} /></div> : null}</div>
     </dd>
-  </div>;
+  </ScrollReveal>;
 }
 
-function Panel({ id, title, description, alignChart = false, className = "", children }: {
-  id: string; title: string; description: string; alignChart?: boolean; className?: string; children: ReactNode;
+function Panel({ id, title, description, alignChart = false, className = "", delay = 0, children }: {
+  id: string; title: string; description: string; alignChart?: boolean; className?: string; delay?: number; children: ReactNode;
 }) {
-  return <ScrollReveal preset="card" className={`h-full min-w-0 ${className}`}><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="none" className={`flex h-full min-h-0 min-w-0 flex-col p-4 shadow-none sm:p-5 ${className}`}>
+  return <ScrollReveal preset="card" delay={delay} revealOnFocus className={`h-full min-w-0 ${className}`}><AnimatedCard tabIndex={-1} className="h-full min-w-0"><Card padding="none" className={`flex h-full min-h-0 min-w-0 flex-col p-4 shadow-none sm:p-5 ${className}`}>
     <section aria-labelledby={id} className="flex min-h-0 flex-1 flex-col">
       <h3 id={id} className="text-lg font-bold tracking-tight">{title}</h3>
       <p className={`mt-0.5 max-w-[68ch] text-sm leading-5 text-muted ${alignChart ? "min-[980px]:min-h-10" : ""}`}>{description}</p>
@@ -120,8 +120,8 @@ export function AdminAnalytics({ report }: { report: AnalyticsReport }) {
     <div className="min-w-0 min-[1100px]:col-span-12">
       <dl className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-4">
         <Metric label="New users" value={growth && number.format(growth.current)} comparison={growth ? countComparison(growth) : "Unavailable"} featured sparkline={growth?.daily ?? null} />
-        <Metric label="Active learners" value={active && number.format(active.current)} comparison={active ? countComparison(active) : "Unavailable"} sparkline={active?.daily ?? null} />
-        <Metric label="Review attempts" value={reviewCounts && number.format(reviewCounts.current)} comparison={reviewCounts ? countComparison(reviewCounts) : "Unavailable"} sparkline={reviews?.daily.map(({ day, attempts }) => ({ day, count: attempts })) ?? null} />
+        <Metric label="Active learners" value={active && number.format(active.current)} comparison={active ? countComparison(active) : "Unavailable"} delay={0.12} sparkline={active?.daily ?? null} />
+        <Metric label="Review attempts" value={reviewCounts && number.format(reviewCounts.current)} comparison={reviewCounts ? countComparison(reviewCounts) : "Unavailable"} delay={0.24} sparkline={reviews?.daily.map(({ day, attempts }) => ({ day, count: attempts })) ?? null} />
         <Metric label="Review accuracy" value={reviews ? percent(rate(accuracy(reviews.current))) : null} comparison={reviews ? rateComparison({ current: accuracy(reviews.current), previous: accuracy(reviews.previous) }) : "Unavailable"} sparkline={reviews?.daily.map(point => ({ day: point.day, count: point.correct + point.wrong ? point.correct / (point.correct + point.wrong) * 100 : null })) ?? null} unit="percent" />
       </dl>
       {hasUnavailable && <p role="status" className="mt-3 rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning-text">
@@ -157,7 +157,7 @@ export function AdminAnalytics({ report }: { report: AnalyticsReport }) {
             <p className="mt-3 text-xs leading-5 text-muted">Verification measures email confirmation. First-study activation needs separate instrumentation.</p>
           </div> : <Unavailable result={report.activation} />}
         </Panel>
-        <Panel id="analytics-retention" title="Learning Retention" description="Cohort analysis · exact-day learning returns, measured by UTC date." className="order-5 min-[1100px]:col-span-12">
+        <Panel id="analytics-retention" title="Learning Retention" description="Cohort analysis · exact-day learning returns, measured by UTC date." delay={0.12} className="order-5 min-[1100px]:col-span-12">
           {retention ? <>
             <dl className="mt-3.5 grid grid-cols-3 divide-x divide-border rounded-lg border border-border bg-[#FFFFFF]">
               {retentionHorizon.map(horizon => <div key={horizon} className="min-w-0 px-2 py-2.5 sm:px-3">
@@ -190,7 +190,7 @@ export function AdminAnalytics({ report }: { report: AnalyticsReport }) {
               series={tracks.map(track => ({ label: track.label, color: track.color, dash: "dash" in track ? track.dash : undefined, values: reviews.daily.map(point => point[track.key]) }))} />
           </> : <Unavailable result={report.reviews} />}
         </Panel>
-        <Panel id="analytics-quizzes" title="Quiz Preferences" description="Available completed-session sample." className="order-4 min-[1100px]:col-span-4">
+        <Panel id="analytics-quizzes" title="Quiz Preferences" description="Available completed-session sample." delay={0.12} className="order-4 min-[1100px]:col-span-4">
           {quizzes ? <>
             <div className="mt-3 rounded-lg bg-[#FFFFFF] px-3 py-2 text-xs leading-5 text-muted">
               <p className="font-bold">Partial coverage</p>
@@ -210,7 +210,7 @@ export function AdminAnalytics({ report }: { report: AnalyticsReport }) {
       <Panel id="analytics-subjects" title="Subjects Created" description="Retained subject records created per UTC day; deleted records are absent." className="order-6 min-[1100px]:col-span-6">
         {subjects ? <TrendBody title="Subjects created" label="Subjects" trend={subjects} kind="bars" color={chart.secondary} empty="No surviving subjects were created in this period." /> : <Unavailable result={report.subjects} />}
       </Panel>
-      <Panel id="analytics-flashcards" title="Flashcards Created" description="Retained flashcard records created per UTC day; deleted records are absent." className="order-7 min-[1100px]:col-span-6">
+      <Panel id="analytics-flashcards" title="Flashcards Created" description="Retained flashcard records created per UTC day; deleted records are absent." delay={0.12} className="order-7 min-[1100px]:col-span-6">
         {flashcards ? <TrendBody title="Flashcards created" label="Flashcards" trend={flashcards} kind="bars" color={chart.primary} empty="No surviving flashcards were created in this period." /> : <Unavailable result={report.flashcards} />}
       </Panel>
     </section>

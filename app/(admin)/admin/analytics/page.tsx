@@ -8,7 +8,7 @@ import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function AnalyticsData({ period, now }: { period: string; now: Date }) {
-  return <AdminContentMotion><AdminAnalytics report={await readAnalytics(period, now)} /></AdminContentMotion>;
+  return <AdminContentMotion routeEntry={false}><AdminAnalytics report={await readAnalytics(period, now)} /></AdminContentMotion>;
 }
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {
@@ -21,7 +21,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <AdminPageHero page="analytics" />
       <section aria-labelledby="platform-insights" className="grid min-w-0 gap-4">
         <AnalyticsControls window={window} previous={precedingWindow(window)} />
-        <Suspense key={window.days} fallback={<AnalyticsSkeleton />}>
+        <Suspense fallback={<AnalyticsSkeleton />}>
           <AnalyticsData period={String(window.days)} now={now} />
         </Suspense>
       </section>

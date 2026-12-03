@@ -41,7 +41,7 @@ async function UsersReport({ query, cursor, inputError }: { query: ReturnType<ty
   if (cursor && page?.rows.length === 0) redirect(usersHref(query));
 
   return (
-    <AdminContentMotion className="grid min-w-0 gap-5 sm:gap-6">
+    <AdminContentMotion routeEntry={false} className="grid min-w-0 gap-5 sm:gap-6">
       <AccountOverview counts={counts.status === "fulfilled" ? counts.value : null} />
       <LearnerDirectory query={query} cursor={cursor} page={page} error={error} />
     </AdminContentMotion>
