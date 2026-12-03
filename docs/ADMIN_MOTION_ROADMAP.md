@@ -7,8 +7,8 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 | Phase | Pages | Scope |
 | --- | --- | --- |
 | AMR-01 | Overview, Users, Analytics | Strict viewport reveals for report metrics, charts, account directory, tables, and lower activity panels. Resolve the route-level opacity overlap on these pages. |
-| AMR-02 | Performance, Security, Support | Apply the same independent viewport-entry rules to monitoring, security evidence, and support workspaces. |
-| AMR-03 | Announcements, Settings | Apply the same rules to announcement management and administrator settings. |
+| AMR-02 | Performance, Security, Announcements | Apply the same independent viewport-entry rules to monitoring, security evidence, and announcement management. |
+| AMR-03 | Support, Settings | Apply the same rules to the remaining support and administrator settings workspaces. |
 
 ## Shared motion contract
 
@@ -21,4 +21,4 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 
 ## Scope controls
 
-Only the phase's named Admin pages and their shared motion plumbing may change. Learner and public surfaces, the other five Admin pages, backend contracts, session lifecycle, and APRO optimizations stay out of scope. Do not deploy or modify production data. Do not start a later AMR phase as part of AMR-01.
+Only the phase's named Admin pages and their shared motion plumbing may change. Learner and public surfaces, other Admin pages, backend contracts, session lifecycle, and APRO optimizations stay out of scope. Do not deploy or modify production data. Do not start a later AMR phase as part of the current phase.

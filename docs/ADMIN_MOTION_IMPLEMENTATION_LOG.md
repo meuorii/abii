@@ -29,3 +29,22 @@
 - The test harness's `finally` cleanup closed the isolated browser and server processes and stopped the in-memory Mongo replica set. The ignored `.playwright/fixture.json` contains only synthetic fixture values.
 - Screenshot files are settled layout captures from the existing Admin screenshot harness; it disables active animation for those captures. Full-motion timing and entry behavior were verified separately in the live browser, and no animation frame series was retained.
 - No AMR-02 work was started. The build limitation above is the only outstanding verification issue.
+
+## AMR-02 — Performance, Security, Announcements
+
+### Implementation
+
+- Disabled report-level route entry opacity only on Performance, Security, and Announcements. Removed report/filter identity keys that remounted the monitored content.
+- Reused Learner `ScrollReveal`/`StaggerItem` timing, easing, thresholds, scroll-root detection, reveal distances, fallback, reduced-motion, and one-way reveal behavior. Added independent reveals to Performance KPIs and monitoring panels; Security indicators, live session security, charts, evidence panels, and audit explorer; and announcement totals, directory, and details.
+- Enabled keyboard focus reveal on the selected interactive panels/items. Retained logical 120 ms stagger groups capped at 240 ms, data fetching, security feedback, skeletons, ECharts, and announcement editor behavior.
+
+### Verification
+
+- `npm run typecheck` — initial run found the missing `StaggerContainer` import in `admin-security.tsx`; the import was fixed, but no rerun was made, so final typecheck status remains unconfirmed.
+- Targeted ESLint over the three route files and affected Admin components — passed.
+- `git diff --check` — found one trailing space in announcement totals; fixed. It was not rerun. Git also reported configured LF-to-CRLF conversion warnings.
+- Desktop/tablet/mobile full-motion manual browser verification was not run in this implementation pass; user-owned visual acceptance remains pending. Per AMR-02 execution constraints, no Next server, fixtures, browser, screenshots, test harness, benchmark, or build was run.
+
+### Cleanup and limitations
+
+- No generated AMR-02 browser artifacts or background services were created. Visual acceptance of viewport entry, stagger timing, scroll behavior, focus, reduced motion, and layout stability remains outstanding.

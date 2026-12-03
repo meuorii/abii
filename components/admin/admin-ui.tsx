@@ -40,12 +40,12 @@ export function MetricCard({ label, metric, expanded = false }: { label: string;
   );
 }
 
-export function AdminPanel({ title, description, actions, children, className = "", stretch = false, bodyClassName = "", footer }: {
+export function AdminPanel({ title, description, actions, children, className = "", stretch = false, bodyClassName = "", footer, revealOnFocus = false }: {
   title: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string;
-  stretch?: boolean; bodyClassName?: string; footer?: ReactNode;
+  stretch?: boolean; bodyClassName?: string; footer?: ReactNode; revealOnFocus?: boolean;
 }) {
   return (
-    <ScrollReveal preset="card" className={`${stretch ? "flex h-full flex-col" : ""} min-w-0 ${className}`}>
+    <ScrollReveal preset="card" revealOnFocus={revealOnFocus} className={`${stretch ? "flex h-full flex-col" : ""} min-w-0 ${className}`}>
     <AnimatedCard tabIndex={-1} className={`h-full min-w-0 ${stretch ? "flex-1" : ""}`}>
     <Card padding="none" data-admin-panel="true" data-admin-stretch={stretch || undefined} className={`admin-panel min-w-0 overflow-hidden rounded-2xl ${stretch ? "flex h-full flex-col" : ""} ${className}`}>
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">

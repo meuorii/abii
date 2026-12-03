@@ -11,6 +11,7 @@ import type { SecurityQuery, SecurityReport } from "@/lib/admin/security";
 import { auditLabels, eventLabels } from "@/lib/admin/security-contract";
 import { adminChartColors as chart } from "@/components/admin/chart-colors";
 import { AdminSessionSecurity, SessionSecuritySkeleton } from "@/components/admin/admin-session-security";
+import { ScrollReveal, StaggerContainer } from "@/components/motion/scroll-reveal";
 
 const dateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const ticks = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -47,12 +48,12 @@ export function SecurityControls({ query }: { query: SecurityQuery }) {
   </header>;
 }
 
-function Indicator({ label, value, children, icon: Icon }: { label: string; value: number | null; children: ReactNode; icon: typeof Activity }) {
-  return <div className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 sm:px-5 sm:py-4 ${label === "Security Alerts" ? "bg-[#FFE8EF]" : "bg-white"}`}>
-    <div className="flex flex-wrap items-center justify-between gap-2"><dt className="min-w-0 break-words text-sm font-semibold">{label}</dt><Icon aria-hidden="true" size={16} className="shrink-0 text-foreground" /></div>
+function Indicator({ label, value, children, icon: Icon, index }: { label: string; value: number | null; children: ReactNode; icon: typeof Activity; index: number }) {
+  return <ScrollReveal preset="card" delay={Math.min(index, 2) * 0.12} revealOnFocus className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 sm:px-5 sm:py-4 ${label === "Security Alerts" ? "bg-[#FFE8EF]" : "bg-white"}`}>
+    <dt className="flex flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-words text-sm font-semibold">{label}</span><Icon aria-hidden="true" size={16} className="shrink-0 text-foreground" /></dt>
     <dd className={`mt-1.5 font-semibold tracking-tight tabular-nums ${value === null ? "text-base text-muted" : "text-2xl"}`}>{value === null ? "Unavailable" : count.format(value)}</dd>
     <dd className="mt-1 text-xs leading-5 text-muted">{children}</dd>
-  </div>;
+  </ScrollReveal>;
 }
 
 function Feedback({ children, alert = false }: { children: ReactNode; alert?: boolean }) {
@@ -128,23 +129,23 @@ export function AdminSecurity({ report, collecting }: { report: SecurityReport; 
       {(!report.auditAvailable || !report.eventsAvailable) && <p role="alert" className="font-semibold text-error-text">Some evidence sources could not be read.</p>}
     </div>
 
-    <dl aria-label="Security indicators for the displayed UTC window" className="grid min-w-0 grid-cols-2 gap-2 xl:grid-cols-4">
-      <Indicator icon={KeyRound} label="Failed Logins" value={summary.failedLogins}>Recorded password rejections. MFA failures appear in activity.</Indicator>
-      <Indicator icon={Activity} label="Rate-limited Requests" value={summary.rateLimited}>Observed limiter rejections in the selected window.</Indicator>
-      <Indicator icon={ShieldAlert} label="Security Alerts" value={summary.first ? summary.alertCount : null}>Threshold breaches backed by count-bearing evidence.</Indicator>
-      <Indicator icon={ShieldCheck} label="Admin Actions" value={report.auditAvailable ? summary.actions : null}>Committed privileged changes in the selected window.</Indicator>
-    </dl>
+    <StaggerContainer as="dl" aria-label="Security indicators for the displayed UTC window" className="grid min-w-0 grid-cols-2 gap-2 xl:grid-cols-4">
+      <Indicator index={0} icon={KeyRound} label="Failed Logins" value={summary.failedLogins}>Recorded password rejections. MFA failures appear in activity.</Indicator>
+      <Indicator index={1} icon={Activity} label="Rate-limited Requests" value={summary.rateLimited}>Observed limiter rejections in the selected window.</Indicator>
+      <Indicator index={2} icon={ShieldAlert} label="Security Alerts" value={summary.first ? summary.alertCount : null}>Threshold breaches backed by count-bearing evidence.</Indicator>
+      <Indicator index={0} icon={ShieldCheck} label="Admin Actions" value={report.auditAvailable ? summary.actions : null}>Committed privileged changes in the selected window.</Indicator>
+    </StaggerContainer>
 
     <AdminSessionSecurity />
 
     <div className={split}>
-      <AdminPanel title="Authentication Activity" description="Recorded sign-ins, failed challenges and limiter rejections. Gaps indicate intervals with no usable observations." className="admin-evidence-panel" stretch bodyClassName="flex-1">
+      <AdminPanel revealOnFocus title="Authentication Activity" description="Recorded sign-ins, failed challenges and limiter rejections. Gaps indicate intervals with no usable observations." className="admin-evidence-panel" stretch bodyClassName="flex-1">
         <AnalyticsChart title="Authentication activity" days={summary.chart.map(bin => new Date(bin.from).toISOString())}
           intervals={summary.chart.map(bin => ({ label: `${dateTime.format(bin.from)} to ${dateTime.format(bin.to)} UTC`,
             tick: query.end - query.start <= 86_400_000 ? clock.format(bin.from) : ticks.format(bin.from) }))}
           kind="bars" stacked={false} series={trend} empty="No chartable authentication observations in this period." />
       </AdminPanel>
-      <AdminPanel title="Security Alerts" description="Verified threshold breaches in completed five-minute intervals." className="admin-evidence-panel" stretch bodyClassName="flex-1">
+      <AdminPanel revealOnFocus title="Security Alerts" description="Verified threshold breaches in completed five-minute intervals." className="admin-evidence-panel" stretch bodyClassName="flex-1">
         {summary.alerts.length ? <ul className="-my-2 divide-y divide-border">
           {summary.alerts.map(alert => <li key={`${alert.kind}-${alert.first}`} className="py-2.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2"><p className="text-sm font-semibold">{alert.title}</p><span className="text-xs font-semibold text-foreground">{alert.severity}</span></div>
@@ -159,7 +160,7 @@ export function AdminSecurity({ report, collecting }: { report: SecurityReport; 
       </AdminPanel>
     </div>
 
-    <AdminPanel title="Recent Administrative Actions" description="Committed privileged changes from the administrator audit trail." className="admin-evidence-panel"
+    <AdminPanel revealOnFocus title="Recent Administrative Actions" description="Committed privileged changes from the administrator audit trail." className="admin-evidence-panel"
       actions={<Link href={href(query, {}, "#audit-history")} prefetch={false} className={auditLink}>View audit history</Link>}>
       {summary.recentActions.length ? <ul className="-my-2 divide-y divide-border">
         {summary.recentActions.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
@@ -171,7 +172,7 @@ export function AdminSecurity({ report, collecting }: { report: SecurityReport; 
     </AdminPanel>
 
     <section id="audit-history" aria-label="Security & Audit Explorer" className="min-w-0 scroll-mt-3">
-      <AdminPanel title="Security & Audit Explorer" description="Newest first. Select an event to inspect its recorded evidence." className="admin-evidence-panel">
+      <AdminPanel revealOnFocus title="Security & Audit Explorer" description="Newest first. Select an event to inspect its recorded evidence." className="admin-evidence-panel">
         <div className="grid min-w-0 gap-3">
           <EvidenceFilters query={query} />
           {report.explorerPartial && <Feedback alert>{report.explorerAvailable ? "Only one evidence source could be read. Pagination is paused." : "Security and audit history could not be read. Reload to try again."}</Feedback>}

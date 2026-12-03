@@ -46,7 +46,7 @@ function Empty({ children, alert }: { children: React.ReactNode; alert?: boolean
 }
 
 function Directory({ query, data }: { query: AnnouncementQuery; data: AnnouncementDirectory }) {
-  return <AdminPanel title="Announcement Library" description="Browse and manage your announcements." className="admin-evidence-panel" stretch bodyClassName="flex-1">
+  return <AdminPanel revealOnFocus title="Announcement Library" description="Browse and manage your announcements." className="admin-evidence-panel" stretch bodyClassName="flex-1">
     <div className="grid min-h-0 flex-1 content-start gap-3">
       <nav aria-label="Announcement status" className="flex flex-wrap items-center gap-1 border-b border-border pb-2">
         {tabs.map(([status, label]) => <Link key={status} href={announcementHref(query, { status, page: "", id: "" }, "#announcement-list")}
@@ -94,7 +94,7 @@ function Directory({ query, data }: { query: AnnouncementQuery; data: Announceme
 function Details({ row, query, enabled }: { row: AnnouncementView; query: AnnouncementQuery; enabled: boolean }) {
   const editable = row.state === "draft" || row.state === "scheduled" || row.state === "canceled";
   return <section id="announcement-details" aria-label="Selected announcement" className="min-w-0 scroll-mt-4">
-    <AdminPanel title="Announcement Details" className="admin-evidence-panel" stretch bodyClassName="flex-1" actions={<div className="flex gap-2"><a href={announcementHref(query, {}, "#announcement-details")} aria-label="Refresh announcement details" className={link}>Refresh</a>{editable && <Link href={announcementHref(query, { editor: "edit" })} prefetch={false} className={link}>Edit <ArrowUpRight size={14} aria-hidden="true" className="ml-1" /></Link>}</div>}>
+    <AdminPanel revealOnFocus title="Announcement Details" className="admin-evidence-panel" stretch bodyClassName="flex-1" actions={<div className="flex gap-2"><a href={announcementHref(query, {}, "#announcement-details")} aria-label="Refresh announcement details" className={link}>Refresh</a>{editable && <Link href={announcementHref(query, { editor: "edit" })} prefetch={false} className={link}>Edit <ArrowUpRight size={14} aria-hidden="true" className="ml-1" /></Link>}</div>}>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-4">
           <div className="rounded-xl border border-border bg-[#FFE8EF] p-3.5"><div aria-live="polite"><Status state={row.state} /></div><h3 className="mt-1 break-words text-xl font-semibold tracking-tight">{row.title}</h3>
@@ -141,7 +141,7 @@ function Details({ row, query, enabled }: { row: AnnouncementView; query: Announ
 
 function DetailsEmpty() {
   return <section aria-label="Announcement Details" className="hidden min-w-0 xl:block">
-    <AdminPanel title="Announcement Details" stretch bodyClassName="flex-1">
+    <AdminPanel revealOnFocus title="Announcement Details" stretch bodyClassName="flex-1">
       <div className="flex flex-1 items-center justify-center">
         <AdminEmptyState icon="megaphone" title="No announcement selected" description="Select an announcement from the library to view its publication and delivery details." />
       </div>
@@ -167,7 +167,7 @@ export function AdminAnnouncements({ query, data, enabled }: { query: Announceme
         ["Scheduled", data.counts.scheduled, "Waiting for publication time"],
         ["Published", data.counts.published, "Committed for publication"],
         ["Delivery issues", data.counts.issues, "Failed or incomplete"],
-      ] as const).map(([label, value, description], index) => <StaggerItem key={label} index={Math.min(index, 2)} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3.5 py-3.5 sm:px-5 ${label === "Published" ? "bg-[#FFE8EF]" : "bg-white"}`}>
+      ] as const).map(([label, value, description], index) => <StaggerItem revealOnFocus key={label} index={Math.min(index, 2)} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3.5 py-3.5 sm:px-5 ${label === "Published" ? "bg-[#FFE8EF]" : "bg-white"}`}>
         <dt className="text-sm font-semibold">{label}</dt>
         <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{numbers.format(value)}</dd>
         <dd className="mt-1 text-xs leading-5 text-muted">{description}</dd>
@@ -177,7 +177,7 @@ export function AdminAnnouncements({ query, data, enabled }: { query: Announceme
     {query.editor === "edit" && data.selected && <Empty alert>This announcement is no longer editable.</Empty>}
     <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,1.27fr)_minmax(0,1fr)]">
       <section id="announcement-list" aria-label="Announcements directory" className="min-w-0 scroll-mt-4">
-        <Directory key={`${query.q}-${query.sort}-${query.status}`} data={data} query={query} />
+        <Directory data={data} query={query} />
       </section>
       {data.selected ? <Details row={data.selected} query={query} enabled={enabled} /> : <DetailsEmpty />}
     </div>

@@ -10,9 +10,9 @@ import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 async function AnnouncementData({ params }: { params: Record<string, string | string[] | undefined> }) {
   try {
     const query = parseAnnouncementQuery(params);
-    return <AdminContentMotion><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
+    return <AdminContentMotion routeEntry={false}><AdminAnnouncements query={query} data={await readAnnouncements(query)} enabled={announcementDeliveryEnabled()} /></AdminContentMotion>;
   } catch (error) {
-    return <AdminContentMotion><AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></AdminContentMotion>;
+    return <AdminContentMotion routeEntry={false}><AnnouncementsUnavailable message={error instanceof AnnouncementInputError ? error.message : "Announcement storage is unavailable. Reload to try again."} /></AdminContentMotion>;
   }
 }
 
@@ -22,6 +22,6 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   const editing = params.editor === "new" || params.editor === "edit";
   return <div className="admin-refined grid min-w-0 gap-5 sm:gap-6">
     {!editing && <AdminPageHero page="announcements" />}
-    <Suspense key={JSON.stringify(params)} fallback={editing ? <AnnouncementEditorSkeleton /> : <AnnouncementsSkeleton />}><AnnouncementData params={params} /></Suspense>
+    <Suspense fallback={editing ? <AnnouncementEditorSkeleton /> : <AnnouncementsSkeleton />}><AnnouncementData params={params} /></Suspense>
   </div>;
 }

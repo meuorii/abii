@@ -82,7 +82,7 @@ export function PerformanceControls({ window }: { window: MonitoringWindow }) {
 
 function Kpi({ label, value, children, featured = false, sparkline, index = 0 }: { label: string; value: string; children: ReactNode; featured?: boolean; sparkline: ReactNode; index?: number }) {
   return (
-    <StaggerItem index={index} className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
+    <StaggerItem index={index} revealOnFocus className={`min-h-[136px] min-w-0 rounded-xl border border-border px-3 py-3.5 shadow-none sm:px-5 sm:py-4 ${featured ? "bg-[#FFE8EF]" : "bg-white"}`}>
       <dt className="text-sm font-semibold">{label}</dt>
       <dd className={`mt-1.5 tracking-tight tabular-nums ${value === "Unavailable" ? "text-base font-semibold text-muted sm:text-lg" : "text-xl font-semibold sm:text-2xl"}`}>{value}</dd>
       <dd className="mt-1 text-xs leading-5 text-muted">{children}</dd>
@@ -101,7 +101,7 @@ function VisualEmpty({ children }: { children: string }) {
 
 function Endpoints({ report }: { report: PerformanceReport }) {
   return (
-    <AdminPanel title="Endpoint performance" description="Quiz handlers, ordered by observed request volume. Client errors are tracked separately.">
+    <AdminPanel revealOnFocus title="Endpoint performance" description="Quiz handlers, ordered by observed request volume. Client errors are tracked separately.">
         <div role="region" tabIndex={0} aria-label="Endpoint performance data" className={`relative overflow-x-auto rounded-lg border border-border ${focus}`}>
           <table className="w-full min-w-[660px] text-left text-xs tabular-nums">
             <caption className="sr-only">Quiz endpoint requests, latency in milliseconds, server errors and last observation</caption>
@@ -166,13 +166,13 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
       </StaggerContainer>
 
       <div className={split}>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-8" title="API Response Latency" description={`Observed p50, p95 and p99 in ${report.window.resolution / 60_000}-minute UTC intervals. The current interval may still be filling.`}>
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-8" title="API Response Latency" description={`Observed p50, p95 and p99 in ${report.window.resolution / 60_000}-minute UTC intervals. The current interval may still be filling.`}>
           {requests > 0 ? <>
             <AnalyticsChart title="API latency" days={days} intervals={intervals} kind="lines" series={trend} unit="ms" sampleCounts={sampleCounts}
               empty="No interval has enough observations for a percentile." />
           </> : <VisualEmpty>{coverageText[report.apiCoverage]}</VisualEmpty>}
         </AdminPanel>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-4" title="Service Status" description="Latest observed signals; recent thresholds use 30 minutes.">
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-4" title="Service Status" description="Latest observed signals; recent thresholds use 30 minutes.">
           <ul className="-my-2 divide-y divide-border">{report.status.map(item => { const Icon = stateIcon[item.state]; return <li key={item.component} className="py-2.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"><h4 className="text-sm font-semibold">{item.component}</h4><span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${stateColor[item.state]}`}><Icon size={14} aria-hidden="true" />{item.state}</span></div>
             <p className="mt-0.5 text-xs leading-5 text-muted">{item.reason} {item.at && <Stamped value={item.at} />}</p>
@@ -181,12 +181,12 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
       </div>
 
       <div className={split}>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-8" title="Request Volume" description={requests ? `${count(requests, "request")} observed; client and server errors remain separate.` : "Observed response outcomes."}>
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-8" title="Request Volume" description={requests ? `${count(requests, "request")} observed; client and server errors remain separate.` : "Observed response outcomes."}>
           {requests > 0 ? <>
             <AnalyticsChart title="Request volume" days={days} intervals={intervals} kind="bars" series={volume} sampleCounts={sampleCounts} empty={coverageText[report.apiCoverage]} />
           </> : <VisualEmpty>{coverageText[report.apiCoverage]}</VisualEmpty>}
         </AdminPanel>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-4" title="Latency Distribution" description={`${count(totals.latency.count, "handler sample")} in the selected window; histogram bucket boundaries.`}>
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-4" title="Latency Distribution" description={`${count(totals.latency.count, "handler sample")} in the selected window; histogram bucket boundaries.`}>
           {totals.latency.count ? <AnalyticsChart title="Observed latency distribution" days={totals.latency.bins.map((_, index) => `bucket-${index}`)} categories={totals.latency.bins.map((_, index) => index < latencyBounds.length ? `≤ ${number.format(latencyBounds[index])} ms` : `> ${number.format(latencyBounds.at(-1)!)} ms`)} categoryName="duration bucket" kind="bars" stacked={false} unit="requests" empty="No latency samples." series={[{ label: "Observed handlers", color: colors.median, values: totals.latency.bins }]} /> : <VisualEmpty>{coverageText[report.apiCoverage]}</VisualEmpty>}
           <dl className="mt-2 grid grid-cols-2 gap-x-3 border-t border-border pt-2 text-xs">{([["p50", p50, 5], ["p95", p95, 20], ["p99", p99, 100]] as const).map(([label, value, minimum]) => <div key={label} className="flex justify-between gap-1 py-1"><dt>{label}</dt><dd className="tabular-nums">{value === null ? requests < minimum ? `min ${minimum}` : "Unavailable" : ms(value)}</dd></div>)}</dl>
         </AdminPanel>
@@ -195,7 +195,7 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
       <div className="min-[1100px]:col-span-12"><Endpoints report={report} /></div>
 
       <div className={split}>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-7" title="Database Performance" description="Selected MongoDB operation timings; not an independent health check.">
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-7" title="Database Performance" description="Selected MongoDB operation timings; not an independent health check.">
           <dl className="divide-y divide-border">
             {([["Queries", database.queries], ["Writes", database.writes], ["Connection acquisition", database.connections]] as const).map(([label, latency]) =>
               <div key={label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
@@ -209,7 +209,7 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
               { label: "Connection acquisition", color: colors.p99, dash: "1 4", values: report.chart.map(point => average(point.connections)) }]}
             sampleCounts={report.chart.map(point => point.operations.count)} empty="No operation samples in this period." /> : <VisualEmpty>No timed database operation observations for this period.</VisualEmpty>}
         </AdminPanel>
-        <AdminPanel stretch bodyClassName="flex-1" className="min-[1100px]:col-span-5" title="Reminder Jobs" description="Scheduled execution coverage and recent evidence.">
+        <AdminPanel revealOnFocus stretch bodyClassName="flex-1" className="min-[1100px]:col-span-5" title="Reminder Jobs" description="Scheduled execution coverage and recent evidence.">
           <p className="text-xs leading-5 text-muted">{report.expected === null ? "Expected slot coverage is unknown." :
             `${report.completedDue} completed across ${report.expected} due slots since the first observed slot. ${report.missing} without dispatch evidence.`}</p>
           {report.expected !== null && report.expected > 0 && <div className="mt-2 flex items-center gap-2.5">
@@ -241,7 +241,7 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
         </AdminPanel>
       </div>
 
-      <div className="min-[1100px]:col-span-12"><AdminPanel title="Recent Incidents" description="Evidence from recorded quiz requests and reminder executions in this reporting window.">
+      <div className="min-[1100px]:col-span-12"><AdminPanel revealOnFocus title="Recent Incidents" description="Evidence from recorded quiz requests and reminder executions in this reporting window.">
         {report.incidents.length ? <ol className="divide-y divide-border">
           {report.incidents.map(item => <li key={`${item.type}-${item.first}`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2.5">
             <div><p className="text-sm font-semibold">{item.type} <span className="ml-1 text-xs font-semibold text-foreground">{item.severity}</span></p>

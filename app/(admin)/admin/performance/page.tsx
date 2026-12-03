@@ -7,7 +7,7 @@ import { monitoringWindow } from "@/lib/performance/monitoring";
 import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function PerformanceData({ period, now }: { period: string; now: Date }) {
-  return <AdminContentMotion><AdminPerformance report={await readPerformance(period, now)} /></AdminContentMotion>;
+  return <AdminContentMotion routeEntry={false}><AdminPerformance report={await readPerformance(period, now)} /></AdminContentMotion>;
 }
 
 export default async function PerformancePage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {
@@ -20,7 +20,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
       <AdminPageHero page="performance" />
       <section aria-labelledby="system-monitoring" className="grid min-w-0 gap-4">
         <PerformanceControls window={window} />
-        <Suspense key={window.period} fallback={<PerformanceSkeleton />}>
+        <Suspense fallback={<PerformanceSkeleton />}>
           <PerformanceData period={window.period} now={now} />
         </Suspense>
       </section>

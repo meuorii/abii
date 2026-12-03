@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Clock, Fingerprint, RefreshCw, ShieldCheck, Timer } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import { SkeletonBlock } from "@/components/ui/skeleton";
@@ -152,7 +153,7 @@ export function AdminSessionSecurity() {
   const statusText = state === "loading" ? "Verifying" : active ? "Active" : expired ? "Checking" : state === "denied" ? "Access denied" : "Unavailable";
   const statusStyle = active ? "bg-[#E7F4EC] text-[#287454]" : "bg-[#FFF4E0] text-[#946013]";
 
-  return <section aria-labelledby="session-security-title" className="min-w-0 rounded-2xl border border-border bg-white p-4 sm:p-5">
+  return <ScrollReveal preset="card" revealOnFocus><section aria-labelledby="session-security-title" className="min-w-0 rounded-2xl border border-border bg-white p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 id="session-security-title" className="text-lg font-semibold tracking-tight">Session Security</h2><p className="mt-1 text-sm text-muted">Monitor your current administrator session.</p></div>
       <span className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${statusStyle}`}><ShieldCheck size={14} aria-hidden="true" />{statusText}</span>
@@ -171,7 +172,7 @@ export function AdminSessionSecurity() {
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:justify-end"><div className="text-xs leading-5 text-muted"><p className="font-semibold text-foreground">Refresh authentication</p><p>Verify your identity before performing sensitive actions.</p></div><Link href={returnToSecurity} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#F4B8CD] bg-[#FFE8EF] px-4 text-sm font-semibold text-[#30262B] hover:bg-[#FFDCE7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8769C]">Reauthenticate</Link></div>
       </div>
     </>}
-  </section>;
+  </section></ScrollReveal>;
 }
 
 export function SessionSecuritySkeleton({ embedded = false }: { embedded?: boolean }) {
