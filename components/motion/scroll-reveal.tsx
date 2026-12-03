@@ -94,9 +94,19 @@ function getEffectiveRootBounds(rootBounds: DOMRect, rootMargin: string) {
 const revealEase = [0.22, 1, 0.36, 1] as const;
 const scrollRootMargin = "0px 0px -10% 0px";
 
+type RevealSettings = { textDuration: number; cardDuration: number; staggerDuration: number; stagger: number; baseDelay: number; distance: number; ease: readonly [number, number, number, number] };
+const RevealSettingsContext = createContext<RevealSettings | null>(null);
+
+export function RevealSettingsProvider({ settings, children }: { settings: RevealSettings; children: ReactNode }) {
+  return <RevealSettingsContext.Provider value={settings}>{children}</RevealSettingsContext.Provider>;
+}
+
+export const editorialAdminRevealSettings: RevealSettings = { textDuration: 1.05, cardDuration: 1.2, staggerDuration: 1.1, stagger: 0.18, baseDelay: 0.08, distance: 24, ease: [0.33, 1, 0.68, 1] };
+
 function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, distance: number, duration: number, delay: number, rootMargin = scrollRootMargin) {
   const rootRef = useScrollRoot();
   const reduceMotion = useReducedMotion();
+  const settings = useContext(RevealSettingsContext);
   const controls = useAnimationControls();
 
   useLayoutEffect(() => {
@@ -128,7 +138,7 @@ function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, dis
     const revealed = {
       opacity: 1,
       y: 0,
-      transition: { duration, delay, ease: revealEase },
+      transition: { duration, delay, ease: settings?.ease ?? revealEase },
     };
 
     if (initiallyVisible) {
@@ -150,7 +160,7 @@ function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, dis
       if (pools && pools.size === 0 && observerPools.get(root) === pools) observerPools.delete(root);
       showImmediately();
     }
-  }, [amount, controls, delay, distance, duration, reduceMotion, ref, rootMargin, rootRef]);
+  }, [amount, controls, delay, distance, duration, reduceMotion, ref, rootMargin, rootRef, settings]);
 
   return controls;
 }
@@ -166,8 +176,11 @@ const revealPresets: Record<RevealPreset, { distance: number; duration: number }
 type RevealProps = HTMLMotionProps<"div"> & { children: ReactNode; amount?: number; delay?: number; className?: string; preset?: RevealPreset; rootMargin?: string; revealOnFocus?: boolean };
 
 export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, revealOnFocus = false, ...props }: RevealProps) {
+  const settings = useContext(RevealSettingsContext);
   const ref = useRef<HTMLDivElement>(null);
-  const controls = useReveal(ref, amount, revealPresets[preset].distance, revealPresets[preset].duration, delay, rootMargin);
+  const duration = settings ? preset === "text" ? settings.textDuration : preset === "card" ? settings.cardDuration : revealPresets[preset].duration : revealPresets[preset].duration;
+  const revealDelay = settings ? settings.baseDelay + Math.min(delay * 1.5, 0.36) : delay;
+  const controls = useReveal(ref, amount, settings?.distance ?? revealPresets[preset].distance, duration, revealDelay, rootMargin);
   const classes = ["abii-motion-reveal", className].filter(Boolean).join(" ");
   const focusProps = revealOnFocus ? { onFocusCapture: (event: React.FocusEvent<HTMLDivElement>) => { props.onFocusCapture?.(event); controls.set({ opacity: 1, y: 0 }); } } : {};
   return <m.div ref={ref} {...props} {...focusProps} data-motion-reveal="true" className={classes} style={style} initial={false} animate={controls}>
@@ -178,7 +191,7 @@ export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "
 type StaggerState = { stagger: number };
 const StaggerContext = createContext<StaggerState>({ stagger: 0.12 });
 
-export function StaggerContainer({ children, stagger = 0.12, className = "", as = "div", "aria-label": ariaLabel }: {
+export function StaggerContainer({ children, stagger, className = "", as = "div", "aria-label": ariaLabel }: {
   children: ReactNode;
   amount?: number;
   stagger?: number;
@@ -186,8 +199,10 @@ export function StaggerContainer({ children, stagger = 0.12, className = "", as 
   as?: "div" | "ol" | "ul" | "dl" | "section";
   "aria-label"?: string;
 }) {
+  const settings = useContext(RevealSettingsContext);
+  const resolvedStagger = stagger ?? settings?.stagger ?? 0.12;
   const Container = as === "ol" ? m.ol : as === "ul" ? m.ul : as === "dl" ? m.dl : as === "section" ? m.section : m.div;
-  return <StaggerContext.Provider value={{ stagger }}>
+  return <StaggerContext.Provider value={{ stagger: resolvedStagger }}>
     <Container aria-label={ariaLabel} className={className} initial={false} animate={{ opacity: 1 }}>
       {children}
     </Container>
@@ -207,9 +222,10 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", s
   "data-notification-type"?: string;
 }) {
   const context = useContext(StaggerContext);
+  const settings = useContext(RevealSettingsContext);
   const ref = useRef<HTMLElement>(null);
-  const delay = Math.min(index % 3, 2) * context.stagger;
-  const controls = useReveal(ref, 0.12, 16, 0.82, delay);
+  const delay = settings ? settings.baseDelay + Math.min(index * context.stagger, 0.36) : Math.min(index % 3, 2) * context.stagger;
+  const controls = useReveal(ref, 0.12, settings?.distance ?? 16, settings?.staggerDuration ?? 0.82, delay);
   const Item = as === "li" ? m.li : m.div;
   const { revealOnFocus = false, exposeTiming = false, onFocusCapture, ...itemProps } = dataProps as typeof dataProps & { revealOnFocus?: boolean; exposeTiming?: boolean; onFocusCapture?: React.FocusEventHandler<HTMLElement> };
   // Keep delays short and bounded. Every item observes its own viewport entry,

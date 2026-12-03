@@ -8,7 +8,7 @@ import { getAdminPageAccess } from "@/lib/auth/admin-page-access";
 import { AdminContentMotion } from "@/components/admin/admin-content-motion";
 
 async function AnalyticsData({ period, now }: { period: string; now: Date }) {
-  return <AdminContentMotion routeEntry={false}><AdminAnalytics report={await readAnalytics(period, now)} /></AdminContentMotion>;
+  return <AdminContentMotion routeEntry={false} editorialV2><AdminAnalytics report={await readAnalytics(period, now)} /></AdminContentMotion>;
 }
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string | string[] }> }) {
