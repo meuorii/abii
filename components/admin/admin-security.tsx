@@ -116,7 +116,7 @@ export function AdminSecurity({ report, collecting }: { report: SecurityReport; 
     { label: "Rate limiting", color: chart.tertiary, dash: "1 4", values: summary.chart.map(bin => bin.rate > 0 ? bin.rate : null) },
   ];
   return <div className="grid min-w-0 gap-4">
-    <div className="relative grid gap-1 rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-xs leading-5 text-muted">
+    <ScrollReveal preset="inner" delay={0.1}><div className="relative grid gap-1 rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-xs leading-5 text-muted">
       <div className="flex flex-wrap justify-between gap-x-4">
         <p className="flex flex-wrap gap-x-1"><Stamp time={query.start} /> <span>to</span> <Stamp time={query.end} /></p>
         <p><strong>Last recorded</strong> {summary.last ? <Stamp time={summary.last} /> : "No usable evidence"}</p>
@@ -127,7 +127,7 @@ export function AdminSecurity({ report, collecting }: { report: SecurityReport; 
         {summary.limited && " The reporting limit was reached. Counts cover the newest scanned records."}
       </p>
       {(!report.auditAvailable || !report.eventsAvailable) && <p role="alert" className="font-semibold text-error-text">Some evidence sources could not be read.</p>}
-    </div>
+    </div></ScrollReveal>
 
     <StaggerContainer as="dl" aria-label="Security indicators for the displayed UTC window" className="grid min-w-0 grid-cols-2 gap-2 xl:grid-cols-4">
       <Indicator index={0} icon={KeyRound} label="Failed Logins" value={summary.failedLogins}>Recorded password rejections. MFA failures appear in activity.</Indicator>

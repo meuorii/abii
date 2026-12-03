@@ -160,7 +160,7 @@ export function AdminAnnouncements({ query, data, enabled }: { query: Announceme
       <div><h2 id="announcement-management" className="text-xl font-semibold tracking-tight sm:text-2xl">Announcement Management</h2><p className="mt-1 text-sm text-muted">Create, schedule and manage platform updates.</p></div>
       <Link href={announcementHref(query, { editor: "new", id: "" })} prefetch={false} className={primary}><Plus size={16} aria-hidden="true" /> New announcement</Link>
     </ScrollReveal>
-    {!enabled && <p className="rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-sm text-muted">Delivery is disabled for this deployment. Drafts can still be saved.</p>}
+    {!enabled && <ScrollReveal preset="inner" delay={0.1}><p className="rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-sm text-muted">Delivery is disabled for this deployment. Drafts can still be saved.</p></ScrollReveal>}
     <StaggerContainer as="dl" aria-label="Announcement totals" className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
       {([
         ["Drafts", data.counts.drafts, "Saved and editable"],

@@ -56,6 +56,7 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
           <p className="mt-1 text-sm text-muted"><time dateTime={window.start.toISOString()}>{date.format(window.start)}</time> – <time dateTime={lastDate.toISOString()}>{date.format(lastDate)}</time> · UTC</p>
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><Clock3 size={14} aria-hidden="true" />Last updated <time dateTime={readAt.toISOString()}>{when}</time> UTC</p>
         </ScrollReveal>
+        <ScrollReveal preset="inner" delay={0.1} className="min-w-0">
         <form action="/admin" method="get" className="flex min-w-0 flex-wrap items-end gap-2">
           <label className="grid gap-1 text-xs font-semibold">Reporting period
             <select name="period" defaultValue={String(window.days)} className="min-h-11 max-w-full rounded-lg border border-border bg-white px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[var(--overview-accent-ink)]">
@@ -63,6 +64,7 @@ export function AdminOverview({ report }: { report: OverviewReport }) {
             </select>
           </label><Button type="submit">Apply</Button>
         </form>
+        </ScrollReveal>
       </div>
       {error && <p role="status" className="rounded-lg border border-border bg-[var(--overview-pink)] px-4 py-3 text-sm text-muted">Some report sections could not be loaded. <a className="font-semibold text-[var(--overview-accent-ink)] underline underline-offset-2" href={`/admin?period=${window.days}`}>Reload report</a></p>}
     </section>

@@ -11,6 +11,7 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 | AMR-03 | Support, Settings | Complete Editorial V2 on Support and Settings. Implementation and static/build validation are complete; final visual acceptance is deferred to the user. |
 | AMR-03.1 | All eight Admin heroes | Independently calibrate the eyebrow, heading, description, and mascot entrance while leaving hero backgrounds and Admin content reveals independent. |
 | AMR-03.3 | All eight Admin pages and Create/Edit Announcement | Unify viewport-aware outer motion and opacity-free inner motion across Admin content while preserving hero and loading handoff timing. |
+| AMR-03.3.1 | Remaining Admin notices and controls | Add inner reveals to the Overview reporting form and five report/status banners without changing immediate feedback or shared motion behavior. |
 
 ## Shared motion contract
 
@@ -33,6 +34,7 @@ AMR is a separate, route-scoped motion initiative for the eight authenticated Ad
 - AMR Phase 03.1: typecheck, targeted ESLint on both hero components, and `git diff --check` passed. Manual visual acceptance remains pending.
 - AMR Phase 03.2: initial route content and its hero now resolve within the same readiness scope; route Suspense fallbacks pair the existing hero and report skeletons. Settings pairs its client loading skeleton with the hero skeleton. Editorial V2 hero entrances wait until reveal controls are prepared, while pre-hydration Admin content reveals stay hidden to avoid visible-hidden-visible transitions. Create/Edit Announcement remains hero-free. Typecheck, targeted ESLint, and `git diff --check` passed. No visual checks were run.
 - AMR Phase 03.3: shared inner translation preset and route heading/control/list applications are recorded in the implementation log. Static validation passed; no browser or visual checks were run.
+- AMR Phase 03.3.1: Overview reporting controls, Performance coverage/collection banner, Security evidence/recorded banner, announcement delivery-disabled notice, and Settings incomplete-monitoring notice use the existing inner reveal. Immediate settings feedback, session warnings, and alert roles remain intact. Typecheck, targeted ESLint, and `git diff --check` passed; manual visual acceptance remains pending.
 - AMR Phase 03.3: shared inner translation preset and route heading/control applications are recorded in the implementation log. Static validation passed; no browser or visual checks were run.
 - User-reported status: AMR Phases 01–02 are accepted. Phase 03 implementation is complete; visual acceptance remains outstanding.
 

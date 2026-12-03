@@ -151,10 +151,10 @@ export function AdminPerformance({ report }: { report: PerformanceReport }) {
   ];
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 min-[1100px]:grid-cols-12">
-      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-xs leading-5 text-foreground min-[1100px]:col-span-12">
+      <ScrollReveal preset="inner" delay={0.1} className="min-[1100px]:col-span-12"><div className="flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-lg border border-border bg-[#FFE8EF] px-3.5 py-2.5 text-xs leading-5 text-foreground">
         <p role={report.apiCoverage === "read-failed" ? "alert" : undefined} className={report.apiCoverage === "read-failed" ? "text-error-text" : report.apiCoverage === "limited" ? "text-warning-text" : ""}><span className="font-semibold">Coverage.</span> {coverageText[report.apiCoverage]}{report.first !== null && <> First bucket <Stamped value={report.first} />.</>}</p>
         <p><span className="font-semibold">Last collected.</span> <Stamped value={report.lastCollected} precise /></p>
-      </div>
+      </div></ScrollReveal>
 
       <StaggerContainer as="dl" aria-label={`Key indicators for the last ${report.window.period}`} className="grid min-w-0 grid-cols-2 gap-3 min-[1100px]:col-span-12 min-[1100px]:grid-cols-4 [&>div]:min-h-[8.5rem]">
         <Kpi label="Requests" value={number.format(requests)} sparkline={<AdminSparkline name="Observed requests" values={requestTrend} timestamps={dates.map(value => new Date(value).toISOString())} unit="count" />}>{count(requests, "observed request")}</Kpi>
