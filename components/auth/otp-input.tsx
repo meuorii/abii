@@ -64,7 +64,7 @@ export function OtpInput({ value, onChange, disabled = false, label = "Six-digit
         const filled = Boolean(value[index]);
         const active = value.length < 6 && index === Math.min(caretPosition, value.length);
         const digitStyle = { animationDelay: `${digitDelays[index]}ms` } as CSSProperties;
-        return <span key={index} className={`otp-digit-slot flex h-[clamp(46px,13vw,58px)] w-[clamp(38px,11vw,52px)] items-center justify-center rounded-xl border border-border bg-surface text-xl font-bold tracking-wide text-primary ${filled ? "otp-slot-filled" : ""} ${active ? "otp-slot-active" : ""}`}>
+        return <span key={index} className={`otp-digit-slot flex h-[clamp(48px,13vw,58px)] w-[clamp(38px,11vw,52px)] items-center justify-center rounded-xl border border-border bg-surface text-xl font-bold tracking-wide text-primary ${filled ? "otp-slot-filled" : ""} ${active ? "otp-slot-active" : ""}`}>
           <span key={`${index}-${digitVersions[index]}`} className={filled ? "otp-digit-pop" : ""} style={digitStyle}>{value[index] || ""}</span>
         </span>;
       })}

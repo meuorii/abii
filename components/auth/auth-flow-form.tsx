@@ -108,21 +108,34 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
   const recoveryTransition = mode === "forgot" && stepChanged;
   const formStageClass = recoveryTransition ? "auth-flow-step-enter" : "";
 
-  return <form onSubmit={submit} className={`auth-flow-form ${mode === "forgot" ? "min-h-[260px]" : ""}`} noValidate aria-busy={busy}>
+  const heading = mode === "verify"
+    ? { eyebrow: "Email verification", title: "Verify your email", description: "Enter the six-digit code sent to:" }
+    : mode === "reset"
+      ? { eyebrow: "Account recovery", title: "Create a new password", description: "Choose a new password for your account." }
+      : step === "code"
+        ? { eyebrow: "Account recovery", title: "Enter your recovery code", description: "We sent a code to:" }
+        : { eyebrow: "Account recovery", title: "Forgot your password?", description: "Enter your email to receive a recovery code." };
+
+  return <div className="w-full max-w-[440px]">
+    <header className="mb-7">
+      <p className="abii-enter abii-enter-1 text-sm font-semibold text-muted">{heading.eyebrow}</p>
+      <h1 className="abii-enter abii-enter-2 mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.035em] text-foreground sm:text-4xl">{heading.title}</h1>
+      <p className="abii-enter abii-enter-3 mt-2 text-[15px] leading-6 text-muted">
+        {heading.description}{(mode === "verify" || (mode === "forgot" && step === "code")) && <span className="mt-1 block font-semibold text-foreground">{email || "your email address"}</span>}
+      </p>
+    </header>
+    <form onSubmit={submit} className={`auth-flow-form ${mode === "forgot" ? "min-h-[260px]" : ""}`} noValidate aria-busy={busy}>
     <div key={stepKey} className={`space-y-5 ${formStageClass}`}>
       {mode === "verify" || (mode === "forgot" && step === "code") ? <>
-        <p className={`text-sm leading-6 text-muted ${recoveryTransition ? "" : "abii-enter abii-enter-4"}`}>
-          {mode === "verify" ? `We've sent a 6-digit verification code to ${email || "your email address"}.` : "Enter the 6-digit recovery code we sent to your email."}
-        </p>
         <OtpInput value={code} onChange={setCode} disabled={busy} label={mode === "verify" ? "Verification code" : "Recovery code"} hasError={!!error} autoFocus={recoveryTransition} className={recoveryTransition ? "" : "auth-otp-enter"} />
-        <p className={`text-center text-xs text-muted ${recoveryTransition ? "" : "abii-enter auth-enter-5"}`}>This code expires in 10 minutes.</p>
+        <p className={`text-center text-sm text-muted ${recoveryTransition ? "" : "abii-enter auth-enter-5"}`}>Code expires in 10 minutes.</p>
         {mode === "forgot" && <button type="button" disabled={busy} onClick={changeEmail} className={`mx-auto block text-sm text-primary underline transition-colors duration-150 hover:text-primary-hover focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-60 ${recoveryTransition ? "" : "abii-enter auth-enter-6"}`}>Change email</button>}
       </> : mode === "forgot" ? <div className={`${recoveryTransition ? "" : "abii-enter abii-enter-4"}`}>
-        <label htmlFor="email" className="text-sm font-semibold">Email address</label>
+        <label htmlFor="email" className="block text-sm font-semibold text-foreground">Email address</label>
         <input ref={emailInput} id="email" className={field} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} disabled={busy} required />
       </div> : <>
         <div className="abii-enter abii-enter-4">
-          <label htmlFor="password" className="text-sm font-semibold">New password</label>
+          <label htmlFor="password" className="block text-sm font-semibold text-foreground">New password</label>
           <div className="relative">
             <input id="password" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={128} required disabled={busy} />
             <button type="button" onClick={() => setShow(x => !x)} disabled={busy} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
@@ -131,7 +144,7 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
           </div>
         </div>
         <div className="abii-enter auth-enter-5">
-          <label htmlFor="confirm" className="text-sm font-semibold">Confirm new password</label>
+          <label htmlFor="confirm" className="block text-sm font-semibold text-foreground">Confirm new password</label>
           <div className="relative">
             <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={confirm} onChange={e => setConfirm(e.target.value)} minLength={8} maxLength={128} required disabled={busy} />
             <button type="button" onClick={() => setShow(x => !x)} disabled={busy} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
@@ -142,7 +155,7 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
       </>}
 
       {error && <p role="alert" aria-live="assertive" className="auth-error-enter rounded-lg border border-error bg-error-bg px-3.5 py-3 text-sm text-error-text">{error}</p>}
-      <Button type="submit" size="lg" disabled={busy || ((mode === "verify" || step === "code") && code.length !== 6)} className={`w-full ${recoveryTransition ? "" : mode === "forgot" ? "abii-enter auth-enter-5" : mode === "reset" ? "abii-enter auth-enter-6" : "abii-enter auth-enter-5"}`}>
+      <Button type="submit" size="lg" disabled={busy || ((mode === "verify" || step === "code") && code.length !== 6)} className={`!mt-6 w-full ${recoveryTransition ? "" : mode === "forgot" ? "abii-enter auth-enter-5" : mode === "reset" ? "abii-enter auth-enter-6" : "abii-enter auth-enter-5"}`}>
         {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
         <span>{busy ? "Please wait…" : mode === "verify" ? "Verify Email" : mode === "forgot" ? step === "email" ? "Send Code" : "Verify Code" : "Reset Password"}</span>
       </Button>
@@ -151,9 +164,10 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
           {seconds > 0 ? `Resend code in ${seconds}s` : "Resend Code"}
         </button>
       </div>}
-      <p className={`text-center text-sm text-muted ${recoveryTransition ? "" : mode === "forgot" ? "abii-enter auth-enter-6" : mode === "reset" ? "abii-enter auth-enter-7" : "abii-enter auth-enter-6"}`}>
+      <p className={`!mt-6 border-t border-border/70 pt-4 text-center text-sm text-muted ${recoveryTransition ? "" : mode === "forgot" ? "abii-enter auth-enter-6" : mode === "reset" ? "abii-enter auth-enter-7" : "abii-enter auth-enter-6"}`}>
         <Link href="/login" className="font-semibold text-primary underline-offset-4 transition-colors duration-150 hover:text-primary-hover hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Back to Login</Link>
       </p>
     </div>
-  </form>;
+    </form>
+  </div>;
 }

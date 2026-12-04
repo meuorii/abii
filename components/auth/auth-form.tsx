@@ -126,11 +126,11 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
         {isRegister && <p className="mt-2 text-xs text-muted">Use 8–128 characters.</p>}
       </div>
       {message && <p role="alert" aria-live="assertive" className="rounded-lg border border-error bg-error-bg px-3.5 py-3 text-sm leading-5 text-error-text">{message}</p>}
-      <Button type="submit" disabled={busy} size="lg" className="abii-enter abii-enter-4 w-full">
+      <Button type="submit" disabled={busy} size="lg" className="!mt-6 abii-enter abii-enter-4 w-full">
         {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
         {busy ? (isRegister ? "Creating Your Account…" : "Signing You In…") : (isRegister ? "Create Account" : "Sign In")}
       </Button>
-      <p className="pt-1 text-center text-sm text-muted">
+      <p className="!mt-6 border-t border-border/70 pt-4 text-center text-sm text-muted">
         {isRegister ? "Already have an account? " : "New to Abii? "}
         <Link className="font-semibold text-primary underline-offset-4 hover:text-primary-hover hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover" href={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create an account"}</Link>
       </p>

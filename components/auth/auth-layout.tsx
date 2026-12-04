@@ -12,7 +12,7 @@ const content = {
     brandDescription: "Pick up where you left off and keep those little wins coming.",
     formEyebrow: "Your study space awaits",
     heading: "Welcome back!",
-    description: "Sign in to continue studying, review your flashcards, and pick up where you left off.",
+    description: "Sign in to continue studying.",
   },
   "admin-mfa": {
     eyebrow: "Account security",
@@ -20,7 +20,7 @@ const content = {
     brandDescription: "Verify your identity to continue.",
     formEyebrow: "Two-step verification",
     heading: "Check your authenticator",
-    description: "Enter the current six-digit code for your Abii account.",
+    description: "One final security check before you continue.",
   },
   register: {
     eyebrow: "Start your learning journey",
@@ -28,7 +28,7 @@ const content = {
     brandDescription: "Build better study habits, one flashcard at a time.",
     formEyebrow: "A fresh start",
     heading: "Start learning with Abii",
-    description: "Create your account to organize subjects, make flashcards, and practice active recall.",
+    description: "Organize subjects, build flashcards, and practice active recall.",
   },
   verify: {
     eyebrow: "Your little study buddy",
@@ -59,6 +59,7 @@ const content = {
 export function AuthLayout({ mode, children }: AuthLayoutProps) {
   const copy = content[mode];
   const isFlowPage = mode !== "login" && mode !== "register";
+  const hasFlowHeading = mode === "verify" || mode === "forgot" || mode === "reset";
   const artwork = mode === "register" ? "register" : "login";
 
   return (
@@ -73,7 +74,7 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
           <div className="auth-brand-copy auth-brand-enter">
             <div className="auth-brand-header">
               <div className="auth-wordmark font-brand text-primary">abii<span className="text-primary">.</span></div>
-              <p className="auth-brand-descriptor">Your active recall companion</p>
+              <p className="auth-brand-descriptor">Learn a little. Remember a lot.</p>
             </div>
             <div className="auth-brand-message">
               <p className={`auth-brand-eyebrow ${mode === "login" || mode === "register" ? "text-primary" : "text-muted"}`}>{copy.eyebrow}</p>
@@ -84,18 +85,20 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
         </section>
 
         <section className="auth-form-panel">
-          <div className="w-full max-w-[410px]">
-            <p className={`text-sm font-semibold text-muted ${isFlowPage ? "abii-enter abii-enter-1" : "abii-enter"}`}>
-              {copy.formEyebrow}
-            </p>
-            <h1 className={`mt-2 text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.035em] text-foreground sm:text-[2.15rem] ${isFlowPage ? "abii-enter abii-enter-2" : "abii-enter abii-enter-1"}`}>
-              {copy.heading}
-            </h1>
-            <p className={`mb-7 mt-2 text-sm leading-6 text-[var(--muted)] ${isFlowPage ? "abii-enter abii-enter-3" : "abii-enter abii-enter-2"}`}>
-              {copy.description}
-            </p>
+          {hasFlowHeading ? children : <div className="w-full max-w-[440px]">
+            <header className="mb-7">
+              <p className={`text-sm font-semibold text-muted ${isFlowPage ? "abii-enter abii-enter-1" : "abii-enter"}`}>
+                {copy.formEyebrow}
+              </p>
+              <h1 className={`mt-2 text-[28px] font-bold leading-[1.12] tracking-[-0.035em] text-foreground sm:text-4xl ${isFlowPage ? "abii-enter abii-enter-2" : "abii-enter abii-enter-1"}`}>
+                {copy.heading}
+              </h1>
+              <p className={`mt-2 text-[15px] leading-6 text-muted ${isFlowPage ? "abii-enter abii-enter-3" : "abii-enter abii-enter-2"}`}>
+                {copy.description}
+              </p>
+            </header>
             {children}
-          </div>
+          </div>}
         </section>
       </div>
     </main>

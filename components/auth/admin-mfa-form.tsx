@@ -41,10 +41,10 @@ export function AdminMfaForm({ next }: { next: string }) {
     } catch { setMessage("Could not connect. Please try again."); toast({ kind: "error", title: "Verification failed", message: "Could not connect. Please try again." }); }
     finally { submitting.current = false; setBusy(false); }
   }
-  return <form onSubmit={submit} className="space-y-4" aria-busy={busy}>
+  return <form onSubmit={submit} className="space-y-5" aria-busy={busy}>
     <OtpInput value={code} onChange={setCode} disabled={busy} label="Authenticator code" hasError={!!message} autoFocus={!!message} describedBy={message ? "verification-error" : undefined} />
     {message && <p id="verification-error" role="alert" className="text-sm text-error-text">{message}</p>}
-    <Button type="submit" disabled={busy || code.length !== 6} size="lg" className="w-full">{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}{busy ? "Verifying…" : "Verify code"}</Button>
-    <Link href="/login" className="block text-center text-sm text-primary underline">Return to sign in</Link>
+    <Button type="submit" disabled={busy || code.length !== 6} size="lg" className="!mt-6 w-full">{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}{busy ? "Verifying…" : "Verify code"}</Button>
+    <Link href="/login" className="!mt-6 block border-t border-border/70 pt-4 text-center text-sm text-primary underline">Return to sign in</Link>
   </form>;
 }
