@@ -129,15 +129,26 @@ function SessionProgressSkeleton() {
 export function QuizSessionSkeleton() {
   return <div className="min-w-0 space-y-4">
     <div data-skeleton-section="session-nav" aria-hidden="true" className="flex min-h-9 min-w-0 items-center gap-2"><Bar className="size-11 shrink-0 sm:hidden" /><Bar className="hidden h-3 w-16 shrink-0 sm:block" /><Bar className="hidden h-4 w-4 shrink-0 rounded-full sm:block" /><Bar className="hidden h-3 w-28 max-w-[30vw] sm:block" /><Bar className="ml-auto h-9 w-24 shrink-0 rounded-full" /></div>
-    <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-12">
+    <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
       <section data-skeleton-section="session-hero" aria-hidden="true" className="relative isolate order-1 grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:col-span-12 lg:col-start-1 lg:row-start-1 lg:min-h-[280px]"><div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8"><Bar className="h-3 w-28"/><Bar className="h-7 w-4/5 max-w-[260px] bg-border sm:h-9"/><Bar className="h-3 w-full max-w-[220px]"/></div><HeroMascotSkeleton /></section>
       <section data-skeleton-section="question-progress" aria-hidden="true" className="order-2 flex min-h-12 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 lg:col-span-12 lg:col-start-1 lg:row-start-2"><Bar className="h-3 w-16"/><Bar className="h-3 w-28"/><Bar className="h-2 flex-1 rounded-full"/><Bar className="h-3 w-10"/></section>
-      <div className="order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12"><aside className="order-1 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4"><SessionProgressSkeleton /><section data-skeleton-section="adaptive-quiz-card" aria-hidden="true" className="hidden min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"><Panel className="h-full min-h-[180px]"><Bar className="h-4 w-24"/><UnknownCollectionPlaceholder className="mt-3"/></Panel></section></aside>
-      <section data-skeleton-section="question" aria-hidden="true" className="order-2 min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><Panel className="min-h-[390px] sm:p-6">
+      <div className="order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12"><aside className="order-2 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4"><SessionProgressSkeleton /><section data-skeleton-section="adaptive-quiz-card" aria-hidden="true" className="min-w-0 lg:min-h-0 lg:flex-1"><Panel className="min-h-[180px] lg:h-full"><Bar className="h-4 w-24"/><div className="mt-4 flex flex-col gap-4"><UnknownCollectionPlaceholder className="h-16"/><UnknownCollectionPlaceholder className="h-16"/><UnknownCollectionPlaceholder className="h-16"/></div></Panel></section></aside>
+      <section data-skeleton-section="question" aria-hidden="true" className="order-1 min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><Panel className="flex min-h-[390px] min-w-0 flex-col sm:p-6 lg:h-full">
         <div className="flex flex-wrap items-center gap-2"><Bar className="h-4 w-28" /><Bar className="h-5 w-24 rounded-full" /><Bar className="h-4 w-20 rounded-full" /></div>
         <Bar className="mt-7 h-6 w-4/5" /><Bar className="mt-3 h-6 w-2/3" />
-        <div aria-hidden="true" className="mt-7 min-h-[128px] rounded-2xl border border-border bg-background p-4"><UnknownCollectionPlaceholder className="h-full" /></div>
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-3"><Bar className="h-4 w-24" /><Bar className="h-4 w-36 max-w-full" /></div>
+        <div aria-hidden="true" className="mt-4 grid min-h-36 grid-cols-[40%_60%] overflow-hidden rounded-xl bg-secondary-surface md:mt-5 md:min-h-48 md:rounded-2xl">
+          <Bar className="mx-auto aspect-[7/10] w-[92px] max-w-[80%] self-end rounded-t-full md:w-[125px]"/>
+          <div className="min-w-0 space-y-1.5 self-center p-4 md:p-6">
+            <Bar className="h-3 w-20 max-w-full"/><Bar className="h-[18px] w-4/5 md:h-6"/><Bar className="h-[13px] w-full md:h-[15px]"/>
+          </div>
+        </div>
+        <Bar className="mt-5 h-4 w-28 md:mt-6"/>
+        <div className="mt-3 space-y-3">
+          {[0, 1].map((row) => <div key={row} className="flex min-h-[52px] min-w-0 items-center gap-3 rounded-xl border border-transparent bg-background px-3.5 py-2.5 md:min-h-14">
+            <Bar className="size-7 shrink-0 rounded-full md:size-8"/><Bar className="h-4 min-w-0 flex-1"/><Bar className="size-5 shrink-0 rounded-full"/>
+          </div>)}
+        </div>
+        <div className="mt-auto flex h-12 items-center gap-3"><Bar className="h-4 w-28"/><Bar className="h-4 w-20"/><Bar className="ml-auto h-11 w-36 rounded-full"/></div>
         <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between"><Bar className="h-10 w-28 rounded-full" /><Bar className="h-11 w-36 rounded-full" /></div>
       </Panel></section></div>
     </div>

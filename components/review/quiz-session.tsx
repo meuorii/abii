@@ -58,10 +58,10 @@ function CheckIcon() { return <Check className="h-5 w-5" aria-hidden="true" />; 
 function CrossIcon() { return <X className="h-5 w-5" aria-hidden="true" />; }
 function BulbIcon() { return <Lightbulb className="h-4 w-4" aria-hidden="true" />; }
 
-function SelectionMark({ reduceMotion }: { reduceMotion: boolean }) {
+function SelectionMark({ reduceMotion, plain = false }: { reduceMotion: boolean; plain?: boolean }) {
   return <AnimatePresence initial={false}>
-    <m.span key="selected" initial={reduceMotion ? false : { opacity: 0, scale: 0.72 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0, scale: 0.82, transition: { duration: 0.14 } }} transition={reduceMotion ? { duration: 0.01 } : { type: "spring", duration: 0.26, bounce: 0.16 }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-      <Check className="h-3.5 w-3.5" strokeWidth={2.8} aria-hidden="true" />
+    <m.span key="selected" initial={reduceMotion ? false : { opacity: 0, scale: 0.72 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0, scale: 0.82, transition: { duration: 0.14 } }} transition={reduceMotion ? { duration: 0.01 } : { type: "spring", duration: 0.26, bounce: 0.16 }} className={plain ? "text-primary" : "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"}>
+      <Check className={plain ? "size-5" : "size-3.5"} strokeWidth={2.8} aria-hidden="true" />
     </m.span>
   </AnimatePresence>;
 }
@@ -438,39 +438,39 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   function optionClass(i: number) {
-    const base = "flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1";
+    const base = "flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1 md:min-h-14 md:text-[15px]";
     if (result) {
       if (i === result.correctIndex) return `${base} border-success bg-success-bg text-success-text`;
       if (i === selOption) return `${base} border-error bg-error-bg text-error-text`;
-      return `${base} border-border bg-surface text-muted`;
+      return `${base} border-transparent bg-background text-muted`;
     }
-    return i === selOption ? `${base} border-primary bg-secondary-surface text-foreground` : `${base} border-border bg-surface text-foreground hover:border-border`;
+    return i === selOption ? `${base} border-primary bg-secondary-surface text-foreground` : `${base} border-transparent bg-background text-foreground hover:bg-surface-hover`;
   }
   function letterClass(i: number) {
-    const base = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold";
+    const base = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold md:h-8 md:w-8";
     if (result) {
-      if (i === result.correctIndex) return `${base} border-success bg-success-bg text-success-text`;
-      if (i === selOption) return `${base} border-error bg-error-bg text-error-text`;
-      return `${base} bg-border text-muted`;
+      if (i === result.correctIndex) return `${base} bg-surface text-success-text`;
+      if (i === selOption) return `${base} bg-surface text-error-text`;
+      return `${base} bg-surface text-muted`;
     }
-    return `${base} bg-secondary-surface text-primary`;
+    return selOption === i ? `${base} bg-primary text-primary-foreground` : `${base} bg-surface text-primary`;
   }
   function truthClass(value: boolean) {
-    const base = "flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1";
+    const base = "flex min-h-12 flex-1 items-center justify-center gap-2 px-2 text-sm font-bold transition-[border-color,background-color,color] duration-200 ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1 md:min-h-[52px]";
     const correctValue = result ? (result.correct ? selTruth : !selTruth) : null;
     if (result) {
       if (value === correctValue) return `${base} border-success bg-success-bg text-success-text`;
       if (value === selTruth) return `${base} border-error bg-error-bg text-error-text`;
       return `${base} border-border bg-surface text-muted`;
     }
-    return selTruth === value ? `${base} border-primary bg-secondary-surface text-foreground` : `${base} border-border bg-surface text-foreground hover:border-border`;
+    return selTruth === value ? `${base} rounded-xl bg-primary text-primary-foreground` : `${base} rounded-xl text-foreground hover:bg-surface-hover`;
   }
 
   return (
     <div className="space-y-3 p-4 pb-24 sm:space-y-4 sm:p-5 xl:p-6">
       <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]} back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => requestExit("/review")} className="shrink-0 rounded-full text-[11px] sm:text-xs">Exit Quiz</Button>} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
         <AbiiPageHero
           variant="quiz-session"
           headingId="quiz-hero-title"
@@ -489,15 +489,15 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         </section></ScrollReveal>
 
         <div className="order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12">
-        <aside aria-label="Quiz session details" className="order-1 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4">
+        <aside aria-label="Quiz session details" className="order-2 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:gap-4">
           <ProgressPanel answered={answeredCount} correct={correctCount} incorrect={incorrectCount} mastered={masteredCount} cards={cardTotal} round={currentRound} firstName={firstName} />
-          <section aria-labelledby="next-up-title" data-testid="adaptive-quiz-card" className="hidden min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+          <section aria-labelledby="next-up-title" data-testid="adaptive-quiz-card" className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:min-h-0 lg:flex-1">
             <div className="flex min-w-0 items-start justify-between gap-2">
               <h2 id="next-up-title" className="text-sm font-bold text-foreground">{upcoming.length ? "Next Up" : !result ? "Final Question" : pendingMasteryCards.length ? "Next Round" : "Ready to Finish"}</h2>
               {upcoming.length > 0 && <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{upcoming.length} remaining</span>}
               {!upcoming.length && result && activeRoundAnswered && pendingMasteryCards.length > 0 && <span className="shrink-0 text-xs font-semibold text-muted tabular-nums">{pendingMasteryCards.length} {pendingMasteryCards.length === 1 ? "card" : "cards"} pending</span>}
             </div>
-            {upcoming.length > 0 ? <ul className="mt-4 grid auto-rows-fr divide-y divide-border">{upcoming.map((q) => <li key={q.index} className="grid min-h-16 min-w-0 grid-cols-[1.5rem_2rem_minmax(0,1fr)] items-center gap-3 py-3">
+            {upcoming.length > 0 ? <ul className="mt-4 flex flex-col divide-y divide-border lg:mt-2 lg:flex-1 lg:justify-evenly">{upcoming.map((q) => <li key={q.index} className="grid min-h-16 min-w-0 grid-cols-[1.5rem_2rem_minmax(0,1fr)] items-center gap-3 py-3 lg:flex-1">
               <span className="size-6 shrink-0 whitespace-nowrap text-right text-xs font-semibold text-muted tabular-nums">{q.index - currentRoundStartIndex + 1}.</span>
               <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><TypeIcon type={q.type} className="size-4" /></span>
               <span className="min-w-0"><span className="block break-words text-xs font-medium text-foreground">{questionTypeLabel(q.type)}</span><span className="mt-1 block break-words text-xs leading-4 text-muted">{q.prompt}</span></span>
@@ -531,7 +531,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           </section>
         </aside>
 
-          <ScrollReveal className="order-2 min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><section aria-labelledby="question-heading" className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
+          <ScrollReveal className="order-1 min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><section aria-labelledby="question-heading" className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-6 lg:h-full">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted" aria-live="polite">Question <span className="font-bold text-foreground">{index + 1}</span> of <span className="font-bold text-foreground">{total}</span></p>
             <span className="inline-flex items-center gap-1" aria-label={`Card mastery ${currentStreak} of ${target}`} title="Correct in a row for this card"><span className="mr-1 text-[11px] text-muted">Mastery</span>{Array.from({ length: target }).map((_, i) => <span key={i} className={`h-2 w-2 rounded-full ${i < currentStreak ? "bg-primary" : "bg-border"}`} />)}</span>
@@ -541,8 +541,9 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           {roundNotice && currentRound > 1 && <p role="status" className="mt-3 rounded-xl border border-border bg-background px-3.5 py-3 text-sm text-muted">{roundNotice}</p>}
 
           <h2 id="question-heading" className="mt-5 whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl"><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.type === "true-false" ? "Is this the correct answer to the question below?" : question.prompt}</span></h2>
-          {result && feedbackContent && gradedAnswer !== undefined && (
+          {result && feedbackContent && gradedAnswer !== undefined ? (
             <QuizAnswerFeedback
+              type={question.type}
               correct={result.correct}
               answer={gradedAnswer}
               answerText={answerText}
@@ -552,7 +553,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               expanded={answerExpanded}
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
             />
-          )}
+          ) : <QuizAnswerFeedback type={question.type} itemCount={question.itemCount} />}
           {question.type === "true-false" && (
             <div className="mt-3 space-y-2 rounded-xl border border-border bg-background p-4">
               <p className="whitespace-pre-wrap break-words text-sm text-muted"><span className="font-semibold text-foreground">Question: </span>{question.prompt}</p>
@@ -560,47 +561,40 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             </div>
           )}
 
-          <form onSubmit={onFormSubmit} className="mt-5 space-y-3">
-            <m.div className="space-y-3" initial={false} animate={answerShakeControls}>
-            {question.type === "multiple-choice" && (
-              <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className="space-y-2.5">
+          <form onSubmit={onFormSubmit} className="mt-5 flex min-w-0 flex-1 flex-col gap-3 md:mt-6">
+            <p className="text-[15px] font-semibold text-foreground md:text-base">{question.type === "true-false" || question.type.includes("multiple-choice") ? "Choose your answer" : question.type === "enumeration-identification" ? "Your answers" : "Your answer"}</p>
+            <m.div className="min-w-0 space-y-3" initial={false} animate={answerShakeControls}>
+            {(question.type === "multiple-choice" || question.type === "enumeration-multiple-choice") && (
+              <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className="space-y-3">
                 {(question.options ?? []).map((option, i) => (
                   <m.button key={i} ref={(element) => { optionRefs.current[i] = element; }} type="button" role="radio" aria-checked={selOption === i} tabIndex={selOption === null ? (i === 0 ? 0 : -1) : (selOption === i ? 0 : -1)} disabled={Boolean(result) || busy} onClick={() => chooseOption(i)} onKeyDown={(event) => moveRadioSelection(event, i, question.options?.length ?? 0, chooseOption, optionRefs.current)} className={optionClass(i)} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selOption === i ? "selected" : "idle"}>
                     <m.span className={letterClass(i)} animate={reduceMotion ? { scale: 1 } : selOption === i ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}>{LETTERS[i] ?? i + 1}</m.span>
-                    <span className="min-w-0 flex-1 break-words">{option}</span>
-                    {result && i === result.correctIndex && <GradedMark correct reduceMotion={reduceMotion} />}
-                    {result && i === selOption && i !== result.correctIndex && <GradedMark correct={false} reduceMotion={reduceMotion} />}
-                    {!result && selOption === i && <SelectionMark reduceMotion={reduceMotion} />}
-                  </m.button>
-                ))}
-              </div>
-            )}
-
-            {question.type === "enumeration-multiple-choice" && (
-              <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className="space-y-2.5">
-                <p className="text-xs text-muted">Choose the complete list. Items inside each list are shuffled.</p>
-                {(question.options ?? []).map((option, i) => (
-                  <m.button key={i} ref={(element) => { optionRefs.current[i] = element; }} type="button" role="radio" aria-checked={selOption === i} tabIndex={selOption === null ? (i === 0 ? 0 : -1) : (selOption === i ? 0 : -1)} disabled={Boolean(result) || busy} onClick={() => chooseOption(i)} onKeyDown={(event) => moveRadioSelection(event, i, question.options?.length ?? 0, chooseOption, optionRefs.current)} className={`${optionClass(i)} items-start`} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selOption === i ? "selected" : "idle"}>
-                    <m.span className={`${letterClass(i)} mt-0.5`} animate={reduceMotion ? { scale: 1 } : selOption === i ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}>{LETTERS[i] ?? i + 1}</m.span>
-                    <ul className="min-w-0 flex-1 list-disc space-y-0.5 pl-4 marker:text-primary">
-                      {option.split("\n").map((item, k) => <li key={k} className="break-words">{item}</li>)}
-                    </ul>
-                    {result && i === result.correctIndex && <GradedMark correct reduceMotion={reduceMotion} />}
-                    {result && i === selOption && i !== result.correctIndex && <GradedMark correct={false} reduceMotion={reduceMotion} />}
-                    {!result && selOption === i && <SelectionMark reduceMotion={reduceMotion} />}
+                    <span className="min-w-0 flex-1 break-words leading-5">
+                      {question.type === "enumeration-multiple-choice"
+                        ? option.split(/\r?\n/).map((item, k) => (
+                          <span key={k}>{k > 0 && ", "}<span className="text-xs font-normal text-muted">{k + 1}.</span>{" "}{item}</span>
+                        ))
+                        : option}
+                    </span>
+                    <span className="grid size-5 shrink-0 place-items-center">
+                      {result && i === result.correctIndex && <GradedMark correct reduceMotion={reduceMotion} />}
+                      {result && i === selOption && i !== result.correctIndex && <GradedMark correct={false} reduceMotion={reduceMotion} />}
+                      {!result && selOption === i && <SelectionMark plain reduceMotion={reduceMotion} />}
+                    </span>
                   </m.button>
                 ))}
               </div>
             )}
 
             {question.type === "enumeration-identification" && (
-              <fieldset className="space-y-2" disabled={Boolean(result) || busy}>
-                <legend className="mb-1.5 text-sm font-semibold text-foreground">Type all {itemCount} items. Any order is accepted.</legend>
+              <fieldset className="space-y-3" disabled={Boolean(result) || busy}>
+                <legend className="sr-only">Type all {itemCount} items. Any order is accepted.</legend>
+                <p className="mb-3 text-xs text-muted">{enumTyped.filter((answer) => answer.trim()).length} of {itemCount} completed</p>
                 {Array.from({ length: result ? enumTyped.length : itemCount }, (_, i) => {
                   const state = result ? (result.itemCorrect?.[i] ? "ok" : "bad") : "idle";
                   return (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="w-5 shrink-0 text-right text-xs font-semibold text-muted">{i + 1}.</span>
+                    <div key={i} className="flex min-w-0 items-center gap-3">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-primary md:size-8">{i + 1}.</span>
                       <m.input
                         ref={(el) => { itemRefs.current[i] = el; }}
                         aria-label={`Item ${i + 1}`}
@@ -615,7 +609,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
                         autoCapitalize="off"
                         spellCheck={false}
                         placeholder={`Item ${i + 1}`}
-                        className={`min-h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${state === "ok" ? "border-success bg-success-bg" : state === "bad" ? "border-error bg-error-bg" : "border-border bg-surface"}`}
+                        className={`h-12 min-w-0 w-full rounded-xl border-0 border-b-2 px-3.5 text-sm outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${state === "ok" ? "border-b-success bg-success-bg" : state === "bad" ? "border-b-error bg-error-bg" : "border-b-primary bg-background"}`}
                       />
                     </div>
                   );
@@ -627,10 +621,11 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             )}
 
             {question.type === "true-false" && (
-              <div role="radiogroup" aria-label="True or False" aria-describedby={error ? "quiz-answer-error" : undefined} className="flex flex-col gap-2.5 sm:flex-row">
+              <div role="radiogroup" aria-label="True or False" aria-describedby={error ? "quiz-answer-error" : undefined} className="flex flex-row gap-0 rounded-xl bg-background p-1">
                 {[true, false].map((value, i) => (
                   <m.button key={String(value)} ref={(element) => { truthRefs.current[i] = element; }} type="button" role="radio" aria-checked={selTruth === value} tabIndex={selTruth === null ? (i === 0 ? 0 : -1) : (selTruth === value ? 0 : -1)} disabled={Boolean(result) || busy} onClick={() => chooseTruth(value)} onKeyDown={(event) => moveRadioSelection(event, i, 2, (next) => chooseTruth(next === 0), truthRefs.current)} className={truthClass(value)} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selTruth === value ? "selected" : "idle"}>
-                    {value ? "True" : "False"}
+                    {value ? <Check className={`size-4 ${selTruth === value ? "text-primary-foreground" : "text-primary"}`} aria-hidden="true" /> : <X className={`size-4 ${selTruth === value ? "text-primary-foreground" : "text-primary"}`} aria-hidden="true" />}
+                    <span>{value ? "True" : "False"}</span>
                     {result && (result.correct ? selTruth === value : selTruth !== value) && <GradedMark correct={result.correct ? selTruth === value : selTruth !== value} reduceMotion={reduceMotion} />}
                     {!result && selTruth === value && <SelectionMark reduceMotion={reduceMotion} />}
                   </m.button>
@@ -640,8 +635,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
             {question.type === "identification" && (
               <div>
-                <label htmlFor="identification-answer" className="mb-1.5 block text-sm font-semibold text-foreground">Your answer</label>
-                <m.input ref={inputRef} id="identification-answer" aria-describedby={error ? "quiz-answer-error" : undefined} value={typed} onChange={(e) => { setText(e.target.value); if (error) setError(""); }} whileFocus={reduceMotion ? undefined : { scale: 1.006 }} transition={{ type: "spring", duration: 0.24, bounce: 0.08 }} disabled={Boolean(result) || busy} maxLength={500} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Type your answer…" className={`min-h-12 w-full rounded-xl border px-4 text-sm outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${result ? (result.correct ? "border-success bg-success-bg" : "border-error bg-error-bg") : "border-border bg-surface"}`} />
+                <label htmlFor="identification-answer" className="sr-only">Your answer</label>
+                <m.input ref={inputRef} id="identification-answer" aria-describedby={error ? "quiz-answer-error" : undefined} value={typed} onChange={(e) => { setText(e.target.value); if (error) setError(""); }} whileFocus={reduceMotion ? undefined : { scale: 1.006 }} transition={{ type: "spring", duration: 0.24, bounce: 0.08 }} disabled={Boolean(result) || busy} maxLength={500} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Recall and type your answer…" className={`h-12 w-full rounded-xl border-0 border-b-2 px-4 text-sm outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${result ? (result.correct ? "border-b-success bg-success-bg" : "border-b-error bg-error-bg") : "border-b-primary bg-background"}`} />
               </div>
             )}
 
@@ -658,7 +653,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-muted">
+            <div className="mt-auto flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-muted">
               <label className="flex cursor-pointer items-center gap-2 font-semibold">
                 <input type="checkbox" checked={autoNext} onChange={(e) => saveAuto(e.target.checked, autoSeconds)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
                 Auto-next

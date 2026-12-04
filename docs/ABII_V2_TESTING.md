@@ -172,3 +172,13 @@ Use `tests/e2e/phase08e-refinements.spec.ts` with the isolated fixture and `ABII
 ### Phase 08F modal verification
 
 Use the root Playwright configuration and isolated fixtures with `ABII_TEST_PHASE08C2_FIXTURE=1` for `tests/e2e/phase08f-modals.spec.ts`. Representative screenshots and measurements are stored in `docs/ABII_V2/evidence/phase08f/`. Verify all four excluded editor states, Admin/public isolation, focus and scroll behavior, and destructive-operation policies before declaring the phase complete.
+
+### Adaptive Quiz Workspace V4.1 verification
+
+Permitted source-only checks for this implementation are `npm run typecheck`, targeted ESLint on `components/review/quiz-session.tsx`, `components/review/quiz-answer-feedback.tsx`, and `components/ui/study-page-skeletons.tsx`, plus `git diff --check`. Do not run Playwright, browser automation, app servers, screenshots, database connections, integration tests, builds, or deployment for this task. Responsive, animation, and visual acceptance require the user's manual browser review.
+
+### Adaptive Quiz Workspace V4.2 verification
+
+Passed npm run typecheck, targeted ESLint for the three changed presentation files and two updated test files, npm run test:skeleton (20/20), and node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/quiz-answer-feedback.test.ts (2/2). The tests cover skeleton structure and feedback data formatting. They do not measure rendered geometry or motion.
+
+For manual review, check guidance, correct, and incorrect states at desktop and at 320px, 375px, and 390px. Inspect mascot centering and bottom contact, wrapped choices and their indicator alignment before and after grading, long answer expansion, and the reduced-motion setting.

@@ -6,6 +6,12 @@ export type QuizAnswerFeedbackContent = {
   answerLabel?: string;
 };
 
+function submittedAnswer(result: QuestionResult): string | undefined {
+  const answer = result.userAnswers?.length ? result.userAnswers : result.userAnswer;
+  if (Array.isArray(answer)) return answer.map((item, index) => `${index + 1}. ${item}`).join(", ");
+  return answer;
+}
+
 function correctTruthValue(result: QuestionResult): boolean | undefined {
   if (typeof result.selectedTruth === "boolean") {
     return result.correct ? result.selectedTruth : !result.selectedTruth;
@@ -21,6 +27,8 @@ function listFromOption(option: string): string[] | undefined {
 }
 
 export function getQuizAnswerFeedbackContent(question: PublicQuestion, result: QuestionResult): QuizAnswerFeedbackContent {
+  const submitted = !result.correct ? submittedAnswer(result) : undefined;
+  const submittedText = submitted ? `Your answer: ${submitted}` : undefined;
   if (question.type === "true-false") {
     const truth = correctTruthValue(result);
     return {
@@ -30,7 +38,7 @@ export function getQuizAnswerFeedbackContent(question: PublicQuestion, result: Q
         ? result.explanation
         : result.correct
           ? `That's right! The statement is ${truth ? "True" : "False"}.`
-          : `Good try! The correct truth value is ${truth ? "True" : "False"}.`,
+          : typeof result.selectedTruth === "boolean" ? `Your answer: ${result.selectedTruth ? "True" : "False"}.` : submittedText ?? result.explanation,
     };
   }
 
@@ -39,15 +47,16 @@ export function getQuizAnswerFeedbackContent(question: PublicQuestion, result: Q
     if (correctOption !== undefined) {
       return {
         answer: question.type === "enumeration-multiple-choice" ? listFromOption(correctOption) ?? correctOption : correctOption,
+        responseText: submittedText,
       };
     }
   }
 
   if (question.type === "enumeration-identification" && result.correctItems?.length) {
-    return { answer: result.correctItems };
+    return { answer: result.correctItems, responseText: submittedText };
   }
 
   // Keep the saved representation intact when structured items are unavailable.
   // In particular, commas in an ordinary answer are not evidence of a list.
-  return { answer: result.correctAnswer };
+  return { answer: result.correctAnswer, responseText: submittedText };
 }

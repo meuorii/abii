@@ -452,3 +452,18 @@ Typecheck, targeted ESLint on the shared motion primitive and changed Admin comp
 Applied the existing opacity-free `ScrollReveal preset="inner"` to the Overview reporting-period form, Performance coverage/last-collected banner, Security evidence/last-recorded banner, announcement delivery-disabled notice, and Settings incomplete-monitoring notice. Targets remain mounted across data updates and use the existing viewport observer, hydration readiness scope, reduced-motion handling, 800 ms duration, 8 px movement, 80 ms base delay, and approved easing. Settings save/load feedback and session-expiry warnings remain immediate; alert/status semantics and report error presentation remain intact.
 
 Typecheck, targeted ESLint on the five changed Admin components, and `git diff --check` passed. No servers, screenshots, browser checks, builds, or deployments were used; manual visual acceptance remains pending.
+### Adaptive Quiz Workspace V4.1 (2026-12-04)
+
+Quiz Session now uses a stretched desktop 8/4 row with a full-height question card, bottom-grouped settings/actions, and an adaptive Next Up list. Mobile places the question first and shows This Session and Next Up at natural height. A persistent question-type-specific guidance surface becomes answer-first feedback only after the server result arrives. The dedicated guidance/correct/wrong mascot assets are wired into the shared 40/60 panel. All five renderers use compact soft-surface controls; enumeration options and feedback use inline numbered items. Radio semantics, grading, input validation, hint, auto-next, answer expansion, request guards, sounds, and existing motion/reduced-motion wrappers remain in place. The Quiz Session skeleton was updated for the same hierarchy.
+
+Static verification: `npm run typecheck`, targeted ESLint for the three changed TSX files, and `git diff --check` passed. Browser, server, screenshot, and database verification were not run under the task's explicit restrictions; manual responsive and animation review remains with the user. Dedicated mascot image files already had user changes in the workspace and were preserved.
+
+Final verification supplement: targeted ESLint also covered `lib/quiz/answer-feedback.ts` after the grading presentation helper changed.
+
+### Adaptive Quiz Workspace V4.2 (2026-12-04)
+
+Standard and enumeration choices share one centered row with a fixed 20px indicator slot, numbered inline enumeration text, and white letter circles after grading. Untouched choices keep their soft surface. Feedback uses a 144px mobile and 192px desktop minimum, stronger semantic answer typography, and text-only padding. The Quiz Session skeleton mirrors the revised geometry. The 8/4 grid, Next Up, feedback lifecycle, and quiz handlers retain their existing behavior.
+
+All three PNG canvases measure 1122 x 1402 px. At alpha >= 16, bounds (left, top, right, bottom, exclusive right/bottom) are guidance (92, 99, 971, 1402), correct (80, 96, 998, 1402), and wrong (102, 102, 1006, 1402). The renderer centers these bounds, aligns their bottom edge, and targets visible heights of 132px and 178px, scaling down on constrained widths.
+
+TypeScript, targeted ESLint, the isolated feedback suite (2/2), and skeleton suite (20/20) passed. Manual browser acceptance remains pending.

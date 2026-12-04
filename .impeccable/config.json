@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-12T08:45:09.973Z",
         "reason": "This is an inline fallback stack in a transactional email template for broad email-client compatibility, not an interface font choice."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "components/review/quiz-session.tsx"
+        ],
+        "createdAt": "2026-12-04T04:14:59.704Z",
+        "reason": "Approved Quiz Workspace V4.1 specification explicitly requires rounded 12px answer fields with a 2px signature-pink underline and semantic grading underline."
       }
     ]
   }

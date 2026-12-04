@@ -234,13 +234,17 @@ test("Review Setup skeleton follows the five independent configuration cards", a
   assert.doesNotMatch(source, /aria-checked|role="radio"|<button|<input|<select/);
 });
 
-test("Quiz Session skeleton keeps the responsive sidebar and does not guess answer controls", async () => {
+test("Quiz Session skeleton mirrors the responsive feedback panel and representative answer rows", async () => {
   const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "QuizSessionSkeleton", ["session-nav", "session-hero", "review-progress", "adaptive-quiz-card", "question"]);
-  assert.match(source, /order-3 grid min-w-0 grid-cols-1 items-stretch gap-4 lg:col-span-12 lg:col-start-1 lg:grid-cols-12/);
-  assert.match(source, /hidden min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col/);
-  assert.match(source, /UnknownCollectionPlaceholder/);
-  assert.doesNotMatch(source, /mt-8 grid gap-3 sm:grid-cols-2/);
+  assertSectionOrder(source, "QuizSessionSkeleton", ["session-nav", "session-hero", "question-progress", "adaptive-quiz-card", "question"]);
+  const quiz = source.slice(source.indexOf("export function QuizSessionSkeleton"), source.indexOf("const finishGridClass"));
+  assert.match(quiz, /grid-cols-1 items-stretch gap-4 .*lg:grid-cols-12/);
+  assert.match(quiz, /<aside className="order-2 [^"]*lg:col-span-4/);
+  assert.match(quiz, /data-skeleton-section="question"[^>]*className="order-1 [^"]*lg:col-span-8/);
+  assert.match(quiz, /min-h-36 grid-cols-\[40%_60%\][^"]*md:min-h-48/);
+  assert.match(quiz, /min-h-\[52px\][^"]*md:min-h-14/);
+  assert.match(quiz, /size-7 shrink-0 rounded-full md:size-8/);
+  assert.doesNotMatch(quiz, /role="radio"|<button|<input|<select/);
 });
 
 test("inline completion skeleton uses saved answered-question count instead of a fixed recent list", async () => {

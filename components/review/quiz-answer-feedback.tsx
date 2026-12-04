@@ -2,82 +2,91 @@
 
 import Image from "next/image";
 import { ChevronDown, CircleCheck, CircleX } from "lucide-react";
+import type { QuizType } from "@/lib/quiz/types";
 
 type QuizAnswerFeedbackProps = {
-  correct: boolean;
-  answer: string | string[];
-  answerText: string;
+  type: QuizType;
+  itemCount?: number;
+  correct?: boolean;
+  answer?: string | string[];
+  answerText?: string;
   responseText?: string;
   answerLabel?: string;
-  longAnswer: boolean;
-  expanded: boolean;
-  onToggleExpanded: () => void;
+  longAnswer?: boolean;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 };
 
-export function QuizAnswerFeedback({ correct, answer, answerText, responseText, answerLabel, longAnswer, expanded, onToggleExpanded }: QuizAnswerFeedbackProps) {
-  const Icon = correct ? CircleCheck : CircleX;
-  const mascot = correct ? "/mascot/answer-feedback/correct.png" : "/mascot/answer-feedback/wrong.png";
-  const heading = correct ? "Correct!" : "Not quite!";
-  const encouragement = correct ? "Great job! You're on the right track!" : "Keep practicing! You'll get it next time.";
+const guidance: Record<QuizType, (count?: number) => [string, string]> = {
+  "multiple-choice": () => ["Choose the best answer.", "Select one option below, then check your answer."],
+  identification: () => ["Recall the correct answer.", "Type your answer in the field below."],
+  "true-false": () => ["True or false?", "Evaluate the statement and select one option below."],
+  "enumeration-multiple-choice": () => ["Choose the complete correct list.", "Review every item before selecting an option."],
+  "enumeration-identification": (count) => [count ? `Recall all ${["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ?? count} ${count === 1 ? "item" : "items"}.` : "Recall all the required items.", "Enter one answer per field, in any order."],
+};
+
+const mascotWidth = 1122;
+const mascotHeight = 1402;
+// Alpha >= 16 isolates the visible character from the low-opacity fringe.
+const mascots = {
+  guidance: { src: "/mascot/answer-feedback/guidance.png", bounds: [92, 99, 971, 1402] },
+  correct: { src: "/mascot/answer-feedback/correct.png", bounds: [80, 96, 998, 1402] },
+  wrong: { src: "/mascot/answer-feedback/wrong.png", bounds: [102, 102, 1006, 1402] },
+} as const;
+
+export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerText = "", responseText, answerLabel, longAnswer = false, expanded = false, onToggleExpanded }: QuizAnswerFeedbackProps) {
+  const isGuidance = correct === undefined;
+  const { src, bounds: [left, top, right, bottom] } = mascots[isGuidance ? "guidance" : correct ? "correct" : "wrong"];
+  const visibleWidth = right - left;
+  const visibleHeight = bottom - top;
+  const center = (left + right) / 2;
+  const safeCanvasWidth = 2 * Math.max(center, mascotWidth - center);
+  const tone = correct ? "text-success-text" : "text-error-text";
+  const answerItems = Array.isArray(answer) ? answer : undefined;
   const preview = answerText.length > 140 ? `${answerText.slice(0, 137).trimEnd()}...` : answerText;
-  const items = Array.isArray(answer) ? answer : undefined;
-  const previewItems = items ? (!expanded ? items.slice(0, answerText.length > 140 ? 1 : 3) : items) : [];
+  const items = answerItems ?? [];
+  const previewItems = longAnswer && !expanded ? items.slice(0, answerText.length > 140 ? 1 : 3) : items;
+  const [instruction, support] = guidance[type](itemCount);
+  const feedbackLabel = items.length > 1 ? "Correct answers" : "Correct answer";
+  const compactAnswer = items.length > 0 || longAnswer || answerText.length > 40 || /[\r\n]/.test(answerText);
 
   return (
-    <section
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      className={`quiz-answer-feedback quiz-answer-feedback-enter relative mt-4 grid min-h-[138px] min-w-0 grid-cols-[40%_minmax(0,1fr)] items-stretch gap-1.5 overflow-hidden rounded-[13px] border px-3 py-3 after:absolute after:-right-9 after:-bottom-[76px] after:h-[145px] after:w-[230px] after:rounded-[50%_50%_0_0] after:content-[''] after:pointer-events-none md:min-h-[176px] md:grid-cols-[minmax(130px,30%)_minmax(0,1fr)] md:gap-4 md:px-5 md:py-4 ${correct ? "border-success bg-success-bg after:bg-success/5" : "border-error bg-error-bg after:bg-error/5"}`}
-    >
-      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[6px] ${correct ? "bg-success" : "bg-error"}`} />
-      <div aria-hidden="true" className={`answer-feedback-mascot relative -mb-3 flex min-h-[112px] min-w-0 items-end justify-center md:-mb-4 md:min-h-[142px] ${correct ? "answer-feedback-mascot-correct" : "answer-feedback-mascot-incorrect"}`}>
-        <Image
-          src={mascot}
-          alt=""
-          width={1254}
-          height={correct ? 1102 : 1151}
-          sizes="(max-width: 767px) 40vw, (max-width: 1023px) 30vw, 210px"
-          className={`answer-feedback-mascot-image relative h-auto max-w-full shrink-0 object-contain object-bottom max-md:max-w-none max-md:w-[124px] md:aspect-square md:w-full md:max-w-[190px] ${correct ? "max-[359px]:w-[108px]" : "max-md:w-[153px] max-[359px]:w-[133px]"}`}
-        />
-      </div>
-
-      <div className="relative z-10 min-w-0 self-center py-1 pr-0.5 md:py-0 md:pr-2">
-        <h3 className={`flex min-w-0 items-center gap-1.5 text-[16px] font-bold leading-tight tracking-[-0.025em] md:gap-2.5 md:text-[22px] lg:text-2xl ${correct ? "text-success-text" : "text-error-text"}`}>
-          <Icon className="h-6 w-6 shrink-0 md:h-9 md:w-9" strokeWidth={2.3} aria-hidden="true" />
-          <span>{heading}</span>
-        </h3>
-
-        <div className="mt-1.5 min-w-0 break-words text-[12px] leading-[1.45] text-foreground md:mt-2.5 md:text-sm lg:text-[15px]">
-          <p className="break-words">
-            {responseText ?? (correct ? "That's right! The correct answer is " : "Good try! The correct answer is ")}
-            {!responseText && <>
-            {items ? null : <strong className="font-bold">&apos;{expanded || !longAnswer ? answer : preview}&apos;</strong>}
-            {items ? ":" : "."}
-            </>}
-          </p>
-          {answerLabel && <p className="mt-1 break-words font-semibold">{answerLabel}:{!items && <> <strong className="font-bold">&apos;{expanded || !longAnswer ? answer : preview}&apos;</strong>.</>}</p>}
-          {items && (
-            <ul className="my-1.5 list-disc space-y-0.5 pl-5 marker:text-current">
-              {previewItems.map((item, i) => <li key={`${i}-${item}`} className="break-words">{!expanded && answerText.length > 140 && item.length > 100 ? `${item.slice(0, 97).trimEnd()}...` : item}</li>)}
-              {!expanded && items.length > previewItems.length && <li className="list-none text-xs font-medium">and {items.length - previewItems.length} more</li>}
-            </ul>
-          )}
-          <p className="mt-0.5 md:mt-1">{encouragement}</p>
+    <section role={isGuidance ? undefined : "status"} aria-live={isGuidance ? undefined : "polite"} aria-atomic="true" className={`quiz-answer-feedback mt-4 grid min-h-36 min-w-0 grid-cols-[40%_60%] overflow-hidden rounded-xl md:mt-5 md:min-h-48 md:rounded-2xl ${isGuidance ? "bg-secondary-surface" : correct ? "bg-success-bg" : "bg-error-bg"}`}>
+      <div key={src} aria-hidden="true" className="quiz-answer-feedback-enter flex min-w-0 items-end justify-center [--mascot-height:132px] md:[--mascot-height:178px]">
+        <div className="relative" style={{
+          aspectRatio: visibleWidth / visibleHeight,
+          width: `calc(var(--mascot-height) * ${visibleWidth / visibleHeight})`,
+          maxWidth: `${100 * visibleWidth / safeCanvasWidth}%`,
+        }}>
+          <Image src={src} alt="" width={mascotWidth} height={mascotHeight} sizes="160px" className="absolute h-auto max-w-none" style={{
+            width: `${100 * mascotWidth / visibleWidth}%`,
+            left: `${-100 * left / visibleWidth}%`,
+            bottom: `${-100 * (mascotHeight - bottom) / visibleHeight}%`,
+          }} />
         </div>
-
-        {longAnswer && (
-          <button
-            type="button"
-            onClick={onToggleExpanded}
-            aria-expanded={expanded}
-            className={`mt-1.5 inline-flex min-h-8 items-center gap-1 rounded text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${correct ? "text-success-text focus-visible:ring-success" : "text-error-text focus-visible:ring-error"}`}
-          >
-            {expanded ? "Show less" : "Show full answer"}
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-          </button>
-        )}
       </div>
+
+      {isGuidance ? <div key="guidance-copy" className="quiz-answer-feedback-enter min-w-0 self-center space-y-1.5 p-4 md:p-6">
+        <p className="text-xs font-semibold text-muted md:text-sm">How to answer</p>
+        <h3 className="break-words text-lg font-bold leading-tight tracking-[-0.02em] text-foreground md:text-2xl">{instruction}</h3>
+        <p className="break-words text-[13px] leading-5 text-muted md:text-[15px] md:leading-6">{support}</p>
+      </div> : <div key="graded-copy" className="quiz-answer-feedback-enter min-w-0 self-center p-4 md:p-6">
+        <p className={`flex items-center gap-1.5 text-[13px] font-semibold md:text-[15px] ${tone}`}>{correct ? <CircleCheck className="size-4 shrink-0" aria-hidden="true" /> : <CircleX className="size-4 shrink-0" aria-hidden="true" />}{correct ? "Correct!" : "Not quite!"}</p>
+        <div className="mt-3 space-y-1.5">
+          <p className="text-xs font-medium text-muted">{answerLabel ?? feedbackLabel}</p>
+          <p className={`whitespace-pre-wrap break-words ${tone} ${compactAnswer ? "text-[15px] font-medium leading-6 md:text-base" : "text-2xl font-bold leading-tight md:text-[30px]"}`}>
+            {items.length
+              ? previewItems.map((item, i) => `${i + 1}. ${!expanded && answerText.length > 140 && item.length > 100 ? `${item.slice(0, 97).trimEnd()}...` : item}`).join(", ")
+              : expanded || !longAnswer ? answer : preview}
+            {items.length > previewItems.length && `, and ${items.length - previewItems.length} more`}
+          </p>
+        </div>
+        <div className="mt-3 space-y-1.5 break-words text-[13px] leading-5 text-muted md:text-sm">
+          {responseText && <p>{responseText}</p>}
+          <p>{correct ? "Great job! Keep up the good work." : "Keep practicing. You've got this!"}</p>
+        </div>
+        {longAnswer && <button type="button" onClick={onToggleExpanded} aria-expanded={expanded} className={`mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${correct ? "text-success-text focus-visible:ring-success" : "text-error-text focus-visible:ring-error"}`}>{expanded ? "Show less" : "Show full answer"}<ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></button>}
+      </div>}
     </section>
   );
 }

@@ -243,6 +243,16 @@ Nested learner pages use shared hierarchical breadcrumbs on desktop and an acces
 
 Approved learner modal consumers opt into the shared editorial presentation. It uses a blush mascot header, a transparent 44px close target, a neutral scrollable body, and existing footer controls. Flashcard create/edit dialogs retain the original presentation. Transfer dialogs use selected-item context and From/To controls; badge details place real progress or completion information below the artwork and description columns. The approved accent has approximately 2.24:1 contrast on blush and white text approximately 2.60:1 on the accent; these combinations do not meet normal-text contrast thresholds.
 
+### Adaptive Quiz Workspace V4.1
+
+Quiz Session keeps one 8/4 desktop workspace row with natural-height question content and a bottom-aligned action group. On narrow screens the question precedes This Session and Next Up. A persistent, solid-color 40/60 guidance and feedback surface sits between the prompt and answer controls and uses the dedicated `/mascot/answer-feedback/{guidance,correct,wrong}.png` artwork. Guidance follows each rendered question type, including mixed sessions; graded answer content appears only after the authoritative result is present. Answer controls use soft background and blush selected surfaces, compact recessed inputs, circular option/index markers, and side-by-side True/False segments. Preserve radio keyboard semantics, grading states, and the existing quiz motion and submission flow.
+
+### Adaptive Quiz Workspace V4.2
+
+The feedback panel keeps a 40/60 split with 144px mobile and 192px desktop minimum heights. Text alone receives 16px or 24px padding. Center the measured mascot silhouette in its column and anchor the visible artwork to the panel bottom. Target 132px mobile and 178px desktop visible height, with proportional scaling when column width is limited.
+
+Guidance uses an 18px mobile and 24px desktop instruction. Graded feedback emphasizes short answers at 24px or 30px and uses semantic success or error text. Long answers and inline enumerations use 15px or 16px. Standard and enumeration choices share centered letter, text, and 20px indicator regions. Graded letter circles stay white and untouched options keep the soft surface.
+
 ### Phase 02 Admin feedback
 
 Admin actions use the shared root `ToastProvider` and `useToast()` at confirmed event-handler boundaries. Success follows a verified mutation; errors follow failed requests; warnings identify actionable conflicts or incomplete operations. Read-only navigation, filtering, and background refreshes do not toast. Keep field validation and detailed inline errors in place, using toasts as brief confirmation rather than a replacement. Short-lived session storage may carry a confirmed MFA, announcement, password-change, or sign-out result across a full-page redirect. The Admin shell consumes MFA and announcement notices only after server-side Admin access succeeds; the login screen consumes confirmed password-change and sign-out notices. These display hints never prove authentication. Emit once per action and avoid render-driven notifications. Toast text must not reveal account existence, roles, credentials, OTPs, tokens, confidential evidence, or recipient data; describe queued announcement work as queued, not delivered.

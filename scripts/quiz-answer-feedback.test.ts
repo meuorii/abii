@@ -19,11 +19,11 @@ test("True or False feedback separates the saved truth value from the flashcard 
   assert.equal(correctFalse.answer, "Push\nPop");
 
   const incorrectFalse = getQuizAnswerFeedbackContent(falseQuestion, result({ selectedTruth: true, correctAnswer: "Push\nPop" }));
-  assert.equal(incorrectFalse.responseText, "Good try! The correct truth value is False.");
+  assert.equal(incorrectFalse.responseText, "Your answer: True.");
   assert.equal(incorrectFalse.answer, "Push\nPop");
 
   const incorrectTrue = getQuizAnswerFeedbackContent(falseQuestion, result({ selectedTruth: false, correctAnswer: "Push", explanation: "That statement is true. Explanation." }));
-  assert.equal(incorrectTrue.responseText, "Good try! The correct truth value is True.");
+  assert.equal(incorrectTrue.responseText, "Your answer: False.");
 });
 
 test("feedback resolves all saved correct-answer representations without splitting ordinary commas", () => {
