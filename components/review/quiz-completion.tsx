@@ -13,6 +13,8 @@ import { type PublicQuestion, type PublicSession, type QuestionResult, type Quiz
 import { QuizCompletionConfetti } from "@/components/review/quiz-completion-confetti";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors as chart } from "@/components/charts/learner-chart-colors";
+import { buildCompletionPerformance, groupQuestionResults } from "@/components/charts/learning-activity-options";
+import { learnerChartTooltip } from "@/components/charts/learner-chart-tooltip";
 import type { EChartsOption } from "echarts";
 import { Button, buttonClassNames } from "@/components/ui/button";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
@@ -21,9 +23,9 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion
 type Attempt = { question: PublicQuestion; result: QuestionResult; number: number };
 const typeNames: Record<QuizType, string> = {
   "multiple-choice": "Multiple Choice", identification: "Identification", "true-false": "True or False",
-  "enumeration-identification": "Enumeration — Identification", "enumeration-multiple-choice": "Enumeration — Multiple Choice",
+  "enumeration-identification": "Items · Identification", "enumeration-multiple-choice": "Items · Multiple Choice",
 };
-const cardClass = "rounded-[18px] border border-border bg-surface shadow-[0_3px_14px_rgba(47,41,48,0.035)]";
+const cardClass = "rounded-2xl border border-border bg-surface shadow-[0_3px_14px_rgba(47,41,48,0.035)]";
 
 function submittedAnswer(question: PublicQuestion, result: QuestionResult): string {
   if (result.userAnswer) return result.userAnswer;
@@ -77,27 +79,17 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
     const result = session.results[question.index];
     return result ? [{ question, result, number: order + 1 }] : [];
   }), [session.questions, session.results]);
-  const perType = useMemo(() => (Object.keys(typeNames) as QuizType[]).flatMap((type) => {
-    const group = attempts.filter((attempt) => attempt.question.type === type);
-    return group.length ? [{ type, count: group.length, correct: group.filter((a) => a.result.correct).length }] : [];
-  }), [attempts]);
+  const perType = useMemo(() => groupQuestionResults(Object.keys(typeNames) as QuizType[], attempts), [attempts]);
   const filtered = useMemo(() => attempts.filter((attempt) => (!filterType || attempt.question.type === filterType) && (resultFilter === "all" || attempt.result.correct === (resultFilter === "correct"))), [attempts, filterType, resultFilter]);
   const completedDate = session.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.completedAt)) : null;
   const resultOption = useMemo<EChartsOption>(() => ({
     color: [chart.primary, chart.secondary],
-    tooltip: { trigger: "item", confine: true, formatter: "{b}: {c} ({d}%)" },
+    tooltip: { ...learnerChartTooltip, trigger: "item", formatter: "{b}: {c} ({d}%)" },
     legend: { bottom: 0, textStyle: { color: chart.muted, fontSize: 12 } },
     series: [{ type: "pie", radius: ["58%", "78%"], center: ["50%", "46%"], avoidLabelOverlap: true, label: { show: false }, data: [{ name: "Correct", value: summary?.correct ?? 0 }, { name: "Incorrect", value: summary?.incorrect ?? 0 }] }],
     graphic: [{ type: "text", left: "center", top: "35%", style: { text: `${pct}%`, fill: chart.foreground, fontSize: 30, fontWeight: 700, align: "center" } }, { type: "text", left: "center", top: "51%", style: { text: "accuracy", fill: chart.muted, fontSize: 12, align: "center" } }],
   }), [pct, summary?.correct, summary?.incorrect]);
-  const performanceOption = useMemo<EChartsOption>(() => ({
-    color: [chart.primary],
-    tooltip: { trigger: "axis", confine: true, axisPointer: { type: "shadow" }, formatter: (params) => { const item = Array.isArray(params) ? params[0] : params; const row = perType.find((entry) => typeNames[entry.type] === String(item?.name)); return row ? `${typeNames[row.type]}<br/>${Math.round((row.correct / row.count) * 100)}% · ${row.correct}/${row.count} correct` : ""; } },
-    grid: { left: 8, right: 48, top: 18, bottom: 14, containLabel: true },
-    xAxis: { type: "value", max: 100, axisLabel: { color: chart.muted, formatter: "{value}%" }, splitLine: { lineStyle: { color: chart.grid } } },
-    yAxis: { type: "category", data: perType.map((row) => typeNames[row.type]), axisLabel: { color: chart.foreground, width: 110, overflow: "break", lineHeight: 14 }, axisLine: { show: false }, axisTick: { show: false } },
-    series: [{ type: "bar", barMaxWidth: 22, barCategoryGap: "45%", data: perType.map((row) => Math.round((row.correct / row.count) * 100)), itemStyle: { borderRadius: [0, 6, 6, 0] }, label: { show: true, position: "right", distance: 8, color: chart.foreground, fontSize: 11, formatter: "{c}%" } }],
-  }), [perType]);
+  const performanceOption = useMemo(() => buildCompletionPerformance(perType.map((row) => ({ ...row, label: typeNames[row.type] }))), [perType]);
   if (session.status !== "completed" || !session.summary) {
     return <section role="alert" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-sm">
       <h1 className="text-lg font-bold text-foreground">Your saved results are not ready yet</h1>
@@ -128,22 +120,25 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
       { label: "Cards mastered", value: `${completedSummary.mastered}/${completedSummary.cards}`, description: "Unique flashcards", icon: Layers3 },
     ].map(({ label, value, description, icon, status }, index) => <StaggerItem key={label} index={index}><LearnerStatCard label={label} value={value} detail={description} icon={icon} status={status} /></StaggerItem>)}</StaggerContainer>
 
-    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-12 [&>*]:min-w-0">
-      <ScrollReveal preset="card" className="xl:col-span-6"><section className={`${cardClass} p-4 sm:p-5`}>
+    <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-12 [&>*]:min-w-0">
+      <ScrollReveal preset="card" className="xl:col-span-6"><section className={`${cardClass} flex h-full min-w-0 flex-col p-4 sm:p-6`}>
         <header className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Your Quiz Results</h2>{completedDate && <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-[10px] text-muted"><Clock3 className="h-3.5 w-3.5" aria-hidden="true"/><time dateTime={session.completedAt ?? undefined}>{completedDate}</time></span>}</header>
         <p className="sr-only">{completedSummary.correct} correct and {completedSummary.incorrect} incorrect of {totalAttempts} saved answer attempts; {totalAttempts ? `${pct}% accuracy.` : "accuracy unavailable."}</p>
-        {totalAttempts > 0 ? <LearnerEChart option={resultOption} label={`Quiz results donut: ${completedSummary.correct} correct, ${completedSummary.incorrect} incorrect attempts, ${pct}% accuracy`} className="mt-2 h-64" /> : <div className="mt-2 flex h-64 items-center justify-center rounded-xl bg-background text-sm text-muted">No answer attempts were recorded.</div>}
+        {totalAttempts > 0 ? <LearnerEChart option={resultOption} label={`Quiz results donut: ${completedSummary.correct} correct, ${completedSummary.incorrect} incorrect attempts, ${pct}% accuracy`} className="my-auto h-64 shrink-0" /> : <div className="mt-2 flex h-64 items-center justify-center rounded-xl bg-background text-sm text-muted">No answer attempts were recorded.</div>}
         <p className="text-center text-xs text-muted">{totalAttempts} total answer {totalAttempts === 1 ? "attempt" : "attempts"}</p>
         <div className="mt-2 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-3">{[{ label: "First try correct", value: `${completedSummary.firstTryCorrect}/${completedSummary.cards}`, icon: Check }, { label: "Relevant cards", value: completedSummary.cards, icon: Layers3 }, { label: "Retry rounds", value: Math.max(completedSummary.rounds - 1, 0), icon: RotateCcw }].map((item) => <LearnerStatCard key={item.label} size="compact" label={item.label} value={item.value} icon={item.icon} />)}</div>
         {againError && <p role="alert" className="mt-3 text-sm text-error-text">{againError}</p>}
       </section></ScrollReveal>
 
-      <ScrollReveal preset="card" className="xl:col-span-6 xl:self-stretch"><section className={`${cardClass} flex flex-col p-4 sm:p-5`}>
+      <ScrollReveal preset="card" className="xl:col-span-6 xl:self-stretch"><section className={`${cardClass} flex h-full min-w-0 flex-col p-4 sm:p-6`}>
         <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Performance by Question Type</h2>
-        <p className="mt-1 text-xs text-muted">Compare your accuracy across question types.</p>
-        {perType.length ? <LearnerEChart option={performanceOption} label={`Question type accuracy bars: ${perType.map(({type,count,correct}) => `${typeNames[type]} ${correct} of ${count}`).join("; ")}`} className={perType.length === 1 ? "mt-4 h-48" : "mt-4 h-60 xl:flex-1"} /> : <div className="mt-4 flex min-h-32 items-center justify-center rounded-xl bg-background text-sm text-muted">No question-type attempts were recorded.</div>}
-        {perType.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="text-sm font-semibold text-foreground">Filter question review</h3><div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{perType.map(({ type, count, correct }, index) => <button type="button" key={type} onClick={() => setFilterType(filterType === type ? null : type)} aria-pressed={filterType === type} className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${perType.length % 2 === 1 && index === perType.length - 1 ? "sm:col-span-2" : ""} ${filterType === type ? "border-primary bg-secondary-surface text-primary" : "border-border text-foreground hover:bg-background"}`}><span className="min-w-0"><span className="block break-words text-xs font-semibold">{typeNames[type]}</span><span className="mt-1 block text-xs text-muted">{correct}/{count} correct</span></span><ChevronRight className="size-5 shrink-0" aria-hidden="true" /></button>)}</div></div>}
+        <p className="mt-1 text-[13px] text-muted sm:text-sm">Compare your accuracy across question types.</p>
+        {perType.length > 0 && <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted"><span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm bg-primary"/>Correct</span><span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm" style={{ backgroundColor: chart.secondary }}/>Incorrect</span></div>}
+        {perType.length ? <LearnerEChart option={performanceOption} label={`Question type accuracy bars: ${perType.map(({type,count,correct}) => `${typeNames[type]} ${correct} correct, ${count - correct} incorrect`).join("; ")}`} className="mt-3 min-h-28 grow" style={{ minHeight: 52 + perType.length * 55 }} /> : <div className="mt-4 flex min-h-32 items-center justify-center rounded-xl bg-background text-sm text-muted">No question-type attempts were recorded.</div>}
+        {perType.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="text-sm font-semibold text-foreground">Filter question review</h3><div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{perType.map(({ type, count, correct }, index) => <button type="button" key={type} onClick={() => setFilterType(filterType === type ? null : type)} aria-pressed={filterType === type} className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${perType.length % 2 === 1 && index === perType.length - 1 ? "sm:col-span-2" : ""} ${filterType === type ? "border-primary bg-secondary-surface text-primary" : "border-border text-foreground hover:bg-background"}`}><span className="min-w-0"><span className="block break-words text-xs font-semibold">{typeNames[type]}</span><span className="mt-1 block text-xs text-muted">{correct} correct · {count - correct} incorrect</span></span><ChevronRight className="size-5 shrink-0" aria-hidden="true" /></button>)}</div></div>}
       </section></ScrollReveal>
+    </div>
+    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-12 [&>*]:min-w-0">
       <ScrollReveal preset="card" className="xl:col-span-8"><section className={`${cardClass} p-4 sm:p-5`}>
         <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 className="flex min-w-0 items-center gap-2.5 text-base font-bold tracking-[-.025em] text-foreground sm:text-lg"><List className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>Question Review</h2><button type="button" onClick={() => setShowAll((value) => !value)} className="inline-flex min-h-10 shrink-0 items-center gap-1 text-[11px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{showAll ? "Show Recent" : "View All Questions"}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true"/></button></header>
         <div role="group" aria-label="Filter question results" className="mt-2 flex flex-wrap gap-2">{([ ["all", "All"], ["correct", "Correct"], ["incorrect", "Incorrect"] ] as const).map(([value,label])=><button key={value} type="button" aria-pressed={resultFilter===value} onClick={()=>setResultFilter(value)} className={`min-h-9 rounded-full border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${resultFilter===value ? "border-primary bg-secondary-surface text-primary" : "border-border text-muted hover:bg-background"}`}>{label}</button>)}{filterType && <button type="button" onClick={()=>setFilterType(null)} className="min-h-9 rounded-full px-3 text-xs font-semibold text-primary underline underline-offset-2">Clear {typeNames[filterType]} filter</button>}</div>

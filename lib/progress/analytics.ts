@@ -8,6 +8,7 @@ import { QuizSession } from "@/models/QuizSession";
 import { ReviewRecord } from "@/models/ReviewRecord";
 import { User } from "@/models/User";
 import { measureServerOperation } from "@/lib/performance/server-timing";
+import { studyCalendarRange, type StudyCalendarData } from "./study-calendar";
 
 type ReviewActivityRow = { date: string; count: number };
 type CompletionEvent = {
@@ -108,6 +109,79 @@ function eventNeedsSessionBackfill(event: CompletionEvent | undefined, session: 
   return validDate(session.completedAt) && (!event || !event.sessionId || !event.sessionStartedAt || !event.subjectName || !event.quizType || !validCount(event.answeredCount) || !validCount(event.correctCount));
 }
 
+export function completionEventsById(events: readonly CompletionEvent[]) {
+  const byId = new Map<string, CompletionEvent>();
+  for (const event of events) {
+    const id = completionId(event);
+    if (id) byId.set(id, event);
+  }
+  return byId;
+}
+
+export function mergeCompletions(events: Map<string, CompletionEvent>, sessions: readonly CompletedSession[]) {
+  const sessionById = new Map(sessions.map((session) => [String(session._id).toLowerCase(), session]));
+  const completed = new Map<string, SessionSummary>();
+  for (const [id, event] of events) {
+    const summary = summarizeEvent(event, sessionById.get(id));
+    if (summary) completed.set(id, summary);
+  }
+  for (const session of sessions) {
+    const summary = summarizeSession(session);
+    if (summary && !completed.has(summary.id.toLowerCase())) completed.set(summary.id.toLowerCase(), summary);
+  }
+  return completed;
+}
+
+export function completionActivity(sessions: Iterable<SessionSummary>, start: Date, end: Date, timezone: string) {
+  const counts = new Map<string, number>();
+  for (const { activityDate } of sessions) {
+    if (!activityDate || activityDate < start || activityDate >= end) continue;
+    const date = studyDayKey(activityDate, timezone);
+    counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function completionOwnerFilters(owner: Types.ObjectId, erasedAt: unknown) {
+  const visibleAfter = validDate(erasedAt) ? erasedAt : null;
+  return {
+    events: { userId: owner, kind: "quiz-completed", ...(visibleAfter ? { sessionStartedAt: { $gt: visibleAfter } } : {}) },
+    sessions: { userId: owner, status: "completed", ...(visibleAfter ? { createdAt: { $gt: visibleAfter } } : {}) },
+  };
+}
+
+/** Read-only calendar aggregation. Include matching events even when their authoritative date falls outside the window. */
+export async function loadStudyCalendar(userId: Types.ObjectId, requestedMonth?: string, now = new Date()): Promise<StudyCalendarData> {
+  await connectToDatabase();
+  const account = await User.findById(userId).select("createdAt settings.studyTimezone +studyHistoryClearedAt").lean();
+  if (!account) throw new Error("Study calendar account unavailable");
+  const timezone = normalizeStudyTimezone(account.settings?.studyTimezone);
+  const today = studyDayKey(now, timezone);
+  const latestMonth = today.slice(0, 7);
+  const createdAt = validDate(account.createdAt) ? account.createdAt : userId.getTimestamp();
+  const clearedAt = account.studyHistoryClearedAt;
+  const oldest = validDate(clearedAt) && clearedAt > createdAt ? clearedAt : createdAt;
+  const earliestMonth = [studyDayKey(oldest, timezone).slice(0, 7), latestMonth].sort()[0];
+  const month = requestedMonth ?? latestMonth;
+  const range = studyCalendarRange(month, earliestMonth, latestMonth);
+  const start = getStudyDayWindow(range.start, timezone).start;
+  const end = getStudyDayWindow(range.end, timezone).start;
+  const activityEnd = new Date(Math.min(end.getTime(), now.getTime()));
+  const filters = completionOwnerFilters(userId, clearedAt);
+  const sessions = await QuizSession.find({ ...filters.sessions, completedAt: { $gte: start, $lt: activityEnd } })
+    .select("_id status completedAt createdAt").lean<CompletedSession[]>();
+  const matchingKeys = sessions.map(({ _id }) => new RegExp("^quiz-completed:" + String(_id) + "$", "i"));
+  const events = await AchievementEvent.find({
+    ...filters.events,
+    $or: [
+      { occurredAt: { $gte: start, $lt: activityEnd } },
+      ...(matchingKeys.length ? [{ idempotencyKey: { $in: matchingKeys } }] : []),
+    ],
+  }).select("-_id idempotencyKey sessionId occurredAt").lean<CompletionEvent[]>();
+  const completed = mergeCompletions(completionEventsById(events), sessions);
+  return { month, ...range, timezone, today, earliestMonth, counts: Object.fromEntries(completionActivity(completed.values(), start, activityEnd, timezone)) };
+}
+
 /** Fetches only the 90-day review buckets for the account's current cards. */
 export async function loadProgressReviewActivity(
   userId: Types.ObjectId | string,
@@ -147,22 +221,16 @@ export async function loadProgressSessionAnalytics(
   const start = getStudyDayWindow(addCalendarDays(todayKey, -89), timezone).start;
   const end = getStudyDayWindow(addCalendarDays(todayKey, 1), timezone).start;
   const account = await User.findById(owner).select("+studyHistoryClearedAt").lean();
-  const erasedAt = account?.studyHistoryClearedAt;
-  const visibleAfter = validDate(erasedAt) ? erasedAt : null;
+  const filters = completionOwnerFilters(owner, account?.studyHistoryClearedAt);
   const [events, sessions] = await Promise.all([
-    measureServerOperation("progress durable completion events query", () => AchievementEvent.find({ userId: owner, kind: "quiz-completed", ...(visibleAfter ? { sessionStartedAt: { $gt: visibleAfter } } : {}) })
+    measureServerOperation("progress durable completion events query", () => AchievementEvent.find(filters.events)
       .select("idempotencyKey sessionId sessionStartedAt occurredAt subjectName quizType answeredCount correctCount originalQuestionCount firstAttemptCorrectCount")
       .lean(), { database: true }),
-    measureServerOperation("progress retained completed sessions query", () => QuizSession.find({ userId: owner, status: "completed", ...(visibleAfter ? { createdAt: { $gt: visibleAfter } } : {}) })
+    measureServerOperation("progress retained completed sessions query", () => QuizSession.find(filters.sessions)
       .select("_id subjectName type status questions.answered questions.correct questions.round completedAt createdAt")
       .lean(), { database: true }),
   ]);
-  const sessionById = new Map(sessions.map((session) => [String(session._id).toLowerCase(), session as unknown as CompletedSession]));
-  const eventById = new Map<string, CompletionEvent>();
-  for (const event of events as unknown as CompletionEvent[]) {
-    const id = completionId(event);
-    if (id) eventById.set(id, event);
-  }
+  const eventById = completionEventsById(events as unknown as CompletionEvent[]);
 
   // A completion event is idempotent by user and session. This repairs an interrupted
   // write while the 24-hour session copy is still retained, without counting twice.
@@ -199,25 +267,8 @@ export async function loadProgressSessionAnalytics(
     }
   }));
 
-  const completed = new Map<string, SessionSummary>();
-  for (const event of eventById.values()) {
-    const id = completionId(event);
-    if (!id) continue;
-    const summary = summarizeEvent(event, sessionById.get(id));
-    if (summary) completed.set(id, summary);
-  }
-  for (const value of sessions) {
-    const session = value as unknown as CompletedSession;
-    const summary = summarizeSession(session);
-    if (summary && !completed.has(summary.id.toLowerCase())) completed.set(summary.id.toLowerCase(), summary);
-  }
-
-  const sessionActivity = new Map<string, number>();
-  for (const session of completed.values()) {
-    if (!session.activityDate || session.activityDate < start || session.activityDate >= end) continue;
-    const date = studyDayKey(session.activityDate, timezone);
-    sessionActivity.set(date, (sessionActivity.get(date) ?? 0) + 1);
-  }
+  const completed = mergeCompletions(eventById, sessions as unknown as CompletedSession[]);
+  const sessionActivity = completionActivity(completed.values(), start, end, timezone);
   const ordered = [...completed.values()].sort((a, b) => b.date.getTime() - a.date.getTime() || a.id.localeCompare(b.id));
   return {
     sessionCount: ordered.length,

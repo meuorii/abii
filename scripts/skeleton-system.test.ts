@@ -75,7 +75,7 @@ function assertSectionOrder(source: string, component: string, sections: string[
 
 test("main page skeletons follow each real page's primary section order", async () => {
   const source = await readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "DashboardSkeleton", ["hero", "statistics", "due-review", "weekly-activity", "subjects", "featured-badges"]);
+  assertSectionOrder(source, "DashboardSkeleton", ["hero", "statistics", "due-review", "study-calendar", "subjects", "featured-badges"]);
   assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);

@@ -182,3 +182,15 @@ Permitted source-only checks for this implementation are `npm run typecheck`, ta
 Passed npm run typecheck, targeted ESLint for the three changed presentation files and two updated test files, npm run test:skeleton (20/20), and node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/quiz-answer-feedback.test.ts (2/2). The tests cover skeleton structure and feedback data formatting. They do not measure rendered geometry or motion.
 
 For manual review, check guidance, correct, and incorrect states at desktop and at 320px, 375px, and 390px. Inspect mascot centering and bottom contact, wrapped choices and their indicator alignment before and after grading, long answer expansion, and the reduced-motion setting.
+
+### Learning Analytics & Activity Refinement V2.3 verification
+
+Use npm run typecheck, targeted npx --no-install eslint on modified application, analytics, skeleton, and test source, and git diff --check. Isolated tests run with node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/learning-activity.test.ts scripts/study-day.test.ts scripts/learner-style-compliance.test.ts scripts/skeleton-system.test.ts. The existing progress-analytics integration suite starts MongoMemoryServer and is outside this task's verification scope.
+
+Manual review covers all Completion type counts and zero/full stacks, the calendar at 320px, 375px, 390px and desktop, month/year navigation, rapid switching, date selection and dismissal, keyboard and touch inspection, history clearing, and count agreement with Progress in the same study timezone. Also check all Progress periods, tooltip placement, card alignment, loading transitions, and reduced-motion behavior.
+
+Verification passed on 2026-12-04. TypeScript, targeted ESLint on all 16 modified source and test files, and git diff --check passed. The isolated command passed 35/35 tests across learning activity, study days, style compliance, and skeletons. Browser and database verification remain pending.
+
+#### Study Calendar heatmap regression
+
+Run node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/study-calendar-option.test.ts. The isolated test applies the actual options with ECharts' in-memory SVG renderer. It reproduced the missing-visualMap exception before the fix and passed for initial rendering, date selection, an empty historical window, and replacement with the current window.

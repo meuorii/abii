@@ -467,3 +467,15 @@ Standard and enumeration choices share one centered row with a fixed 20px indica
 All three PNG canvases measure 1122 x 1402 px. At alpha >= 16, bounds (left, top, right, bottom, exclusive right/bottom) are guidance (92, 99, 971, 1402), correct (80, 96, 998, 1402), and wrong (102, 102, 1006, 1402). The renderer centers these bounds, aligns their bottom edge, and targets visible heights of 132px and 178px, scaling down on constrained widths.
 
 TypeScript, targeted ESLint, the isolated feedback suite (2/2), and skeleton suite (20/20) passed. Manual browser acceptance remains pending.
+
+### Learning Analytics & Activity Refinement V2.3 (2026-12-04)
+
+Completion used a conditional flex-growing chart inside a card that did not fill its reveal wrapper. That was a source-level sizing risk because chart initialization requires nonzero dimensions. Both cards now fill the 6/6 row, and the 100% horizontal chart has a measured minimum based on the number of attempted types. Quiz review filters and the accuracy donut retain their existing data sources.
+
+Dashboard now uses Study Calendar. The private, read-only GET /api/dashboard/study-calendar endpoint returns a validated rolling three-month window, the current study day and zone, the earliest selectable month, and sparse daily counts. The endpoint derives the owner from the authenticated session and starts the navigation bounds at account creation or the later history clearing month. The calendar merges durable completion events and retained completed sessions using the same identity and date rules as Progress. An eligible durable timestamp takes precedence even when it falls outside the window, and the history boundary applies to session start or creation rather than completion time. Calendar browsing never invokes Progress recovery writes. Successful empty dates render as zero, future dates are distinct, and loading and failures have independent UI.
+
+Progress now displays attempts and completed sessions as overlapping non-stacked areas on one integer count axis. Period totals are integrated above the chart. A shared light tooltip style applies to the affected charts, including both existing donuts. Updated the Dashboard, Progress, and Completion skeletons and added isolated chart, calendar, and evidence coverage.
+
+#### Study Calendar heatmap runtime correction
+
+ECharts requires a visualMap targeting each heatmap series, even when the renderer has per-cell colors. The registered modules were already present. The previous option supplied a Cartesian heatmap without the component and ECharts threw on render. The plot now uses Monday-first calendar coordinates with [date, completed sessions] values and a hidden piecewise visualMap bound to count dimension 1 on series 0. The Less-to-More legend, neutral future cells, and existing date inspection remain in place.

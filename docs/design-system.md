@@ -256,3 +256,11 @@ Guidance uses an 18px mobile and 24px desktop instruction. Graded feedback empha
 ### Phase 02 Admin feedback
 
 Admin actions use the shared root `ToastProvider` and `useToast()` at confirmed event-handler boundaries. Success follows a verified mutation; errors follow failed requests; warnings identify actionable conflicts or incomplete operations. Read-only navigation, filtering, and background refreshes do not toast. Keep field validation and detailed inline errors in place, using toasts as brief confirmation rather than a replacement. Short-lived session storage may carry a confirmed MFA, announcement, password-change, or sign-out result across a full-page redirect. The Admin shell consumes MFA and announcement notices only after server-side Admin access succeeds; the login screen consumes confirmed password-change and sign-out notices. These display hints never prove authentication. Emit once per action and avoid render-driven notifications. Toast text must not reveal account existence, roles, credentials, OTPs, tokens, confidential evidence, or recipient data; describe queued announcement work as queued, not delivered.
+
+### Learning Analytics & Activity Refinement V2.3
+
+Quiz Completion pairs a full-height results donut with stacked performance bars at the existing desktop breakpoint. Each actual attempted question type uses unrounded correct and incorrect proportions that sum to 100%. Displayed percentages are rounded. The chart uses a category-count minimum height and keeps filter tiles below the chart.
+
+Dashboard Study Calendar uses a Monday-first three-month ECharts heatmap. The five fixed activity colors for 0, 1, 2, 3–4, and 5+ completed sessions are #FFF9FC, #FFE8EF, #FBC9D9, #F9A2BD, and #F8769C. Future dates use a neutral style. Month/year controls and a date inspection select accompany the click or tap popover.
+
+Progress keeps both daily count series visible on one axis. The solid pink attempts line and dashed emphasized pink sessions line have separate area fills and share a date tooltip. The range control stays in the heading and period totals sit above the chart. The affected charts use a light Onest tooltip with a subtle border and 12px corners. The 6/6 and 8/4 layouts and their loading states stack naturally at narrower widths.

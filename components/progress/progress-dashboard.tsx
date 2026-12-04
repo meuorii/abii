@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CalendarDays, Check, ChevronDown, CircleHelp, Flame, Layers3, Target } from "lucide-react";
+import { buildStudyActivity, type ActivityPoint } from "@/components/charts/learning-activity-options";
+import { learnerChartTooltip } from "@/components/charts/learner-chart-tooltip";
 import type { EChartsOption } from "echarts";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors } from "@/components/charts/learner-chart-colors";
@@ -10,7 +12,6 @@ import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 
-type ActivityPoint = { date: string; label: string; sessions: number; cards: number };
 type SubjectRow = { id: string; name: string; totalCards: number; reviewed: number; accuracy: number | null; progress: number; mastered: number; usable: number; completedRequirements: number; totalRequirements: number };
 type TopicRow = { id: string; subjectId: string; subject: string; name: string; totalCards: number; mastered: number; usable: number; progress: number; completedRequirements: number; totalRequirements: number };
 type ChallengingCard = { id: string; question: string; subject: string; wrong: number; total: number; wrongRate: number; subjectId: string };
@@ -28,8 +29,8 @@ export type ProgressPayload = {
 const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-function Panel({ children, className = "", ...props }: React.ComponentProps<"section">) {
-  return <ScrollReveal preset="card" className="h-full min-w-0"><section {...props} className={`flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5 ${className}`}>{children}</section></ScrollReveal>;
+function Panel({ children, className = "", roomy = false, ...props }: React.ComponentProps<"section"> & { roomy?: boolean }) {
+  return <ScrollReveal preset="card" className="h-full min-w-0"><section {...props} className={`flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 ${roomy ? "sm:p-6" : "sm:p-5"} ${className}`}>{children}</section></ScrollReveal>;
 }
 
 function SectionHeading({ title, subtitle, action, id }: { title: string; subtitle?: string; action?: React.ReactNode; id?: string }) {
@@ -38,34 +39,20 @@ function SectionHeading({ title, subtitle, action, id }: { title: string; subtit
 
 function StudyActivity({ points }: { points: ActivityPoint[] }) {
   const [range, setRange] = useState<7 | 30 | 90>(7);
-  const data = points.slice(-range);
-  const attempts = data.reduce((sum, item) => sum + item.cards, 0);
-  const sessions = data.reduce((sum, item) => sum + item.sessions, 0);
-  const option = useMemo<EChartsOption>(() => ({
-    animationDuration: 180,
-    color: [learnerChartColors.primary, learnerChartColors.emphasized],
-    grid: { left: 36, right: 36, top: 34, bottom: range === 90 ? 48 : 32, containLabel: true },
-    legend: { top: 0, left: "center", itemWidth: 10, itemHeight: 8, textStyle: { color: learnerChartColors.muted, fontSize: 10 } },
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    xAxis: { type: "category", data: data.map((item) => item.label), axisTick: { show: false }, axisLine: { lineStyle: { color: learnerChartColors.grid } }, axisLabel: { color: learnerChartColors.muted, fontSize: 10, hideOverlap: true, interval: range === 7 ? 0 : range === 30 ? 4 : 14, rotate: range === 90 ? 35 : 0 } },
-    yAxis: [
-      { type: "value", name: "Attempts", minInterval: 1, splitLine: { lineStyle: { color: learnerChartColors.grid } }, axisLabel: { color: learnerChartColors.muted, fontSize: 10 } },
-      { type: "value", name: "Sessions", minInterval: 1, splitLine: { show: false }, axisLabel: { color: learnerChartColors.muted, fontSize: 10 } },
-    ],
-    series: [
-      { name: "Answer attempts", type: "bar", yAxisIndex: 0, data: data.map((item) => item.cards), barMaxWidth: 18, itemStyle: { color: learnerChartColors.primary, borderRadius: [4, 4, 0, 0] } },
-      { name: "Completed sessions", type: "line", yAxisIndex: 1, data: data.map((item) => item.sessions), symbol: "circle", symbolSize: 6, lineStyle: { color: learnerChartColors.emphasized, width: 2 }, itemStyle: { color: learnerChartColors.emphasized } },
-    ],
-  }), [data, range]);
+  const { data, totals, option } = useMemo(() => buildStudyActivity(points, range), [points, range]);
 
-  return <Panel aria-labelledby="study-activity-heading">
-    <SectionHeading id="study-activity-heading" title="Study Activity" subtitle="Recorded answer attempts and completed sessions." action={<div role="group" aria-label="Study activity period" className="flex shrink-0 rounded-full bg-background p-1">{([7, 30, 90] as const).map((days) => <button key={days} type="button" aria-pressed={range === days} onClick={() => setRange(days)} className={`min-h-8 rounded-full px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${range === days ? "bg-primary text-primary-foreground" : "text-muted hover:bg-surface"}`}>{days} days</button>)}</div>} />
-    <div className="min-w-0 flex-1">
-      {data.length ? <LearnerEChart option={option} label={`Answer attempts and completed sessions for the last ${range} days`} className="h-64 sm:h-72" /> : <div className="flex h-64 items-center justify-center rounded-xl bg-background px-4 text-center text-sm text-muted">No activity was recorded in this period.</div>}
+  return <Panel roomy aria-labelledby="study-activity-heading">
+    <SectionHeading id="study-activity-heading" title="Study Activity" subtitle="Recorded answer attempts and completed sessions." action={<div role="group" aria-label="Study activity period" className="flex shrink-0 rounded-full bg-background p-1">{([7, 30, 90] as const).map((days) => <button key={days} type="button" aria-pressed={range === days} onClick={() => setRange(days)} className={`min-h-11 rounded-full px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${range === days ? "bg-primary text-primary-foreground" : "text-muted hover:bg-surface"}`}>{days} days</button>)}</div>} />
+    <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4" aria-live="polite">
+      <div className="min-w-0"><dt className="text-xs text-muted">Answer attempts</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-foreground">{data.length ? formatNumber(totals.attempts) : "—"}</dd></div>
+      <div className="min-w-0"><dt className="text-xs text-muted">Completed sessions</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-foreground">{data.length ? formatNumber(totals.sessions) : "—"}</dd></div>
+    </dl>
+    <div className="mt-3 flex min-w-0 flex-1 items-center">
+      {data.length ? <LearnerEChart option={option} label={`Answer attempts and completed sessions for the last ${range} days`} className="h-56 sm:h-64" /> : <p className="flex h-56 w-full items-center justify-center rounded-xl bg-background px-4 text-center text-sm text-muted">Study activity is unavailable for this period.</p>}
     </div>
-    <div className="mt-3 grid grid-cols-2 items-stretch gap-3" aria-live="polite">
-      <LearnerStatCard size="compact" label={`Answer attempts · ${range} days`} value={formatNumber(attempts)} icon={Layers3} />
-      <LearnerStatCard size="compact" label={`Completed sessions · ${range} days`} value={formatNumber(sessions)} icon={CalendarDays} />
+    <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted">
+      <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="w-5 border-t-2 border-primary"/>Answer attempts</span>
+      <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="w-5 border-t-2 border-dashed border-primary-active"/>Completed sessions</span>
     </div>
   </Panel>;
 }
@@ -75,11 +62,11 @@ function OverallMastery({ summary }: { summary: ProgressPayload["summary"] }) {
   const option = useMemo<EChartsOption>(() => ({
     animationDuration: 180,
     color: [learnerChartColors.primary, learnerChartColors.remaining],
-    tooltip: { trigger: "item", formatter: "{b}: {c}" },
+    tooltip: { ...learnerChartTooltip, trigger: "item", formatter: "{b}: {c}" },
     series: [{ name: "Mastery requirements", type: "pie", radius: ["66%", "84%"], center: ["50%", "50%"], avoidLabelOverlap: true, label: { show: false }, itemStyle: { borderColor: "#FFFFFF", borderWidth: 3 }, data: [{ name: "Completed requirements", value: summary.completedRequirements }, { name: "Remaining requirements", value: Math.max(0, summary.totalRequirements - summary.completedRequirements) }] }],
   }), [summary.completedRequirements, summary.totalRequirements]);
 
-  return <Panel aria-labelledby="overall-mastery-heading">
+  return <Panel roomy aria-labelledby="overall-mastery-heading">
     <SectionHeading id="overall-mastery-heading" title="Overall Mastery" subtitle="Requirement-based learning progress." />
     {hasRequirements ? <>
       <div className="relative mx-auto w-full max-w-80">

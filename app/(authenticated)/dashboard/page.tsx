@@ -5,7 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Subject } from "@/models/Subject";
 import { getSubjectMastery } from "@/lib/quiz/service";
 import { logServerDuration, measureServerOperation } from "@/lib/performance/server-timing";
-import { addCalendarDays, currentConsecutiveDayStreak, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
+import { currentConsecutiveDayStreak, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +24,6 @@ export default async function DashboardPage() {
   let totalCards = 0;
   let overallMastery = { progress: 0 };
   let currentStreak = 0;
-  let lastSevenDays: { label: string; completed: boolean }[] = [];
   let loadFailed = false;
 
   try {
@@ -64,12 +63,6 @@ export default async function DashboardPage() {
 
     const todayKey = studyDayKey(now, timezone);
     currentStreak = currentConsecutiveDayStreak(studyDays, todayKey);
-    lastSevenDays = Array.from({ length: 7 }, (_, index) => {
-      const dayKey = addCalendarDays(todayKey, index - 6);
-      const [year, month, day] = dayKey.split("-").map(Number);
-      const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-      return { label: ["S", "M", "T", "W", "T", "F", "S"][weekday], completed: studyDays.has(dayKey) };
-    });
   } catch (error) {
     console.error("Dashboard overview data could not be loaded.", error);
     loadFailed = true;
@@ -88,7 +81,6 @@ export default async function DashboardPage() {
         totalCards={totalCards}
         overallMastery={overallMastery}
         currentStreak={currentStreak}
-        lastSevenDays={lastSevenDays}
         subjects={subjects}
         loadFailed={loadFailed}
       />
