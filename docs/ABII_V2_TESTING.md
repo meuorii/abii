@@ -194,3 +194,9 @@ Verification passed on 2026-12-04. TypeScript, targeted ESLint on all 16 modifie
 #### Study Calendar heatmap regression
 
 Run node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/study-calendar-option.test.ts. The isolated test applies the actual options with ECharts' in-memory SVG renderer. It reproduced the missing-visualMap exception before the fix and passed for initial rendering, date selection, an empty historical window, and replacement with the current window.
+
+#### Study Calendar V2.2 interaction and history regression
+
+`node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/study-calendar-option.test.ts` exercises ECharts' in-memory SVG option application and checks the hidden piecewise visualMap, fixed thresholds, omission of future points, stable full calendar range, zero-count historical dates, January-of-creation-year navigation, cross-year context, malformed/future month rejection, and synthetic popover placement and pointer alignment. `scripts/learning-activity.test.ts` retains the isolated ownership and cleared-history filter checks plus completion deduplication and timestamp precedence. These tests do not prove actual browser cell sizing, canvas hit targets, or overlay rendering.
+
+For this refinement, permitted verification is TypeScript, targeted ESLint, isolated calendar/activity/study-day/skeleton/style suites, and `git diff --check`. Browser, Playwright, screenshots, Next.js servers, and live database checks are intentionally not run. Manual review remains necessary for pointer alignment and edge flipping, selected/focus outlines, 320/375/390px and desktop square geometry, picker keyboard/focus behavior, scrolling and mobile navigation chrome, historical account boundaries, and live count consistency after a history clear.

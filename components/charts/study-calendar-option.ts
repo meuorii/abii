@@ -1,9 +1,8 @@
 import type { EChartsOption } from "echarts";
 import { addCalendarDays } from "../../lib/badges/study-day";
 import { studyCalendarGrid, studyHeatColors, type StudyCalendarData } from "../../lib/progress/study-calendar";
-import { learnerChartColors } from "./learner-chart-colors";
 
-export function buildStudyCalendarOption(data: StudyCalendarData, date: string): EChartsOption {
+export function buildStudyCalendarOption(data: StudyCalendarData): EChartsOption {
   const { days } = studyCalendarGrid(data.start, data.end);
   return {
     calendar: {
@@ -34,18 +33,15 @@ export function buildStudyCalendarOption(data: StudyCalendarData, date: string):
       type: "heatmap",
       coordinateSystem: "calendar",
       label: { show: false },
-      data: days.map(({ date: day }) => {
-        const future = day > data.today;
+      data: days.filter(({ date: day }) => day <= data.today).map(({ date: day }) => {
         return {
-          value: [day, future ? 0 : (data.counts[day] ?? 0)],
+          value: [day, data.counts[day] ?? 0],
           itemStyle: {
-            // Future dates use a neutral cell without changing historical intensity mapping.
-            ...(future ? { color: learnerChartColors.grid } : {}),
-            opacity: future ? 0.45 : 1,
-            borderColor: date === day ? learnerChartColors.emphasized : "#FFFFFF",
-            borderWidth: 2,
+            borderColor: "#FFFFFF",
+            borderWidth: 3,
             borderRadius: 3,
           },
+          emphasis: { itemStyle: { borderColor: "#FBC9D9", borderWidth: 3 } },
         };
       }),
     }],

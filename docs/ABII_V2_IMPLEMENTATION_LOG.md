@@ -479,3 +479,14 @@ Progress now displays attempts and completed sessions as overlapping non-stacked
 #### Study Calendar heatmap runtime correction
 
 ECharts requires a visualMap targeting each heatmap series, even when the renderer has per-cell colors. The registered modules were already present. The previous option supplied a Cartesian heatmap without the component and ECharts threw on render. The plot now uses Monday-first calendar coordinates with [date, completed sessions] values and a hidden piecewise visualMap bound to count dimension 1 on series 0. The Less-to-More legend, neutral future cells, and existing date inspection remain in place.
+
+
+### Study Calendar V2.2 - Interaction & History Refinement (2026-12-04)
+
+**Status: Implemented; browser review remains pending.**
+
+The cell click handler now reads the actual date from the clicked heatmap value. Activity series omit all dates after the server-provided current study day while preserving the full three-month coordinate range and hidden fixed-threshold visualMap. Calendar cell spacing is separate from a non-intercepting selected outline. The calendar plot keeps a weeks-to-seven aspect ratio, and measured chart coordinates drive both the outline and floating details popover. The popover uses the public ECharts convertToPixel API, viewport positioning, edge adjustment, a directional pointer, scroll/resize updates, and dismissal through outside click, Escape, or its close button. The picker uses a three-column month grid and a temporary year selection.
+
+Navigation bounds now begin in January of the account creation year in the account study timezone. Existing studyHistoryClearedAt filters remain attached to bounded owner-scoped activity queries, so the wider selector does not make cleared completions eligible. Existing completion identity merging, deduplication, timestamp precedence, timezone grouping, and bounded query windows are unchanged. The calendar skeleton now uses a seven-row square-cell grid.
+
+No browser, screenshot, live database, or production build verification was run per the task restrictions. See the V2.2 testing notes for isolated results and remaining manual checks.

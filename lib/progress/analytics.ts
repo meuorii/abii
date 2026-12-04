@@ -8,7 +8,7 @@ import { QuizSession } from "@/models/QuizSession";
 import { ReviewRecord } from "@/models/ReviewRecord";
 import { User } from "@/models/User";
 import { measureServerOperation } from "@/lib/performance/server-timing";
-import { studyCalendarRange, type StudyCalendarData } from "./study-calendar";
+import { studyCalendarNavigationBounds, studyCalendarRange, type StudyCalendarData } from "./study-calendar";
 
 type ReviewActivityRow = { date: string; count: number };
 type CompletionEvent = {
@@ -160,8 +160,7 @@ export async function loadStudyCalendar(userId: Types.ObjectId, requestedMonth?:
   const latestMonth = today.slice(0, 7);
   const createdAt = validDate(account.createdAt) ? account.createdAt : userId.getTimestamp();
   const clearedAt = account.studyHistoryClearedAt;
-  const oldest = validDate(clearedAt) && clearedAt > createdAt ? clearedAt : createdAt;
-  const earliestMonth = [studyDayKey(oldest, timezone).slice(0, 7), latestMonth].sort()[0];
+  const { earliestMonth } = studyCalendarNavigationBounds(createdAt, today, timezone);
   const month = requestedMonth ?? latestMonth;
   const range = studyCalendarRange(month, earliestMonth, latestMonth);
   const start = getStudyDayWindow(range.start, timezone).start;
