@@ -7,13 +7,13 @@ import { buildStudyCalendarOption } from "@/components/charts/study-calendar-opt
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { formatStudyDate } from "@/components/charts/learning-activity-options";
 import { StudyCalendarPlotSkeleton } from "@/components/dashboard/study-calendar-skeleton";
-import { calculateStudyCalendarPopoverPlacement, shiftStudyMonth, studyCalendarGrid, studyHeatColors, type StudyCalendarData } from "@/lib/progress/study-calendar";
+import { calculateStudyCalendarPopoverPlacement, isInitialCalendarWindowCovered, shiftStudyMonth, studyCalendarGrid, studyHeatColors, type StudyCalendarData, type StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
 
 const control = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40";
 const field = "min-h-11 min-w-0 rounded-lg border border-border bg-surface px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover";
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function CalendarPlot({ data, date, weeks, cellRect, keyboardFocus, onCellChange, onSelect }: { data: StudyCalendarData; date: string; weeks: number; cellRect: DOMRect | null; keyboardFocus: boolean; onCellChange: (rect: DOMRect | null) => void; onSelect: (day: string) => void }) {
+function CalendarPlot({ data, date, weeks, cellRect, keyboardFocus, onCellChange, onSelect, onInitialReady }: { data: StudyCalendarData; date: string; weeks: number; cellRect: DOMRect | null; keyboardFocus: boolean; onCellChange: (rect: DOMRect | null) => void; onSelect: (day: string) => void; onInitialReady?: () => void }) {
   const option = useMemo(() => buildStudyCalendarOption(data), [data]);
   const chartCell = useMemo(() => ({ date, weeks, onChange: onCellChange }), [date, weeks, onCellChange]);
   const chartHost = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ function CalendarPlot({ data, date, weeks, cellRect, keyboardFocus, onCellChange
         <span>M</span><span/><span>W</span><span/><span>F</span><span/><span>S</span>
       </div>
       <div ref={chartHost} className="relative min-w-0" style={{ aspectRatio: weeks + " / 7" }}>
-        <LearnerEChart option={option} label="Study calendar heatmap. Use Inspect a date to read daily counts." className="absolute inset-0 min-h-0" calendarCell={chartCell} onDataClick={(_index, value) => {
+        <LearnerEChart option={option} label="Study calendar heatmap. Use Inspect a date to read daily counts." className="absolute inset-0 min-h-0" calendarCell={chartCell} animateInitial={false} onInitialReady={onInitialReady} onDataClick={(_index, value) => {
           const day = Array.isArray(value) && typeof value[0] === "string" ? value[0] : undefined;
           if (day && day <= data.today) onSelect(day);
         }} />
@@ -40,10 +40,10 @@ function CalendarPlot({ data, date, weeks, cellRect, keyboardFocus, onCellChange
   </div>;
 }
 
-export function StudyCalendar() {
+export function StudyCalendar({ initialResult, onInitialReady }: { initialResult: StudyCalendarInitialResult; onInitialReady?: () => void }) {
   const [month, setMonth] = useState<string>();
-  const [last, setLast] = useState<{ requested?: string; data: StudyCalendarData }>();
-  const [failed, setFailed] = useState(false);
+  const [last, setLast] = useState<{ requested?: string; data: StudyCalendarData } | undefined>(() => initialResult.status === "success" ? { data: initialResult.data } : undefined);
+  const [failed, setFailed] = useState(initialResult.status === "error");
   const [retry, setRetry] = useState(0);
   const [date, setDate] = useState("");
   const [choosingMonth, setChoosingMonth] = useState(false);
@@ -61,6 +61,7 @@ export function StudyCalendar() {
   }, []);
 
   useEffect(() => {
+    if (retry === 0 && isInitialCalendarWindowCovered(initialResult, month)) return;
     const controller = new AbortController();
     const query = month ? "?month=" + encodeURIComponent(month) : "";
     void fetch("/api/dashboard/study-calendar" + query, { signal: controller.signal, cache: "no-store" })
@@ -71,7 +72,7 @@ export function StudyCalendar() {
       })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [month, retry]);
+  }, [initialResult, month, retry]);
 
   useEffect(() => {
     if (!date && !choosingMonth) return;
@@ -93,7 +94,8 @@ export function StudyCalendar() {
     };
   }, [date, choosingMonth]);
 
-  const data = last?.requested === month ? last?.data : undefined;
+  const initialCurrentWindow = initialResult.status === "success" && (!month || initialResult.data.month === month) ? initialResult.data : undefined;
+  const data = last && last.requested === month ? last.data : initialCurrentWindow;
   const latest = last?.data.today.slice(0, 7);
   const earliest = last?.data.earliestMonth;
   const active = month ?? latest;
@@ -190,7 +192,7 @@ export function StudyCalendar() {
     <div ref={plot} className="relative my-auto min-h-28 min-w-0" aria-busy={loading}>
       <div className="grid">
         {last && <div aria-hidden={!data || undefined} className={data ? "col-start-1 row-start-1" : "invisible col-start-1 row-start-1"}>
-          <CalendarPlot data={last.data} date={date} weeks={grid.weeks} cellRect={cellRect} keyboardFocus={keyboardFocus} onCellChange={updateCellRect} onSelect={(day) => { if (data) selectDate(day); }}/>
+          <CalendarPlot data={last.data} date={date} weeks={grid.weeks} cellRect={cellRect} keyboardFocus={keyboardFocus} onCellChange={updateCellRect} onSelect={(day) => { if (data) selectDate(day); }} onInitialReady={onInitialReady}/>
         </div>}
         {!data && <div className="col-start-1 row-start-1">
           {failed

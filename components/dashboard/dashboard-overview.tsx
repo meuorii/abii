@@ -4,15 +4,16 @@ import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
 import { FeaturedBadgesStream } from "@/components/badges/featured-badges-stream";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
-import { StudyCalendar } from "@/components/dashboard/study-calendar";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
 import { LearnerStatCard } from "@/components/ui/learner-stat-card";
+import { DashboardReviewPanels } from "@/components/dashboard/dashboard-review-panels";
+import type { StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
 
 type SubjectOverview = { id: string; name: string; flashcardCount: number; progress: number };
 type DashboardOverviewProps = {
   firstName: string; studyTimezone: string; userId: string; dueCount: number; totalCards: number;
   overallMastery: { progress: number }; currentStreak: number;
-  subjects: SubjectOverview[]; loadFailed?: boolean;
+  subjects: SubjectOverview[]; loadFailed?: boolean; initialStudyCalendar: StudyCalendarInitialResult;
 };
 
 const panel = "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5";
@@ -22,7 +23,7 @@ function Heading({ title, href, label, id }: { title: string; href?: string; lab
   return <div className="mb-4 flex min-h-9 items-center justify-between gap-3"><h2 id={id} className="text-base font-semibold tracking-[-.025em] text-foreground sm:text-lg">{title}</h2>{href && <Link href={href} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{label ?? "View all"} <span aria-hidden="true">→</span></Link>}</div>;
 }
 
-export function DashboardOverview({ firstName, studyTimezone, userId, dueCount, totalCards, overallMastery, currentStreak, subjects, loadFailed = false }: DashboardOverviewProps) {
+export function DashboardOverview({ firstName, studyTimezone, userId, dueCount, totalCards, overallMastery, currentStreak, subjects, loadFailed = false, initialStudyCalendar }: DashboardOverviewProps) {
   const shownSubjects = subjects.slice(0, 4);
   return <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 lg:px-6 lg:py-5 lg:pb-8">
     <AbiiPageHero variant="dashboard" headingId="dashboard-hero-title" eyebrow={<DashboardGreeting firstName={firstName} studyTimezone={studyTimezone} />} title={<h1 className="abii-hero-heading max-w-[490px]">What should you <span className="abii-hero-emphasis">study</span> today?</h1>} description={<p className="max-w-[520px]">Continue learning or review the cards due today.</p>} mascotSrc="/dashboard-hero/dashboard.png" mascotAlt="Abii the pink otter waving hello" priority />
@@ -35,18 +36,7 @@ export function DashboardOverview({ firstName, studyTimezone, userId, dueCount, 
         <StaggerItem index={3} className="h-full min-w-0"><LearnerStatCard label="Study Streak" value={currentStreak} detail={currentStreak === 1 ? "consecutive day" : "consecutive days"} icon={Flame} /></StaggerItem>
       </StaggerContainer></section>
 
-      <div className="grid items-stretch gap-4 xl:grid-cols-12">
-        <ScrollReveal className="min-w-0 xl:col-span-8"><section className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-6" aria-labelledby="today-review-heading">
-          <Heading id="today-review-heading" title="Today’s Review" />
-          <div className="flex min-h-[140px] flex-1 flex-col justify-between gap-4 rounded-xl border border-border bg-background p-4 sm:min-h-[130px] sm:flex-row sm:items-center sm:p-5">
-            <div className="min-w-0"><div className="flex items-baseline gap-2"><span className="text-3xl font-bold tracking-[-.06em] text-foreground tabular-nums">{dueCount}</span><span className="text-xs text-muted">{dueCount === 1 ? "card due" : "cards due"}</span></div>
-              <p className="mt-1 max-w-xl text-xs leading-5 text-muted">{dueCount > 0 ? "Practice these flashcards to strengthen your recall." : totalCards > 0 ? "You’re all caught up. Come back when your next flashcards are ready." : "Create a subject and flashcards to begin your first review."}</p></div>
-            <div className="flex shrink-0 flex-col gap-2 min-[430px]:flex-row">{dueCount > 0 && <Link href="/review/setup?reviewFilter=due" className={`${action} bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active`}>Start Due Review <span aria-hidden="true">→</span></Link>}
-              {totalCards > 0 ? <Link href="/review/setup" className={`${action} border border-border bg-surface text-primary hover:bg-secondary-surface`}>Custom Review</Link> : <Link href="/subjects" className={`${action} bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active`}><Plus className="h-4 w-4" />Add Study Materials</Link>}</div>
-          </div>
-        </section></ScrollReveal>
-        <ScrollReveal className="min-w-0 xl:col-span-4" delay={0.12}><StudyCalendar /></ScrollReveal>
-      </div>
+      <DashboardReviewPanels dueCount={dueCount} totalCards={totalCards} initialStudyCalendar={initialStudyCalendar} />
 
       <div className="grid items-stretch gap-4 xl:grid-cols-12">
         <section aria-labelledby="subjects-heading" className={`${panel} xl:col-span-8`}><Heading id="subjects-heading" title="My Subjects" href="/subjects" label="View all" />

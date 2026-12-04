@@ -6,6 +6,8 @@ import { Subject } from "@/models/Subject";
 import { getSubjectMastery } from "@/lib/quiz/service";
 import { logServerDuration, measureServerOperation } from "@/lib/performance/server-timing";
 import { currentConsecutiveDayStreak, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
+import { loadStudyCalendar } from "@/lib/progress/analytics";
+import type { StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,14 +27,22 @@ export default async function DashboardPage() {
   let overallMastery = { progress: 0 };
   let currentStreak = 0;
   let loadFailed = false;
+  let initialStudyCalendar: StudyCalendarInitialResult = { status: "error" };
 
   try {
     await connectToDatabase();
     const userId = user._id;
-    const [subjectDocs, mastery] = await measureServerOperation("dashboard data retrieval", () => Promise.all([
+    const reviewDataPromise = measureServerOperation("dashboard data retrieval", () => Promise.all([
       Subject.find({ userId }).select("_id name").sort({ name: 1 }).lean(),
       getSubjectMastery(userId, undefined, { includeHistory: false, studyTimezone: timezone }),
     ]));
+    const calendarDataPromise = measureServerOperation("dashboard study calendar retrieval", () => loadStudyCalendar(userId, undefined, now), { database: true });
+    const [reviewResult, calendarResult] = await Promise.allSettled([reviewDataPromise, calendarDataPromise]);
+
+    if (calendarResult.status === "fulfilled") initialStudyCalendar = { status: "success", data: calendarResult.value };
+    else console.error("Dashboard study calendar data could not be loaded.", calendarResult.reason);
+    if (reviewResult.status === "rejected") throw reviewResult.reason;
+    const [subjectDocs, mastery] = reviewResult.value;
     overallMastery = { progress: mastery.overall.progress };
 
     const cards = mastery.cardSummaries;
@@ -83,6 +93,7 @@ export default async function DashboardPage() {
         currentStreak={currentStreak}
         subjects={subjects}
         loadFailed={loadFailed}
+        initialStudyCalendar={initialStudyCalendar}
       />
     
   );

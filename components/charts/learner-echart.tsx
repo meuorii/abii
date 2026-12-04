@@ -10,14 +10,14 @@ import { studyCalendarCellBounds } from "@/lib/progress/study-calendar";
 
 echarts.use([BarChart, HeatmapChart, LineChart, PieChart, CalendarComponent, GridComponent, LegendComponent, TooltipComponent, GraphicComponent, VisualMapComponent, CanvasRenderer]);
 
-function applyOption(chart: echarts.EChartsType, next: EChartsOption) {
+function applyOption(chart: echarts.EChartsType, next: EChartsOption, animate = true) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   chart.dispatchAction({ type: "hideTip" });
   const fontFamily = getComputedStyle(chart.getDom()).fontFamily;
-  chart.setOption({ ...next, textStyle: { fontFamily, ...next.textStyle }, animation: !reducedMotion, animationDuration: reducedMotion ? 0 : 180 }, { notMerge: true });
+  chart.setOption({ ...next, textStyle: { fontFamily, ...next.textStyle }, animation: animate && !reducedMotion, animationDuration: animate && !reducedMotion ? 180 : 0 }, { notMerge: true });
 }
 
-export function LearnerEChart({ option, label, className = "h-56", style, onDataClick, calendarCell }: { option: EChartsOption; label: string; className?: string; style?: React.CSSProperties; onDataClick?: (dataIndex: number, value?: unknown) => void; calendarCell?: { date: string; weeks: number; onChange: (rect: DOMRect | null) => void } }) {
+export function LearnerEChart({ option, label, className = "h-56", style, onDataClick, calendarCell, animateInitial = true, onInitialReady }: { option: EChartsOption; label: string; className?: string; style?: React.CSSProperties; onDataClick?: (dataIndex: number, value?: unknown) => void; calendarCell?: { date: string; weeks: number; onChange: (rect: DOMRect | null) => void }; animateInitial?: boolean; onInitialReady?: () => void }) {
   const element = useRef<HTMLDivElement>(null);
   const instance = useRef<echarts.EChartsType | null>(null);
   const currentOption = useRef(option);
@@ -26,6 +26,9 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
   const click = useRef(onDataClick);
   const calendar = useRef(calendarCell);
   const reportCell = useRef<() => void>(() => {});
+  const ready = useRef(onInitialReady);
+  const initialReady = useRef(false);
+  ready.current = onInitialReady;
   useEffect(() => { click.current = onDataClick; }, [onDataClick]);
   calendar.current = calendarCell;
 
@@ -36,6 +39,8 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
       if (typeof dataIndex === "number") click.current?.(dataIndex, value);
     };
     let geometryFrame = 0;
+    let initialFrame = 0;
+    let chartFailed = false;
     const handleFinished = () => reportCell.current();
     reportCell.current = () => {
       const chart = instance.current;
@@ -60,21 +65,41 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
       }
     };
     const resize = () => {
-      if (node.clientWidth <= 0 || node.clientHeight <= 0) return;
+      if (chartFailed || node.clientWidth <= 0 || node.clientHeight <= 0) return;
       let chart = instance.current;
       if (!chart) {
-        chart = echarts.init(node, undefined, { renderer: "canvas" });
-        instance.current = chart;
-        chart.on("click", "series", handleClick);
-        chart.on("finished", handleFinished);
-        applyOption(chart, currentOption.current);
-        appliedOption.current = currentOption.current;
-        reportCell.current();
+        try {
+          chart = echarts.init(node, undefined, { renderer: "canvas" });
+          instance.current = chart;
+          chart.on("click", "series", handleClick);
+          chart.on("finished", handleFinished);
+          applyOption(chart, currentOption.current, animateInitial);
+          appliedOption.current = currentOption.current;
+          reportCell.current();
+          if (!initialReady.current) {
+            initialReady.current = true;
+            initialFrame = requestAnimationFrame(() => { initialFrame = 0; ready.current?.(); });
+          }
+        } catch (error) {
+          chartFailed = true;
+          console.error("Study calendar chart could not be prepared.", error);
+          instance.current?.dispose();
+          instance.current = null;
+          if (!initialReady.current) {
+            initialReady.current = true;
+            ready.current?.();
+          }
+        }
       } else {
         chart.resize();
         reportCell.current();
       }
     };
+    if (typeof ResizeObserver === "undefined") {
+      console.error("Study calendar chart could not be prepared because ResizeObserver is unavailable.");
+      ready.current?.();
+      return;
+    }
     const observer = new ResizeObserver(resize);
     observer.observe(node);
     let scrollFrame = 0;
@@ -92,6 +117,8 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
       observer.disconnect();
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
       if (geometryFrame) cancelAnimationFrame(geometryFrame);
+      if (initialFrame) cancelAnimationFrame(initialFrame);
+      initialReady.current = false;
       if (tracksCalendar) {
         window.removeEventListener("scroll", updateOnScroll, true);
         window.removeEventListener("resize", updateOnScroll);
@@ -102,7 +129,7 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
       instance.current = null;
       appliedOption.current = null;
     };
-  }, []);
+  }, [animateInitial]);
 
   useEffect(() => {
     const chart = instance.current;

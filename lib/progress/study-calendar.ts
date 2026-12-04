@@ -10,6 +10,18 @@ export type StudyCalendarData = {
   counts: Record<string, number>;
 };
 
+export type StudyCalendarInitialResult =
+  | { status: "success"; data: StudyCalendarData }
+  | { status: "error" };
+
+export function isInitialCalendarWindowCovered(
+  result: StudyCalendarInitialResult,
+  requestedMonth?: string,
+) {
+  if (requestedMonth === undefined) return true;
+  return result.status === "success" && requestedMonth === result.data.month;
+}
+
 export function shiftStudyMonth(month: string, offset: number) {
   const [year, index] = month.split("-").map(Number);
   return new Date(Date.UTC(year, index - 1 + offset, 1)).toISOString().slice(0, 7);

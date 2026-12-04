@@ -1,10 +1,10 @@
 "use client";
 
 import { m, useAnimationControls, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollRoot } from "./scroll-root-context";
 
-type ObserverPool = { observer: IntersectionObserver; callbacks: Map<Element, () => void> };
+type ObserverPool = { observer: IntersectionObserver; callbacks: Map<Element, Set<() => void>> };
 const observerPools = new Map<Element | null, Map<string, ObserverPool>>();
 
 function removePoolIfCurrent(root: Element | null, pools: Map<string, ObserverPool>, configKey: string, pool: ObserverPool) {
@@ -22,16 +22,16 @@ function observeOnce(element: Element, root: Element | null, threshold: number, 
   const configKey = `${threshold}|${rootMargin}`;
   let pool = pools.get(configKey);
   if (!pool) {
-    const callbacks = new Map<Element, () => void>();
+    const callbacks = new Map<Element, Set<() => void>>();
     const poolReference: { pool?: ObserverPool } = {};
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting || entry.intersectionRatio < threshold) continue;
-        const callback = callbacks.get(entry.target);
-        if (!callback) continue;
+        const callbacksForTarget = callbacks.get(entry.target);
+        if (!callbacksForTarget) continue;
         callbacks.delete(entry.target);
         observer.unobserve(entry.target);
-        callback();
+        for (const callback of callbacksForTarget) callback();
       }
       if (callbacks.size === 0) {
         observer.disconnect();
@@ -45,11 +45,14 @@ function observeOnce(element: Element, root: Element | null, threshold: number, 
   }
 
   const currentPool = pool;
-  currentPool.callbacks.set(element, onVisible);
+  const callbacksForTarget = currentPool.callbacks.get(element) ?? new Set<() => void>();
+  callbacksForTarget.add(onVisible);
+  currentPool.callbacks.set(element, callbacksForTarget);
   try {
     currentPool.observer.observe(element);
   } catch (error) {
-    currentPool.callbacks.delete(element);
+    callbacksForTarget.delete(onVisible);
+    if (callbacksForTarget.size === 0) currentPool.callbacks.delete(element);
     if (currentPool.callbacks.size === 0) {
       currentPool.observer.disconnect();
       removePoolIfCurrent(root, pools, configKey, currentPool);
@@ -57,8 +60,11 @@ function observeOnce(element: Element, root: Element | null, threshold: number, 
     throw error;
   }
   return () => {
-    currentPool.callbacks.delete(element);
-    currentPool.observer.unobserve(element);
+    callbacksForTarget.delete(onVisible);
+    if (callbacksForTarget.size === 0) {
+      currentPool.callbacks.delete(element);
+      currentPool.observer.unobserve(element);
+    }
     if (currentPool.callbacks.size === 0) {
       currentPool.observer.disconnect();
       removePoolIfCurrent(root, pools!, configKey, currentPool);
@@ -103,18 +109,28 @@ export function RevealSettingsProvider({ settings, children }: { settings: Revea
 
 export const editorialAdminRevealSettings: RevealSettings = { textDuration: 1.05, cardDuration: 1.2, staggerDuration: 1.1, stagger: 0.18, baseDelay: 0.08, distance: 24, innerDuration: 0.8, innerDistance: 8, ease: [0.33, 1, 0.68, 1] };
 
-function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, distance: number, duration: number, delay: number, rootMargin = scrollRootMargin, fade = true) {
+function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, distance: number, duration: number, delay: number, rootMargin = scrollRootMargin, fade = true, enabled = true, preserveShownOnReconfigure = false) {
   const rootRef = useScrollRoot();
   const reduceMotion = useReducedMotion();
   const settings = useContext(RevealSettingsContext);
   const controls = useAnimationControls();
+  const hasRevealed = useRef(false);
 
   useLayoutEffect(() => {
     const element = ref.current;
     const showImmediately = () => {
       controls.set({ opacity: 1, y: 0 });
     };
+    if (!enabled && !reduceMotion) {
+      controls.set(fade ? { opacity: 0, y: distance } : { y: distance });
+      return;
+    }
+    if (preserveShownOnReconfigure && hasRevealed.current) {
+      showImmediately();
+      return;
+    }
     if (!element || reduceMotion || typeof IntersectionObserver === "undefined") {
+      hasRevealed.current = true;
       showImmediately();
       return;
     }
@@ -145,6 +161,7 @@ function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, dis
       // Motion controls make the hidden start explicit after hydration, so the
       // server-rendered fallback remains visible and the entrance still plays.
       controls.set(hidden);
+      hasRevealed.current = true;
       void controls.start(revealed);
       return;
     }
@@ -152,15 +169,17 @@ function useReveal(ref: React.RefObject<HTMLElement | null>, amount: number, dis
     controls.set(hidden);
     try {
       return observeOnce(element, root, effectiveThreshold, rootMargin, () => {
+        hasRevealed.current = true;
         void controls.start(revealed);
       });
     } catch {
       // Observation can fail in constrained/older browsers. Never leave content hidden.
       const pools = observerPools.get(root);
       if (pools && pools.size === 0 && observerPools.get(root) === pools) observerPools.delete(root);
+      hasRevealed.current = true;
       showImmediately();
     }
-  }, [amount, controls, delay, distance, duration, fade, reduceMotion, ref, rootMargin, rootRef, settings]);
+  }, [amount, controls, delay, distance, duration, enabled, fade, preserveShownOnReconfigure, reduceMotion, ref, rootMargin, rootRef, settings]);
 
   return controls;
 }
@@ -174,15 +193,38 @@ const revealPresets: Record<RevealPreset, { distance: number; duration: number }
   inner: { distance: 8, duration: 0.8 },
 };
 
-type RevealProps = HTMLMotionProps<"div"> & { children: ReactNode; amount?: number; delay?: number; className?: string; preset?: RevealPreset; rootMargin?: string; revealOnFocus?: boolean };
+type RevealProps = HTMLMotionProps<"div"> & {
+  children: ReactNode;
+  amount?: number;
+  delay?: number;
+  className?: string;
+  preset?: RevealPreset;
+  rootMargin?: string;
+  revealOnFocus?: boolean;
+  enabled?: boolean;
+  sharedTriggerRef?: React.RefObject<HTMLElement | null>;
+  sharedTriggerBreakpoint?: number;
+};
 
-export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, revealOnFocus = false, as = "div", ...props }: RevealProps & { as?: "div" | "header" | "article" }) {
+export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, revealOnFocus = false, enabled = true, sharedTriggerRef, sharedTriggerBreakpoint, as = "div", ...props }: RevealProps & { as?: "div" | "header" | "article" }) {
   const settings = useContext(RevealSettingsContext);
   const ref = useRef<HTMLDivElement>(null);
+  const [useSharedTrigger, setUseSharedTrigger] = useState(() => Boolean(
+    sharedTriggerRef && sharedTriggerBreakpoint && typeof window !== "undefined" && window.matchMedia(`(min-width: ${sharedTriggerBreakpoint}px)`).matches,
+  ));
+  useLayoutEffect(() => {
+    if (!sharedTriggerRef || !sharedTriggerBreakpoint) { setUseSharedTrigger(false); return; }
+    const media = window.matchMedia(`(min-width: ${sharedTriggerBreakpoint}px)`);
+    const update = () => setUseSharedTrigger(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [sharedTriggerBreakpoint, sharedTriggerRef]);
   const duration = settings ? preset === "text" ? settings.textDuration : preset === "card" ? settings.cardDuration : preset === "inner" ? settings.innerDuration : revealPresets[preset].duration : revealPresets[preset].duration;
   const distance = settings ? preset === "inner" ? settings.innerDistance : settings.distance : revealPresets[preset].distance;
   const revealDelay = settings ? preset === "inner" ? settings.baseDelay + Math.min(delay, 0.28) : settings.baseDelay + Math.min(delay * 1.5, 0.36) : delay;
-  const controls = useReveal(ref, amount, distance, duration, revealDelay, rootMargin, preset !== "inner");
+  const triggerRef = useSharedTrigger && sharedTriggerRef ? sharedTriggerRef : ref;
+  const controls = useReveal(triggerRef, amount, distance, duration, revealDelay, rootMargin, preset !== "inner", enabled, Boolean(sharedTriggerRef));
   const classes = ["abii-motion-reveal", className].filter(Boolean).join(" ");
   const focusProps = revealOnFocus ? { onFocusCapture: (event: React.FocusEvent<HTMLDivElement>) => { props.onFocusCapture?.(event); controls.set({ opacity: 1, y: 0 }); } } : {};
   const Element = as === "header" ? m.header : as === "article" ? m.article : m.div;
