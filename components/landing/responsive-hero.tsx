@@ -26,7 +26,7 @@ export function ResponsiveHero({
   desktopImageClassName = "md:object-center",
   children,
 }: ResponsiveHeroProps) {
-  return <section aria-labelledby={titleId} className="relative isolate overflow-hidden bg-pink-soft md:min-h-[clamp(40rem,56.3vw,60rem)]">
+  return <section aria-labelledby={titleId} className="relative isolate overflow-hidden bg-secondary-surface md:min-h-[clamp(40rem,56.3vw,60rem)]">
     <PageEntry aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[clamp(18rem,76vw,25rem)] md:inset-0 md:h-auto" delay={0.18} distance={0} duration={0.95} scale={1.02}>
       <Image
         src={image}

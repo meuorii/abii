@@ -60,7 +60,7 @@ export function WorkspaceShowcase() {
           <button
             type="button"
             key={item.src}
-            className={`flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 pb-3 text-left text-sm font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pink-active ${index === active ? "border-pink-primary text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
+            className={`flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 pb-3 text-left text-sm font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary ${index === active ? "border-primary text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
             aria-current={index === active ? "step" : undefined}
             onClick={() => select(index)}
           >
@@ -70,7 +70,7 @@ export function WorkspaceShowcase() {
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-white">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <Image
           key={slide.src}
           src={`/landing/features/${slide.src}`}
@@ -84,7 +84,7 @@ export function WorkspaceShowcase() {
 
       <div className="flex flex-col gap-4 pt-4 md:flex-row md:items-center md:justify-between" aria-live="polite" aria-atomic="true">
         <div>
-          <p className="text-xs font-semibold text-pink-primary">{slide.label}</p><h3 className="mt-1 text-xl font-bold tracking-[-.025em]">{slide.title}</h3><p className="mt-1 max-w-[45rem] text-sm leading-relaxed text-muted">{slide.description}</p>
+          <p className="text-xs font-semibold text-primary">{slide.label}</p><h3 className="mt-1 text-xl font-bold tracking-[-.025em]">{slide.title}</h3><p className="mt-1 max-w-[45rem] text-sm leading-relaxed text-muted">{slide.description}</p>
         </div>
         <div className="flex items-center gap-3 self-end md:self-auto"><span className="text-xs tabular-nums text-muted">{String(active + 1).padStart(2, "0")} / 05</span>
           <ScreenshotViewer
@@ -94,10 +94,10 @@ export function WorkspaceShowcase() {
             height={1080}
             sizes="100vw"
           />
-          <button type="button" className="grid size-11 place-items-center rounded-xl border border-border bg-white transition-colors hover:bg-pink-soft focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pink-active" onClick={() => select(active - 1)} aria-label="Previous workspace view">
+          <button type="button" className="grid size-11 place-items-center rounded-xl border border-border bg-surface transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" onClick={() => select(active - 1)} aria-label="Previous workspace view">
             <ChevronLeft aria-hidden="true" />
           </button>
-          <button type="button" className="grid size-11 place-items-center rounded-xl border border-border bg-white transition-colors hover:bg-pink-soft focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pink-active" onClick={() => select(active + 1)} aria-label="Next workspace view">
+          <button type="button" className="grid size-11 place-items-center rounded-xl border border-border bg-surface transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" onClick={() => select(active + 1)} aria-label="Next workspace view">
             <ChevronRight aria-hidden="true" />
           </button>
         </div>

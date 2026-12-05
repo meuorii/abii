@@ -126,6 +126,19 @@ Pagination remains a controlled presentation component: each consuming page supp
 - Maintain semantic HTML, accessible names, readable text, and appropriate status announcements.
 - Recheck contrast when changing any token pairing. The primary-button white-text limitation above is the documented exception.
 
+## 10.1 Public landing pages
+
+The public 60–30–10 color system applies to Home, Features, About, Blogs, and Support. `/landing-concept`, authenticated Learner and Admin surfaces, and Authentication pages are outside this scope.
+
+- Main page and navbar backgrounds use `--background` (`#FFF9FC`), including the mobile navigation drawer. Standard cards, fields, and modal content use `--surface` (`#FFFFFF`) with `--border` (`#E8DDE1`).
+- Hero sections, supporting panels, CTA sections, and the footer use `--secondary-surface` (`#FFE8EF`). Keep existing artwork and its colors unchanged.
+- Use `--foreground` (`#30262B`) for headings and primary copy, `--muted` (`#6F5964`) for supporting copy, and `--primary` (`#F8769C`) for wordmarks, heading emphasis, active navigation, selections, and brand interactive states.
+- Filled primary buttons use `--primary` with white text, `--primary-hover` (`#EC658D`) on hover, and `--primary-active` (`#D9547D`) while pressed. Secondary, outline, and ghost actions use brand-accent text and the shared surface tokens.
+- Forms, quiz demonstrations, feedback, and toasts use the existing success, warning, error, and information tokens for real status states. Pair status colors with labels, icons, or explanatory text.
+- Remove decorative gradients and unrelated landing UI colors. Preserve layout, type, button geometry, artwork, screenshots, motion, reduced-motion behavior, responsive behavior, accessibility, SEO, routes, and functionality.
+
+The documented contrast limitation for white text on `#F8769C` and `#F8769C` text on white or pale blush surfaces remains in effect for these public pages. It is an approved brand treatment, not an assertion of WCAG AA compliance; use it for concise actions or brand emphasis rather than long copy. Retain visible keyboard focus and clear text labels/icons.
+
 ## 11. CSS and Tailwind implementation
 
 The base tokens are defined in `app/globals.css` and exposed as Tailwind v4 color utilities. Authenticated learner routes use `.learner-theme` and learner modal portals use a matching scoped theme so Admin and public pages keep their current styling. Prefer semantic utilities in components rather than raw hex values:

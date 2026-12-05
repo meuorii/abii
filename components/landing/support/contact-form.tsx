@@ -61,45 +61,45 @@ export function ContactForm() {
     }
   }
 
-  const fieldClass = "mt-2 min-h-12 w-full rounded-xl border border-border/90 bg-white px-4 py-3 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted/80 focus:border-pink-active focus:ring-2 focus:ring-pink-active/20";
+  const fieldClass = "mt-2 min-h-12 w-full rounded-xl border border-border/90 bg-surface px-4 py-3 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted/80 focus:border-primary focus:ring-2 focus:ring-primary/20";
   const labelClass = "block text-sm font-semibold text-foreground";
 
   return <form onSubmit={submit} noValidate className="grid gap-5" aria-describedby="contact-feedback">
     <div className="grid gap-5 sm:grid-cols-2">
       <div>
         <label className={labelClass} htmlFor="support-name">Your name</label>
-        <input id="support-name" name="name" autoComplete="name" required maxLength={80} value={values.name} onChange={event => update("name", event.target.value)} className={`${fieldClass} ${errors.name ? "border-red-500 focus:border-red-600 focus:ring-red-500/20" : ""}`} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "support-name-error" : undefined} />
-        {errors.name && <p id="support-name-error" className="mt-1.5 text-sm text-red-700">{errors.name}</p>}
+        <input id="support-name" name="name" autoComplete="name" required maxLength={80} value={values.name} onChange={event => update("name", event.target.value)} className={`${fieldClass} ${errors.name ? "border-error focus:border-error focus:ring-error/20" : ""}`} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "support-name-error" : undefined} />
+        {errors.name && <p id="support-name-error" className="mt-1.5 text-sm text-error-text">{errors.name}</p>}
       </div>
       <div>
         <label className={labelClass} htmlFor="support-email">Email address</label>
-        <input id="support-email" name="email" type="email" autoComplete="email" required maxLength={254} value={values.email} onChange={event => update("email", event.target.value)} className={`${fieldClass} ${errors.email ? "border-red-500 focus:border-red-600 focus:ring-red-500/20" : ""}`} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "support-email-error" : undefined} />
-        {errors.email && <p id="support-email-error" className="mt-1.5 text-sm text-red-700">{errors.email}</p>}
+        <input id="support-email" name="email" type="email" autoComplete="email" required maxLength={254} value={values.email} onChange={event => update("email", event.target.value)} className={`${fieldClass} ${errors.email ? "border-error focus:border-error focus:ring-error/20" : ""}`} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "support-email-error" : undefined} />
+        {errors.email && <p id="support-email-error" className="mt-1.5 text-sm text-error-text">{errors.email}</p>}
       </div>
     </div>
     <div>
       <label className={labelClass} htmlFor="support-category">What can we help you with?</label>
-      <select id="support-category" name="category" required value={values.category} onChange={event => update("category", event.target.value)} className={`${fieldClass} ${errors.category ? "border-red-500 focus:border-red-600 focus:ring-red-500/20" : ""}`} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "support-category-error" : undefined}>
+      <select id="support-category" name="category" required value={values.category} onChange={event => update("category", event.target.value)} className={`${fieldClass} ${errors.category ? "border-error focus:border-error focus:ring-error/20" : ""}`} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "support-category-error" : undefined}>
         <option value="" disabled>Select a support topic</option>
         {supportCategories.map(category => <option key={category}>{category}</option>)}
       </select>
-      {errors.category && <p id="support-category-error" className="mt-1.5 text-sm text-red-700">{errors.category}</p>}
+      {errors.category && <p id="support-category-error" className="mt-1.5 text-sm text-error-text">{errors.category}</p>}
     </div>
     <div>
       <label className={labelClass} htmlFor="support-message">Your message</label>
-      <textarea id="support-message" name="message" required minLength={10} maxLength={4000} rows={6} value={values.message} onChange={event => update("message", event.target.value)} placeholder="Tell us what happened or what you need help with..." className={`${fieldClass} min-h-36 resize-y leading-relaxed ${errors.message ? "border-red-500 focus:border-red-600 focus:ring-red-500/20" : ""}`} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "support-message-error support-message-count" : "support-message-count"} />
-      <div className="mt-1.5 flex justify-between gap-4"><p id="support-message-error" className="text-sm text-red-700">{errors.message}</p><p id="support-message-count" className="ml-auto text-xs tabular-nums text-muted">{values.message.length}/4000</p></div>
+      <textarea id="support-message" name="message" required minLength={10} maxLength={4000} rows={6} value={values.message} onChange={event => update("message", event.target.value)} placeholder="Tell us what happened or what you need help with..." className={`${fieldClass} min-h-36 resize-y leading-relaxed ${errors.message ? "border-error focus:border-error focus:ring-error/20" : ""}`} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "support-message-error support-message-count" : "support-message-count"} />
+      <div className="mt-1.5 flex justify-between gap-4"><p id="support-message-error" className="text-sm text-error-text">{errors.message}</p><p id="support-message-count" className="ml-auto text-xs tabular-nums text-muted">{values.message.length}/4000</p></div>
     </div>
     <div className="absolute -left-[10000px] top-auto size-px overflow-hidden" aria-hidden="true">
       <label htmlFor="support-website">Leave this field empty</label>
       <input id="support-website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={event => update("website", event.target.value)} />
     </div>
     <div className="flex flex-wrap items-center gap-4">
-      <button type="submit" disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-pink-primary px-6 py-3 text-sm font-semibold text-foreground transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-pink-accent active:scale-[.98] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pink-active disabled:cursor-wait disabled:opacity-70 motion-reduce:transform-none">
+      <button type="submit" disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-primary-hover active:bg-primary-active active:scale-[.98] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70 motion-reduce:transform-none">
         {busy ? <><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Sending...</> : <>Send message <Send className="size-4" aria-hidden="true" /></>}
       </button>
-      <p id="contact-feedback" role="status" aria-live="polite" className={`flex min-h-6 items-center gap-2 text-sm ${feedback?.kind === "error" ? "text-red-700" : feedback?.kind === "success" ? "text-green-800" : "text-muted"}`}>
-        {feedback?.kind === "success" && <Check className="size-4 shrink-0 text-green-700" aria-hidden="true" />}
+      <p id="contact-feedback" role="status" aria-live="polite" className={`flex min-h-6 items-center gap-2 text-sm ${feedback?.kind === "error" ? "text-error-text" : feedback?.kind === "success" ? "text-success-text" : "text-muted"}`}>
+        {feedback?.kind === "success" && <Check className="size-4 shrink-0 text-success" aria-hidden="true" />}
         {feedback?.message}
       </p>
     </div>

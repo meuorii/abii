@@ -6,10 +6,10 @@ function Planned({ children }: { children: React.ReactNode }) {
   return <span className="inline-flex min-h-9 items-center text-[15px] leading-relaxed text-muted" aria-disabled="true">{children}</span>;
 }
 
-const footerLink = "inline-flex min-h-10 items-center text-[15px] text-muted transition-colors duration-150 hover:text-pink-active focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-pink-active";
+const footerLink = "inline-flex min-h-10 items-center text-[15px] text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
 export function LandingFooter() {
-  return <footer className="border-t border-pink/40 bg-pink-soft px-5 py-14 sm:px-6 sm:py-16">
+  return <footer className="border-t border-border bg-secondary-surface px-5 py-14 sm:px-6 sm:py-16">
     <div className="mx-auto max-w-6xl">
       <div className="grid gap-11 md:grid-cols-[minmax(0,1.45fr)_minmax(8rem,.55fr)_minmax(9rem,.65fr)] md:gap-x-12 lg:gap-x-20">
         <ScrollReveal className="max-w-[25rem]"><LandingBrand size="footer" /><p className="mt-4 text-[clamp(1rem,1.5vw,1.125rem)] font-medium leading-relaxed tracking-[-.015em] text-foreground">Learn a little. Remember a lot.</p><p className="mt-2 max-w-[34ch] text-sm leading-relaxed text-muted">A friendly place to organize your learning and make every study session count.</p></ScrollReveal>
