@@ -1,25 +1,21 @@
-# Public homepage assets and previews
+# Public homepage assets and composition
 
-## Mascot images in use
+The Home page uses the six original illustrations in `public/landing/home/`. Keep their supplied artwork and colors unchanged.
 
-- `public/landing/home/hero mascot.png` — prioritized hero artwork, shown directly on the white page.
-- `public/landing/home/brand-personality-mascot.png` — lazy-loaded in the Meet Abii section.
-- `public/landing/home/cta-mascot.png` — lazy-loaded in the final invitation.
+## Cinematic cover
 
-The hero filename includes a space because that is the supplied on-disk name. The page uses the URL-encoded path through Next Image's `src` handling; no image rename was needed.
+- `hero.png` is the original full-bleed cover artwork. Desktop uses it behind the left-aligned copy; tablet and mobile place the artwork in a dedicated region below the copy and actions.
 
-## Product screenshots in use
+## Editorial sections
 
-All three product screenshots are used directly in the homepage showcase; their original aspect ratios are preserved. The full supplied asset set resides under `public/landing/home/`.
+- `product.png` appears in the image-left product spread at its original 4:3 ratio.
+- `1 organize.png`, `2 practice.png`, and `3 progress.png` appear in order in the alternating How It Works chapters. On mobile, each image precedes its chapter copy.
+- `cta-mascot.png` is bottom-aligned in the final invitation panel, after copy and action on mobile.
 
-## Interactive product experience
+The page uses the original `#FFF9FC` / `#FFE8EF` / `#F8769C` token hierarchy, a single inset content surface, and existing motion utilities. Do not add generated artwork, alter source images, or crop meaningful artwork without manual visual review.
 
-- **Organize** — `/landing/home/workspace-demo.png`.
-- **Practice** — `/landing/home/quiz-demo.png`.
-- **Progress** — `/landing/home/progress-demo.png`.
+## Frame and image sizing
 
-The images are finished product screenshots and render directly in one image stage. The three-step tablist switches among them; the screenshot can be opened in an accessible native dialog for a larger view. No React application preview is rendered in the homepage showcase. The older preview components, sample data, and grading utility are retained for reuse and existing tests.
+The V2.5 frame uses equal 10px mobile, 16px tablet, and 20px desktop outer gutters and top spacing. Hero and floating surface share the same uncapped width; a centered 1600px inner content grid with responsive horizontal padding aligns hero copy, sections, and footer directory. Image `sizes` hints derive from the corrected frame and content-grid tracks. `hero.png` measures 1672×941 (approximately 16:9); desktop displays it at its native aspect ratio and the floating surface overlaps the lower artwork by 48/32/20px at desktop/tablet/mobile. Keep any obscured lower details nonessential. Tablet/mobile artwork stays contained in its dedicated region.
 
-## Planned marketing destinations
-
-Features and About point to the corresponding homepage sections. Dedicated About, Blog, and Guides pages do not currently exist. About, Blog, and Guides are represented as planned destinations and are not linked to nonexistent routes. Suggested Guide and Blog titles are editorial concepts, not published articles.
+`cta-mascot.png` measures 1254×1254. Its nontransparent alpha bounds run from `(0,0)` to `(1235,1253)`, reaching the bottom image edge; the CTA image region therefore has no bottom padding and can anchor the artwork directly to the panel edge without scaling distortion or negative offsets.

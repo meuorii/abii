@@ -22,7 +22,7 @@ const navigation = [
   { href: "/support", label: "Support" },
 ] as const;
 
-export function LandingNav() {
+export function LandingNav({ homepage = false }: { homepage?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [present, setPresent] = useState(false);
@@ -131,6 +131,13 @@ export function LandingNav() {
     return `${drawerLink} ${isActive ? `text-foreground after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:rounded-full after:bg-primary` : ""}`;
   };
 
+  const headerClassName = homepage
+    ? "pointer-events-none fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)]"
+    : `fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-out after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-colors after:duration-300 ${scrolled ? "bg-background after:bg-border" : "bg-transparent"}`;
+  const navigationRowClassName = homepage
+    ? `pointer-events-auto mx-auto grid w-[calc(100%-20px)] grid-cols-[1fr_auto] items-center gap-3 rounded-full border border-transparent px-3 py-2 transition-[margin,background-color,border-color,box-shadow,min-height] duration-300 ease-out motion-reduce:transition-none md:w-[calc(100%-32px)] md:px-4 md:py-[10px] lg:w-[min(1200px,calc(100%-40px))] lg:grid-cols-[auto_1fr_auto] lg:px-6 lg:py-3 ${scrolled ? "mt-2 min-h-16 bg-background border-border shadow-sm md:mt-3 md:min-h-[68px] lg:mt-4" : "mt-[10px] min-h-[72px] bg-transparent md:mt-4 md:min-h-[88px] lg:mt-5"}`
+    : `mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[1fr_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] lg:grid-cols-[auto_1fr_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`;
+
   const drawer = present && portalReady ? createPortal(
     <div className={`fixed inset-0 z-[90] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
       <button type="button" tabIndex={open ? 0 : -1} aria-label="Close navigation menu" className={`absolute inset-0 bg-foreground/20 transition-opacity duration-200 ease-out motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`} onClick={() => closeDrawer()} />
@@ -153,8 +160,8 @@ export function LandingNav() {
   ) : null;
 
   return <>
-    <header className={`fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-out after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-colors after:duration-300 ${scrolled ? "bg-background after:bg-border" : "bg-transparent"}`}>
-      <PageEntry distance={-14} duration={0.62} className={`mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[1fr_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] lg:grid-cols-[auto_1fr_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`}>
+    <header className={headerClassName}>
+      <PageEntry distance={-14} duration={0.62} className={navigationRowClassName}>
         <LandingBrand size="compact" />
         <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
           {navigation.map((item) => <Link key={item.href} href={item.href} className={activeClass(item.href, "desktop")} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}

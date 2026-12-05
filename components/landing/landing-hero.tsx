@@ -1,10 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ResponsiveHero } from "./responsive-hero";
 import { PageEntry } from "@/components/motion/page-entry";
+import { buttonClassNames } from "@/components/ui/button";
+import { homepageContentGridClassName } from "./home-layout";
+
+const primaryButton = buttonClassNames({ variant: "primary", size: "md", className: "min-h-11 rounded-full px-[26px] py-2.5 text-sm font-semibold" });
+const ghostButton = buttonClassNames({ variant: "ghost", size: "md", className: "min-h-11 rounded-full px-[18px] py-2.5 text-sm font-semibold" });
+
 export function LandingHero() {
-  return <ResponsiveHero image="/landing/home/hero.png" titleId="landing-title" mobileImageClassName="object-[69%_center]" desktopImageClassName="md:object-[57%_center] xl:object-center"><div className="w-full max-w-[35rem] md:max-w-[48%]">
-      <PageEntry delay={0.12}><h1 id="landing-title" className="text-[clamp(2.125rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-.04em] md:text-[clamp(3rem,4.5vw,4.5rem)]">Learn a little.<br/><span className="text-primary">Remember a lot.</span></h1></PageEntry>
-      <PageEntry delay={0.3} distance={17} duration={0.75}><p className="mt-4 max-w-[48ch] text-[clamp(.9375rem,1.2vw,1.125rem)] leading-[1.62] text-[var(--muted)] sm:mt-5">Meet Abii, your friendly study buddy. Organize your learning, practice with active recall, and turn little study sessions into lasting knowledge all in one place.</p></PageEntry>
-      <PageEntry delay={0.4} distance={12} duration={0.7}><div className="mt-6 flex flex-wrap gap-3 sm:mt-7"><Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-[26px] py-2.5 text-sm font-semibold text-primary-foreground transition hover:-translate-y-px hover:bg-primary-hover active:bg-primary-active focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transform-none">Get Started</Link><a href="/features" className="inline-flex min-h-11 items-center justify-center rounded-full bg-transparent px-[18px] py-2.5 text-sm font-semibold text-primary shadow-none transition hover:bg-surface-hover hover:text-primary-hover active:bg-secondary-surface active:text-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">Explore Features</a></div></PageEntry>
-    </div></ResponsiveHero>;
+  return <section className="relative isolate grid overflow-hidden rounded-[20px] bg-secondary-surface md:rounded-3xl lg:rounded-[28px]" aria-labelledby="landing-title">
+    <div className="relative order-last aspect-video w-full lg:order-first">
+      <Image src="/landing/home/hero.png" alt="" aria-hidden="true" fill priority sizes="(max-width: 767px) calc(100vw - 20px), (max-width: 1023px) calc(100vw - 32px), calc(100vw - 40px)" className="object-contain object-center" />
+    </div>
+    <div className="relative z-10 order-first pt-[88px] md:pt-[104px] lg:absolute lg:inset-x-0 lg:top-0 lg:bottom-16 lg:flex lg:items-center lg:pt-0">
+      <div className={homepageContentGridClassName}>
+        <div className="@container/hero-copy w-full max-w-[35rem] md:max-w-full lg:max-w-[55%]">
+          <PageEntry delay={0.12}><h1 id="landing-title" className="font-bold leading-[1.05] tracking-[-.04em]"><span className="block whitespace-nowrap text-[clamp(30px,10cqw,40px)] md:text-[clamp(44px,10cqw,56px)] lg:text-[clamp(64px,11.5cqw,80px)]">Learn a little.</span><span className="block whitespace-nowrap text-primary text-[clamp(30px,10cqw,40px)] md:text-[clamp(44px,10cqw,56px)] lg:text-[clamp(64px,11.5cqw,80px)]">Remember a lot.</span></h1></PageEntry>
+          <PageEntry delay={0.3} distance={17} duration={0.75}><p className="mt-4 max-w-[48ch] text-sm leading-[1.65] text-muted md:mt-5 md:text-[15px] lg:mt-6 lg:text-base">Meet Abii, your friendly study buddy. Organize your learning, practice with active recall, and turn little study sessions into lasting knowledge all in one place.</p></PageEntry>
+          <PageEntry delay={0.4} distance={12} duration={0.7}><div className="mt-6 flex flex-wrap gap-3 md:mt-6 lg:mt-7"><Link href="/register" className={primaryButton}>Get Started</Link><Link href="/features" className={ghostButton}>Explore Features</Link></div></PageEntry>
+        </div>
+      </div>
+    </div>
+  </section>;
 }

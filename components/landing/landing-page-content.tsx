@@ -3,27 +3,84 @@ import Link from "next/link";
 import { LandingNav } from "./landing-nav";
 import { LandingHero } from "./landing-hero";
 import { LandingFooter } from "./landing-footer";
+import { HomeProductSpread } from "./home-product-spread";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
-const container = "mx-auto w-[min(1120px,calc(100%-2.5rem))] sm:w-[min(1120px,calc(100%-3rem))]";
-const primaryButton = "inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 ease-out hover:-translate-y-px hover:bg-primary-hover active:bg-primary-active active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary";
+import { buttonClassNames } from "@/components/ui/button";
+import { homepageContentGridClassName } from "./home-layout";
+
 const steps = [
-  { image: "1%20organize.png", category: "Organize", title: "Make it yours.", description: "Create subjects, organize topics, and build flashcards that fit the way you study.", alt: "Abii organizing study cards at a desk" },
-  { image: "2%20practice.png", category: "Practice", title: "Put your memory to work.", description: "Choose a review mode and practice recalling what you've learned.", alt: "Abii thinking through a flashcard answer" },
-  { image: "3%20progress.png", category: "Progress", title: "See what sticks.", description: "Follow your mastery and find out what needs a little more practice.", alt: "Abii celebrating learning progress beside a tablet" },
+  { image: "1%20organize.png", category: "Organize", title: "Make it yours.", description: ["Create a study space that works the way you do. Organize your subjects into folders, divide lessons into focused topics, and turn important concepts into personalized flashcards.", "From simple definitions to detailed enumeration questions, build a collection of study materials that is easy to navigate, manage, and revisit whenever you need it."], alt: "Abii organizing study cards at a desk" },
+  { image: "2%20practice.png", category: "Practice", title: "Put your memory to work.", description: ["Challenge yourself to remember what you’ve learned instead of simply rereading your notes. Choose from different review modes, including multiple choice, identification, true or false, and enumeration-based practice.", "Receive immediate answer feedback, revisit difficult questions, and review flashcards that are due for practice. Learn at your own pace while gradually strengthening your recall."], alt: "Abii thinking through a flashcard answer" },
+  { image: "3%20progress.png", category: "Progress", title: "See what sticks.", description: ["Understand how your learning develops through mastery tracking, review accuracy, study activity, and subject-level performance. Discover which topics you’re comfortable with and which flashcards need more attention.", "Build consistent study habits, celebrate your milestones with achievement badges, and use your progress insights to make each upcoming review session more purposeful."], alt: "Abii celebrating learning progress beside a tablet" },
 ];
+
+const primaryButton = buttonClassNames({ variant: "primary", size: "md", className: "mt-5 min-h-11 rounded-full px-6 py-2.5 text-sm font-semibold md:mt-6" });
+
+function HomeFrame({ children }: { children: React.ReactNode }) {
+  return <div className="w-full p-2.5 md:p-4 lg:p-5">{children}</div>;
+}
+
 export function LandingPageContent() {
-  return <div className="bg-secondary-surface text-foreground" id="home"><a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#main-content">Skip to content</a><LandingNav />
-    <main id="main-content" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]"><LandingHero />
-      <section className={`${container} grid items-center gap-8 py-16 sm:py-20 md:grid-cols-2 md:py-[5.5rem]`} id="features" aria-labelledby="product-heading">
-        <ScrollReveal preset="image" className="md:order-1"><Image className="h-auto w-full" src="/landing/home/product.png" alt="Abii organizing, reading, recalling, and celebrating in a connected study workspace" width={1448} height={1086} quality={95} sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 899px) calc((100vw - 68px) / 2), (max-width: 1199px) calc((100vw - 80px) / 2), 544px" /></ScrollReveal>
-        <div className="md:order-2"><ScrollReveal><h2 id="product-heading" className="max-w-[18ch] text-[clamp(1.875rem,4vw,3.125rem)] font-bold leading-[1.08] tracking-[-.035em]">Your space to learn,<br className="hidden lg:block"/> practice, and grow.</h2></ScrollReveal><ScrollReveal delay={0.1}><p className="mt-4 max-w-[55ch] text-base leading-relaxed text-muted">Keep your subjects organized, turn what you&apos;ve learned into active recall practice, and see your progress along the way. Everything you need for a better study routine, all in one friendly space.</p></ScrollReveal><ScrollReveal preset="button" delay={0.18}><a className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline decoration-primary/60 underline-offset-4 hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary" href="#how-abii-works">Explore All Features</a></ScrollReveal></div>
-      </section>
-      <section className="bg-secondary-surface" id="why-abii" aria-labelledby="why-heading"><div className={`${container} flex flex-col justify-center py-16 sm:py-[5.5rem]`}><ScrollReveal><h2 id="why-heading" className="max-w-[12ch] text-[clamp(2rem,6.4vw,5.125rem)] font-bold leading-[1.06] tracking-[-.04em]">Don&apos;t just read it.<br/><span className="text-primary">Remember it.</span></h2></ScrollReveal><ScrollReveal delay={0.1}><p className="mt-5 max-w-[56ch] text-base leading-[1.7] text-muted">Reading your notes is a good start, but real learning happens when you try to remember what you&apos;ve studied. That&apos;s where active recall comes in. Abii helps you practice what you know, discover what needs more attention, and build stronger understanding one question at a time.</p></ScrollReveal></div></section>
-      <section className={`${container} py-16 sm:py-[5.5rem]`} id="how-abii-works" aria-labelledby="how-heading"><ScrollReveal><h2 id="how-heading" className="max-w-[18ch] text-[clamp(1.875rem,6vw,2.5rem)] font-bold leading-[1.1] tracking-[-.035em] md:text-[clamp(2.5rem,3.5vw,3rem)]">A little structure. A lot of progress.</h2></ScrollReveal><ScrollReveal delay={0.12}><p className="mt-4 max-w-[70ch] text-base leading-[1.7] text-muted">Getting started with Abii is simple. Create your study space, challenge what you know, and watch your learning grow one review at a time.</p></ScrollReveal>
-        <StaggerContainer as="ol" stagger={0.09} className="mt-8 grid gap-9 sm:grid-cols-2 lg:grid-cols-3">{steps.map((step, index) => <StaggerItem as="li" className="min-w-0 text-center" index={index} key={step.category}><div className="relative aspect-[4/3] overflow-hidden rounded-xl"><Image className="size-full object-cover" src={`/landing/home/${step.image}`} alt={step.alt} width={1448} height={1086} sizes="(max-width: 700px) 100vw, (max-width: 899px) 44vw, 360px" /><div className="absolute left-3 top-3 flex items-center gap-2 text-sm font-bold text-primary"><span className="grid size-9 place-items-center rounded-full bg-primary text-xl text-primary-foreground">{index + 1}</span>{step.category}</div></div><h3 className="mt-4 text-xl font-bold tracking-[-.02em] text-primary">{step.title}</h3><p className="mx-auto mt-2 max-w-[34ch] text-sm leading-relaxed text-muted">{step.description}</p></StaggerItem>)}</StaggerContainer>
-      </section>
-      <section className={`${container} pb-16 pt-20 sm:pb-20 sm:pt-28`} aria-labelledby="cta-heading"><div className="relative isolate overflow-visible"><div aria-hidden="true" className="absolute inset-0 rounded-[2rem] bg-secondary-surface" /><div className="relative z-10 grid md:min-h-[334px] md:grid-cols-[42%_58%] md:items-center"><ScrollReveal preset="image" className="pointer-events-none relative z-20 mx-auto -mt-11 h-[250px] w-[260px] overflow-hidden md:absolute md:bottom-0 md:left-[3%] md:mt-0 md:h-[390px] md:w-[min(36%,400px)]"><Image className="h-auto w-full" src="/landing/home/cta-mascot.png" alt="Abii welcoming you to your study journey" width={1254} height={1254} sizes="(max-width: 767px) 260px, 400px" /></ScrollReveal><div className="relative z-20 px-6 pb-8 pt-5 text-center md:col-start-2 md:px-8 md:py-8 md:text-left"><ScrollReveal><h2 id="cta-heading" className="text-[clamp(1.875rem,6vw,2.25rem)] font-bold leading-[1.12] tracking-[-.035em]">A little progress starts here.</h2></ScrollReveal><ScrollReveal delay={0.12}><p className="mt-3 text-base leading-relaxed">Your study journey is better with Abii by your side.</p></ScrollReveal><ScrollReveal preset="button" delay={0.22}><Link href="/register" className={`${primaryButton} relative z-30 mt-5`}>Get Started</Link></ScrollReveal></div></div></div></section>
+  return <div className="bg-secondary-surface text-foreground" id="home">
+    <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#main-content">Skip to content</a>
+    <LandingNav homepage />
+    <main id="main-content" tabIndex={-1} className="bg-secondary-surface">
+      <HomeFrame>
+        <LandingHero />
+        <div className="relative z-10 -mt-5 w-full rounded-[24px] bg-background md:-mt-8 md:rounded-[28px] lg:-mt-12 lg:rounded-[32px]">
+          <div className={`${homepageContentGridClassName} space-y-10 py-5 md:space-y-12 md:py-8 lg:space-y-16 lg:py-12`}>
+            <section id="features" aria-labelledby="product-heading" className="scroll-mt-24">
+              <HomeProductSpread />
+            </section>
+
+            <section id="why-abii" aria-labelledby="why-heading" className="border-t border-border py-7 md:py-10 lg:py-16">
+              <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12">
+                <ScrollReveal revealOnFocus className="md:col-span-8 lg:col-span-12">
+                  <div className="@container/manifesto w-full">
+                    <p className="mb-4 text-[13px] text-muted md:mb-5 md:text-sm lg:mb-6 lg:text-base">Our approach to learning.</p>
+                    <h2 id="why-heading" className="text-[clamp(32px,12cqw,40px)] font-bold leading-[1.1] tracking-[-.035em] md:text-[clamp(48px,10.5cqw,64px)] md:leading-[1.08] md:tracking-[-.04em] lg:text-[clamp(64px,7.65cqw,96px)] lg:leading-[1.05] lg:tracking-[-.045em]"><span className="block text-foreground">Don&apos;t just read it.</span><span className="block text-primary">Remember it.</span></h2>
+                  </div>
+                </ScrollReveal>
+                <ScrollReveal delay={0.12} revealOnFocus className="mt-5 md:col-start-3 md:col-span-6 md:mt-6 lg:col-start-8 lg:col-span-5 lg:mt-8">
+                  <div className="grid gap-3 text-[15px] leading-[1.65] text-muted md:gap-3.5 md:text-base lg:gap-4 lg:text-lg">
+                    <p>Reading your notes is a good start, but lasting understanding takes more than familiarity. Active recall challenges you to retrieve what you&apos;ve learned without looking at the answer.</p>
+                    <p>Abii helps you discover what you know, identify what needs more attention, and strengthen your understanding one question at a time.</p>
+                  </div>
+                </ScrollReveal>
+              </div>
+            </section>
+
+            <section id="how-abii-works" aria-labelledby="how-heading" className="scroll-mt-24">
+              <ScrollReveal><h2 id="how-heading" className="text-[28px] font-bold leading-[1.1] tracking-[-.03em] md:text-[32px] lg:text-[40px]">A little structure. A lot of progress.</h2></ScrollReveal>
+              <ScrollReveal delay={0.12}><p className="mt-4 max-w-[70ch] text-sm leading-[1.65] text-muted md:text-base md:leading-[1.7] lg:text-lg lg:leading-[1.7]">Getting started with Abii is simple. Create your study space, challenge what you know, and watch your learning grow one review at a time.</p></ScrollReveal>
+              <StaggerContainer as="ol" stagger={0.12} className="mt-8 grid grid-cols-1 gap-y-0">
+                {steps.map((step, index) => <StaggerItem as="li" className={`grid min-w-0 items-center gap-5 border-border md:grid-cols-2 md:gap-6 lg:gap-8 ${index === 0 ? "border-b pb-6 lg:pb-8" : index === 1 ? "border-b py-6 lg:py-8" : "pt-6 lg:pt-8"}`} index={index} key={step.category}>
+                  <figure className={`min-w-0 ${index === 1 ? "md:order-2" : ""}`}><Image className="aspect-[4/3] h-auto w-full rounded-xl object-cover md:rounded-[14px] lg:rounded-2xl" src={`/landing/home/${step.image}`} alt={step.alt} width={1448} height={1086} sizes="(max-width: 767px) calc(100vw - 60px), (max-width: 1023px) calc((100vw - 120px) / 2), (max-width: 1639px) calc(50vw - 20px - clamp(48px,5vw,80px) - 16px), 704px" /></figure>
+                  <div className={`min-w-0 text-left ${index === 1 ? "md:order-1" : ""}`}>
+                    <div className="mb-3 flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg font-semibold text-primary-foreground">{index + 1}</span><span className="text-sm font-semibold text-primary">{step.category}</span></div>
+                    <h3 className="text-[22px] font-semibold leading-[1.15] tracking-[-.02em] md:text-[26px] lg:text-[32px]">{step.title}</h3>
+                    <div className="mt-3 grid gap-3 text-sm leading-[1.65] text-muted md:gap-3.5 md:text-base md:leading-[1.7] lg:gap-4 lg:text-lg lg:leading-[1.7]">{step.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
+                  </div>
+                </StaggerItem>)}
+              </StaggerContainer>
+            </section>
+
+            <section aria-labelledby="cta-heading" className="rounded-2xl bg-secondary-surface md:min-h-[280px] md:rounded-[20px] lg:min-h-[320px] lg:rounded-3xl">
+              <div className="grid grid-cols-1 gap-5 md:min-h-[280px] md:grid-cols-[3fr_2fr] md:gap-6 lg:min-h-[320px] lg:gap-8">
+                <div className="flex min-w-0 flex-col justify-center p-5 md:p-8 lg:p-12">
+                  <ScrollReveal><h2 id="cta-heading" className="text-[32px] font-bold leading-[1.12] tracking-[-.03em] md:text-[40px] lg:text-[56px]">A little progress starts <span className="text-primary">here.</span></h2></ScrollReveal>
+                  <ScrollReveal delay={0.12}><p className="mt-3 text-base leading-[1.65] text-muted md:mt-3.5 md:text-[17px] lg:mt-4 lg:text-xl">Build better study habits, strengthen your memory, and make every study session count with Abii.</p></ScrollReveal>
+                  <ScrollReveal preset="button" delay={0.24}><Link href="/register" className={primaryButton}>Get Started</Link></ScrollReveal>
+                </div>
+                <ScrollReveal preset="image" delay={0.24} className="flex min-h-0 min-w-0 items-end justify-center md:justify-end">
+                  <Image className="h-auto w-[min(100%,280px)] object-contain object-bottom md:h-full md:max-h-[280px] md:w-full lg:max-h-[320px]" src="/landing/home/cta-mascot.png" alt="Abii welcoming you to your study journey" width={1254} height={1254} sizes="(max-width: 767px) min(280px, calc(100vw - 60px)), (max-width: 1023px) min(280px, calc(40vw - 48px)), 320px" />
+                </ScrollReveal>
+              </div>
+            </section>
+          </div>
+        </div>
+      </HomeFrame>
     </main>
-    <LandingFooter />
+    <LandingFooter homepage />
   </div>;
 }
