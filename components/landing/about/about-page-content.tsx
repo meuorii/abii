@@ -15,10 +15,10 @@ const beliefs = [
 ];
 
 export function AboutPageContent() {
-  return <div className="bg-background text-foreground">
+  return <div className="bg-secondary-surface text-foreground">
     <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#about-main">Skip to content</a>
     <LandingNav />
-    <main id="about-main" tabIndex={-1}>
+    <main id="about-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
       <ResponsiveHero image="/landing/about/about-hero.png" titleId="about-title" mobileImageClassName="object-[68%_center]" desktopImageClassName="md:object-[55%_center] xl:object-center"><div className="max-w-[34rem] md:max-w-[48%]"><PageEntry delay={0.12}><h1 id="about-title" className="max-w-[14ch] text-[clamp(2.125rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-.04em] md:text-[clamp(3rem,4.5vw,4.25rem)]">Meet Abii, your<br />little <span className="text-primary">study buddy.</span></h1></PageEntry><PageEntry delay={0.3} distance={17} duration={0.75}><p className="mt-4 max-w-[48ch] text-[clamp(.9375rem,1.2vw,1.0625rem)] leading-[1.62] text-muted sm:mt-5">Abii is here to make studying feel a little lighter and learning a lot more rewarding. With a friendly companion by your side, every small step becomes part of something bigger.</p></PageEntry></div></ResponsiveHero>
       <section className="bg-secondary-surface" aria-labelledby="why-title"><div className={`${container} grid gap-7 py-16 sm:grid-cols-2 sm:gap-10 sm:py-20`}>
         <ScrollReveal><h2 id="why-title" className="max-w-[16ch] text-[clamp(1.875rem,6vw,2.5rem)] font-bold leading-[1.1] tracking-[-.035em] md:text-[clamp(2.5rem,3.5vw,3.375rem)]">Studying shouldn&apos;t<br />feel <span className="text-primary">so overwhelming.</span></h2></ScrollReveal>

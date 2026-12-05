@@ -8,9 +8,11 @@ import { Menu, X } from "lucide-react";
 import { LandingBrand } from "./landing-brand";
 import { PageEntry } from "@/components/motion/page-entry";
 
-const desktopLink = "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold text-muted transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
-const drawerLink = "flex min-h-12 items-center rounded-xl px-4 text-[1rem] font-semibold text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
+const desktopLink = "relative inline-flex min-h-11 items-center px-3.5 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
+const drawerLink = "relative flex min-h-12 items-center rounded-xl px-4 text-[1rem] font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
+const loginLink = "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold text-primary transition-colors duration-150 ease-out hover:bg-surface-hover hover:text-primary-hover active:bg-secondary-surface active:text-primary-active focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
 const button = "inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 ease-out hover:-translate-y-px hover:bg-primary-hover active:bg-primary-active active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transform-none";
+const activeUnderline = "text-foreground after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary";
 
 const navigation = [
   { href: "/", label: "Home" },
@@ -125,8 +127,8 @@ export function LandingNav() {
 
   const activeClass = (href: string, variant: "desktop" | "drawer") => {
     const isActive = pathname === href;
-    if (variant === "desktop") return `${desktopLink} ${isActive ? "bg-surface-selected text-primary" : ""}`;
-    return `${drawerLink} ${isActive ? "bg-surface-selected text-primary" : ""}`;
+    if (variant === "desktop") return `${desktopLink} ${isActive ? activeUnderline : ""}`;
+    return `${drawerLink} ${isActive ? `text-foreground after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:rounded-full after:bg-primary` : ""}`;
   };
 
   const drawer = present && portalReady ? createPortal(
@@ -151,14 +153,17 @@ export function LandingNav() {
   ) : null;
 
   return <>
-    <header className="fixed inset-x-0 top-0 z-[60] px-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-[max(1rem,env(safe-area-inset-top))]">
-      <PageEntry distance={-14} duration={0.62} className={`mx-auto grid min-h-[3.75rem] max-w-[1200px] grid-cols-[1fr_auto] items-center gap-4 rounded-[1.15rem] border px-4 backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ease-out sm:min-h-[4.25rem] sm:px-5 lg:grid-cols-[auto_1fr_auto] ${scrolled ? "border-border bg-background/98 shadow-[0_10px_30px_rgb(47_41_48_/_11%)]" : "border-border/80 bg-background/90 shadow-[0_7px_24px_rgb(47_41_48_/_7%)]"}`}>
+    <header className={`fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-out after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-colors after:duration-300 ${scrolled ? "bg-background after:bg-border" : "bg-transparent"}`}>
+      <PageEntry distance={-14} duration={0.62} className={`mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[1fr_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] lg:grid-cols-[auto_1fr_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`}>
         <LandingBrand size="compact" />
         <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
           {navigation.map((item) => <Link key={item.href} href={item.href} className={activeClass(item.href, "desktop")} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
-        <div className="hidden items-center justify-end gap-1 lg:flex"><Link href="/login" className={desktopLink}>Login</Link><Link href="/register" className={button}>Get Started</Link></div>
-        <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary lg:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
+        <div className="flex items-center justify-end gap-2 lg:gap-1">
+          <Link href="/login" className={`${loginLink} hidden lg:inline-flex`}>Login</Link>
+          <Link href="/register" className={`${button} min-h-10 px-4 text-xs sm:min-h-11 sm:px-5 sm:text-sm`}>Get Started</Link>
+          <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background/80 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary lg:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
+        </div>
       </PageEntry>
     </header>
     {drawer}

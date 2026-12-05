@@ -40,11 +40,11 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
     if (moveToGuide) requestAnimationFrame(() => scrollToSection("help-guide"));
   }
 
-  return <div className="bg-background text-foreground">
+  return <div className="bg-secondary-surface text-foreground">
     <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#support-main">Skip to content</a>
     {notice && <p role="status" className="mx-auto mt-3 w-[min(1152px,calc(100%-2.5rem))] rounded-xl border border-primary bg-info-bg px-4 py-3 text-sm leading-6 text-info-text">{notice}</p>}
     <LandingNav />
-    <main id="support-main" tabIndex={-1}>
+    <main id="support-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
       <ResponsiveHero image="/landing/support/support-hero.png" titleId="support-title" mobileImageClassName="object-[72%_center]" desktopImageClassName="md:object-[58%_center] xl:object-center">
         <div className="w-full max-w-[35rem] md:max-w-[48%]">
           <PageEntry delay={0.12}>
@@ -127,7 +127,7 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-28 bg-secondary-surface px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="contact-title">
+      <section id="contact" className="scroll-mt-28 rounded-b-[20px] bg-secondary-surface md:rounded-b-[32px] px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="contact-title">
         <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-16">
           <div className="min-w-0">
             <ScrollReveal><h2 id="contact-title" className={`max-w-[18ch] ${sectionTitle}`}>Still need a hand? We&apos;re here to listen.</h2></ScrollReveal>

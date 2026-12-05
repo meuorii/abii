@@ -21,10 +21,10 @@ const badges = [
 
 export function FeaturesPageContent() {
   return (
-    <div className="overflow-x-clip bg-background text-foreground">
+    <div className="overflow-x-clip bg-secondary-surface text-foreground">
       <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#features-main">Skip to content</a>
       <LandingNav />
-      <main id="features-main" tabIndex={-1}>
+      <main id="features-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
         <ResponsiveHero image="/landing/features/features-hero.png" titleId="features-title" mobileImageClassName="object-[70%_center]" desktopImageClassName="md:object-[54%_center] xl:object-center"><div className="max-w-[39rem] md:max-w-[48%]">
             <PageEntry delay={0.12}><h1 id="features-title" className="max-w-[15ch] text-[clamp(2.125rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-.04em] md:text-[clamp(3rem,4.5vw,4.25rem)]">Everything you need to make <span className="text-primary">learning stick.</span></h1></PageEntry>
             <PageEntry delay={0.3} distance={17} duration={0.75}><p className="mt-4 max-w-[48ch] text-[clamp(.9375rem,1.2vw,1.0625rem)] leading-[1.62] text-muted sm:mt-5">Keep your study materials organized, turn knowledge into practice, and see how far you&apos;ve come all in one friendly space.</p></PageEntry>
@@ -83,7 +83,7 @@ export function FeaturesPageContent() {
           </ScrollReveal>
         </section>
 
-        <section className="bg-secondary-surface px-5 py-16 sm:px-6 sm:py-[5.5rem]" aria-labelledby="achievements-title">
+        <section className="rounded-b-[20px] bg-secondary-surface px-5 py-16 sm:px-6 sm:py-[5.5rem] md:rounded-b-[32px]" aria-labelledby="achievements-title">
           <div className="mx-auto mb-8 max-w-[48rem] text-center"><ScrollReveal><h2 id="achievements-title" className={heading}>Little wins deserve a little celebration.</h2></ScrollReveal><ScrollReveal delay={0.13}><p className="mx-auto mt-3 max-w-[66ch] text-base leading-relaxed text-muted">Every study session brings you closer to something great. Unlock badges, reach new milestones, and celebrate how far you&apos;ve come.</p></ScrollReveal>
           </div>
           <StaggerContainer stagger={0.06} className="mx-auto grid max-w-[62.5rem] grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">

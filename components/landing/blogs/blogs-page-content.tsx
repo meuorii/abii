@@ -79,10 +79,10 @@ export function BlogsPageContent() {
   const visibleArticles = category === "All Articles" ? articles : articles.filter((article) => article.category === category);
 
   return (
-    <div className="bg-background text-foreground">
+    <div className="bg-secondary-surface text-foreground">
       <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#blogs-main">Skip to content</a>
       <LandingNav />
-      <main id="blogs-main" tabIndex={-1}>
+      <main id="blogs-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
         <ResponsiveHero image="/landing/blogs/hero-blogs.png" titleId="blogs-title" mobileImageClassName="object-[68%_center]" desktopImageClassName="md:object-[56%_center] xl:object-center"><div className="max-w-[35rem] md:max-w-[48%]">
               <PageEntry delay={0.12}><h1 id="blogs-title" className="max-w-[13ch] text-[clamp(2.125rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-.04em] md:text-[clamp(3rem,4.5vw,4.25rem)]">Little ideas for<br /><span className="text-primary">better learning.</span></h1></PageEntry>
               <PageEntry delay={0.3} distance={17} duration={0.75}><p className="mt-4 max-w-[46ch] text-[clamp(.9375rem,1.2vw,1.0625rem)] leading-[1.62] text-muted sm:mt-5">Explore study tips, learning techniques, and thoughtful ideas to make every study session a little more meaningful.</p></PageEntry>
