@@ -71,7 +71,7 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
   }, [open, present]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const closeAtDesktop = () => {
       if (desktop.matches) closeDrawer(false);
     };
@@ -135,11 +135,11 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
     ? "pointer-events-none fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)]"
     : `fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-out after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-colors after:duration-300 ${scrolled ? "bg-background after:bg-border" : "bg-transparent"}`;
   const navigationRowClassName = homepage
-    ? `pointer-events-auto mx-auto grid w-[calc(100%-20px)] grid-cols-[1fr_auto] items-center gap-3 rounded-full border border-transparent px-3 py-2 transition-[margin,background-color,border-color,box-shadow,min-height] duration-300 ease-out motion-reduce:transition-none md:w-[calc(100%-32px)] md:px-4 md:py-[10px] lg:w-[min(1200px,calc(100%-40px))] lg:grid-cols-[auto_1fr_auto] lg:px-6 lg:py-3 ${scrolled ? "mt-2 min-h-16 bg-background border-border shadow-sm md:mt-3 md:min-h-[68px] lg:mt-4" : "mt-[10px] min-h-[72px] bg-transparent md:mt-4 md:min-h-[88px] lg:mt-5"}`
-    : `mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[1fr_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] lg:grid-cols-[auto_1fr_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`;
+    ? `pointer-events-auto mx-auto grid w-[calc(100%-20px)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full border border-transparent px-3 py-2 transition-[margin,background-color,border-color,box-shadow,min-height] duration-300 ease-out motion-reduce:transition-none md:w-[calc(100%-32px)] md:px-4 md:py-[10px] xl:w-[min(1200px,calc(100%-40px))] xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:px-6 xl:py-3 ${scrolled ? "mt-2 min-h-16 bg-background border-border shadow-sm md:mt-3 md:min-h-[68px] xl:mt-4" : "mt-[10px] min-h-[72px] bg-transparent md:mt-4 md:min-h-[88px] xl:mt-5"}`
+    : `mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] xl:grid-cols-[auto_minmax(0,1fr)_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`;
 
   const drawer = present && portalReady ? createPortal(
-    <div className={`fixed inset-0 z-[90] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
+    <div className={`fixed inset-0 z-[90] xl:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
       <button type="button" tabIndex={open ? 0 : -1} aria-label="Close navigation menu" className={`absolute inset-0 bg-foreground/20 transition-opacity duration-200 ease-out motion-reduce:transition-none ${open ? "opacity-100" : "opacity-0"}`} onClick={() => closeDrawer()} />
       <aside ref={drawerRef} id="landing-mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation" inert={!open} className={`absolute inset-y-0 right-0 flex w-[min(86vw,22.5rem)] flex-col overflow-y-auto rounded-l-[1.75rem] border-l border-border/80 bg-background px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-[-16px_0_45px_rgb(47_41_48_/_14%)] transition-transform duration-250 ease-out motion-reduce:transition-none ${open ? "translate-x-0" : "translate-x-full"}`}>
         <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
@@ -163,13 +163,13 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
     <header className={headerClassName}>
       <PageEntry distance={-14} duration={0.62} className={navigationRowClassName}>
         <LandingBrand size="compact" />
-        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center justify-center gap-1 xl:flex" aria-label="Main navigation">
           {navigation.map((item) => <Link key={item.href} href={item.href} className={activeClass(item.href, "desktop")} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
-        <div className="flex items-center justify-end gap-2 lg:gap-1">
-          <Link href="/login" className={`${loginLink} hidden lg:inline-flex`}>Login</Link>
-          <Link href="/register" className={`${button} min-h-10 px-4 text-xs sm:min-h-11 sm:px-5 sm:text-sm`}>Get Started</Link>
-          <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background/80 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary lg:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
+        <div className="flex items-center justify-end gap-2 xl:gap-1">
+          <Link href="/login" className={`${loginLink} hidden xl:inline-flex`}>Login</Link>
+          <Link href="/register" className={`${button} min-h-11 whitespace-nowrap px-5 text-sm max-md:hidden`}>Get Started</Link>
+          <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background/80 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary xl:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
         </div>
       </PageEntry>
     </header>

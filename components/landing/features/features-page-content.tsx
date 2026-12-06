@@ -21,7 +21,7 @@ const badges = [
 
 export function FeaturesPageContent() {
   return (
-    <div className="overflow-x-clip bg-secondary-surface text-foreground">
+    <div className="bg-secondary-surface text-foreground">
       <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#features-main">Skip to content</a>
       <LandingNav />
       <main id="features-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
@@ -38,17 +38,17 @@ export function FeaturesPageContent() {
           <ScrollReveal preset="image" delay={0.16}><WorkspaceShowcase /></ScrollReveal>
         </section>
 
-        <section className={`${container} grid items-center gap-8 py-16 sm:py-24 lg:grid-cols-[1.18fr_.82fr] lg:gap-16`} aria-labelledby="flashcards-title">
+        <section className={`${container} grid items-center gap-8 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,.82fr)] lg:gap-10 xl:gap-16`} aria-labelledby="flashcards-title">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <figure className="min-w-0 text-center">
-              <ScrollReveal preset="image" className="grid h-[min(112vw,430px)] place-items-center overflow-hidden rounded-2xl bg-surface-hover sm:h-[27.5rem]">
-                <Image src="/landing/features/creating-flashcard-standard.png" alt="Standard flashcard creation form in Abii" width={810} height={1080} unoptimized sizes="(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) 38vw, 430px" />
+              <ScrollReveal preset="image" className="grid h-[min(112vw,430px)] place-items-center overflow-hidden rounded-2xl bg-surface-hover sm:h-[27.5rem] md:max-xl:h-auto md:max-xl:aspect-[3/4] md:max-xl:max-h-[27.5rem]">
+                <Image src="/landing/features/creating-flashcard-standard.png" alt="Standard flashcard creation form in Abii" className="h-full w-full object-contain" width={810} height={1080} unoptimized sizes="(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) 38vw, 430px" />
               </ScrollReveal>
               <ScrollReveal delay={0.12}><figcaption>Standard Flashcards</figcaption><ScreenshotViewer src="/landing/features/creating-flashcard-standard.png" alt="Standard flashcard creation form in Abii" width={810} height={1080} sizes="100vw" /></ScrollReveal>
             </figure>
             <figure className="min-w-0 text-center">
-              <ScrollReveal preset="image" delay={0.14} className="grid h-[min(112vw,430px)] place-items-center overflow-hidden rounded-2xl bg-surface-hover sm:h-[27.5rem]">
-                <Image src="/landing/features/creating-flashcard-enumeration.png" alt="Enumeration flashcard creation form in Abii" width={810} height={1080} unoptimized sizes="(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) 38vw, 430px" />
+              <ScrollReveal preset="image" delay={0.14} className="grid h-[min(112vw,430px)] place-items-center overflow-hidden rounded-2xl bg-surface-hover sm:h-[27.5rem] md:max-xl:h-auto md:max-xl:aspect-[3/4] md:max-xl:max-h-[27.5rem]">
+                <Image src="/landing/features/creating-flashcard-enumeration.png" alt="Enumeration flashcard creation form in Abii" className="h-full w-full object-contain" width={810} height={1080} unoptimized sizes="(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) 38vw, 430px" />
               </ScrollReveal>
               <ScrollReveal delay={0.12}><figcaption>Enumeration Flashcards</figcaption><ScreenshotViewer src="/landing/features/creating-flashcard-enumeration.png" alt="Enumeration flashcard creation form in Abii" width={810} height={1080} sizes="100vw" /></ScrollReveal>
             </figure>
@@ -67,7 +67,7 @@ export function FeaturesPageContent() {
           <ScrollReveal preset="image"><ReviewGallery /></ScrollReveal>
         </section>
 
-        <section className={`${container} grid items-center gap-9 py-16 sm:py-24 lg:grid-cols-[.62fr_1.38fr]`} aria-labelledby="progress-title">
+        <section className={`${container} grid items-center gap-9 py-16 sm:py-24 lg:grid-cols-[minmax(0,.62fr)_minmax(0,1.38fr)]`} aria-labelledby="progress-title">
           <div>
             <ScrollReveal><h2 id="progress-title" className={heading}>Know what sticks. <span className="text-primary">See what needs work.</span></h2></ScrollReveal>
             <ScrollReveal delay={0.13}><p className="mt-4 text-base leading-relaxed text-muted">Follow your mastery, see how often you study, and discover which subjects or topics need a little more practice.</p></ScrollReveal>

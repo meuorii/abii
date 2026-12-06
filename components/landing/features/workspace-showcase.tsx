@@ -54,8 +54,8 @@ export function WorkspaceShowcase() {
   const select = (next: number) => setActive((next + slides.length) % slides.length);
 
   return (
-    <div className="mx-auto max-w-[1360px]">
-      <div className="mb-5 flex overflow-x-auto border-b border-border" role="group" aria-label="Workspace walkthrough steps">
+    <div className="mx-auto @container/workspace max-w-[1360px]">
+      <div className="mb-5 flex overflow-x-auto @min-[40rem]/workspace:flex-wrap border-b border-border" role="group" aria-label="Workspace walkthrough steps">
         {slides.map((item, index) => (
           <button
             type="button"
@@ -82,11 +82,11 @@ export function WorkspaceShowcase() {
         />
       </div>
 
-      <div className="flex flex-col gap-4 pt-4 md:flex-row md:items-center md:justify-between" aria-live="polite" aria-atomic="true">
+      <div className="flex flex-col gap-4 pt-4 @min-[48rem]/workspace:flex-row @min-[48rem]/workspace:items-center @min-[48rem]/workspace:justify-between" aria-live="polite" aria-atomic="true">
         <div>
           <p className="text-xs font-semibold text-primary">{slide.label}</p><h3 className="mt-1 text-xl font-bold tracking-[-.025em]">{slide.title}</h3><p className="mt-1 max-w-[45rem] text-sm leading-relaxed text-muted">{slide.description}</p>
         </div>
-        <div className="flex items-center gap-3 self-end md:self-auto"><span className="text-xs tabular-nums text-muted">{String(active + 1).padStart(2, "0")} / 05</span>
+        <div className="flex items-center gap-3 self-end @min-[48rem]/workspace:shrink-0 @min-[48rem]/workspace:self-auto"><span className="text-xs tabular-nums text-muted">{String(active + 1).padStart(2, "0")} / 05</span>
           <ScreenshotViewer
             src={`/landing/features/${slide.src}`}
             alt={slide.alt}

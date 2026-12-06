@@ -90,8 +90,8 @@ export function BlogsPageContent() {
 
         <FeaturedArticle article={featuredArticle} onRead={(article, trigger) => void showArticle(article, trigger)} />
 
-        <section className="mx-auto w-[min(1120px,calc(100%-2.5rem))] pb-20 sm:w-[min(1120px,calc(100%-3rem))] sm:pb-28" aria-labelledby="explore-title">
-          <div className="grid items-end gap-4 md:grid-cols-[1fr_minmax(15rem,22.5rem)] md:gap-10">
+        <section className="mx-auto w-[min(1120px,calc(100%-2.5rem))] @container/articles pb-20 sm:w-[min(1120px,calc(100%-3rem))] sm:pb-28" aria-labelledby="explore-title">
+          <div className="grid items-end gap-4 @min-[43rem]/articles:max-xl:grid-cols-[minmax(0,1fr)_minmax(0,40%)] @min-[43rem]/articles:max-xl:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(15rem,22.5rem)] xl:gap-10">
             <div>
               <ScrollReveal><h2 id="explore-title" className="max-w-[20ch] text-[clamp(1.875rem,6vw,2.5rem)] font-bold leading-[1.1] tracking-[-.04em] md:text-[clamp(2.5rem,3.5vw,3.25rem)]">A little something for <span className="text-primary">every curious mind.</span></h2></ScrollReveal>
             </div>

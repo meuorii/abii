@@ -56,20 +56,20 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
         </div>
       </ResponsiveHero>
 
-      <section id="help-center" className={`${container} scroll-mt-28 py-16 sm:scroll-mt-32 sm:py-24`} aria-labelledby="help-center-title">
+      <section id="help-center" className={`${container} @container/help scroll-mt-28 py-16 sm:scroll-mt-32 sm:py-24`} aria-labelledby="help-center-title">
         <header className="mb-10 max-w-[49rem] sm:mb-12">
           <ScrollReveal><h2 id="help-center-title" className={`max-w-[19ch] ${sectionTitle}`}>Everything you need to find your rhythm.</h2></ScrollReveal>
           <ScrollReveal delay={0.12}><p className="mt-4 max-w-[66ch] text-base leading-[1.7] text-muted">From organizing your subjects to reviewing what you&apos;ve learned, explore simple guides to help you make the most of Abii.</p></ScrollReveal>
         </header>
 
-        <div className="grid items-start gap-8 border-t border-border/80 pt-7 lg:grid-cols-[minmax(14rem,.68fr)_minmax(0,1.32fr)] lg:gap-14 lg:pt-9">
+        <div className="grid items-start gap-8 border-t border-border/80 pt-7 @min-[52rem]/help:grid-cols-[minmax(0,.68fr)_minmax(0,1.32fr)] @min-[52rem]/help:max-xl:gap-8 @min-[52rem]/help:pt-9 xl:gap-14">
           <aside aria-label="Help topics and guides" className="min-w-0">
             <label className="sr-only" htmlFor="support-category-select">Choose a help topic</label>
-            <select id="support-category-select" value={categoryId} onChange={event => selectCategory(event.target.value)} className="min-h-12 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base font-semibold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 lg:hidden">
+            <select id="support-category-select" value={categoryId} onChange={event => selectCategory(event.target.value)} className="min-h-12 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base font-semibold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 @min-[52rem]/help:hidden">
               {helpCategories.map(category => <option key={category.id} value={category.id}>{category.title}</option>)}
             </select>
 
-            <nav className="hidden lg:block" aria-label="Help topics">
+            <nav className="hidden @min-[52rem]/help:block" aria-label="Help topics">
               <ul className="grid border-b border-border/80 pb-5">
                 {helpCategories.map(category => {
                   const Icon = category.icon;
@@ -85,10 +85,10 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
               <GuideNavigation category={activeCategory} activeGuideId={activeGuide.id} onSelect={guide => selectGuide(guide, activeCategory, false)} />
             </nav>
 
-            <div className="mt-5 lg:hidden"><GuideNavigation category={activeCategory} activeGuideId={activeGuide.id} onSelect={guide => selectGuide(guide, activeCategory, false)} compact /></div>
+            <div className="mt-5 @min-[52rem]/help:hidden"><GuideNavigation category={activeCategory} activeGuideId={activeGuide.id} onSelect={guide => selectGuide(guide, activeCategory, false)} compact /></div>
           </aside>
 
-          <ScrollReveal preset="card" id="help-guide" className="scroll-mt-32 min-w-0 border-t border-border/80 pt-7 lg:border-t-0 lg:pt-1" aria-live="polite" aria-atomic="true">
+          <ScrollReveal preset="card" id="help-guide" className="scroll-mt-32 min-w-0 border-t border-border/80 pt-7 @min-[52rem]/help:border-t-0 @min-[52rem]/help:pt-1" aria-live="polite" aria-atomic="true">
             <p className="text-sm font-semibold text-primary">{activeCategory.title}</p>
             <h3 id="help-guide-title" tabIndex={-1} className="mt-2 max-w-[24ch] text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.15] tracking-[-.03em]">{activeGuide.title}</h3>
             <p className="mt-4 max-w-[62ch] text-base leading-[1.75] text-muted">{activeGuide.summary}</p>
@@ -103,7 +103,7 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
       </section>
 
       <section id="faqs" className="scroll-mt-28 border-y border-border/70 bg-surface px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="faqs-title">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(15rem,.72fr)_minmax(0,1.28fr)] lg:gap-16">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] xl:gap-16">
           <div className="max-w-[29rem]">
             <ScrollReveal><h2 id="faqs-title" className={`max-w-[14ch] ${sectionTitle}`}>Good questions deserve simple answers.</h2></ScrollReveal>
             <ScrollReveal delay={0.12}><p className="mt-4 max-w-[40ch] text-base leading-[1.7] text-muted">Here are a few things students often want to know about learning with Abii.</p></ScrollReveal>
@@ -118,7 +118,7 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
                     <span>{faq.question}</span><span className="shrink-0 text-primary" aria-hidden="true">{expanded ? <Minus className="size-[18px]" /> : <Plus className="size-[18px]" />}</span>
                   </button>
                   <div id={`faq-answer-${faq.id}`} aria-hidden={!expanded} inert={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                    <div className="min-h-0 overflow-hidden"><div className="max-w-[62ch] pb-5 pr-8 text-[15px] leading-[1.75] text-muted">{faq.answer}{related && <p className="mt-3"><button type="button" onClick={() => selectGuide(related.guide, related.category)} className="font-semibold text-primary underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Read: {related.guide.title}</button></p>}</div></div>
+                    <div className="min-h-0 overflow-hidden"><div className="max-w-[62ch] pb-5 pr-8 text-[15px] leading-[1.75] text-muted">{faq.answer}{related && <p className="mt-3"><button type="button" onClick={() => selectGuide(related.guide, related.category)} className="inline-flex min-h-11 items-center font-semibold text-primary underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Read: {related.guide.title}</button></p>}</div></div>
                   </div>
                 </div>
               </StaggerItem>;
@@ -127,13 +127,13 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-28 rounded-b-[20px] bg-secondary-surface md:rounded-b-[32px] px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="contact-title">
-        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-16">
+      <section id="contact" className="@container/contact scroll-mt-28 rounded-b-[20px] bg-secondary-surface md:rounded-b-[32px] px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="contact-title">
+        <div className="mx-auto grid max-w-6xl items-start gap-8 @min-[54rem]/contact:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] xl:gap-16">
           <div className="min-w-0">
             <ScrollReveal><h2 id="contact-title" className={`max-w-[18ch] ${sectionTitle}`}>Still need a hand? We&apos;re here to listen.</h2></ScrollReveal>
-            <ScrollReveal delay={0.12}><p className="mb-7 mt-4 max-w-[52ch] text-base leading-[1.7] text-muted lg:mb-0">Didn&apos;t find what you were looking for? Send us a message and tell us how we can help.</p></ScrollReveal>
+            <ScrollReveal delay={0.12}><p className="mb-7 mt-4 max-w-[52ch] text-base leading-[1.7] text-muted @min-[54rem]/contact:mb-0">Didn&apos;t find what you were looking for? Send us a message and tell us how we can help.</p></ScrollReveal>
           </div>
-          <ScrollReveal preset="card" delay={0.2} className="w-full max-w-[44rem] lg:justify-self-end"><ContactForm /></ScrollReveal>
+          <ScrollReveal preset="card" delay={0.2} className="w-full min-w-0 max-w-[44rem] @min-[54rem]/contact:justify-self-end"><ContactForm /></ScrollReveal>
         </div>
       </section>
     </main>
