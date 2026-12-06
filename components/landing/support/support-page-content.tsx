@@ -1,163 +1,167 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Check, Info, Minus, Plus } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LandingNav } from "../landing-nav";
 import { LandingFooter } from "../landing-footer";
-import { ResponsiveHero } from "../responsive-hero";
-import { PageEntry } from "@/components/motion/page-entry";
+import { homepageContentGridClassName } from "../home-layout";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
-import { ContactForm } from "./contact-form";
-import { findGuide, helpCategories, supportFaqs, type HelpGuide } from "./support-content";
+import { ContactCard } from "./contact-card";
+import { SupportHero } from "./support-hero";
+import { findGuide, helpCategories, supportFaqs } from "./support-content";
+import { resolveHelpSelection } from "./support-navigation";
 
-const container = "mx-auto w-[min(1152px,calc(100%-2.5rem))] sm:w-[min(1152px,calc(100%-3rem))]";
-const sectionTitle = "text-[clamp(1.875rem,6vw,2.75rem)] font-bold leading-[1.08] tracking-[-.035em] md:text-[clamp(2.5rem,3.5vw,3.25rem)]";
-const guideLink = "min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm leading-snug text-muted transition-colors duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-primary";
-
-function scrollToSection(id: string) {
-  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
-}
+const masthead = "text-[32px] font-bold leading-[1.12] tracking-[-.03em] md:leading-[1.08] md:tracking-[-.035em] xl:text-[64px] xl:leading-[1.05] xl:tracking-[-.04em]";
+const intro = "mt-3 max-w-[68ch] text-sm leading-[1.65] text-muted md:mt-4 md:text-base xl:mt-5 xl:text-lg xl:leading-[1.7]";
+const textAction = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:text-[15px]";
+const selectedRow = "aria-pressed:bg-secondary-surface aria-pressed:font-semibold aria-pressed:text-foreground";
 
 export function SupportPageContent({ notice }: { notice?: string | null }) {
-  const [categoryId, setCategoryId] = useState(helpCategories[0].id);
-  const [guideId, setGuideId] = useState(helpCategories[0].guides[0].id);
+  const [selection, setSelection] = useState({ categoryId: helpCategories[0].id, guideId: helpCategories[0].guides[0].id, jump: false });
   const [openFaq, setOpenFaq] = useState<string | null>(null);
-  const activeCategory = helpCategories.find(category => category.id === categoryId) ?? helpCategories[0];
-  const activeGuide = findGuide(guideId)?.guide ?? activeCategory.guides[0];
+  const guideHeading = useRef<HTMLHeadingElement>(null);
+  const { category, guide } = resolveHelpSelection(selection.categoryId, selection.guideId);
+
+  useLayoutEffect(() => {
+    if (!selection.jump) return;
+    const heading = guideHeading.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    document.getElementById("help-guide")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+    });
+  }, [selection]);
 
   function selectCategory(id: string) {
-    const category = helpCategories.find(item => item.id === id);
-    if (!category) return;
-    setCategoryId(category.id);
-    setGuideId(category.guides[0].id);
+    if (category.id === id) return;
+    const next = resolveHelpSelection(id);
+    setSelection({ categoryId: next.category.id, guideId: next.guide.id, jump: false });
   }
 
-  function selectGuide(guide: HelpGuide, category: (typeof helpCategories)[number], moveToGuide = true) {
-    setCategoryId(category.id);
-    setGuideId(guide.id);
-    if (moveToGuide) requestAnimationFrame(() => scrollToSection("help-guide"));
-  }
-
-  return <div className="bg-secondary-surface text-foreground">
-    <a className="absolute left-4 top-3 z-50 -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#support-main">Skip to content</a>
-    {notice && <p role="status" className="mx-auto mt-3 w-[min(1152px,calc(100%-2.5rem))] rounded-xl border border-primary bg-info-bg px-4 py-3 text-sm leading-6 text-info-text">{notice}</p>}
-    <LandingNav />
-    <main id="support-main" tabIndex={-1} className="bg-background rounded-b-[20px] md:rounded-b-[32px]">
-      <ResponsiveHero image="/landing/support/support-hero.png" titleId="support-title" mobileImageClassName="object-[72%_center]" desktopImageClassName="md:object-[58%_center] xl:object-center">
-        <div className="w-full max-w-[35rem] md:max-w-[48%]">
-          <PageEntry delay={0.12}>
-            <h1 id="support-title" className="max-w-[14ch] text-[clamp(2.125rem,8vw,3rem)] font-bold leading-[1.05] tracking-[-.04em] md:text-[clamp(3rem,4.5vw,4.25rem)]">A little help,<br /><span className="text-primary">whenever you need it.</span></h1>
-          </PageEntry>
-          <PageEntry delay={0.28} distance={17} duration={0.75}>
-            <p className="mt-4 max-w-[48ch] text-[clamp(.9375rem,1.2vw,1.0625rem)] leading-[1.62] text-muted sm:mt-5">Find helpful guides, answers to common questions, and a friendly way to reach us whenever you need a hand.</p>
-          </PageEntry>
-        </div>
-      </ResponsiveHero>
-
-      <section id="help-center" className={`${container} @container/help scroll-mt-28 py-16 sm:scroll-mt-32 sm:py-24`} aria-labelledby="help-center-title">
-        <header className="mb-10 max-w-[49rem] sm:mb-12">
-          <ScrollReveal><h2 id="help-center-title" className={`max-w-[19ch] ${sectionTitle}`}>Everything you need to find your rhythm.</h2></ScrollReveal>
-          <ScrollReveal delay={0.12}><p className="mt-4 max-w-[66ch] text-base leading-[1.7] text-muted">From organizing your subjects to reviewing what you&apos;ve learned, explore simple guides to help you make the most of Abii.</p></ScrollReveal>
-        </header>
-
-        <div className="grid items-start gap-8 border-t border-border/80 pt-7 @min-[52rem]/help:grid-cols-[minmax(0,.68fr)_minmax(0,1.32fr)] @min-[52rem]/help:max-xl:gap-8 @min-[52rem]/help:pt-9 xl:gap-14">
-          <aside aria-label="Help topics and guides" className="min-w-0">
-            <label className="sr-only" htmlFor="support-category-select">Choose a help topic</label>
-            <select id="support-category-select" value={categoryId} onChange={event => selectCategory(event.target.value)} className="min-h-12 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base font-semibold text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 @min-[52rem]/help:hidden">
-              {helpCategories.map(category => <option key={category.id} value={category.id}>{category.title}</option>)}
-            </select>
-
-            <nav className="hidden @min-[52rem]/help:block" aria-label="Help topics">
-              <ul className="grid border-b border-border/80 pb-5">
-                {helpCategories.map(category => {
-                  const Icon = category.icon;
-                  const selected = category.id === activeCategory.id;
-                  return <li key={category.id}>
-                    <button type="button" aria-pressed={selected} onClick={() => selectCategory(category.id)} className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? "bg-surface-hover text-primary" : "text-muted hover:bg-surface-hover/70 hover:text-foreground"}`}>
-                      <Icon className="size-[18px] shrink-0" aria-hidden="true" />
-                      <span>{category.title}</span>
-                    </button>
-                  </li>;
-                })}
-              </ul>
-              <GuideNavigation category={activeCategory} activeGuideId={activeGuide.id} onSelect={guide => selectGuide(guide, activeCategory, false)} />
-            </nav>
-
-            <div className="mt-5 @min-[52rem]/help:hidden"><GuideNavigation category={activeCategory} activeGuideId={activeGuide.id} onSelect={guide => selectGuide(guide, activeCategory, false)} compact /></div>
-          </aside>
-
-          <ScrollReveal preset="card" id="help-guide" className="scroll-mt-32 min-w-0 border-t border-border/80 pt-7 @min-[52rem]/help:border-t-0 @min-[52rem]/help:pt-1" aria-live="polite" aria-atomic="true">
-            <p className="text-sm font-semibold text-primary">{activeCategory.title}</p>
-            <h3 id="help-guide-title" tabIndex={-1} className="mt-2 max-w-[24ch] text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.15] tracking-[-.03em]">{activeGuide.title}</h3>
-            <p className="mt-4 max-w-[62ch] text-base leading-[1.75] text-muted">{activeGuide.summary}</p>
-            <ol className="mt-7 grid max-w-[64ch] list-decimal gap-4 border-t border-border/80 pl-6 pt-5 marker:font-semibold marker:text-primary sm:gap-5">
-              {activeGuide.steps.map((step, index) => <li key={`${activeGuide.id}-${index}`} className="pl-2 text-[15px] leading-[1.75] text-foreground">{step}</li>)}
-            </ol>
-            {activeGuide.note && <p className="mt-6 max-w-[62ch] text-sm leading-[1.7] text-muted">{activeGuide.note}</p>}
-            {activeGuide.href && <Link href={activeGuide.href} className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary">Open in Abii</Link>}
-          </ScrollReveal>
-
-        </div>
-      </section>
-
-      <section id="faqs" className="scroll-mt-28 border-y border-border/70 bg-surface px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="faqs-title">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] xl:gap-16">
-          <div className="max-w-[29rem]">
-            <ScrollReveal><h2 id="faqs-title" className={`max-w-[14ch] ${sectionTitle}`}>Good questions deserve simple answers.</h2></ScrollReveal>
-            <ScrollReveal delay={0.12}><p className="mt-4 max-w-[40ch] text-base leading-[1.7] text-muted">Here are a few things students often want to know about learning with Abii.</p></ScrollReveal>
-          </div>
-          <StaggerContainer className="divide-y divide-border/90 border-y border-border/90">
-            {supportFaqs.map((faq, index) => {
-              const expanded = openFaq === faq.id;
-              const related = faq.guideId ? findGuide(faq.guideId) : null;
-              return <StaggerItem key={faq.id} index={index} className="min-w-0">
-                <div className="py-1">
-                  <button id={`faq-trigger-${faq.id}`} type="button" aria-expanded={expanded} aria-controls={`faq-answer-${faq.id}`} onClick={() => setOpenFaq(current => current === faq.id ? null : faq.id)} className="flex min-h-14 w-full items-center justify-between gap-5 py-4 text-left text-[16px] font-semibold leading-snug text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-[17px]">
-                    <span>{faq.question}</span><span className="shrink-0 text-primary" aria-hidden="true">{expanded ? <Minus className="size-[18px]" /> : <Plus className="size-[18px]" />}</span>
-                  </button>
-                  <div id={`faq-answer-${faq.id}`} aria-hidden={!expanded} inert={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                    <div className="min-h-0 overflow-hidden"><div className="max-w-[62ch] pb-5 pr-8 text-[15px] leading-[1.75] text-muted">{faq.answer}{related && <p className="mt-3"><button type="button" onClick={() => selectGuide(related.guide, related.category)} className="inline-flex min-h-11 items-center font-semibold text-primary underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Read: {related.guide.title}</button></p>}</div></div>
+  return (
+    <div className="bg-secondary-surface text-foreground">
+      <a className="absolute left-4 top-3 z-[70] -translate-y-[180%] bg-surface px-5 py-3 focus:translate-y-0 focus:outline-3 focus:outline-primary" href="#support-main">Skip to content</a>
+      <LandingNav homepage />
+      <main id="support-main" tabIndex={-1} className="w-full bg-secondary-surface p-2.5 md:p-4 xl:p-5">
+        <SupportHero />
+        <div className="relative z-10 -mt-11 w-full rounded-[24px] bg-background md:-mt-8 md:rounded-[28px] xl:-mt-12 xl:rounded-[32px]">
+          <div className={`${homepageContentGridClassName} grid gap-y-14 py-8 [overflow-wrap:anywhere] md:gap-y-20 md:py-12 xl:gap-y-28 xl:py-16`}>
+            <div className="min-w-0">
+              {notice?.trim() && (
+                <ScrollReveal className="mb-5 md:mb-6 xl:mb-8">
+                  <div role="status" className="flex items-start gap-3 rounded-[10px] border border-border bg-info-bg p-3.5 text-sm leading-[1.65] text-info-text md:rounded-xl md:p-4 xl:p-5 xl:text-[15px]">
+                    <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <p className="min-w-0 whitespace-pre-line">{notice}</p>
                   </div>
+                </ScrollReveal>
+              )}
+              <section id="help-center" className="@container/help min-w-0 scroll-mt-32" aria-labelledby="help-center-title">
+                <ScrollReveal as="header">
+                  <h2 id="help-center-title" className={`${masthead} md:text-[48px]`}>Everything you need to <span className="text-primary">find your rhythm.</span></h2>
+                  <p className={intro}>From organizing your subjects to reviewing what you&apos;ve learned, explore simple guides to help you make the most of Abii.</p>
+                </ScrollReveal>
+                <div className="mt-6 grid min-w-0 items-start gap-6 border-t border-border pt-5 md:mt-8 md:gap-8 md:pt-6 md:@min-[52rem]/help:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] xl:mt-10 xl:gap-12 xl:pt-8">
+                  <aside aria-label="Help topics and guides" className="min-w-0">
+                    <ScrollReveal delay={0.12} revealOnFocus>
+                      <div className="md:@min-[52rem]/help:hidden">
+                        <label className="sr-only" htmlFor="support-category-select">Choose a help topic</label>
+                        <select id="support-category-select" value={category.id} onChange={(event) => selectCategory(event.target.value)} className="min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3.5 py-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-4">
+                          {helpCategories.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                        </select>
+                      </div>
+                      <nav className="hidden border-b border-border pb-5 md:@min-[52rem]/help:block xl:pb-6" aria-label="Help topics">
+                        <ul className="grid gap-1">
+                          {helpCategories.map((item) => {
+                            const Icon = item.icon;
+                            const selected = item.id === category.id;
+                            return (
+                              <li key={item.id}>
+                                <button type="button" aria-pressed={selected} onClick={() => selectCategory(item.id)} className={`flex min-h-12 w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:rounded-[10px] xl:text-[15px] ${selectedRow}`}>
+                                  <Icon className={`size-[18px] shrink-0 xl:size-5 ${selected ? "text-primary" : ""}`} aria-hidden="true" />
+                                  <span>{item.title}</span>
+                                  {selected && <Check aria-hidden="true" className="ml-auto size-4 shrink-0 text-primary" />}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </nav>
+                      <nav aria-label={`${category.title} guides`} className="mt-4 md:mt-5 xl:mt-6">
+                        <p className="mb-2 px-3 text-xs font-semibold text-muted">{category.title} guides</p>
+                        <ul className="grid gap-1 sm:grid-cols-2 md:@min-[52rem]/help:grid-cols-1">
+                          {category.guides.map((item) => (
+                            <li key={item.id}>
+                              <button type="button" aria-pressed={item.id === guide.id} onClick={() => {
+                                if (item.id !== guide.id) setSelection({ categoryId: category.id, guideId: item.id, jump: false });
+                              }} className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm leading-snug text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${selectedRow}`}>
+                                <span>{item.title}</span>
+                                {item.id === guide.id && <Check aria-hidden="true" className="ml-auto size-4 shrink-0 text-primary" />}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    </ScrollReveal>
+                  </aside>
+                  <article id="help-guide" aria-labelledby="help-guide-title" className="relative min-w-0 scroll-mt-32 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:border-t before:border-border md:before:-top-4 md:@min-[52rem]/help:before:inset-y-0 md:@min-[52rem]/help:before:left-[-1rem] md:@min-[52rem]/help:before:right-auto md:@min-[52rem]/help:before:border-l md:@min-[52rem]/help:before:border-t-0 xl:before:left-[-1.5rem]">
+                    <ScrollReveal delay={0.24} revealOnFocus>
+                      <p role="status" className="sr-only">{selection.jump ? "" : `Selected guide: ${guide.title}`}</p>
+                      <p className="text-xs font-semibold text-primary md:text-[13px] xl:text-sm">{category.title}</p>
+                      <h3 ref={guideHeading} id="help-guide-title" tabIndex={-1} className="mt-2 text-2xl font-bold leading-[1.2] tracking-[-.03em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-2.5 md:text-[30px] xl:mt-3 xl:text-[36px]">{guide.title}</h3>
+                      <p className="mt-3 max-w-[68ch] text-[15px] leading-[1.65] text-muted md:mt-4 md:text-base xl:mt-5 xl:text-lg xl:leading-[1.7]">{guide.summary}</p>
+                      <div className="mt-5 border-t border-border pt-4 md:mt-6 md:pt-5 xl:mt-7 xl:pt-6">
+                        <ol className="grid max-w-[68ch] list-decimal gap-4 pl-5 marker:font-semibold marker:text-primary md:gap-[18px] xl:gap-5">
+                          {guide.steps.map((step, index) => <li key={`${guide.id}-${index}`} className="pl-3 text-[15px] leading-[1.75] md:pl-3.5 md:text-base xl:pl-4 xl:text-[17px]">{step}</li>)}
+                        </ol>
+                      </div>
+                      {guide.note && <p className="mt-4 max-w-[68ch] text-sm leading-[1.7] text-muted md:mt-5 xl:mt-6">{guide.note}</p>}
+                      {guide.href && <Link href={guide.href} aria-label={`Open in Abii: ${guide.title}`} className={`mt-5 md:mt-6 xl:mt-7 ${textAction}`}>Open in Abii <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></Link>}
+                    </ScrollReveal>
+                  </article>
                 </div>
-              </StaggerItem>;
-            })}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      <section id="contact" className="@container/contact scroll-mt-28 rounded-b-[20px] bg-secondary-surface md:rounded-b-[32px] px-5 py-16 sm:scroll-mt-32 sm:px-6 sm:py-24" aria-labelledby="contact-title">
-        <div className="mx-auto grid max-w-6xl items-start gap-8 @min-[54rem]/contact:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] xl:gap-16">
-          <div className="min-w-0">
-            <ScrollReveal><h2 id="contact-title" className={`max-w-[18ch] ${sectionTitle}`}>Still need a hand? We&apos;re here to listen.</h2></ScrollReveal>
-            <ScrollReveal delay={0.12}><p className="mb-7 mt-4 max-w-[52ch] text-base leading-[1.7] text-muted @min-[54rem]/contact:mb-0">Didn&apos;t find what you were looking for? Send us a message and tell us how we can help.</p></ScrollReveal>
+              </section>
+            </div>
+            <section id="faqs" aria-labelledby="faqs-title" className="min-w-0 scroll-mt-32">
+              <ScrollReveal as="header">
+                <h2 id="faqs-title" className={`${masthead} md:text-[44px]`}>Good questions deserve <span className="text-primary">simple answers.</span></h2>
+                <p className={intro}>Here are a few things students often want to know about learning with Abii.</p>
+              </ScrollReveal>
+              <StaggerContainer stagger={0.12} className="mt-6 divide-y divide-border border-y border-border md:mt-8 xl:mt-10">
+                {supportFaqs.map((faq, index) => {
+                  const expanded = openFaq === faq.id;
+                  const related = faq.guideId ? findGuide(faq.guideId) : null;
+                  return (
+                    <StaggerItem key={faq.id} index={index} revealOnFocus>
+                      <h3>
+                        <button type="button" id={`faq-trigger-${faq.id}`} aria-expanded={expanded} aria-controls={`faq-answer-${faq.id}`} onClick={() => setOpenFaq((current) => current === faq.id ? null : faq.id)} className="flex min-h-[60px] w-full items-center justify-between gap-4 py-4 text-left text-base font-semibold leading-snug focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary md:min-h-16 md:gap-5 md:py-[18px] md:text-[17px] xl:min-h-[72px] xl:gap-6 xl:py-5 xl:text-lg">
+                          <span>{faq.question}</span>
+                          {expanded ? <Minus aria-hidden="true" className="size-[18px] shrink-0 text-primary md:size-5" /> : <Plus aria-hidden="true" className="size-[18px] shrink-0 text-primary md:size-5" />}
+                        </button>
+                      </h3>
+                      <div id={`faq-answer-${faq.id}`} aria-hidden={!expanded} inert={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                        <div className="min-h-0 overflow-hidden">
+                          <div className="max-w-[70ch] pb-5 text-[15px] leading-[1.75] text-muted md:pb-6 xl:pb-7 xl:text-base">
+                            <p>{faq.answer}</p>
+                            {related && (
+                              <button type="button" onClick={() => setSelection({ categoryId: related.category.id, guideId: related.guide.id, jump: true })} className={`mt-3 text-left md:mt-3.5 xl:mt-4 ${textAction}`}>
+                                Read: {related.guide.title}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </StaggerItem>
+                  );
+                })}
+              </StaggerContainer>
+            </section>
+            <ContactCard />
           </div>
-          <ScrollReveal preset="card" delay={0.2} className="w-full min-w-0 max-w-[44rem] @min-[54rem]/contact:justify-self-end"><ContactForm /></ScrollReveal>
         </div>
-      </section>
-    </main>
-    <LandingFooter />
-  </div>;
-}
-
-function GuideNavigation({
-  category,
-  activeGuideId,
-  onSelect,
-  compact = false,
-}: {
-  category: (typeof helpCategories)[number];
-  activeGuideId: string;
-  onSelect: (guide: HelpGuide) => void;
-  compact?: boolean;
-}) {
-  return <div className={compact ? "" : "mt-6"}>
-    <h3 className="mb-2 px-3 text-xs font-semibold text-muted">{category.title} guides</h3>
-    <ul className={compact ? "grid gap-1 sm:grid-cols-2" : "grid gap-1"}>
-      {category.guides.map(guide => <li key={guide.id}>
-        <button type="button" aria-pressed={guide.id === activeGuideId} onClick={() => onSelect(guide)} className={`${guideLink} ${guide.id === activeGuideId ? "bg-surface-hover font-semibold text-primary" : ""}`}>{guide.title}</button>
-      </li>)}
-    </ul>
-  </div>;
+      </main>
+      <LandingFooter homepage />
+    </div>
+  );
 }

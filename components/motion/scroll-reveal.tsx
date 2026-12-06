@@ -197,6 +197,7 @@ type RevealProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
   amount?: number;
   delay?: number;
+  distance?: number;
   className?: string;
   preset?: RevealPreset;
   rootMargin?: string;
@@ -206,7 +207,7 @@ type RevealProps = HTMLMotionProps<"div"> & {
   sharedTriggerBreakpoint?: number;
 };
 
-export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "", preset = "text", rootMargin, style, revealOnFocus = false, enabled = true, sharedTriggerRef, sharedTriggerBreakpoint, as = "div", ...props }: RevealProps & { as?: "div" | "header" | "article" }) {
+export function ScrollReveal({ children, amount = 0.12, delay = 0, distance: revealDistance, className = "", preset = "text", rootMargin, style, revealOnFocus = false, enabled = true, sharedTriggerRef, sharedTriggerBreakpoint, as = "div", ...props }: RevealProps & { as?: "div" | "header" | "article" }) {
   const settings = useContext(RevealSettingsContext);
   const ref = useRef<HTMLDivElement>(null);
   const [useSharedTrigger, setUseSharedTrigger] = useState(() => Boolean(
@@ -221,7 +222,7 @@ export function ScrollReveal({ children, amount = 0.12, delay = 0, className = "
     return () => media.removeEventListener("change", update);
   }, [sharedTriggerBreakpoint, sharedTriggerRef]);
   const duration = settings ? preset === "text" ? settings.textDuration : preset === "card" ? settings.cardDuration : preset === "inner" ? settings.innerDuration : revealPresets[preset].duration : revealPresets[preset].duration;
-  const distance = settings ? preset === "inner" ? settings.innerDistance : settings.distance : revealPresets[preset].distance;
+  const distance = revealDistance ?? (settings ? preset === "inner" ? settings.innerDistance : settings.distance : revealPresets[preset].distance);
   const revealDelay = settings ? preset === "inner" ? settings.baseDelay + Math.min(delay, 0.28) : settings.baseDelay + Math.min(delay * 1.5, 0.36) : delay;
   const triggerRef = useSharedTrigger && sharedTriggerRef ? sharedTriggerRef : ref;
   const controls = useReveal(triggerRef, amount, distance, duration, revealDelay, rootMargin, preset !== "inner", enabled, Boolean(sharedTriggerRef));
