@@ -33,10 +33,10 @@ export function LandingHero() {
           </PageEntry>
           <PageEntry delay={0.4} distance={12} duration={0.7}>
             <div className="mt-4 flex flex-wrap items-center gap-3 md:max-xl:mt-5 md:max-xl:gap-2 xl:mt-7">
-              <Link href="/register" className={primaryButton}>
-                <span className="md:contents max-md:inline-flex max-md:h-10 max-md:items-center max-md:rounded-full max-md:bg-primary max-md:px-4 max-md:text-xs max-md:shadow-sm max-md:transition-colors max-md:group-hover:bg-primary-hover max-md:group-active:bg-primary-active">Get Started</span>
+              <Link href="/register" aria-label="Study with Abii: Create an account" className={primaryButton}>
+                <span className="md:contents max-md:inline-flex max-md:min-h-10 max-md:items-center max-md:rounded-full max-md:bg-primary max-md:px-4 max-md:text-xs max-md:shadow-sm max-md:transition-colors max-md:group-hover:bg-primary-hover max-md:group-active:bg-primary-active">Study with Abii</span>
               </Link>
-              <Link href="/features" className={ghostButton}>Explore Features</Link>
+              <Link href="/features" aria-label="Discover Abii: Explore features" className={ghostButton}>Discover Abii</Link>
             </div>
           </PageEntry>
         </div>

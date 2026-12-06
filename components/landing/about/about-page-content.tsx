@@ -15,7 +15,7 @@ const eyebrowClassName = "text-[13px] text-muted md:text-sm xl:text-base";
 const primaryButton = buttonClassNames({
   variant: "primary",
   size: "md",
-  className: "mt-5 min-h-11 rounded-full px-6 py-2.5 md:mt-6",
+  className: "mt-5 min-h-11 rounded-full px-6 py-2.5 text-center md:mt-6",
 });
 
 const beliefs = [
@@ -133,7 +133,7 @@ function AboutInvitation() {
           <p className="mt-3 text-base leading-[1.65] text-muted md:mt-3.5 md:text-[17px] xl:mt-4 xl:text-xl">Let&apos;s make every little study session count.</p>
         </ScrollReveal>
         <ScrollReveal preset="button" delay={0.24} revealOnFocus>
-          <Link href="/register" className={primaryButton}>Get Started</Link>
+          <Link href="/register" aria-label="Let's Learn Together: Create an account" className={primaryButton}>Let&apos;s Learn Together</Link>
         </ScrollReveal>
       </div>
       <ScrollReveal preset="image" delay={0.24} className="flex min-w-0 items-end justify-center md:@min-[44rem]/about:justify-end">

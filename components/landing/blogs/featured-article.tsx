@@ -22,7 +22,7 @@ export function FeaturedArticle({ article, onRead }: { article: BlogArticle; onR
           <p className="text-xs font-semibold text-primary xl:text-[13px]">{article.category}</p>
           <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-muted md:mt-2.5 md:text-base xl:mt-3 xl:text-lg xl:leading-[1.7]">{article.excerpt}</p>
         </div>
-        <a href={href} onClick={(event) => readArticle(event, article, onRead)} aria-label={`Read ${article.title}`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:text-primary-hover hover:underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary xl:text-[15px] @min-[52rem]/featured:justify-self-end">
+        <a href={href} onClick={(event) => readArticle(event, article, onRead)} aria-label={`Read Article: ${article.title}`} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:text-primary-hover hover:underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary xl:text-[15px] @min-[52rem]/featured:justify-self-end">
           Read Article <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
         </a>
       </ScrollReveal>

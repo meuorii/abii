@@ -14,7 +14,7 @@ const steps = [
   { image: "3%20progress.png", category: "Progress", title: "See what sticks.", description: ["Understand how your learning develops through mastery tracking, review accuracy, study activity, and subject-level performance. Discover which topics you’re comfortable with and which flashcards need more attention.", "Build consistent study habits, celebrate your milestones with achievement badges, and use your progress insights to make each upcoming review session more purposeful."], alt: "Abii celebrating learning progress beside a tablet" },
 ];
 
-const primaryButton = buttonClassNames({ variant: "primary", size: "md", className: "mt-5 min-h-11 rounded-full px-6 py-2.5 text-sm font-semibold md:mt-6" });
+const primaryButton = buttonClassNames({ variant: "primary", size: "md", className: "mt-5 min-h-11 rounded-full px-6 py-2.5 text-center text-sm font-semibold md:mt-6" });
 
 function HomeFrame({ children }: { children: React.ReactNode }) {
   return <div className="w-full p-2.5 md:p-4 xl:p-5">{children}</div>;
@@ -70,7 +70,7 @@ export function LandingPageContent() {
                 <div className="flex min-w-0 flex-col justify-center p-5 md:p-8 xl:p-12">
                   <ScrollReveal><h2 id="cta-heading" className="text-[32px] font-bold leading-[1.12] tracking-[-.03em] md:text-[40px] xl:text-[56px]">A little progress starts <span className="text-primary">here.</span></h2></ScrollReveal>
                   <ScrollReveal delay={0.12}><p className="mt-3 text-base leading-[1.65] text-muted md:mt-3.5 md:text-[17px] xl:mt-4 xl:text-xl">Build better study habits, strengthen your memory, and make every study session count with Abii.</p></ScrollReveal>
-                  <ScrollReveal preset="button" delay={0.24}><Link href="/register" className={primaryButton}>Get Started</Link></ScrollReveal>
+                  <ScrollReveal preset="button" delay={0.24}><Link href="/register" aria-label="Start Learning with Abii: Create an account" className={primaryButton}>Start Learning with Abii</Link></ScrollReveal>
                 </div>
                 <ScrollReveal preset="image" delay={0.24} className="flex min-h-0 min-w-0 items-end justify-center xl:justify-end">
                   <Image className="h-auto w-[min(100%,280px)] object-contain object-bottom xl:h-full xl:max-h-[320px] xl:w-full" src="/landing/home/cta-mascot.png" alt="Abii welcoming you to your study journey" width={1254} height={1254} sizes="(width < 768px) min(280px, calc(100vw - 60px)), (width < 1280px) min(280px, calc((100vw - 120px) * .4)), 320px" />

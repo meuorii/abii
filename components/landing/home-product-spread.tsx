@@ -48,7 +48,7 @@ export function HomeProductSpread() {
           <p>Go beyond simply reading your notes with interactive review sessions designed to challenge your memory. Practice through different question formats, revisit challenging flashcards, and discover which areas need more attention.</p>
           <p>Whether you&apos;re preparing for an upcoming exam or building a consistent study habit, Abii helps you approach learning one manageable step at a time.</p>
         </div>
-        <a className="mt-5 inline-flex min-h-11 items-center px-0 text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary focus-visible:underline xl:mt-6" href="#how-abii-works">Explore All Features</a>
+        <a className="mt-5 inline-flex min-h-11 items-center px-0 text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary focus-visible:underline xl:mt-6" href="#how-abii-works">See How Abii Works</a>
       </ScrollReveal>
     </div>
   </div>;
