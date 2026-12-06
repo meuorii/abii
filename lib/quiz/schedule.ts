@@ -17,6 +17,18 @@ export function isReviewDue(nextReviewAt: Date | string | null | undefined, now:
   return Number.isFinite(timestamp) && timestamp <= now.getTime();
 }
 
+export type DueReviewCategory = "new" | "scheduled" | "practice" | "unclassified";
+export type LatestReviewSchedule = { nextReviewAt?: Date | string | null; result?: string | null };
+
+export function classifyReviewSchedule(record: LatestReviewSchedule | undefined, now: Date): DueReviewCategory | "later" | "invalid" {
+  if (!record) return "new";
+  const { nextReviewAt, result } = record;
+  if (nextReviewAt == null) return "unclassified";
+  if (!Number.isFinite(new Date(nextReviewAt).getTime())) return "invalid";
+  if (!isReviewDue(nextReviewAt, now)) return "later";
+  return result === "correct" ? "scheduled" : result === "wrong" ? "practice" : "unclassified";
+}
+
 export function computeNextReviewAt(result: "correct" | "wrong", now: Date): Date {
   return new Date(now.getTime() + (result === "correct" ? CORRECT_DELAY_MS : WRONG_DELAY_MS));
 }

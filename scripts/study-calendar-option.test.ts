@@ -1,87 +1,84 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { test } from "node:test";
 import { init, use as registerCharts } from "echarts/core";
-import { HeatmapChart } from "echarts/charts";
-import { CalendarComponent, VisualMapComponent } from "echarts/components";
+import { CustomChart } from "echarts/charts";
+import { CalendarComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import { buildStudyCalendarOption } from "../components/charts/study-calendar-option";
-import { calculateStudyCalendarPopoverPlacement, studyCalendarCellBounds, studyCalendarNavigationBounds, studyCalendarRange, type StudyCalendarData } from "../lib/progress/study-calendar";
+import { calculateStudyCalendarPopoverPlacement, fitStudyCalendar, isVisibleStudyDate, studyCalendarCellRect, studyCalendarGrid, studyCalendarNavigationBounds, studyCalendarRange } from "../lib/progress/study-calendar";
 
-registerCharts([HeatmapChart, CalendarComponent, VisualMapComponent, SVGRenderer]);
+registerCharts([CustomChart, CalendarComponent, SVGRenderer]);
 
-test("calendar heatmap renders and retains a hidden count visualMap when options are replaced", () => {
-  const today = "2026-12-04";
-  const base = { today, timezone: "Asia/Manila", earliestMonth: "2026-01" };
-  const current: StudyCalendarData = {
-    ...base, month: "2026-12", ...studyCalendarRange("2026-12", base.earliestMonth, "2026-12"),
-    counts: { "2026-12-01": 1, "2026-12-02": 2, "2026-12-03": 4, [today]: 5, "2026-12-05": 9 },
-  };
-  const empty: StudyCalendarData = {
-    ...base, month: "2026-11", ...studyCalendarRange("2026-11", base.earliestMonth, "2026-12"), counts: {},
-  };
-  // ECharts' in-memory SVG renderer requires neither a browser nor a server.
-  const chart = init(null, undefined, { renderer: "svg", ssr: true, width: 280, height: 140 });
+test("ECharts renders square cells with the same centers as the selection overlay", () => {
+  const today = "2026-12-06";
+  const month = "2026-12";
+  const range = { month, ...studyCalendarRange(month, "2026-12", today) };
+  const geometry = fitStudyCalendar(range, 280);
+  const counts = { "2026-12-01": 1, "2026-12-02": 2, "2026-12-03": 4, [today]: 5, "2026-12-07": 9 };
+  const chart = init(null, undefined, { renderer: "svg", ssr: true, width: geometry.width, height: geometry.height });
   try {
-    for (const data of [current, empty, current] as const) {
-      const option = buildStudyCalendarOption(data);
-      chart.setOption(option, { notMerge: true });
-      if (data === current) {
-        const cellCenter = chart.convertToPixel({ seriesIndex: 0 }, today);
-        assert.ok(Array.isArray(cellCenter) && cellCenter.every(Number.isFinite));
-      }
-      const maps = Array.isArray(option.visualMap) ? option.visualMap : [option.visualMap];
-      assert.ok(Array.isArray(option.series) && option.series.length > 0);
-      for (const [index, series] of option.series.entries()) {
-        assert.equal(series.type, "heatmap");
-        if (series.type !== "heatmap") continue;
-        assert.equal(series.coordinateSystem, "calendar");
-        const map = maps.find((entry) => entry?.seriesIndex === index);
-        assert.ok(map && map.type === "piecewise" && "pieces" in map);
-        assert.equal(map.show, false);
-        assert.equal(map.dimension, 1);
-        assert.deepEqual(map.pieces, [
-          { value: 0, color: "#FFF9FC" }, { value: 1, color: "#FFE8EF" }, { value: 2, color: "#FBC9D9" },
-          { gte: 3, lte: 4, color: "#F9A2BD" }, { gte: 5, color: "#F8769C" },
-        ]);
-        for (const cell of series.data ?? []) {
-          assert.ok(cell && !Array.isArray(cell) && typeof cell === "object" && Array.isArray(cell.value));
-          const [day, count] = cell.value;
-          assert.equal(typeof day, "string");
-          assert.ok(typeof day === "string" && day <= today);
-          assert.equal(count, data.counts[day] ?? 0);
-        }
-      }
-      assert.match(chart.renderToSVGString(), /<svg/);
+    const option = buildStudyCalendarOption(geometry, counts);
+    chart.setOption(option, { notMerge: true });
+    const days = studyCalendarGrid(geometry.start, geometry.end).days;
+    assert.ok(Array.isArray(option.series));
+    const cells = option.series[0].data;
+    assert.deepEqual(cells, days.map(({ date }) => [date, counts[date as keyof typeof counts] ?? 0]));
+    assert.equal(days.at(-1)?.date, today);
+    assert.equal(option.visualMap, undefined);
+    for (const { date, week, weekday } of days) {
+      const pixel = chart.convertToPixel({ seriesIndex: 0 }, date);
+      assert.ok(Array.isArray(pixel));
+      const cell = studyCalendarCellRect({ week, weekday }, geometry);
+      assert.ok(Math.abs(cell.left + cell.width / 2 - pixel[0]) < 1e-9);
+      assert.ok(Math.abs(cell.top + cell.height / 2 - pixel[1]) < 1e-9);
+      assert.equal(cell.width, cell.height);
     }
+    const svg = chart.renderToSVGString().toUpperCase();
+    for (const color of ["#FFF9FC", "#FFE8EF", "#FBC9D9", "#F9A2BD", "#F8769C"]) assert.ok(svg.includes(color), color);
+    chart.setOption(buildStudyCalendarOption(geometry, {}), { notMerge: true });
+    assert.doesNotMatch(chart.renderToSVGString(), /#F8769C/i);
   } finally {
     chart.dispose();
   }
 });
 
-test("calendar series omits future dates while keeping its complete coordinate range", () => {
-  const data: StudyCalendarData = {
-    month: "2026-12", today: "2026-12-04", timezone: "Asia/Manila", earliestMonth: "2026-01",
-    ...studyCalendarRange("2026-12", "2026-01", "2026-12"), counts: { "2026-12-04": 2, "2026-12-05": 5 },
-  };
-  const option = buildStudyCalendarOption(data);
-  const seriesOptions = Array.isArray(option.series) ? option.series : option.series ? [option.series] : [];
-  const series = seriesOptions[0];
-  assert.ok(series && series.type === "heatmap");
-  const dates = (series.data ?? []).map((item) => Array.isArray(item) ? item[0] : item && typeof item === "object" && "value" in item && Array.isArray(item.value) ? item.value[0] : undefined);
-  assert.ok(dates.includes("2026-12-04"));
-  assert.ok(!dates.includes("2026-12-05"));
-  assert.equal((option.calendar as { range: [string, string] }).range[1], "2026-12-31");
+test("ECharts and the grid both put Saturday last and Sunday first at date boundaries", () => {
+  for (const [start, saturday, sunday, end, sundayWeek] of [
+    ["2022-12-01", "2022-12-31", "2023-01-01", "2023-01-03", 5],
+    ["2024-02-01", "2024-03-02", "2024-03-03", "2024-03-04", 5],
+    ["2024-11-01", "2024-11-30", "2024-12-01", "2024-12-02", 5],
+  ] as const) {
+    const geometry = fitStudyCalendar({ start, month: end.slice(0, 7), end }, 410);
+    const { days } = studyCalendarGrid(geometry.start, geometry.end);
+    assert.deepEqual(days.find(({ date }) => date === saturday), { date: saturday, week: sundayWeek - 1, weekday: 6 });
+    assert.deepEqual(days.find(({ date }) => date === sunday), { date: sunday, week: sundayWeek, weekday: 0 });
+    const chart = init(null, undefined, { renderer: "svg", ssr: true, width: geometry.width, height: geometry.height });
+    try {
+      chart.setOption(buildStudyCalendarOption(geometry, {}));
+      const saturdayPoint = chart.convertToPixel({ seriesIndex: 0 }, saturday);
+      const sundayPoint = chart.convertToPixel({ seriesIndex: 0 }, sunday);
+      assert.ok(Array.isArray(saturdayPoint) && Array.isArray(sundayPoint));
+      assert.ok(Math.abs(saturdayPoint[1] - sundayPoint[1] - 6 * geometry.pitch) < 1e-9);
+      assert.ok(Math.abs(sundayPoint[0] - saturdayPoint[0] - geometry.pitch) < 1e-9);
+    } finally {
+      chart.dispose();
+    }
+  }
 });
 
-test("calendar navigation starts in January of the account creation year, independent of cleared history", () => {
-  assert.deepEqual(studyCalendarNavigationBounds(new Date("2026-10-14T12:00:00Z"), "2026-12-04", "Asia/Manila"), { earliestMonth: "2026-01", latestMonth: "2026-12" });
-  assert.deepEqual(studyCalendarNavigationBounds(new Date("2024-02-29T12:00:00Z"), "2026-01-03", "UTC"), { earliestMonth: "2024-01", latestMonth: "2026-01" });
-  assert.throws(() => studyCalendarRange("2026-13", "2026-01", "2026-12"), RangeError);
-  assert.throws(() => studyCalendarRange("2026-02", "2026-01", "2026-01"), RangeError);
-  assert.equal(studyCalendarRange("2026-01", "2026-01", "2026-01").start, "2025-11-01");
+test("calendar navigation starts in January of the account creation year", () => {
+  assert.deepEqual(studyCalendarNavigationBounds(new Date("2025-12-31T20:00:00Z"), "2026-12-04", "Asia/Manila"), { earliestMonth: "2026-01", latestMonth: "2026-12" });
+  for (const month of ["2026-13", "2026-02", "2025-12"]) {
+    assert.throws(() => studyCalendarRange(month, "2026-01", "2026-01-02"), RangeError);
+  }
+  const current = studyCalendarRange("2026-01", "2026-01", "2026-01-02");
+  assert.deepEqual(current, { start: "2026-01-01", end: "2026-01-03" });
+  assert.equal(isVisibleStudyDate("2026-01-02", current), true);
+  assert.equal(isVisibleStudyDate("2026-01-03", current), false);
+  assert.equal(isVisibleStudyDate("2025-12-31", current), false);
 });
 
-test("date popover placement follows the cell, shifts its pointer, and flips below when needed", () => {
+test("date popover follows the cell, centers its pointer, and flips or clamps at viewport edges", () => {
   const above = calculateStudyCalendarPopoverPlacement({ left: 4, top: 200, right: 14, bottom: 210, width: 10, height: 10 }, { width: 320, height: 640 }, { width: 232, height: 130 });
   assert.equal(above.placement, "above");
   assert.ok(above.left >= 8);
@@ -91,10 +88,4 @@ test("date popover placement follows the cell, shifts its pointer, and flips bel
   assert.equal(below.pointerLeft, 116);
   const narrow = calculateStudyCalendarPopoverPlacement({ left: 150, top: 250, right: 160, bottom: 260, width: 10, height: 10 }, { width: 180, height: 360 }, { width: 240, height: 120 });
   assert.equal(narrow.width, 164);
-});
-
-test("calendar cell outline geometry stays square for the measured chart pitch", () => {
-  const cell = studyCalendarCellBounds([104, 84], 364, 196, 13);
-  assert.equal(cell.width, cell.height);
-  assert.deepEqual(cell, { left: 90, top: 70, width: 28, height: 28 });
 });

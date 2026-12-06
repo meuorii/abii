@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { BookOpen, CalendarClock, Check, ChevronDown, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export type DueReviewCategory = "new" | "scheduled" | "practice" | "unclassified";
+import type { DueReviewCategory } from "@/lib/quiz/schedule";
 export type DueReviewQueueCard = {
   id: string;
   question: string;

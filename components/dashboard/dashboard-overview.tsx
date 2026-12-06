@@ -1,49 +1,93 @@
-import Link from "next/link";
-import { BookOpen, Flame, Layers3, Plus, Sparkles } from "lucide-react";
-import { MasteryProgressBar } from "@/components/progress/mastery-progress-bar";
-import { FeaturedBadgesStream } from "@/components/badges/featured-badges-stream";
-import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+﻿"use client";
+
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
-import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
-import { LearnerStatCard } from "@/components/ui/learner-stat-card";
-import { DashboardReviewPanels } from "@/components/dashboard/dashboard-review-panels";
+import { MainPageHeroSkeleton } from "@/components/ui/main-page-skeletons";
+import { DashboardGreeting } from "./dashboard-greeting";
+import { TodayReview } from "./dashboard-review-panels";
+import { StudyCalendar } from "./study-calendar";
+import { DashboardCalendarSkeleton, DashboardReviewSkeleton } from "./dashboard-review-calendar-skeleton";
+import { watchDashboardArtwork } from "./dashboard-artwork";
+import { dashboardCalendarColumnClass, dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardReviewColumnClass, dashboardWorkspaceClass } from "./dashboard-layout";
+import type { DashboardReviewSummary } from "@/lib/dashboard/review-presentation";
 import type { StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
 
-type SubjectOverview = { id: string; name: string; flashcardCount: number; progress: number };
-type DashboardOverviewProps = {
-  firstName: string; studyTimezone: string; userId: string; dueCount: number; totalCards: number;
-  overallMastery: { progress: number }; currentStreak: number;
-  subjects: SubjectOverview[]; loadFailed?: boolean; initialStudyCalendar: StudyCalendarInitialResult;
-};
+export function DashboardOverview({ firstName, studyTimezone, initialReview, initialStudyCalendar }: {
+  firstName: string;
+  studyTimezone: string;
+  initialReview: DashboardReviewSummary | null;
+  initialStudyCalendar: StudyCalendarInitialResult;
+}) {
+  // The route supplies both settled results, including independent data failures.
+  const [calendarReady, setCalendarReady] = useState(initialStudyCalendar.status === "error");
+  const [artwork, setArtwork] = useState<"pending" | "ready" | "failed">("pending");
+  const [paired, setPaired] = useState<boolean | null>(null);
+  const workspace = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
+  const markCalendarReady = useCallback(() => setCalendarReady(true), []);
 
-const panel = "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5";
-const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2";
+  useLayoutEffect(() => watchDashboardArtwork(hero.current?.querySelector<HTMLImageElement>(".abii-page-hero__mascot img") ?? null, setArtwork), []);
+  useLayoutEffect(() => {
+    const node = workspace.current;
+    if (!node) return;
+    // Follow the actual desktop container safeguard used by the CSS grid.
+    const measure = () => setPaired(getComputedStyle(node).gridTemplateColumns.split(" ").length === 12);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    measure();
+    observer?.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
-function Heading({ title, href, label, id }: { title: string; href?: string; label?: string; id?: string }) {
-  return <div className="mb-4 flex min-h-9 items-center justify-between gap-3"><h2 id={id} className="text-base font-semibold tracking-[-.025em] text-foreground sm:text-lg">{title}</h2>{href && <Link href={href} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{label ?? "View all"} <span aria-hidden="true">→</span></Link>}</div>;
-}
+  const ready = calendarReady && artwork !== "pending" && paired !== null;
+  const reveal = {
+    enabled: ready,
+    inert: !ready,
+    "aria-hidden": !ready || undefined,
+    className: "col-start-1 row-start-1 min-w-0" + (ready ? "" : " invisible"),
+    preset: "card" as const,
+    sharedTriggerRef: workspace,
+    sharedTriggerActive: paired === true,
+    amount: 0.01,
+    rootMargin: "0px",
+    revealOnFocus: true,
+  };
+  const calendarRange = initialStudyCalendar.status === "success" ? initialStudyCalendar.data : undefined;
 
-export function DashboardOverview({ firstName, studyTimezone, userId, dueCount, totalCards, overallMastery, currentStreak, subjects, loadFailed = false, initialStudyCalendar }: DashboardOverviewProps) {
-  const shownSubjects = subjects.slice(0, 4);
-  return <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 lg:px-6 lg:py-5 lg:pb-8">
-    <AbiiPageHero variant="dashboard" headingId="dashboard-hero-title" eyebrow={<DashboardGreeting firstName={firstName} studyTimezone={studyTimezone} />} title={<h1 className="abii-hero-heading max-w-[490px]">What should you <span className="abii-hero-emphasis">study</span> today?</h1>} description={<p className="max-w-[520px]">Continue learning or review the cards due today.</p>} mascotSrc="/dashboard-hero/dashboard.png" mascotAlt="Abii the pink otter waving hello" priority />
-
-    {loadFailed ? <section role="alert" className={`${panel} p-5 sm:p-7`}><p className="text-sm font-semibold text-error-text">Your study data couldn’t load</p><p className="mt-1 text-sm leading-6 text-muted">Please refresh the page and try again. Your study data hasn’t been changed.</p><Link href="/dashboard" className={`${action} mt-4 bg-primary text-primary-foreground hover:bg-primary-hover`}>Try again</Link></section> : <>
-      <section aria-label="Study statistics"><StaggerContainer className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-4">
-        <StaggerItem index={0} className="h-full min-w-0"><LearnerStatCard label="My Subjects" value={subjects.length} detail="in your library" icon={BookOpen} /></StaggerItem>
-        <StaggerItem index={1} className="h-full min-w-0"><LearnerStatCard label="Total Flashcards" value={totalCards} detail="ready to learn" icon={Layers3} /></StaggerItem>
-        <StaggerItem index={2} className="h-full min-w-0"><LearnerStatCard label="Overall Mastery" value={`${overallMastery.progress}%`} detail="across your library" icon={Sparkles} progress={overallMastery.progress} progressLabel="Overall mastery" /></StaggerItem>
-        <StaggerItem index={3} className="h-full min-w-0"><LearnerStatCard label="Study Streak" value={currentStreak} detail={currentStreak === 1 ? "consecutive day" : "consecutive days"} icon={Flame} /></StaggerItem>
-      </StaggerContainer></section>
-
-      <DashboardReviewPanels dueCount={dueCount} totalCards={totalCards} initialStudyCalendar={initialStudyCalendar} />
-
-      <div className="grid items-stretch gap-4 xl:grid-cols-12">
-        <section aria-labelledby="subjects-heading" className={`${panel} xl:col-span-8`}><Heading id="subjects-heading" title="My Subjects" href="/subjects" label="View all" />
-          <p className="-mt-2 mb-4 text-xs text-muted">Your learning library at a glance.</p>
-          {subjects.length === 0 ? <div className="rounded-xl border border-dashed border-border bg-background px-5 py-7 text-center"><BookOpen aria-hidden="true" className="mx-auto h-8 w-8 text-primary"/><h3 className="mt-3 text-sm font-semibold text-foreground">Your study library starts here</h3><p className="mt-1.5 text-xs leading-5 text-muted">Add a subject, then create flashcards for the topics you want to remember.</p><Link href="/subjects" className={`${action} mt-4 bg-primary text-primary-foreground hover:bg-primary-hover`}><Plus className="h-4 w-4"/>Add Subject</Link></div> : <StaggerContainer as="ul" className="flex min-w-0 flex-col gap-3">{shownSubjects.map((subject, index) => <StaggerItem as="li" index={index} key={subject.id} className="min-w-0"><Link href={`/subjects/${subject.id}`} className="grid min-h-[76px] min-w-0 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-border p-3 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:grid-cols-[44px_minmax(0,1fr)_minmax(180px,240px)_auto] sm:gap-4 sm:px-4"><span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary-surface text-primary"><BookOpen className="size-5"/></span><span className="min-w-0"><span className="block break-words text-sm font-semibold text-foreground">{subject.name}</span><span className="mt-1 block text-xs text-muted">{subject.flashcardCount} {subject.flashcardCount === 1 ? "flashcard" : "flashcards"}</span></span><span className="col-start-2 col-span-2 row-start-2 min-w-0 sm:col-start-auto sm:col-span-1 sm:row-start-auto"><MasteryProgressBar label="Mastery" ariaLabel={`${subject.name} mastery progress`} progress={subject.progress}/></span><span aria-hidden="true" className="col-start-3 row-start-1 text-lg leading-none text-muted sm:col-start-auto sm:row-start-auto">›</span></Link></StaggerItem>)}</StaggerContainer>}</section>
-        <ScrollReveal className="min-w-0 xl:col-span-4"><FeaturedBadgesStream surface="dashboard" userId={userId} /></ScrollReveal>
+  return (
+    <div className={dashboardWorkspaceClass + " " + dashboardContainerClass} aria-busy={!ready}>
+      {!ready && <span className="sr-only">Loading dashboard page</span>}
+      <div ref={workspace} className={dashboardGridClass}>
+        <div ref={hero} className={dashboardHeroSlotClass + " grid"}>
+          <ScrollReveal {...reveal}>
+            <AbiiPageHero
+              variant="dashboard"
+              headingId="dashboard-hero-title"
+              eyebrow={<DashboardGreeting firstName={firstName} studyTimezone={studyTimezone} />}
+              title={<h1 className="abii-hero-heading max-w-[490px]">What should you <span className="abii-hero-emphasis">study</span> today?</h1>}
+              description={<p className="max-w-[520px]">Continue learning or review the cards due today.</p>}
+              mascotSrc="/dashboard-hero/dashboard.png"
+              mascotAlt="Abii the pink otter waving hello"
+              priority
+              animateEntrance={false}
+              className={artwork === "failed" ? "h-full [&_.abii-page-hero__mascot]:hidden" : "h-full"}
+            />
+          </ScrollReveal>
+          {!ready && <MainPageHeroSkeleton variant="dashboard" className="col-start-1 row-start-1" />}
+        </div>
+        <div className={dashboardReviewColumnClass + " grid"}>
+          <ScrollReveal {...reveal}><TodayReview initialReview={initialReview} /></ScrollReveal>
+          {!ready && <DashboardReviewSkeleton className="col-start-1 row-start-1" hasMetadata={Boolean(initialReview?.dueCount)} />}
+        </div>
+        <div className={dashboardCalendarColumnClass + " grid"}>
+          <ScrollReveal {...reveal}><StudyCalendar initialResult={initialStudyCalendar} onInitialReady={markCalendarReady} /></ScrollReveal>
+          {!ready && <DashboardCalendarSkeleton className="col-start-1 row-start-1" range={calendarRange} />}
+        </div>
       </div>
-    </>}
-  </div>;
+    </div>
+  );
 }

@@ -1,71 +1,77 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
-import * as studyCalendar from "../lib/progress/study-calendar";
+import { formatReviewCardCount, getDashboardReviewPresentation, summarizeDashboardReviews } from "../lib/dashboard/review-presentation";
 
-const presentationModule = await import("../lib/dashboard/review-presentation").catch(() => null);
+const now = new Date("2026-12-06T00:00:00Z");
 
-function getPresentation(input: { dueCount: number; totalCards: number; loadFailed?: boolean }) {
-  assert.equal(typeof presentationModule?.getDashboardReviewPresentation, "function");
-  return presentationModule!.getDashboardReviewPresentation(input);
-}
-
-test("due review uses accurate singular and plural labels and the existing review destinations", () => {
-  const one = getPresentation({ dueCount: 1, totalCards: 3 });
+test("due categories reconcile with the count and the review routes remain valid", () => {
+  const one = getDashboardReviewPresentation(summarizeDashboardReviews([undefined], now));
   assert.equal(one.state, "due");
   assert.equal(one.count, 1);
-  assert.equal(one.countLabel, "card due");
-  assert.deepEqual(one.actions.map(({ label, href, variant }) => ({ label, href, variant })), [
+  assert.equal(one.countLabel, "Card due");
+  assert.deepEqual(one.actions, [
     { label: "Start Due Review", href: "/review/setup?reviewFilter=due", variant: "primary" },
-    { label: "Custom Review", href: "/review/setup", variant: "secondary" },
+    { label: "Custom Review", href: "/review/setup", variant: "ghost" },
   ]);
 
-  const many = getPresentation({ dueCount: 5, totalCards: 5 });
-  if (many.state !== "due") assert.fail("expected due review presentation");
-  assert.equal(many.countLabel, "cards due");
+  const due = { nextReviewAt: now };
+  const summary = summarizeDashboardReviews([undefined, { ...due, result: "correct" }, { ...due, result: "wrong" }, {}, { ...due }, { nextReviewAt: "invalid" }, { nextReviewAt: "2026-12-07" }], now);
+  assert.deepEqual(summary, { totalCards: 7, dueCount: 5, categories: { new: 1, scheduled: 1, practice: 1, unclassified: 2 } });
+  assert.equal(Object.values(summary.categories).reduce((sum, count) => sum + count, 0), summary.dueCount);
+  assert.equal(getDashboardReviewPresentation(summary).countLabel, "Cards due");
+  assert.deepEqual([0, 1, 5, 1000].map(formatReviewCardCount), ["0 cards", "1 card", "5 cards", "1,000 cards"]);
 });
 
-test("caught-up review keeps the library intact and offers one custom-review action", () => {
-  const presentation = getPresentation({ dueCount: 0, totalCards: 8 });
-  assert.equal(presentation.state, "caught-up");
-  if (presentation.state !== "caught-up") assert.fail("expected caught-up review presentation");
-  assert.equal(presentation.headline, "You're all caught up");
-  assert.equal(presentation.countLabel, "cards due");
-  assert.deepEqual(presentation.actions, [{ label: "Custom Review", href: "/review/setup", variant: "primary" }]);
+test("caught-up, empty, and unavailable reviews each have accurate counts and actions", () => {
+  const caughtUp = getDashboardReviewPresentation(summarizeDashboardReviews([{ nextReviewAt: "2026-12-07" }], now));
+  assert.equal(caughtUp.state, "caught-up");
+  assert.equal(caughtUp.count, 0);
+  assert.deepEqual(caughtUp.actions, [{ label: "Custom Review", href: "/review/setup", variant: "primary" }]);
+
+  const empty = getDashboardReviewPresentation(summarizeDashboardReviews([], now));
+  assert.equal(empty.state, "empty");
+  assert.equal(empty.count, 0);
+  assert.equal(empty.countLabel, "Flashcards");
+  assert.deepEqual(empty.actions, [{ label: "Add Study Materials", href: "/subjects", variant: "primary" }]);
+
+  const unavailable = getDashboardReviewPresentation(null);
+  assert.equal(unavailable.state, "unavailable");
+  assert.equal(unavailable.count, null);
+  assert.deepEqual(unavailable.actions, []);
 });
 
-test("empty library offers only the add-materials action", () => {
-  const presentation = getPresentation({ dueCount: 0, totalCards: 0 });
-  assert.equal(presentation.state, "empty");
-  assert.equal(presentation.countLabel, "flashcards");
-  assert.deepEqual(presentation.actions, [{ label: "Add Study Materials", href: "/subjects", variant: "primary", icon: "plus" }]);
-});
-
-test("unavailable review data stays distinct from caught-up and empty states", () => {
-  assert.deepEqual(getPresentation({ dueCount: 0, totalCards: 0, loadFailed: true }), { state: "unavailable" });
-});
-
-test("initial calendar result covers its implicit current month and matching explicit month", () => {
-  const isInitialCalendarWindowCovered = studyCalendar.isInitialCalendarWindowCovered as unknown as (
-    result: { status: "success"; data: { month: string } } | { status: "error" },
-    requestedMonth?: string,
-  ) => boolean;
-  assert.equal(typeof isInitialCalendarWindowCovered, "function");
-  const initial = { status: "success" as const, data: { month: "2026-12" } };
-  assert.equal(isInitialCalendarWindowCovered(initial), true);
-  assert.equal(isInitialCalendarWindowCovered(initial, "2026-12"), true);
-  assert.equal(isInitialCalendarWindowCovered(initial, "2026-11"), false);
-  assert.equal(isInitialCalendarWindowCovered({ status: "error" }), true);
-});
-
-test("Today’s Review uses the full blush panel without mascot columns or placeholders", async () => {
-  const root = process.cwd();
-  const [panel, skeleton] = await Promise.all([
-    readFile(`${root}/components/dashboard/dashboard-review-panels.tsx`, "utf8"),
-    readFile(`${root}/components/dashboard/dashboard-review-calendar-skeleton.tsx`, "utf8"),
+test("Dashboard preserves independent review/calendar results and only the approved sections", async () => {
+  const [page, overview, panels, layout, calendar] = await Promise.all([
+    readFile("app/(authenticated)/dashboard/page.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-overview.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-review-panels.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-layout.ts", "utf8"),
+    readFile("components/dashboard/study-calendar.tsx", "utf8"),
   ]);
-  assert.match(panel, /rounded-xl bg-secondary-surface/);
-  assert.doesNotMatch(panel, /ReviewReminderMascot|w-3\/5|w-2\/5/);
-  assert.doesNotMatch(skeleton, /ReviewReminderMascot|review-reminder/);
-  assert.match(skeleton, /bg-secondary-surface/);
+  assert.match(page, /Promise\.allSettled/);
+  assert.match(page, /review\.status === "fulfilled" \? review\.value : null/);
+  assert.match(page, /calendar\.status === "fulfilled"/);
+  assert.doesNotMatch(page, /getSubjectMastery|Subject\.find/);
+  assert.match(overview, /<AbiiPageHero[\s\S]*<TodayReview[\s\S]*<StudyCalendar/);
+  assert.doesNotMatch(overview, /LearnerStatCard|FeaturedBadges|MasteryProgressBar/);
+  assert.match(panels, /retryDashboardReview/);
+  assert.match(panels, /unclassified due/);
+  assert.doesNotMatch(panels, /ReviewReminderMascot|rounded-xl bg-secondary-surface/);
+  assert.doesNotMatch(panels, /text-muted!/);
+  assert.match(layout, /dashboardReviewBodyClass = "mt-8 [^"]*xl:mt-9/);
+  assert.match(layout, /dashboardReviewCountClass = "[^"]*md:text-\[64px\][^"]*xl:text-\[76px\]/);
+  assert.match(layout, /dashboardReviewActionsClass = "[^"]*self-end/);
+  assert.match(panels, /className=\{dashboardReviewStructureClass\}/);
+  assert.match(overview, /sharedTriggerActive: paired === true/);
+  assert.match(layout, /xl:@min-\[650px\]\/dashboard:grid-cols-12/);
+  assert.match(layout, /\/dashboard:col-span-4/);
+  assert.match(layout, /\/dashboard:col-span-8/);
+  assert.match(calendar, /controller\.current\?\.abort\(\)/);
+  assert.match(calendar, /if \(next\.signal\.aborted\) return/);
+  assert.match(calendar, /if \(!next\.signal\.aborted\) setRequest/);
+  assert.match(calendar, /useState\(seed\)/);
+  assert.match(calendar, /STUDY_CALENDAR_WEEKDAYS\.map/);
+  assert.match(calendar, /className=\{dashboardCalendarFooterClass\}/);
+  assert.match(calendar, /animateInitial=\{false\} animateUpdates=\{false\}/);
 });

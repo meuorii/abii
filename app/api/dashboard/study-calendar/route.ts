@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { loadStudyCalendar } from "@/lib/progress/analytics";
+import { isStudyCalendarMonth } from "@/lib/progress/study-calendar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +11,9 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required" }, { status: 401, headers });
-  const month = request.nextUrl.searchParams.get("month") ?? undefined;
-  if (month !== undefined && !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month)) {
+  const params = request.nextUrl.searchParams;
+  const month = params.get("month") ?? undefined;
+  if (params.size > (month === undefined ? 0 : 1) || (month !== undefined && !isStudyCalendarMonth(month))) {
     return NextResponse.json({ error: "Invalid calendar month" }, { status: 400, headers });
   }
   try {

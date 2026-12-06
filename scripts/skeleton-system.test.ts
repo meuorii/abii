@@ -75,12 +75,24 @@ function assertSectionOrder(source: string, component: string, sections: string[
 
 test("main page skeletons follow each real page's primary section order", async () => {
   const source = await readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "DashboardSkeleton", ["hero", "statistics", "subjects", "featured-badges"]);
+  assertSectionOrder(source, "DashboardSkeleton", ["hero"]);
+  const dashboard = source.slice(source.indexOf("export function DashboardSkeleton"), source.indexOf("export function SubjectsSkeleton"));
+  assert.match(dashboard, /MainPageHeroSkeleton[\s\S]*<DashboardReviewCalendarSkeleton/);
+  assert.doesNotMatch(dashboard, /statistics|subjects|featured-badges/);
   const dashboardReviewSkeleton = await readFile(`${root}/components/dashboard/dashboard-review-calendar-skeleton.tsx`, "utf8");
-  assertSectionOrder(dashboardReviewSkeleton, "DashboardReviewCalendarSkeleton", ["due-review", "study-calendar"]);
+  assertSectionOrder(dashboardReviewSkeleton, "DashboardReviewSkeleton", ["due-review"]);
+  assertSectionOrder(dashboardReviewSkeleton, "DashboardCalendarSkeleton", ["study-calendar"]);
+  assert.match(dashboardReviewSkeleton, /function DashboardReviewCalendarSkeleton[\s\S]*<DashboardReviewSkeleton[\s\S]*<DashboardCalendarSkeleton/);
+  assert.match(dashboardReviewSkeleton, /StudyCalendarPlotSkeleton/);
+  assert.match(dashboardReviewSkeleton, /dashboardReviewStructureClass[\s\S]*dashboardReviewBodyClass[\s\S]*dashboardReviewMetadataClass/);
+  assert.match(dashboardReviewSkeleton, /className=\{dashboardCalendarFooterClass\}/);
+  const calendarPlotSkeleton = await readFile(`${root}/components/dashboard/study-calendar-skeleton.tsx`, "utf8");
+  assert.match(calendarPlotSkeleton, /STUDY_CALENDAR_WEEKDAYS\.map/);
+  assert.match(calendarPlotSkeleton, /studyCalendarCellRect\(day, geometry\)/);
+  assert.match(calendarPlotSkeleton, /width > 0 \? fitStudyCalendar\(range, width\)/);
+  assert.match(calendarPlotSkeleton, /grid-cols-\[repeat\(var\(--placeholder-weeks\),minmax\(0,1fr\)\)\]/);
+  assert.doesNotMatch(calendarPlotSkeleton, /width \|\|/);
   assert.doesNotMatch(dashboardReviewSkeleton, /ReviewReminderMascot|review-reminder/);
-  assert.ok(source.indexOf("<DashboardReviewCalendarSkeleton") > source.indexOf('data-skeleton-section="statistics"'));
-  assert.ok(source.indexOf("<DashboardReviewCalendarSkeleton") < source.indexOf('data-skeleton-section="subjects"'));
   assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);

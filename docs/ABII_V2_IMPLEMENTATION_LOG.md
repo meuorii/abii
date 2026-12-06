@@ -519,3 +519,30 @@ V1 verification supplement (2026-12-04): the focused Dashboard Playwright case w
 Removed the review-only mascot component and its alpha-frame registry entry. The original official asset remains in `public/mascot/review-reminder.png` and its other consumers, including the Subject Detail reminder, are unchanged. The Dashboard skeleton now uses the same full-width blush content area without a mascot placeholder. Added isolated source regression coverage for the full-width panel and mascot-free skeleton.
 
 Minimalist refinement verification: TypeScript, targeted ESLint, the combined 46-test isolated command, and `git diff --check` passed. Browser and visual checks were not run under the task-specific restrictions; the earlier V1 Dashboard captures show the superseded review composition.
+### Learner V3 — Minimal Daily Workspace
+
+The Dashboard implementation keeps the shared hero and pairs the B1.1 editorial Today’s Review with the A1.3 adaptive Study Calendar. V3 supersedes the Dashboard-only statistics, subject preview, featured badges, and pink review panel in prior entries. The corresponding skeleton paths have been removed. At viewports of 768px and wider, a 650px Dashboard container enables the paired 4:8 row and shared reveal. Stacked cards enter independently.
+
+Today’s Review uses current card IDs and the latest owner-scoped scheduling record per card. It shares classification with the Due Review Queue, distinguishes missing and invalid schedules, and retries with an authenticated server action. The Dashboard starts review and calendar retrieval together and renders each result independently.
+
+The authenticated calendar endpoint returns up to twelve months of sparse daily counts and three all-time metrics. It groups retained completion records by session identity before filtering future timestamps and bucketing dates in the study timezone. This preserves durable-event precedence and the history-clearing eligibility rules. The calendar sizes the visible window locally and reuses covered history. An uncovered month requests a new bounded window and cancels any superseded request. Chart updates and retries keep the original page entrance state.
+
+Source checks and isolated tests cover classifications, states, date arithmetic, contract validation, motion wiring, skeleton composition, and ECharts in-memory SVG geometry. Browser acceptance and execution of the aggregation against MongoDB remain pending under the V3 verification restrictions. The updated browser regression is intended for the existing synthetic fixtures. Historical screenshots in this log still show their original V2 phases. The approved white-on-pink primary button retains its documented contrast limitation.
+
+#### Learner V3.1 — Editorial review and six-month calendar
+
+The Dashboard uses its full shell-provided width and retains the responsive 4:8 row. The review divider follows the due count by 32–40px, the category totals use singular and plural card units, and the bottom-aligned actions use the shared pink button treatments.
+
+The calendar displays up to six months with Sunday-first weeks, seven weekday labels, and square cells sized to the measured plot. The twelve-month API payload can also supply earlier six-month windows when it already covers their dates. Heatmap shapes, loading placeholders, selection outlines, and popover anchors use the same cell geometry. The calendar footer places date inspection and the intensity legend together and wraps them on narrow cards.
+
+Isolated tests cover six-month capacity, year and leap-day boundaries, Sunday-first coordinates, review units, and skeleton parity. Browser and database execution remain outside V3.1 verification.
+
+#### Learner V3.2 — Synchronized loading and responsive editorial layout
+
+The Dashboard uses a shared readiness gate for its hero and both cards. The server still returns independently settled review and calendar data. The client waits for the resolved workspace layout, mascot load or failure, and the measured chart’s first applied frame or error state. All three skeletons clear in one transition. The paired desktop sections use one existing reveal trigger. Stacked sections observe their own viewport entry. A stable gutter is scoped to the Dashboard on the existing authenticated scroll owner.
+
+The paired desktop grid starts at 1280px with the 650px container safeguard. Tablet cards stack, and Review uses a count and metadata row with an action footer. At landscape widths with at least 660px of card content, the action area moves to the right. Loaded and skeleton review cards share these tracks and action rules.
+
+The calendar uses the real plot width and retains the six-month visible limit, Sunday-first order, and equal 3px gaps. Fractional square sizes are shared by the canvas, selection, anchored details, and measured placeholders. The route skeleton uses a fluid CSS layout before measurement and a current-date range until account-specific history is available. Sparse windows with fewer than eight weeks cap cells at 56px.
+
+Verification is limited to isolated tests, TypeScript, ESLint, and diff checks. Browser layout, live interactions, and database execution remain pending under the V3.2 restrictions.

@@ -1,5 +1,5 @@
 import "server-only";
-import { Types } from "mongoose";
+import { Types, type PipelineStage } from "mongoose";
 import { addCalendarDays, getStudyDayWindow, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
 import { recordAchievementEvent } from "@/lib/badges/repository";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -8,7 +8,7 @@ import { QuizSession } from "@/models/QuizSession";
 import { ReviewRecord } from "@/models/ReviewRecord";
 import { User } from "@/models/User";
 import { measureServerOperation } from "@/lib/performance/server-timing";
-import { studyCalendarNavigationBounds, studyCalendarRange, type StudyCalendarData } from "./study-calendar";
+import { studyCalendarNavigationBounds, studyCalendarRange, summarizeStudyCalendar, type StudyCalendarData } from "./study-calendar";
 
 type ReviewActivityRow = { date: string; count: number };
 type CompletionEvent = {
@@ -58,8 +58,11 @@ function validCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100_000;
 }
 
+const COMPLETION_KEY_PREFIX = "quiz-completed:";
+const completionKeyPattern = /^quiz-completed:([a-f\d]{24})$/i;
+
 function sessionIdFromCompletionKey(key: string) {
-  const match = /^quiz-completed:([a-f\d]{24})$/i.exec(key);
+  const match = completionKeyPattern.exec(key);
   return match?.[1].toLowerCase() ?? null;
 }
 
@@ -150,35 +153,50 @@ export function completionOwnerFilters(owner: Types.ObjectId, erasedAt: unknown)
   };
 }
 
-/** Read-only calendar aggregation. Include matching events even when their authoritative date falls outside the window. */
+/** Resolve event/session identity before date filtering, so an authoritative
+ * event outside the visible window still suppresses its retained session copy. */
+export function studyCalendarCompletionPipeline(owner: Types.ObjectId, erasedAt: unknown, timezone: string, now: Date): PipelineStage[] {
+  const { events, sessions } = completionOwnerFilters(owner, erasedAt);
+  return [
+    { $match: {
+      ...events,
+      idempotencyKey: completionKeyPattern,
+      $expr: { $and: [
+        { $eq: [{ $type: "$idempotencyKey" }, "string"] },
+        { $eq: [{ $type: "$occurredAt" }, "date"] },
+      ] },
+    } },
+    { $project: {
+      completionId: { $toLower: { $substrBytes: ["$idempotencyKey", COMPLETION_KEY_PREFIX.length, 24] } },
+      claimedId: { $toLower: { $convert: { input: "$sessionId", to: "string", onNull: "", onError: "invalid" } } },
+      date: "$occurredAt", priority: { $literal: 1 },
+    } },
+    { $match: { $expr: { $or: [{ $eq: ["$claimedId", ""] }, { $eq: ["$claimedId", "$completionId"] }] } } },
+    { $unionWith: { coll: QuizSession.collection.name, pipeline: [
+      { $match: { ...sessions, $expr: { $eq: [{ $type: "$completedAt" }, "date"] } } },
+      { $project: { completionId: { $toString: "$_id" }, date: "$completedAt", priority: { $literal: 0 } } },
+    ] } },
+    { $group: { _id: "$completionId", date: { $top: { sortBy: { priority: -1, date: -1, _id: -1 }, output: "$date" } } } },
+    { $match: { date: { $lte: now } } },
+    { $group: { _id: { $dateToString: { date: "$date", format: "%Y-%m-%d", timezone } }, count: { $sum: 1 } } },
+    { $project: { _id: 0, date: "$_id", count: 1 } },
+  ];
+}
+
+/** Return a bounded window and summarize all retained activity from the same day buckets. */
 export async function loadStudyCalendar(userId: Types.ObjectId, requestedMonth?: string, now = new Date()): Promise<StudyCalendarData> {
   await connectToDatabase();
   const account = await User.findById(userId).select("createdAt settings.studyTimezone +studyHistoryClearedAt").lean();
   if (!account) throw new Error("Study calendar account unavailable");
   const timezone = normalizeStudyTimezone(account.settings?.studyTimezone);
   const today = studyDayKey(now, timezone);
-  const latestMonth = today.slice(0, 7);
   const createdAt = validDate(account.createdAt) ? account.createdAt : userId.getTimestamp();
   const clearedAt = account.studyHistoryClearedAt;
-  const { earliestMonth } = studyCalendarNavigationBounds(createdAt, today, timezone);
+  const { earliestMonth, latestMonth } = studyCalendarNavigationBounds(createdAt, today, timezone);
   const month = requestedMonth ?? latestMonth;
-  const range = studyCalendarRange(month, earliestMonth, latestMonth);
-  const start = getStudyDayWindow(range.start, timezone).start;
-  const end = getStudyDayWindow(range.end, timezone).start;
-  const activityEnd = new Date(Math.min(end.getTime(), now.getTime()));
-  const filters = completionOwnerFilters(userId, clearedAt);
-  const sessions = await QuizSession.find({ ...filters.sessions, completedAt: { $gte: start, $lt: activityEnd } })
-    .select("_id status completedAt createdAt").lean<CompletedSession[]>();
-  const matchingKeys = sessions.map(({ _id }) => new RegExp("^quiz-completed:" + String(_id) + "$", "i"));
-  const events = await AchievementEvent.find({
-    ...filters.events,
-    $or: [
-      { occurredAt: { $gte: start, $lt: activityEnd } },
-      ...(matchingKeys.length ? [{ idempotencyKey: { $in: matchingKeys } }] : []),
-    ],
-  }).select("-_id idempotencyKey sessionId occurredAt").lean<CompletionEvent[]>();
-  const completed = mergeCompletions(completionEventsById(events), sessions);
-  return { month, ...range, timezone, today, earliestMonth, counts: Object.fromEntries(completionActivity(completed.values(), start, activityEnd, timezone)) };
+  const range = studyCalendarRange(month, earliestMonth, today);
+  const days = await AchievementEvent.aggregate<ReviewActivityRow>(studyCalendarCompletionPipeline(userId, clearedAt, timezone, now)).allowDiskUse(true);
+  return { month, ...range, timezone, today, earliestMonth, ...summarizeStudyCalendar(days, range, today) };
 }
 
 /** Fetches only the 90-day review buckets for the account's current cards. */

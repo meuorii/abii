@@ -10,6 +10,7 @@ import { buildQuestionForCard, buildQuestions, eligibleTypes, isEligible, shuffl
 import { ACTIVE_SESSION_INACTIVITY_DAYS, ENUM_MAX_ITEMS, ENUM_ORDER_MATTERS, MASTERY_STREAK, MAX_ENUM_ITEM_LENGTH, MAX_TYPED_ANSWER_LENGTH, SESSION_TTL_HOURS } from "./config";
 import { normalizeText, sanitizeTyped } from "./normalize";
 import { computeNextReviewAt, isReviewDue } from "./schedule";
+import { loadLatestReviewSchedules } from "./review-schedules";
 import { currentRoundProgress } from "./resume-state";
 import { priorMistakeState, prioritizePending } from "./round-priority";
 import { recordAchievementEvent } from "@/lib/badges/repository";
@@ -152,13 +153,8 @@ export async function loadUsableCards(userId: Types.ObjectId | string): Promise<
 /** Selects cards whose latest owner-scoped schedule is due at the captured instant. */
 export async function getDueCards(userId: Types.ObjectId | string, cards: PreparedCard[], now = new Date()): Promise<PreparedCard[]> {
   if (!cards.length) return [];
-  const latest = await ReviewRecord.aggregate<{ _id: Types.ObjectId; nextReviewAt?: Date | null }>([
-    { $match: { userId, flashcardId: { $in: cards.map((card) => new Types.ObjectId(card.id)) } } },
-    { $sort: { reviewedAt: -1, _id: -1 } },
-    { $group: { _id: "$flashcardId", nextReviewAt: { $first: "$nextReviewAt" } } },
-  ]);
-  const nextReviewByCard = new Map(latest.map((record) => [String(record._id), record.nextReviewAt]));
-  return cards.filter((card) => isReviewDue(nextReviewByCard.get(card.id), now));
+  const latest = await loadLatestReviewSchedules(userId, cards.map((card) => new Types.ObjectId(card.id)));
+  return cards.filter((card) => isReviewDue(latest.get(card.id)?.nextReviewAt, now));
 }
 
 export async function startSession(userId: Types.ObjectId | string, input: { scope?: unknown; subjectId?: unknown; topicId?: unknown; type?: unknown; reviewFilter?: unknown }) {

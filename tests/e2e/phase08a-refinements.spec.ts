@@ -31,7 +31,6 @@ test("@phase08a learner refinements preserve responsive local pagination and edi
   await learnerPage.setViewportSize({ width: 1440, height: 1000 });
   await waitForLearnerRoute(learnerPage, "/dashboard");
   await expect(learnerPage.getByText("Learn a little, Remember a lot", { exact: true })).toBeVisible();
-  await screenshotSection(learnerPage, "section[aria-labelledby='subjects-heading']", "docs/ABII_V2/evidence/phase08a-dashboard-subject-list-1440.png", true);
 
   await waitForLearnerRoute(learnerPage, "/subjects");
   await expect(learnerPage.getByRole("navigation", { name: "Collections pagination" })).toBeVisible();

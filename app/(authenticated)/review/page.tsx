@@ -9,7 +9,7 @@ import { getSubjectMastery, listActiveSessions } from "@/lib/quiz/service";
 import { emptyTypeProgress, type ActiveQuizSummary } from "@/lib/quiz/types";
 import { currentConsecutiveDayStreak, getStudyDayWindow, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
 import type { DueReviewQueueCard } from "@/components/review/due-review-queue";
-import { isReviewDue } from "@/lib/quiz/schedule";
+import { classifyReviewSchedule } from "@/lib/quiz/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -115,19 +115,12 @@ export default async function ReviewPage({ searchParams }: PageProps) {
     const subjectNames = new Map(subjectDocs.map((subject) => [String(subject._id), subject.name]));
     const topicNames = new Map(topicDocs.map((topic) => [String(topic._id), topic.name]));
     dueReviewQueue = cards.flatMap((card) => {
-      const latest = latestByCard.get(card.id);
-      let category: DueReviewQueueCard["category"];
-      if (!latest) {
-        category = "new";
-      } else {
-        const nextReviewAt = latest.nextReviewAt;
-        if (nextReviewAt != null && Number.isNaN(new Date(nextReviewAt).getTime())) {
-          scheduleIssueCount += 1;
-          return [];
-        }
-        if (!isReviewDue(nextReviewAt, now)) return [];
-        category = nextReviewAt == null ? "unclassified" : latest.result === "correct" ? "scheduled" : latest.result === "wrong" ? "practice" : "unclassified";
+      const category = classifyReviewSchedule(latestByCard.get(card.id), now);
+      if (category === "invalid") {
+        scheduleIssueCount += 1;
+        return [];
       }
+      if (category === "later") return [];
       return [{
         id: card.id,
         question: card.question,

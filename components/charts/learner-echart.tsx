@@ -2,13 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
-import { BarChart, HeatmapChart, LineChart, PieChart } from "echarts/charts";
+import { BarChart, CustomChart, HeatmapChart, LineChart, PieChart } from "echarts/charts";
 import { CalendarComponent, GraphicComponent, GridComponent, LegendComponent, TooltipComponent, VisualMapComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
-import { studyCalendarCellBounds } from "@/lib/progress/study-calendar";
 
-echarts.use([BarChart, HeatmapChart, LineChart, PieChart, CalendarComponent, GridComponent, LegendComponent, TooltipComponent, GraphicComponent, VisualMapComponent, CanvasRenderer]);
+echarts.use([BarChart, CustomChart, HeatmapChart, LineChart, PieChart, CalendarComponent, GridComponent, LegendComponent, TooltipComponent, GraphicComponent, VisualMapComponent, CanvasRenderer]);
 
 function applyOption(chart: echarts.EChartsType, next: EChartsOption, animate = true) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,7 +16,16 @@ function applyOption(chart: echarts.EChartsType, next: EChartsOption, animate = 
   chart.setOption({ ...next, textStyle: { fontFamily, ...next.textStyle }, animation: animate && !reducedMotion, animationDuration: animate && !reducedMotion ? 180 : 0 }, { notMerge: true });
 }
 
-export function LearnerEChart({ option, label, className = "h-56", style, onDataClick, calendarCell, animateInitial = true, onInitialReady }: { option: EChartsOption; label: string; className?: string; style?: React.CSSProperties; onDataClick?: (dataIndex: number, value?: unknown) => void; calendarCell?: { date: string; weeks: number; onChange: (rect: DOMRect | null) => void }; animateInitial?: boolean; onInitialReady?: () => void }) {
+export function LearnerEChart({ option, label, className = "h-56", style, onDataClick, calendarCell, animateInitial = true, animateUpdates = true, onInitialReady, onError }: {
+  option: EChartsOption; label: string; className?: string; style?: React.CSSProperties;
+  onDataClick?: (dataIndex: number, value?: unknown) => void;
+  calendarCell?: {
+    rect?: { left: number; top: number; width: number; height: number };
+    plotWidth: number; plotHeight: number;
+    onChange: (rect: DOMRect | null) => void;
+  };
+  animateInitial?: boolean; animateUpdates?: boolean; onInitialReady?: () => void; onError?: () => void;
+}) {
   const element = useRef<HTMLDivElement>(null);
   const instance = useRef<echarts.EChartsType | null>(null);
   const currentOption = useRef(option);
@@ -26,9 +34,12 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
   const click = useRef(onDataClick);
   const calendar = useRef(calendarCell);
   const reportCell = useRef<() => void>(() => {});
+  const scheduleReady = useRef<() => void>(() => {});
   const ready = useRef(onInitialReady);
+  const reportError = useRef(onError);
   const initialReady = useRef(false);
   ready.current = onInitialReady;
+  reportError.current = onError;
   useEffect(() => { click.current = onDataClick; }, [onDataClick]);
   calendar.current = calendarCell;
 
@@ -41,20 +52,26 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
     let geometryFrame = 0;
     let initialFrame = 0;
     let chartFailed = false;
+    scheduleReady.current = () => {
+      if (!ready.current || initialReady.current || initialFrame) return;
+      initialFrame = requestAnimationFrame(() => {
+        initialFrame = 0;
+        if (appliedOption.current !== currentOption.current) return;
+        initialReady.current = true;
+        ready.current?.();
+      });
+    };
     const handleFinished = () => reportCell.current();
     reportCell.current = () => {
       const chart = instance.current;
       const selected = calendar.current;
       if (!chart || !node.isConnected || !selected) return;
-      if (!selected.date) { selected.onChange(null); return; }
-      const point = chart.convertToPixel({ seriesIndex: 0 }, selected.date);
-      if (!Array.isArray(point) || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
-        selected.onChange(null);
-        return;
-      }
+      const cell = selected.rect;
+      if (!cell) { selected.onChange(null); return; }
       const bounds = node.getBoundingClientRect();
-      const cell = studyCalendarCellBounds([point[0], point[1]], chart.getWidth(), chart.getHeight(), selected.weeks);
-      selected.onChange(new DOMRect(bounds.left + cell.left, bounds.top + cell.top, cell.width, cell.height));
+      const scaleX = bounds.width / selected.plotWidth;
+      const scaleY = bounds.height / selected.plotHeight;
+      selected.onChange(new DOMRect(bounds.left + cell.left * scaleX, bounds.top + cell.top * scaleY, cell.width * scaleX, cell.height * scaleY));
       let ancestor: HTMLElement | null = node;
       while (ancestor) {
         if (ancestor.getAnimations().some((animation) => animation.playState === "running")) {
@@ -76,13 +93,11 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
           applyOption(chart, currentOption.current, animateInitial);
           appliedOption.current = currentOption.current;
           reportCell.current();
-          if (!initialReady.current) {
-            initialReady.current = true;
-            initialFrame = requestAnimationFrame(() => { initialFrame = 0; ready.current?.(); });
-          }
+          scheduleReady.current();
         } catch (error) {
           chartFailed = true;
           console.error("Study calendar chart could not be prepared.", error);
+          reportError.current?.();
           instance.current?.dispose();
           instance.current = null;
           if (!initialReady.current) {
@@ -93,15 +108,12 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
       } else {
         chart.resize();
         reportCell.current();
+        scheduleReady.current();
       }
     };
-    if (typeof ResizeObserver === "undefined") {
-      console.error("Study calendar chart could not be prepared because ResizeObserver is unavailable.");
-      ready.current?.();
-      return;
-    }
-    const observer = new ResizeObserver(resize);
-    observer.observe(node);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
+    observer?.observe(node);
+    if (!observer) window.addEventListener("resize", resize);
     let scrollFrame = 0;
     const updateOnScroll = () => {
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
@@ -114,10 +126,12 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
     }
     resize();
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      if (!observer) window.removeEventListener("resize", resize);
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
       if (geometryFrame) cancelAnimationFrame(geometryFrame);
       if (initialFrame) cancelAnimationFrame(initialFrame);
+      scheduleReady.current = () => {};
       initialReady.current = false;
       if (tracksCalendar) {
         window.removeEventListener("scroll", updateOnScroll, true);
@@ -134,11 +148,18 @@ export function LearnerEChart({ option, label, className = "h-56", style, onData
   useEffect(() => {
     const chart = instance.current;
     if (chart && appliedOption.current !== option) {
-      applyOption(chart, option);
-      appliedOption.current = option;
-      reportCell.current();
+      try {
+        applyOption(chart, option, animateUpdates);
+        appliedOption.current = option;
+        reportCell.current();
+        scheduleReady.current();
+      } catch (error) {
+        if (!reportError.current) throw error;
+        console.error("Study calendar chart could not be updated.", error);
+        reportError.current();
+      }
     }
-  }, [option]);
-  useEffect(() => { reportCell.current(); }, [calendarCell?.date, calendarCell?.weeks]);
+  }, [option, animateUpdates]);
+  useEffect(() => { reportCell.current(); }, [calendarCell]);
   return <div ref={element} role="img" aria-label={label} className={`w-full min-w-0 ${className}`} style={style} />;
 }

@@ -28,15 +28,15 @@ test("completion percentages preserve saved question types and zero-width segmen
 
 test("calendar windows roll across years, keep leap day, and use fixed intensity thresholds", () => {
   assert.equal(shiftStudyMonth("2026-01", -1), "2025-12");
-  assert.deepEqual(studyCalendarRange("2026-01", "2024-01", "2026-12"), { start: "2025-11-01", end: "2026-02-01" });
-  const leap = studyCalendarRange("2024-03", "2024-01", "2024-03");
+  assert.deepEqual(studyCalendarRange("2026-01", "2024-01", "2026-12-06"), { start: "2025-02-01", end: "2026-02-01" });
+  const leap = studyCalendarRange("2024-03", "2024-01", "2024-04-01");
   const grid = studyCalendarGrid(leap.start, leap.end);
   assert.equal(grid.days.length, 91);
-  assert.deepEqual(grid.days.find(({ date }) => date === "2024-02-29"), { date: "2024-02-29", week: 8, weekday: 3 });
-  assert.equal(grid.weeks, 13);
+  assert.deepEqual(grid.days.find(({ date }) => date === "2024-02-29"), { date: "2024-02-29", week: 8, weekday: 4 });
+  assert.equal(grid.weeks, 14);
   assert.equal(studyCalendarGrid("2026-10-01", "2027-01-01").weeks, 14);
   for (const month of ["2024-00", "2024-13", "2024-2", "2023-12", "2024-04"]) {
-    assert.throws(() => studyCalendarRange(month, "2024-01", "2024-03"), RangeError);
+    assert.throws(() => studyCalendarRange(month, "2024-01", "2024-03-31"), RangeError);
   }
   assert.deepEqual([0, 1, 2, 3, 4, 5, 80].map(studyHeatLevel), [0, 1, 2, 3, 3, 4, 4]);
   assert.equal(studyHeatColors.at(-1), "#F8769C");

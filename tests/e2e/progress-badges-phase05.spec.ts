@@ -154,10 +154,6 @@ test("@phase5 progress analytics, badge collection, and featured selection work 
   expect(savedPayload.badgeIds).toHaveLength(2);
   await expect(learnerPage.getByText("Badges Updated")).toBeVisible();
   await expect(progressShowcase.locator("button[aria-haspopup='dialog']")).toHaveCount(2);
-  await learnerPage.goto("/dashboard", { waitUntil: "domcontentloaded" });
-  const dashboardShowcase = learnerPage.locator("section[aria-labelledby='dashboard-featured-title']");
-  await expect(dashboardShowcase.getByRole("button", { name: "Customize" })).toBeVisible();
-  await expect(dashboardShowcase.locator("button[aria-haspopup='dialog']")).toHaveCount(3);
 
   expect(runtimeErrors.filter(error => /echarts|graphic|series/i.test(error))).toEqual([]);
   expect(runtimeErrors).toEqual([]);

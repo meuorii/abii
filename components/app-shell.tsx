@@ -219,7 +219,7 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
             tabIndex={-1}
             data-authenticated-motion
             aria-label="Application content"
-            className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background pb-20 lg:pb-0"
+            className={`min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background pb-20 lg:pb-0 ${pathname === "/dashboard" ? "[scrollbar-gutter:stable]" : ""}`}
           >
             <ScrollRootProvider rootRef={mainRef}>
               <PageTransition>{children}</PageTransition>

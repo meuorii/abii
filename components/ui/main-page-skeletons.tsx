@@ -1,25 +1,28 @@
+﻿import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
 import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboard-review-calendar-skeleton";
 import { SkeletonBlock, SkeletonCard, SkeletonCircle } from "@/components/ui/skeleton";
 import { SkeletonCollection, UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collection";
 import { FeaturedBadgesSkeletonContent } from "@/components/badges/featured-badges-skeleton-content";
 import Image from "next/image";
-import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
+import { dashboardHeroHeightClass, getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
 import { LearnerStatCardSkeleton } from "@/components/ui/learner-stat-card";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
+import { studyDayKey } from "@/lib/badges/study-day";
+import { studyCalendarPlaceholderRange } from "@/lib/progress/study-calendar";
 
 type HeroVariant = "dashboard" | "subjects" | "review" | "progress" | "badges" | "settings" | "profile" | "notifications" | "admin";
 
 function Bar({ className = "" }: { className?: string }) { return <SkeletonBlock className={`rounded-lg ${className}`} />; }
 function Panel({ className = "", children }: { className?: string; children: React.ReactNode }) { return <SkeletonCard className={className}>{children}</SkeletonCard>; }
 
-export function MainPageHeroSkeleton({ variant }: { variant: HeroVariant }) {
+export function MainPageHeroSkeleton({ variant, className = "" }: { variant: HeroVariant; className?: string }) {
   const src = variant === "admin" ? "/dashboard-hero/admin/admin-overview.png" : variant === "dashboard" ? "/dashboard-hero/dashboard.png" : variant === "review" ? "/dashboard-hero/review.png" : variant === "progress" ? "/dashboard-hero/progress.png" : variant === "badges" ? "/dashboard-hero/badges.png" : variant === "settings" ? "/dashboard-hero/settings.png" : variant === "profile" ? "/dashboard-hero/profile-hero.png" : variant === "notifications" ? "/dashboard-hero/notifications.png" : "/dashboard-hero/my-subjects.png";
   const frame = getLearnerHeroMascotFrame(src);
-  return <section data-skeleton-section="hero" aria-hidden="true" className="relative isolate grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px]">
+  return <section data-skeleton-section="hero" aria-hidden="true" className={`relative isolate grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:rounded-[20px] ${variant === "dashboard" ? dashboardHeroHeightClass : "min-h-[180px] sm:min-h-[240px] lg:min-h-[280px]"} ${className}`}>
     <div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8">
       {variant === "profile" ? <><Bar className="h-7 w-4/5 max-w-[340px] bg-border sm:h-9" /><Bar className="h-3 w-full max-w-[380px]" /><Bar className="h-3 w-4/5 max-w-[310px]" /></> : <><Bar className="h-3 w-24 bg-border" />{variant === "dashboard" || variant === "admin" ? <div className="space-y-1"><Bar className="h-7 w-full max-w-[490px] bg-border sm:h-11" /><Bar className="h-7 w-4/5 max-w-[390px] bg-border sm:h-11" /></div> : <Bar className="h-6 w-full max-w-[330px] bg-border sm:h-9" />}<Bar className="h-3 w-full max-w-[300px]" /><Bar className="h-3 w-4/5 max-w-[240px]" /></>}
     </div>
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8"><div className={`relative h-[88%] w-auto max-w-full overflow-hidden ${variant === "admin" ? "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]" : ""} sm:h-[90%] sm:max-w-none`} style={{ aspectRatio: frame.aspectRatio }}><Image src={src} alt="" width={frame.width} height={frame.height} sizes="(max-width: 639px) 40vw, 420px" className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain object-bottom" : "object-cover object-bottom"}`} style={frame.imageStyle} /></div></div>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8"><div className={`relative h-[88%] w-auto max-w-full overflow-hidden ${variant === "admin" ? "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]" : ""} sm:h-[90%] sm:max-w-none`} style={{ aspectRatio: frame.aspectRatio }}>{variant === "dashboard" ? <SkeletonBlock className="h-full w-full rounded-t-[40%]" /> : <Image src={src} alt="" width={frame.width} height={frame.height} sizes="(max-width: 639px) 40vw, 420px" className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain object-bottom" : "object-cover object-bottom"}`} style={frame.imageStyle} />}</div></div>
   </section>;
 }
 
@@ -29,11 +32,11 @@ function SubjectCards({ items = null, visibleLimit }: { items?: readonly Subject
 }
 
 export function DashboardSkeleton() {
-  return <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-4 pb-24 sm:space-y-6 sm:px-6 sm:py-6 lg:px-6 lg:py-5 lg:pb-8">
-    <MainPageHeroSkeleton variant="dashboard" />
-    <section data-skeleton-section="statistics" aria-hidden="true" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-4">{[0,1,2,3].map(i=><LearnerStatCardSkeleton key={i} progress={i === 2} />)}</section>
-    <DashboardReviewCalendarSkeleton />
-    <div className="grid items-stretch gap-4 xl:grid-cols-12"><section data-skeleton-section="subjects" className="space-y-4 xl:col-span-8"><div className="flex items-center justify-between gap-3"><Bar className="h-5 w-36"/><Bar className="h-9 w-28 rounded-xl"/></div><p className="text-xs text-muted">Your learning library at a glance.</p><div className="space-y-3">{[0,1,2,3].map(i=><div key={i} className="flex min-h-[76px] items-center gap-3 rounded-xl border border-border p-3 sm:px-4"><Bar className="h-11 w-11 shrink-0 rounded-xl bg-secondary-surface"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-4 w-3/4"/><Bar className="h-3 w-1/3"/></div><div className="w-[42%] max-w-[240px] space-y-2"><Bar className="h-3 w-full"/><Bar className="h-1.5 w-full rounded-full"/></div><Bar className="h-4 w-4"/></div>)}</div></section><section data-skeleton-section="featured-badges" className="xl:col-span-4"><Panel className="h-full"><div className="flex items-center justify-between"><Bar className="h-5 w-36"/><Bar className="h-9 w-24 rounded-xl"/></div><div className="mt-4 space-y-2">{[0,1,2].map(i=><div key={i} className="flex min-h-[88px] items-center gap-3 rounded-xl border border-border p-3"><Bar className="h-12 w-12 rounded-full bg-secondary-surface"/><div className="flex-1 space-y-2"><Bar className="h-3 w-3/4"/><Bar className="h-2 w-1/2"/></div></div>)}</div></Panel></section></div>
+  return <div className={dashboardWorkspaceClass + " " + dashboardContainerClass}>
+    <div className={dashboardGridClass}>
+      <MainPageHeroSkeleton variant="dashboard" className={dashboardHeroSlotClass} />
+      <DashboardReviewCalendarSkeleton range={studyCalendarPlaceholderRange(studyDayKey(new Date()))} />
+    </div>
   </div>;
 }
 
