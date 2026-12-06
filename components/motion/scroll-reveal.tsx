@@ -254,7 +254,7 @@ export function StaggerContainer({ children, stagger, className = "", as = "div"
   </StaggerContext.Provider>;
 }
 
-export function StaggerItem({ children, className = "", index = 0, as = "div", layer = "outer", style, ...dataProps }: {
+export function StaggerItem({ children, className = "", index = 0, as = "div", layer = "outer", style, preserveShownOnReconfigure = false, ...dataProps }: {
   children: ReactNode;
   className?: string;
   index?: number;
@@ -263,6 +263,7 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", l
   style?: React.CSSProperties;
   revealOnFocus?: boolean;
   exposeTiming?: boolean;
+  preserveShownOnReconfigure?: boolean;
   "data-studio-card"?: boolean;
   "data-notification-id"?: string;
   "data-notification-type"?: string;
@@ -272,7 +273,7 @@ export function StaggerItem({ children, className = "", index = 0, as = "div", l
   const ref = useRef<HTMLElement>(null);
   const innerOffsets = [0, 0.1, 0.2, 0.28] as const;
   const delay = settings ? layer === "inner" ? settings.baseDelay + innerOffsets[index % innerOffsets.length] : settings.baseDelay + Math.min(index * context.stagger, 0.36) : Math.min(index % 3, 2) * context.stagger;
-  const controls = useReveal(ref, 0.12, layer === "inner" ? settings?.innerDistance ?? 8 : settings?.distance ?? 16, layer === "inner" ? settings?.innerDuration ?? 0.8 : settings?.staggerDuration ?? 0.82, delay, scrollRootMargin, layer !== "inner");
+  const controls = useReveal(ref, 0.12, layer === "inner" ? settings?.innerDistance ?? 8 : settings?.distance ?? 16, layer === "inner" ? settings?.innerDuration ?? 0.8 : settings?.staggerDuration ?? 0.82, delay, scrollRootMargin, layer !== "inner", true, preserveShownOnReconfigure);
   const Item = as === "li" ? m.li : as === "tr" ? m.tr : m.div;
   const { revealOnFocus = false, exposeTiming = false, onFocusCapture, ...itemProps } = dataProps as typeof dataProps & { revealOnFocus?: boolean; exposeTiming?: boolean; onFocusCapture?: React.FocusEventHandler<HTMLElement> };
   // Keep delays short and bounded. Every item observes its own viewport entry,
