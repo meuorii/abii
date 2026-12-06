@@ -10,7 +10,7 @@ import { PageEntry } from "@/components/motion/page-entry";
 
 const desktopLink = "relative inline-flex min-h-11 items-center px-3.5 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
 const drawerLink = "relative flex min-h-12 items-center rounded-xl px-4 text-[1rem] font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
-const loginLink = "inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold text-primary transition-colors duration-150 ease-out hover:bg-surface-hover hover:text-primary-hover active:bg-secondary-surface active:text-primary-active focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
+const loginLink = "min-h-11 items-center rounded-full bg-transparent px-3.5 text-sm font-semibold transition-colors duration-150 ease-out hover:bg-surface-hover hover:text-primary-hover active:bg-secondary-surface active:text-primary-active focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
 const button = "inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 ease-out hover:-translate-y-px hover:bg-primary-hover active:bg-primary-active active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transform-none";
 const activeUnderline = "text-foreground after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary";
 
@@ -167,7 +167,7 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
           {navigation.map((item) => <Link key={item.href} href={item.href} className={activeClass(item.href, "desktop")} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
         <div className="flex items-center justify-end gap-2 xl:gap-1">
-          <Link href="/login" className={`${loginLink} hidden xl:inline-flex`}>Login</Link>
+          <Link href="/login" className={`${loginLink} hidden xl:inline-flex ${homepage && !scrolled ? "text-white" : "text-primary"}`}>Login</Link>
           <Link href="/register" className={`${button} min-h-11 whitespace-nowrap px-5 text-sm max-md:hidden`}>Get Started</Link>
           <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background/80 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary xl:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
         </div>
