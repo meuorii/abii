@@ -1,35 +1,42 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Maximize, X } from "lucide-react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 
 type Props = {
   src: string;
   alt: string;
   width: number;
   height: number;
-  sizes: string;
-  className?: string;
-  label?: string;
+  title: string;
 };
 
-export function ScreenshotViewer({ src, alt, width, height, sizes, className, label = "View full size" }: Props) {
+export function ScreenshotViewer({ src, alt, width, height, title }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const pointerStartedOutside = useRef(false);
+  const titleId = useId();
 
-  useEffect(() => {
+  const openViewer = () => {
     const node = dialog.current;
-    if (!node) return;
-    if (open && !node.open) node.showModal();
-    else if (!open && node.open) node.close();
-  }, [open]);
+    if (!node || node.open) return;
+    pointerStartedOutside.current = false;
+    node.showModal();
+    setOpen(true);
+  };
 
-  const closeViewer = () => dialog.current?.close();
   const restoreFocus = () => {
+    if (dialog.current?.open) return;
     setOpen(false);
-    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    trigger.current?.focus({ preventScroll: true });
+  };
+
+  const isBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
+    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+    return event.target === event.currentTarget &&
+      (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
   };
 
   return (
@@ -37,34 +44,37 @@ export function ScreenshotViewer({ src, alt, width, height, sizes, className, la
       <button
         ref={trigger}
         type="button"
-        className={`inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground shadow-[0_2px_8px_rgb(47_41_48_/_8%)] transition-colors hover:border-primary hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary ${className ?? ""}`}
-        aria-label={`${label}: ${alt}`}
-        onClick={() => setOpen(true)}
+        className="inline-flex min-h-11 min-w-11 items-center gap-2 text-xs font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline active:text-primary-active focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:text-[13px]"
+        aria-label={`View full size: ${title}`}
+        aria-haspopup="dialog"
+        onClick={openViewer}
       >
-        {label}
+        View full size <Maximize aria-hidden="true" className="size-3.5 shrink-0" />
       </button>
-      {open && (
-        <dialog
-          ref={dialog}
-          className="fixed m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[1500px] overflow-auto rounded-xl border border-surface/30 bg-surface p-2 pt-14 shadow-[0_24px_80px_rgb(0_0_0_/_30%)] backdrop:bg-[rgb(34_27_31_/_78%)] sm:max-h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] sm:p-3.5 sm:pt-14"
-          aria-label={alt}
-          onClose={restoreFocus}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              closeViewer();
-            }
-          }}
-          onClick={(event) => {
-            if (event.target === dialog.current) closeViewer();
-          }}
-        >
-          <button type="button" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full border border-border bg-background text-foreground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" aria-label="Close full-size image" onClick={closeViewer}>
+      <dialog
+        ref={dialog}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[1500px] overflow-auto overscroll-contain rounded-xl border border-border bg-background p-3 text-foreground backdrop:bg-[rgb(34_27_31_/_78%)] sm:max-h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] md:rounded-2xl md:p-4"
+        aria-labelledby={titleId}
+        onClose={restoreFocus}
+        onPointerDown={(event) => { pointerStartedOutside.current = isBackdrop(event); }}
+        onClick={(event) => {
+          if (pointerStartedOutside.current && isBackdrop(event)) event.currentTarget.close();
+          pointerStartedOutside.current = false;
+        }}
+      >
+        <header className="mb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <h2 id={titleId} className="text-base font-bold md:text-xl">{title}</h2>
+            <p className="mt-1 text-xs text-muted md:text-sm">Full-size product screenshot</p>
+          </div>
+          <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Close full-size image" onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" />
           </button>
-          <Image className="block h-auto w-full max-h-[calc(100dvh-5.25rem)] object-contain sm:max-h-[calc(100dvh-5.75rem)]" src={src} alt={alt} width={width} height={height} sizes={sizes} unoptimized />
-        </dialog>
-      )}
+        </header>
+        {open && (
+          <Image className="mx-auto block h-auto max-h-[calc(100dvh-6rem)] w-auto max-w-full object-contain" src={src} alt={alt} width={width} height={height} unoptimized />
+        )}
+      </dialog>
     </>
   );
 }
