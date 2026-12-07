@@ -2,29 +2,42 @@
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 import { FLASHCARDS_PAGE_SIZE, MATERIALS_PAGE_SIZE } from "@/lib/subjects/workspace";
-import { collectionGrid, editorCanvasClass, editorSideClass, toolbarClass, workspaceClass, writingAreaClass } from "./workspace-layout";
+import { FolderCardFrame, TopicDeck } from "./workspace-card-frames";
+import { collectionGrid, compactTopicAction, editorCanvasClass, editorSideClass, materialCard, materialCardAction, materialCardFooter, toolbarClass, workspaceClass, writingAreaClass } from "./workspace-layout";
 
 type Kind = keyof typeof collectionGrid | "flashcards" | "editor";
 const bar = (className: string) => <SkeletonBlock className={`rounded-lg ${className}`} />;
 
-function CollectionCard({ kind }: { kind: Kind }) {
-  if (kind === "folders") return <div className="relative flex min-h-56 flex-col justify-end rounded-2xl bg-secondary-surface p-3 @[34rem]:min-h-68 @[34rem]:p-4 @[52rem]:min-h-74">
-    <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 rounded-t-2xl bg-primary/30 @[34rem]:h-28" />
-    <div className="absolute left-[25%] top-3 w-1/3 -rotate-12">{bar("h-16 bg-surface @[34rem]:h-24")}</div>
-    <div className="absolute right-[23%] top-3 w-1/3 rotate-12">{bar("h-16 bg-background @[34rem]:h-24")}</div>
-    {bar("mb-3 h-5 w-3/4")}<div className="flex items-center justify-between gap-1">{bar("h-3 w-1/3")}{bar("size-11 shrink-0")}</div>
-  </div>;
+function CollectionCard({ kind }: { kind: Exclude<Kind, "editor"> }) {
+  if (kind === "folders") return <FolderCardFrame loading>
+    {bar("h-5 w-2/3 @[56rem]:h-6")}
+    <div className="flex items-center justify-between gap-2">{bar("h-3 w-1/3")}{bar("size-11 shrink-0")}</div>
+  </FolderCardFrame>;
   if (kind === "flashcards") return <div className="space-y-5 rounded-xl border border-border bg-surface p-4 sm:p-5" data-skeleton-flashcard>
     <div className="flex items-center justify-between gap-2 border-b border-border pb-3">{bar("h-4 w-20")}<div className="flex gap-1">{bar("size-11")}{bar("size-11")}{bar("size-11")}</div></div>
     {bar("h-4 w-4/5")}{bar("h-14 w-full bg-secondary-surface")}
   </div>;
-  return <div className={`flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3 @[34rem]:p-4 ${kind === "subjects" ? "min-h-72" : "min-h-60 @[34rem]:min-h-68"}`}>
-    {kind === "subjects" ? <div className="flex justify-between">{bar("size-12 rounded-full")}{bar("size-11")}</div> :
-      <div className="relative grid h-24 place-items-center rounded-xl bg-secondary-surface @[34rem]:h-32"><div className="-rotate-9">{bar("h-10 w-20 bg-surface")}</div>
-        <div className="absolute right-1 top-1">{bar("size-11")}</div></div>}
-    {kind === "subjects" && bar("mt-2 h-3 w-1/3")}{bar("h-5 w-3/4")}
-    {kind === "subjects" && <div className="mb-4 flex gap-2">{bar("h-6 w-16")}{bar("h-6 w-20")}</div>}
-    <div className="mt-auto flex items-center justify-between gap-1 border-t border-border pt-3">{bar("h-8 w-1/3")}{bar("h-11 w-24 shrink-0")}</div>
+  const topic = kind === "topics";
+  const title = <div className="space-y-[0.3em]">{bar("h-[1em] w-[90%]")}{bar("h-[1em] w-2/3")}</div>;
+  return <div className={`${materialCard.shell} ${materialCard.surface} ${topic ? materialCard.topicShell : ""}`}>
+    {topic ? <>
+      <TopicDeck loading>{bar("size-11")}</TopicDeck>
+      <div className={`${materialCard.topicContent} ${materialCard.title} ${materialCard.topicTitle}`}>{title}</div>
+    </> : <>
+      <div className={materialCard.subjectHeader}>{bar(materialCard.subjectIcon)}{bar("size-11")}</div>
+      <div className={materialCard.subjectContent}>
+        {bar("mb-3 h-5 w-1/3")}
+        <div className={materialCard.title}>{title}</div>
+        {bar("mt-4 h-5 w-3/4")}
+      </div>
+    </>}
+    <div className={materialCardFooter}>
+      {topic ? <div className={materialCard.topicCount}>
+        <div className={materialCard.topicValue}>{bar("h-[1em] w-8")}</div>
+        {bar("mt-1 h-[1em] w-[5ch]")}
+      </div> : <div className="space-y-1.5">{bar("h-3 w-19 max-w-full")}{bar("h-4 w-12")}</div>}
+      {bar(`${materialCardAction} ${topic ? compactTopicAction : ""}`)}
+    </div>
   </div>;
 }
 

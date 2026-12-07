@@ -293,11 +293,17 @@ Keep learner component layout and responsive behavior in complete static class s
 
 The native checkbox uses the shared `checkboxClassName` utility string for its semantic surface, border, brand checked fill, encoded white checkmark, hover, focus-visible, disabled, forced-colors, and 120ms state transition. It is shared with Admin and continues to resolve through existing theme variables. Dynamic progress widths, measured mascot/crop geometry, SVG/Canvas/chart rendering, confetti palette, and notification panel coordinates remain scoped runtime exceptions. The notification panel's mobile `!` position utilities override measured desktop inline coordinates at the mobile breakpoint. `npm run test:style-compliance` checks learner source rules and verifies synthetic violation detection.
 
-### Subjects V3 workspace
+### Subjects V3.6 workspace
 
-Authenticated Subjects uses the approved [V3 visual references](wireframes/learner-v3/subjects/README.md). V3 supersedes the Subjects collection and editor guidance in the historical V2 sections. Use the existing learner tokens and Onest, width-responsive grids with six folders, subjects, or topics per page, and full-width editorial flashcard rows with ten per page. Keep the official mascot side by side with the text in the shared contextual hero. Author flashcards on dedicated pages in one white canvas with a persistent Front/Back divider. Keep management dialogs within the shared editorial modal system.
+Authenticated Subjects collection cards use [the approved V3.6 references](wireframes/learner-v3/subjects-v3.6/README.md). FC1.5, SC1.5, and TC2.7 use full-width, equal and fixed-count tracks with four wide desktop columns, adaptive smaller grids, 380px desktop minimum height, 24px desktop padding/gaps/radius, and semibold Onest titles. The opaque stepped folder pocket conceals both paper bottoms in loaded and skeleton cards. Subject metadata is inline, and Topic count and action stay horizontal. Use global pagination with eight folders, subjects, or topics and ten full-width editorial flashcard rows per page.
+
+Keep the official mascot beside the text in the shared V3 contextual hero, the dedicated editor's single canvas and persistent Front/Back divider, and the existing editorial modal, readiness, and motion behavior. [V3.6 implementation and verification](subjects-v3.6-implementation.md)
 
 White text on the approved `#F8769C` primary surface has a contrast ratio of approximately 2.60:1 and falls below WCAG AA text contrast thresholds.
+
+#### Subjects V3.7.1 card interactions
+
+Keep FC1.5, SC1.5, and TC2.7 borderless and shadow-free at rest. Fine-pointer hover applies a soft warm shadow and 4px lift. The folder papers lift and spread behind the opaque pocket, the Subject book tilts, and the Topic deck fans outward. The Folder link compresses its card on press, and the Open Subject and Open Topic links compress their buttons. Preserve the internal dividers and visible focus indicators. Touch uses native press feedback. Reduced motion keeps immediate color or shadow feedback. Collection skeletons use the shared borderless geometry without interaction styles. [Implementation and manual verification](subjects-v3.6-implementation.md#v371-borderless-cards-and-soft-elevation)
 
 ### Phase 08A local collection presentation
 

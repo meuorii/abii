@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { compileFunction } from "node:vm";
+import { resolve } from "node:path";
+import { compile } from "@tailwindcss/node";
 import ts from "typescript";
 import { watchDashboardArtwork } from "../components/dashboard/dashboard-artwork.ts";
 import { paginationWindow } from "../components/ui/pagination-window.ts";
+import { collectionGrid, materialCard, materialCardAction, materialCardFooter } from "../components/subjects/workspace-layout.ts";
 import { createDraft, validateDraft } from "../lib/subjects/flashcard-draft.ts";
 import { FLASHCARDS_PAGE_SIZE, MATERIALS_PAGE_SIZE, flashcardCollectionHref, flashcardEditorHref, resetCollectionPage, searchSubjects } from "../lib/subjects/workspace.ts";
 import { ENUM_MAX_ITEMS, MAX_ENUM_ITEM_LENGTH } from "../lib/quiz/config.ts";
@@ -135,18 +138,23 @@ test("all-subject search includes filed and unfiled subjects before applying fol
   assert.deepEqual(ids(" PHYS ", "all"), ["3"]);
 });
 
-test("six-item material pages and ten-item flashcard pages reset criteria and clamp after mutations", () => {
+test("eight-item material pages and ten-item flashcard pages reset criteria and clamp after mutations", () => {
   for (const size of [MATERIALS_PAGE_SIZE, FLASHCARDS_PAGE_SIZE]) {
     assert.deepEqual(paginationWindow(size, size, 1), { page: 1, pageCount: 1, start: 0, end: size });
     assert.deepEqual(paginationWindow(size + 1, size, 2), { page: 2, pageCount: 2, start: size, end: size + 1 });
     assert.deepEqual(paginationWindow(0, size, 2), { page: 1, pageCount: 1, start: 0, end: 0 });
     assert.equal(paginationWindow(size, size, 2).page, 1);
   }
-  assert.equal(MATERIALS_PAGE_SIZE, 6);
+  assert.equal(MATERIALS_PAGE_SIZE, 8);
   assert.equal(FLASHCARDS_PAGE_SIZE, 10);
   assert.deepEqual(resetCollectionPage({ sort: "name", page: 5 }), { sort: "name", page: 1 });
   assert.match(source("components/ui/paginated-collection.tsx"), /pageCount > 1 && <LearnerPagination/);
   assert.match(source("components/subjects/workspace-controls.tsx"), /scrollIntoView\(\{ block: "start"/);
+  for (const [file, family] of [["subject-folders-overview", "folders"], ["study-library", "subjects"], ["topics-section", "topics"]]) {
+    const consumer = source(`components/subjects/${file}.tsx`);
+    assert.match(consumer, /pageSize=\{MATERIALS_PAGE_SIZE\}/);
+    assert.ok(consumer.includes(`collectionGrid.${family}`));
+  }
 });
 
 test("editor return paths are generated from subject and validated topic identifiers", () => {
@@ -191,10 +199,122 @@ test("legacy list setting stays writable while Subjects use fixed responsive gri
   assert.doesNotMatch(source("components/settings/settings-client.tsx"), /Preferred subject layout|layoutChoices/);
   assert.match(source("app/api/settings/route.ts"), /subjectLayout !== "grid" && subjectLayout !== "list"/);
   assert.doesNotMatch(source(routes + "page.tsx"), /subjectLayout/);
+});
+
+test("full-width material grids keep explicit equal tracks for sparse collections", () => {
+  for (const [family, classes] of Object.entries(collectionGrid)) {
+    const tracks = [...classes.matchAll(/(?:@\[([\d.]+)rem\]:)?grid-cols-(\d+)/g)]
+      .map(([, width, columns]) => [Number(width ?? 0) * 16, Number(columns)]);
+    for (const [width, expected] of [[288, 1], [368, family === "subjects" ? 1 : 2], [720, 2], [1008, 3], [1320, 4]]) {
+      assert.equal(tracks.filter(([start]) => start <= width).at(-1)?.[1], expected, `${family} at ${width}px`);
+    }
+    assert.doesNotMatch(classes, /auto-fit|auto-fill|max-w|grid-flow-col/);
+    assert.match(classes, /gap-3.*gap-5.*gap-6/);
+  }
+});
+
+test("the opaque folder pocket overlays both papers in live and loading cards", () => {
+  const frames = source("components/subjects/workspace-card-frames.tsx");
+  const folder = frames.slice(frames.indexOf("export function FolderCardFrame"), frames.indexOf("export function TopicDeck"));
+  assert.match(folder, /relative isolate/);
+  assert.match(folder, /data-folder-papers[\s\S]*?z-0[\s\S]*?overflow-hidden[\s\S]*?<rect[\s\S]*?<rect[\s\S]*?data-folder-pocket[\s\S]*?z-10[\s\S]*?bg-secondary-surface[\s\S]*?fill-secondary-surface[\s\S]*?data-folder-content[\s\S]*?z-30/);
+  assert.doesNotMatch(folder, /bg-secondary-surface\/|fill-secondary-surface\/|opacity-/);
+  const pocketStarts = [...folder.matchAll(/grid-rows-\[([\d.]+)rem_1fr\]/g)].map(([, rem]) => Number(rem) * 16);
+  const [, viewHeight, classes] = folder.match(/viewBox="0 0 224 (\d+)"[^>]+className="([^"]+)"/);
+  const imageHeights = [...classes.matchAll(/\bh-(\d+)/g)].map(([, spacing]) => Number(spacing) * 4);
+  const [defaultTop, compactTop] = [...classes.matchAll(/\btop-(\d+)/g)].map(([, spacing]) => Number(spacing) * 4);
+  const bottomEdge = (x, y, width, height, degrees, pivotX, pivotY) => {
+    const angle = degrees * Math.PI / 180;
+    return Math.min(...[x, x + width].map(edge => pivotY + (edge - pivotX) * Math.sin(angle) + (y + height - pivotY) * Math.cos(angle)));
+  };
+  const papers = [...folder.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)];
+  const rotations = [...folder.matchAll(/rotate\((-?\d+) (\d+) (\d+)\)/g)];
+  assert.equal(papers.length, 2);
+  assert.equal(rotations.length, 2);
+  const paperBottoms = papers.map((paper, index) => bottomEdge(...paper.slice(1).map(Number), ...rotations[index].slice(1).map(Number)));
+  assert.equal(pocketStarts.length, 4);
+  assert.equal(imageHeights.length, pocketStarts.length);
+  for (const [index, start] of pocketStarts.entries()) {
+    const top = index === 1 ? compactTop : defaultTop;
+    assert.ok(paperBottoms.every(bottom => top + bottom * imageHeights[index] / Number(viewHeight) > start + 1));
+    for (const [paperIndex, bottom] of paperBottoms.entries()) {
+      const [, , , width, height] = papers[paperIndex].map(Number);
+      // Bound the full easing curve, including overshoot and rotation around the paper's center.
+      const maximumLift = 12 + Math.hypot(Number(width), Number(height)) * Math.sin(5 * Math.PI / 360);
+      assert.ok(top + (bottom - maximumLift) * imageHeights[index] / Number(viewHeight) > start + 1,
+        `paper ${paperIndex + 1} stays under the pocket at tier ${index + 1}`);
+    }
+  }
+  const cards = source("components/subjects/workspace-cards.tsx");
+  assert.match(cards, /<FolderCardFrame link=\{<Link[\s\S]*?absolute inset-0 z-20[\s\S]*?<Options[\s\S]*?pointer-events-auto/);
+  assert.match(source("components/subjects/workspace-skeleton.tsx"), /<FolderCardFrame loading>/);
+  assert.match(source("components/subjects/workspace-controls.tsx"), /data-options-open[\s\S]*?size-11/);
+});
+
+test("editorial card and skeleton share sizing, inline metadata and horizontal footer contracts", () => {
+  const cards = source("components/subjects/workspace-cards.tsx");
+  const skeleton = source("components/subjects/workspace-skeleton.tsx");
+  for (const layout of ["materialCard.shell", "materialCard.subjectHeader", "materialCard.subjectContent",
+    "materialCard.topicContent", "materialCardFooter", "materialCardAction"]) {
+    assert.ok(cards.includes(layout) && skeleton.includes(layout), layout);
+  }
+  assert.match(materialCard.shell, /min-h-\[23.75rem\]/);
+  assert.doesNotMatch(materialCard.shell, /overflow-hidden|line-clamp|(?:^|\s)h-\[/);
+  assert.match(materialCard.title, /overflow-wrap:anywhere.*font-semibold.*leading-\[1.3\]/);
+  assert.match(materialCardFooter, /flex items-center justify-between.*border-t/);
+  assert.doesNotMatch(materialCardFooter, /flex-col|flex-wrap/);
+  assert.match(materialCardAction, /min-h-11.*min-h-12/);
+  assert.match(cards, /data-subject-metadata[^>]*>[^<]*topics[^<]* · [^<]*flashcards/);
+});
+
+test("material surface elevation leaves the resting cards and skeletons flat and borderless", () => {
   const layout = source("components/subjects/workspace-layout.ts");
-  assert.match(layout, /topics: "grid grid-cols-1.*grid-cols-2.*grid-cols-3/);
-  assert.match(layout, /subjects: "grid grid-cols-1.*34rem.*grid-cols-2/);
-  assert.match(source("components/subjects/workspace-cards.tsx"), /flex items-center justify-between gap-1 border-t/);
+  const skeleton = source("components/subjects/workspace-skeleton.tsx");
+  const cards = source("components/subjects/workspace-cards.tsx");
+  assert.doesNotMatch(materialCard.surface, /\bborder\b|\bshadow\b/);
+  assert.match(layout, /0_4px_10px_rgba\(111,58,79,0\.10\)/);
+  assert.match(layout, /motion-safe:.*transition-duration:240ms,130ms,260ms/);
+  assert.match(layout, /has-\[\[data-card-action\]:active\].*-translate-y-px/);
+  assert.doesNotMatch(skeleton, /materialCardElevation|materialActionPress|group\/material/);
+  assert.match(cards, /export function MaterialCardItem[\s\S]*?<StaggerItem[\s\S]*?group\/material/);
+});
+
+test("artwork motion is guarded and press feedback belongs to the navigation links", () => {
+  const frames = source("components/subjects/workspace-card-frames.tsx");
+  const cards = source("components/subjects/workspace-cards.tsx");
+  const layout = source("components/subjects/workspace-layout.ts");
+  assert.match(cards, /pointerType === "mouse"[\s\S]*?pointerType === "pen"/);
+  assert.match(cards, /onPointerDown=\{[\s\S]*?pointerType === "touch"/);
+  assert.match(cards, /onPointerLeave=\{/);
+  assert.match(frames, /motion-safe:.*360ms/);
+  for (const amount of ["-translate-y-[7px]", "-translate-y-[10px]", "-rotate-4", "rotate-4"]) assert.ok(frames.includes(amount));
+  assert.match(cards, /motion-safe:[^"\n]*-rotate-9[^"\n]*scale-\[1\.07\]/);
+  assert.match(layout, /motion-safe:active:scale-\[\.96\]/);
+  assert.match(frames, /motion-safe:has-\[\[data-card-action=folder\]:active\]:scale-\[\.985\]/);
+  assert.equal((cards.match(/<Link[^>]*data-card-action(?=[\s=>])/g) ?? []).length, 3);
+  assert.doesNotMatch(cards, /<Options[^>]*data-card-action/);
+  assert.match(frames + cards + layout, /\[@media\(hover:hover\)_and_\(pointer:fine\)\]/);
+  assert.match(frames, /loading \? undefined :/);
+});
+
+test("Tailwind emits hover capability, pointer ancestry, and reduced-motion selectors for Subjects cards", async () => {
+  const from = resolve("app/globals.css");
+  const { build } = await compile(source("app/globals.css"), { base: resolve("app"), from, onDependency() {} });
+  const files = ["workspace-layout.ts", "workspace-card-frames.tsx", "workspace-cards.tsx"];
+  const candidates = files.flatMap(file =>
+    source(`components/subjects/${file}`).split(/[\s"`]+/).filter(token =>
+      token.includes("card-hover") || token.includes("data-card-action") || token.startsWith("motion-safe:") || token.startsWith("motion-reduce:")));
+  const css = build(candidates);
+  assert.match(css, /@media\s*\(hover:hover\) and \(pointer:fine\)/);
+  assert.ok(css.includes(":where(.group\\/material)[data-card-hover] *"));
+  assert.match(css.split("\n").filter(line => line.includes("group-not-data")).join("\n"),
+    /:not\(\*?\[data-card-hover\]\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(css, /:has\(:is\(\[data-card-action(?:="folder"|=folder)?\]:active\)\)/);
+  assert.match(css, /transition-duration: 240ms,\s*130ms,\s*260ms/);
+  assert.match(css, /scale: (?:0?\.96|96%)/);
+  assert.match(css, /scale: (?:0?\.985|98\.5%)/);
+  assert.match(css, /box-shadow: var\(--tw-inset-shadow\)/);
 });
 
 test("artwork settling handles cached and failed images without requiring a browser", () => {

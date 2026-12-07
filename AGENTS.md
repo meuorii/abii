@@ -4,11 +4,14 @@
 
 Before learner interface work, read `docs/design-system.md`, `docs/wireframes/learner-v2/README.md`, and `docs/wireframes/learner-v2/manifest.json`. Inspect only the relevant SVGs for the current phase. Treat approved wireframes as authoritative subject to the latest user requirements. Change application source, not references as a substitute for implementation.
 
-## Subjects V3
+## Subjects V3.6
 
-For authenticated Subjects surfaces, use [the approved V3 reference package](docs/wireframes/learner-v3/subjects/README.md) and [the implementation record](docs/subjects-v3-implementation.md). V3 supersedes the Subjects layouts, local page limits, Topic Folder UI, and flashcard editor dialogs described in the historical V2 sections below. The other learner surfaces retain their guidance.
+Use the approved [V3.6 collection references](docs/wireframes/learner-v3/subjects-v3.6/README.md) and [V3.6 implementation record](docs/subjects-v3.6-implementation.md) for card geometry, typography, grid tracks, pagination, and skeletons. Use the [V3 references](docs/wireframes/learner-v3/subjects/README.md) for the rest of the workspace. The historical V2 Subjects layouts, page limits, Topic Folder UI, and flashcard editor dialogs are superseded.
 
-- My Subjects uses Folders and Subjects tabs. Subject Detail uses Topics and All Flashcards. Collections are grid-only with a six-item limit for folders, subjects, and topics. Keep ten full-width flashcard rows per page and reuse global learner pagination.
+- My Subjects uses Folders and Subjects tabs. Subject Detail uses Topics and All Flashcards. Render up to eight folders, subjects, or topics per page and ten full-width flashcard rows per page using global learner pagination.
+- FC1.5, SC1.5, and TC2.7 share full-width, fixed-count, equal grid tracks with four columns at wide workspace widths. Use a preferred 380px desktop minimum height, 24px padding/gaps/radius, semibold titles, inline Subject metadata, and a horizontal Topic footer.
+- Keep both folder papers behind the fully opaque stepped foreground pocket in the loaded card and skeleton. Keep interactive controls outside decorative clipping and reuse card geometry in skeletons.
+- V3.7.1 removes the outer card borders and adds soft elevation and artwork responses on fine-pointer hover. The Folder link and the Open Subject/Open Topic links own their press feedback. Keep touch and reduced-motion feedback immediate, skeletons noninteractive, and interaction transforms inside the existing viewport-entry wrapper. [V3.7.1 interaction contract](docs/subjects-v3.6-implementation.md#v371-borderless-cards-and-soft-elevation)
 - Keep Subject Folders optional and show every owned topic directly in its subject. Legacy Topic Folder URLs require an owned subject and folder before redirecting. Preserve stored folder metadata, all IDs, and study history.
 - Use the shared contextual hero and official Subjects mascot, editorial collection cards and management dialogs, and dedicated Create/Edit Flashcard routes. Keep one divided writing canvas at every width and a horizontal topic-card footer.
 - The contextual Subjects hero uses the approved fluid mobile type scale and keeps the official mascot beside the copy. Retain the shared tablet and desktop typography and minimum heights.

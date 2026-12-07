@@ -6,11 +6,10 @@ import { Plus } from "lucide-react";
 import { Modal, modalCancelClass, modalDangerClass, modalPrimaryClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
-import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import { Button } from "@/components/ui/button";
 import { byName, MATERIALS_PAGE_SIZE } from "@/lib/subjects/workspace";
-import { TopicCard } from "./workspace-cards";
+import { MaterialCardItem, TopicCard } from "./workspace-cards";
 import { CollectionEmpty, CollectionSearch, CollectionSelect, collectionGrid, toolbarClass, useCollection } from "./workspace-controls";
 
 export type TopicItem = { id: string; name: string; description: string; position: number; updatedAt: string; flashcardCount: number };
@@ -108,9 +107,9 @@ export function TopicsSection({ subjectId, topics }: { subjectId: string; topics
       <Button onClick={() => setEditor({ mode: "create" })}><Plus aria-hidden="true" className="size-4"/>New Topic</Button>
     </div>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="topics" navigationLabel="Topics pagination">
-        {items => !items.length ? <CollectionEmpty label="topics" filtered={Boolean(term)} onClear={clear}/> : <div className={collectionGrid.topics}>{items.map((topic, index) => <StaggerItem key={topic.id} index={index} revealOnFocus preserveShownOnReconfigure className="relative focus-within:z-20 has-[[data-options-open]]:z-20">
+        {items => !items.length ? <CollectionEmpty label="topics" filtered={Boolean(term)} onClear={clear}/> : <div className={collectionGrid.topics}>{items.map((topic, index) => <MaterialCardItem key={topic.id} index={index}>
           <TopicCard topic={topic} subjectId={subjectId} actions={[{ label: "Edit Topic", run: () => setEditor({ mode: "edit", topic }) }, { label: "Delete Topic", run: () => setDeleting(topic) }]} />
-        </StaggerItem>)}</div>}
+        </MaterialCardItem>)}</div>}
       </PaginatedCollection>
     {editor && <TopicForm subjectId={subjectId} editor={editor} onClose={() => setEditor(null)} onSaved={topic => {
       toast({ kind: "success", title: editor.mode === "edit" ? "Topic updated" : "Topic created", message: topic.name });

@@ -7,11 +7,10 @@ import { SubjectFolderCreateModal } from "@/components/subjects/subject-folder-c
 import { Modal, modalCancelClass, modalDangerClass, modalPrimaryClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
-import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import { Button } from "@/components/ui/button";
 import { byName, MATERIALS_PAGE_SIZE, type FolderItem } from "@/lib/subjects/workspace";
-import { FolderCard } from "./workspace-cards";
+import { FolderCard, MaterialCardItem } from "./workspace-cards";
 import { CollectionEmpty, CollectionSearch, CollectionSelect, collectionGrid, toolbarClass, useCollection } from "./workspace-controls";
 
 export function SubjectFoldersOverview({ folders, ownerScope }: { folders: FolderItem[]; ownerScope: string }) {
@@ -76,9 +75,9 @@ export function SubjectFoldersOverview({ folders, ownerScope }: { folders: Folde
       <Button onClick={() => setAddingFolder(true)}><Plus aria-hidden="true" className="size-4"/>New Folder</Button>
     </div>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="folders" navigationLabel="Folders pagination">
-        {items => !items.length ? <CollectionEmpty label="folders" filtered={Boolean(term)} onClear={clear} /> : <div className={collectionGrid.folders}>{items.map((folder, index) => <StaggerItem key={folder.id} index={index} revealOnFocus preserveShownOnReconfigure className="relative focus-within:z-20 has-[[data-options-open]]:z-20">
+        {items => !items.length ? <CollectionEmpty label="folders" filtered={Boolean(term)} onClear={clear} /> : <div className={collectionGrid.folders}>{items.map((folder, index) => <MaterialCardItem key={folder.id} index={index}>
           <FolderCard folder={folder} actions={[{ label: "Edit Folder", run: () => edit(folder) }, { label: "Delete Folder", run: () => setDeleting(folder) }]} />
-        </StaggerItem>)}</div>}
+        </MaterialCardItem>)}</div>}
       </PaginatedCollection>
     {addingFolder && <SubjectFolderCreateModal onClose={() => setAddingFolder(false)} onCreated={() => setAddingFolder(false)} />}
     {form !== false && <Modal presentation="editorial" open onClose={() => { if (!busy) setForm(false); }} action="update" title="Edit Folder" description="Organize related subjects into one folder." busy={busy} footer={<><button type="button" disabled={busy} onClick={() => setForm(false)} className={modalCancelClass}>Cancel</button><button type="submit" form="sf-form" disabled={busy} aria-busy={busy} className={modalPrimaryClass}><ModalButtonContent loading={busy} label="Save Changes" loadingLabel="Saving Changes…" /></button></>}>

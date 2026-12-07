@@ -1,6 +1,8 @@
 
 # Abii Learner V3 Subjects workspace
 
+V3.6 supersedes this record's card geometry, grid density, material page sizes, and collection skeletons. [V3.6 implementation and verification](subjects-v3.6-implementation.md)
+
 The authenticated application implements the approved Minimal Subjects Workspace. The library organizes materials, Review handles practice, and Progress handles analysis. The approved SVGs remain the visual targets. The implementation uses the existing Onest typography, learner palette, official mascot PNGs, and lightweight card geometry.
 
 ## Routes and ownership

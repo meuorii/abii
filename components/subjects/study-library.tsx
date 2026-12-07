@@ -4,14 +4,13 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import { useToast } from "@/components/ui/toast-provider";
 import { byName, MATERIALS_PAGE_SIZE, searchSubjects, type FolderItem, type FolderOption, type SubjectItem } from "@/lib/subjects/workspace";
 import { AddSubjectModal } from "./subjects-client";
 import { SubjectFoldersOverview } from "./subject-folders-overview";
 import { SubjectActions } from "./subject-actions";
-import { SubjectCard } from "./workspace-cards";
+import { MaterialCardItem, SubjectCard } from "./workspace-cards";
 import { CollectionEmpty, CollectionPanel, CollectionSearch, CollectionSelect, collectionGrid, toolbarClass, useCollection, useWorkspaceState, WorkspaceTabs } from "./workspace-controls";
 
 const tabs = [{ id: "folders", label: "Folders" }, { id: "subjects", label: "Subjects" }] as const;
@@ -52,10 +51,10 @@ export function SubjectCollection({ subjects, folders, folderId, ownerScope }: {
       <Button onClick={() => setCreate(true)}><Plus aria-hidden="true" className="size-4" />New Subject</Button>
     </div>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="subjects" navigationLabel="Subjects pagination">
-        {items => !items.length ? <CollectionEmpty label="subjects" filtered={Boolean(state.query.trim()) || (!inFolder && selectedFolder !== "all")} onClear={clear} /> : <div className={collectionGrid.subjects}>{items.map((subject, index) => <StaggerItem key={subject.id} index={index} revealOnFocus preserveShownOnReconfigure className="relative focus-within:z-20 has-[[data-options-open]]:z-20">
+        {items => !items.length ? <CollectionEmpty label="subjects" filtered={Boolean(state.query.trim()) || (!inFolder && selectedFolder !== "all")} onClear={clear} /> : <div className={collectionGrid.subjects}>{items.map((subject, index) => <MaterialCardItem key={subject.id} index={index}>
           <SubjectCard subject={subject} folderName={folders.find(folder => folder.id === subject.subjectFolderId)?.name ?? "No folder"}
             options={<SubjectActions subject={subject} folders={orderedFolders} />} />
-        </StaggerItem>)}</div>}
+        </MaterialCardItem>)}</div>}
       </PaginatedCollection>
     {create && <AddSubjectModal subjectFolders={orderedFolders} subjectFolderId={folderId ?? (selectedFolder !== "all" && selectedFolder !== "none" ? selectedFolder : null)}
       onClose={() => setCreate(false)} onCreated={subject => toast({ kind: "success", title: "Subject created", message: subject.name })} />}

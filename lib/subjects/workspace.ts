@@ -1,5 +1,5 @@
 
-export const MATERIALS_PAGE_SIZE = 6;
+export const MATERIALS_PAGE_SIZE = 8;
 export const FLASHCARDS_PAGE_SIZE = 10;
 
 export function resetCollectionPage<T extends object>(patch: T) {
