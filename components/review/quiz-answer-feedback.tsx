@@ -20,7 +20,7 @@ type QuizAnswerFeedbackProps = {
 const guidance: Record<QuizType, (count?: number) => [string, string]> = {
   "multiple-choice": () => ["Choose the best answer.", "Select one option below, then check your answer."],
   identification: () => ["Recall the correct answer.", "Type your answer in the field below."],
-  "true-false": () => ["True or false?", "Evaluate the statement and select one option below."],
+  "true-false": () => ["Is the proposed answer correct?", "Choose True if it is correct, or False if it is not."],
   "enumeration-multiple-choice": () => ["Choose the complete correct list.", "Review every item before selecting an option."],
   "enumeration-identification": (count) => [count ? `Recall all ${["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ?? count} ${count === 1 ? "item" : "items"}.` : "Recall all the required items.", "Enter one answer per field, in any order."],
 };
@@ -85,7 +85,7 @@ export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerTex
           {responseText && <p>{responseText}</p>}
           <p>{correct ? "Great job! Keep up the good work." : "Keep practicing. You've got this!"}</p>
         </div>
-        {longAnswer && <button type="button" onClick={onToggleExpanded} aria-expanded={expanded} className={`mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${correct ? "text-success-text focus-visible:ring-success" : "text-error-text focus-visible:ring-error"}`}>{expanded ? "Show less" : "Show full answer"}<ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></button>}
+        {longAnswer && <button type="button" onClick={onToggleExpanded} aria-expanded={expanded} className={`mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${correct ? "text-success-text focus-visible:ring-success" : "text-error-text focus-visible:ring-error"}`}>{expanded ? "Show less" : "Show full answer"}<ChevronDown className={`size-3.5 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" /></button>}
       </div>}
     </section>
   );

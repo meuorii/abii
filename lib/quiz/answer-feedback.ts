@@ -1,4 +1,5 @@
 import type { PublicQuestion, QuestionResult } from "./types";
+import { truthJudgment } from "./true-false-presentation";
 
 export type QuizAnswerFeedbackContent = {
   answer: string | string[];
@@ -12,33 +13,23 @@ function submittedAnswer(result: QuestionResult): string | undefined {
   return answer;
 }
 
-function correctTruthValue(result: QuestionResult): boolean | undefined {
-  if (typeof result.selectedTruth === "boolean") {
-    return result.correct ? result.selectedTruth : !result.selectedTruth;
-  }
-  const savedTruth = result.explanation.match(/that statement is (true|false)\b/i)?.[1]?.toLowerCase();
-  return savedTruth === undefined ? undefined : savedTruth === "true";
-}
-
 function listFromOption(option: string): string[] | undefined {
   if (!/[\r\n]/.test(option)) return undefined;
   const items = option.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
   return items.length > 1 ? items : undefined;
 }
 
-export function getQuizAnswerFeedbackContent(question: PublicQuestion, result: QuestionResult): QuizAnswerFeedbackContent {
+export function getQuizAnswerFeedbackContent(question: PublicQuestion, result: QuestionResult, submittedTruth?: boolean | null): QuizAnswerFeedbackContent {
   const submitted = !result.correct ? submittedAnswer(result) : undefined;
   const submittedText = submitted ? `Your answer: ${submitted}` : undefined;
   if (question.type === "true-false") {
-    const truth = correctTruthValue(result);
+    const judgment = truthJudgment(result, submittedTruth);
     return {
       answer: result.correctAnswer,
       answerLabel: "Actual flashcard answer",
-      responseText: truth === undefined
-        ? result.explanation
-        : result.correct
-          ? `That's right! The statement is ${truth ? "True" : "False"}.`
-          : typeof result.selectedTruth === "boolean" ? `Your answer: ${result.selectedTruth ? "True" : "False"}.` : submittedText ?? result.explanation,
+      responseText: judgment.expected === null
+        ? submittedText ?? result.explanation
+        : `Your judgment: ${judgment.submitted ? "True" : "False"}. Correct judgment: ${judgment.expected ? "True" : "False"}.`,
     };
   }
 

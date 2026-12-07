@@ -1,158 +1,207 @@
 "use client";
 
-import { LearnerNavigation } from "@/components/ui/learner-navigation";
-import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  ArrowLeft, ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Check, ChevronRight,
-  Clock3, Layers3, List, Percent,
-  RotateCcw, X, Zap,
-} from "lucide-react";
-import { type PublicQuestion, type PublicSession, type QuestionResult, type QuizType } from "@/lib/quiz/types";
-import { QuizCompletionConfetti } from "@/components/review/quiz-completion-confetti";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, BookOpen, ChartNoAxesColumnIncreasing, Check, ChevronDown, RotateCcw } from "lucide-react";
+import { AbiiPageHero } from "@/components/ui/abii-page-hero";
+import { LearnerNavigation } from "@/components/ui/learner-navigation";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Button, buttonClassNames } from "@/components/ui/button";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { learnerChartColors as chart } from "@/components/charts/learner-chart-colors";
-import { buildCompletionPerformance, groupQuestionResults } from "@/components/charts/learning-activity-options";
+import { buildCompletionPerformance } from "@/components/charts/learning-activity-options";
 import { learnerChartTooltip } from "@/components/charts/learner-chart-tooltip";
+import { QUIZ_TYPE_LABELS, type PublicSession } from "@/lib/quiz/types";
+import { attemptReport, filterAttempts, type Attempt, type ReportingCategory, type ResultFilter } from "@/lib/quiz/completion-reporting";
+import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
 import type { EChartsOption } from "echarts";
-import { Button, buttonClassNames } from "@/components/ui/button";
-import { LearnerStatCard } from "@/components/ui/learner-stat-card";
-import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
+import { QuizCompletionConfetti } from "./quiz-completion-confetti";
+import { ReviewFrame } from "./review-frame";
+import { attemptRow, performanceGrid, reviewAction, reviewAttemptList, reviewCard, reviewFocus, reviewHeading, scoreGrid } from "./review-layout";
 
-type Attempt = { question: PublicQuestion; result: QuestionResult; number: number };
-const typeNames: Record<QuizType, string> = {
-  "multiple-choice": "Multiple Choice", identification: "Identification", "true-false": "True or False",
-  "enumeration-identification": "Items · Identification", "enumeration-multiple-choice": "Items · Multiple Choice",
-};
-const cardClass = "rounded-2xl border border-border bg-surface shadow-[0_3px_14px_rgba(47,41,48,0.035)]";
-
-function submittedAnswer(question: PublicQuestion, result: QuestionResult): string {
-  if (result.userAnswer) return result.userAnswer;
-  if (result.userAnswers) return result.userAnswers.join(", ");
-  if (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice") return question.options?.[result.selectedIndex ?? -1] ?? "Answer recorded";
-  if (question.type === "true-false") return result.selectedTruth === undefined ? "Answer recorded" : result.selectedTruth ? "True" : "False";
-  return "Answer recorded";
+function submittedAnswer({ question, result }: Attempt) {
+  if (result.userAnswer !== undefined) return result.userAnswer;
+  if (question.options) return question.options[result.selectedIndex ?? -1] ?? "Answer not available";
+  if (result.selectedTruth !== undefined) return result.selectedTruth ? "True" : "False";
+  return "Answer not available";
 }
 
-function QuestionDetails({ attempt }: { attempt: Attempt }) {
-  const { question, result } = attempt;
-  return <div className="mt-2 space-y-2 rounded-xl bg-background p-3 text-xs leading-5 text-muted">
-    <p><span className="font-semibold text-foreground">Type:</span> {typeNames[question.type]} · Round {question.round}</p>
-    <p><span className="font-semibold text-foreground">Your answer:</span> {submittedAnswer(question, result)}</p>
-    <p><span className="font-semibold text-foreground">Correct answer:</span> {result.correctAnswer}</p>
-    {result.explanation && <p>{result.explanation}</p>}
+function AnswerDetails({ attempt }: { attempt: Attempt }) {
+  const { result, question } = attempt;
+  return <div className="space-y-3 pb-4 pt-1 text-sm leading-6">
+    <div className="grid min-w-0 gap-2 @[35rem]:grid-cols-2">
+      <div className="min-w-0 rounded-xl bg-background p-3">
+        <h3 className="font-semibold">Your answer</h3>
+        {result.userAnswers ? <ol className="mt-1 list-decimal space-y-1 pl-5">
+          {result.userAnswers.map((answer, index) => <li key={index} className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {answer || "No answer"}{result.itemCorrect?.[index] !== undefined && <span className={result.itemCorrect[index] ? "ml-2 text-xs text-success-text" : "ml-2 text-xs text-error-text"}>{result.itemCorrect[index] ? "Correct" : "Incorrect"}</span>}
+          </li>)}
+        </ol> : <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{submittedAnswer(attempt)}</p>}
+      </div>
+      <div className="min-w-0 rounded-xl bg-secondary-surface p-3">
+        <h3 className="font-semibold">Correct answer</h3>
+        {result.correctItems?.length ? <ol className="mt-1 list-decimal pl-5">{result.correctItems.map((item, index) => <li key={index} className="[overflow-wrap:anywhere]">{item}</li>)}</ol>
+          : <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result.correctAnswer}</p>}
+      </div>
+    </div>
+    {result.missingItems?.length ? <p className="text-error-text [overflow-wrap:anywhere]"><strong>Missing or not matched:</strong> {result.missingItems.join(", ")}</p> : null}
+    {question.statement && <p className="[overflow-wrap:anywhere]"><strong>Statement:</strong> {question.statement}</p>}
+    {result.explanation && <p className="text-muted [overflow-wrap:anywhere]">{result.explanation}</p>}
   </div>;
 }
 
-function AttemptsList({ attempts, heading, emptyText }: { attempts: Attempt[]; heading: string; emptyText: string }) {
-  const [open, setOpen] = useState<number | null>(null);
-  return <div className="mt-3">
-    <h3 className="mb-2 text-sm font-semibold text-foreground">{heading}</h3>
-    {attempts.length === 0 ? <p className="rounded-xl bg-success-bg p-4 text-sm text-success-text">{emptyText}</p> :
-      <ol className="divide-y divide-border rounded-xl border border-border px-3">
-        {attempts.map((attempt) => <li key={attempt.question.index} className="py-2.5">
-          <button type="button" aria-expanded={open === attempt.question.index} onClick={() => setOpen(open === attempt.question.index ? null : attempt.question.index)} className="flex min-h-11 w-full min-w-0 items-start gap-2 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:items-center">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-xs font-semibold text-primary">{attempt.number}</span>
-            <span className="min-w-0 flex-1 break-words whitespace-normal text-xs leading-5 text-muted">{attempt.question.prompt}</span>
-            <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${attempt.result.correct ? "bg-success-bg text-success" : "bg-error-bg text-error-text"}`}>
-              {attempt.result.correct ? <Check className="h-3 w-3" aria-hidden="true" /> : <X className="h-3 w-3" aria-hidden="true" />}{attempt.result.correct ? "Correct" : "Incorrect"}
-            </span><ChevronRight aria-hidden="true" className={`h-4 w-4 shrink-0 text-muted transition-transform ${open === attempt.question.index ? "rotate-90" : ""}`} />
-          </button>
-          {open === attempt.question.index && <QuestionDetails attempt={attempt} />}
-        </li>)}
-      </ol>}
-  </div>;
+const filters = [["all", "All"], ["correct", "Correct"], ["incorrect", "Incorrect"]] as const;
+
+function QuestionReview({ attempts, category, clearCategory }: { attempts: Attempt[]; category: ReportingCategory | null; clearCategory: () => void }) {
+  const [filter, setFilter] = useState<ResultFilter>("all");
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const list = useRef<HTMLDivElement>(null);
+  const filterButtons = useRef<Partial<Record<ResultFilter, HTMLButtonElement | null>>>({});
+  const filtered = useMemo(() => filterAttempts(attempts, category, filter), [attempts, category, filter]);
+
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+    const visible = new Set(filtered.attempts.map(({ question }) => question.index));
+    setExpanded(previous => {
+      const remaining = [...previous].filter(id => visible.has(id));
+      return remaining.length === previous.size ? previous : new Set(remaining);
+    });
+  }, [filtered]);
+
+  function clear(resetResult: boolean) {
+    filterButtons.current[resetResult ? "all" : filter]?.focus({ preventScroll: true });
+    if (resetResult) setFilter("all");
+    clearCategory();
+  }
+
+  return <section className={reviewCard} aria-labelledby="question-review-title">
+    <h2 id="question-review-title" className={reviewHeading}>Question Review</h2>
+    <div role="group" aria-label="Filter question results" className="my-3 flex flex-wrap items-center gap-2">
+      {filters.map(([value, label]) => <button key={value} ref={element => { filterButtons.current[value] = element; }} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+        className={`min-h-11 rounded-xl px-3 text-xs font-semibold ${reviewFocus} ${filter === value ? "bg-secondary-surface text-foreground" : "bg-background text-muted hover:bg-secondary-surface"}`}>
+        {label} <span className="tabular-nums">{filtered.counts[value]}</span>
+      </button>)}
+      {category && <button type="button" onClick={() => clear(false)} className={`min-h-11 rounded-xl px-2 text-left text-xs text-muted underline ${reviewFocus}`}>Clear {QUIZ_TYPE_LABELS[category]} filter</button>}
+    </div>
+    {filtered.attempts.length ? <div ref={list} className={`${reviewAttemptList} ${reviewFocus} rounded-lg focus-visible:ring-inset`} tabIndex={0} role="region" aria-label="Saved answer attempts">
+      <ol className="divide-y divide-border">
+        {filtered.attempts.map(attempt => {
+          const index = attempt.question.index;
+          const open = expanded.has(index);
+          return <li key={index} value={attempt.number}>
+            <button type="button" aria-expanded={open} aria-controls={open ? `attempt-answer-${index}` : undefined}
+              className={`${attemptRow} ${reviewFocus} hover:bg-background focus-visible:ring-inset`}
+              onClick={() => setExpanded(current => {
+                const next = new Set(current);
+                if (next.has(index)) next.delete(index); else next.add(index);
+                return next;
+              })}>
+              <span className="shrink-0 text-xs tabular-nums text-muted">#{attempt.number}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block text-sm font-medium">{attempt.question.prompt}</span><span className="mt-1 block text-xs text-muted">{QUIZ_TYPE_LABELS[attempt.category]}</span></span>
+              <span className={`shrink-0 text-xs font-medium ${attempt.result.correct ? "text-success-text" : "text-error-text"}`}>{attempt.result.correct ? "Correct" : "Incorrect"}</span>
+              <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-muted motion-safe:transition-transform ${open ? "rotate-180" : ""}`} />
+            </button>
+            {open && <div id={`attempt-answer-${index}`}><AnswerDetails attempt={attempt} /></div>}
+          </li>;
+        })}
+      </ol>
+    </div> : <div className="rounded-xl bg-background p-4 text-sm text-muted">
+      {attempts.length ? <>No attempts match these filters. <Button variant="ghost" onClick={() => clear(true)}>Clear filters</Button></> : "No saved attempts are available."}
+    </div>}
+    <p aria-live="polite" className="mt-3 border-t border-border pt-3 text-xs text-muted">{filtered.attempts.length} of {filtered.counts.all} applicable attempts shown</p>
+  </section>;
+}
+
+function Metric({ label, value, tone = "text-foreground" }: { label: string; value: number | string; tone?: string }) {
+  return <div className="min-w-0 space-y-1"><dt className="text-xs text-muted">{label}</dt><dd className={`text-xl font-semibold tabular-nums sm:text-2xl ${tone}`}>{value}</dd></div>;
+}
+
+function PerformanceTile({ row, selected, toggle }: { row: ReturnType<typeof attemptReport>["performance"][number]; selected: boolean; toggle: () => void }) {
+  const label = QUIZ_TYPE_LABELS[row.category];
+  const accuracy = row.total ? Math.round(100 * row.correct / row.total) : null;
+  const option = useMemo<EChartsOption>(() => ({
+    ...buildCompletionPerformance([{ label, count: row.total, correct: row.correct }]),
+    grid: { left: 0, right: 0, top: 0, bottom: 0 },
+    xAxis: { type: "value", min: 0, max: 100, show: false },
+    yAxis: { type: "category", data: [label], show: false },
+  }), [label, row.total, row.correct]);
+  return <article className={`relative h-full min-w-0 rounded-2xl p-4 ${reviewAction} ${selected ? "bg-secondary-surface" : "bg-background hover:bg-secondary-surface/55"}`}>
+    <button type="button" onClick={toggle} aria-label={`Filter question review by ${label}: ${accuracy === null ? "Not attempted" : `${accuracy}% accuracy, ${row.total} attempts, ${row.correct} correct`}`} aria-pressed={selected}
+      className={`absolute inset-0 rounded-2xl ${reviewFocus}`} />
+    <div className="pointer-events-none flex items-start justify-between gap-2"><h3 className="font-semibold">{label}</h3>{selected && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}</div>
+    <p className="pointer-events-none mt-2 text-2xl font-semibold tabular-nums">{accuracy === null ? "—" : `${accuracy}%`}</p>
+    <p className="pointer-events-none text-xs text-muted">{accuracy === null ? "Not attempted" : `${row.total} ${row.total === 1 ? "attempt" : "attempts"}`}</p>
+    {accuracy !== null ? <LearnerEChart option={option} label={`${row.correct} correct and ${row.total - row.correct} incorrect attempts`}
+      onDataClick={toggle} className="relative mt-2 h-7" animateUpdates={false} /> : <div aria-hidden="true" className="pointer-events-none mt-2 h-7 content-center"><div className="h-2 rounded-full bg-border" /></div>}
+    <p className="pointer-events-none mt-2 flex flex-wrap justify-between gap-1 text-xs text-muted"><span>{row.correct} correct</span><span>{row.total - row.correct} incorrect</span></p>
+  </article>;
 }
 
 export function QuizCompletion({ session, firstName, onAgain, againBusy, againError, celebrate = false }: {
   session: PublicSession; firstName: string; onAgain: () => void; againBusy: boolean; againError: string; celebrate?: boolean;
 }) {
-  const [filterType, setFilterType] = useState<QuizType | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const [resultFilter, setResultFilter] = useState<"all" | "correct" | "incorrect">("all");
+  const [category, setCategory] = useState<ReportingCategory | null>(null);
+  const { attempts, performance } = useMemo(() => attemptReport(session.questions, session.results), [session.questions, session.results]);
   const summary = session.summary;
-  const completedSummary = summary ?? { total: 0, answered: 0, correct: 0, incorrect: 0, accuracy: 0, cards: 0, mastered: 0, firstTryCorrect: 0, rounds: 0 };
-  const pct = summary ? Math.max(0, Math.min(100, summary.accuracy)) : 0;
-  const totalAttempts = summary ? summary.correct + summary.incorrect : 0;
-  const attempts = useMemo(() => session.questions.flatMap((question, order) => {
-    const result = session.results[question.index];
-    return result ? [{ question, result, number: order + 1 }] : [];
-  }), [session.questions, session.results]);
-  const perType = useMemo(() => groupQuestionResults(Object.keys(typeNames) as QuizType[], attempts), [attempts]);
-  const filtered = useMemo(() => attempts.filter((attempt) => (!filterType || attempt.question.type === filterType) && (resultFilter === "all" || attempt.result.correct === (resultFilter === "correct"))), [attempts, filterType, resultFilter]);
-  const completedDate = session.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.completedAt)) : null;
-  const resultOption = useMemo<EChartsOption>(() => ({
+  const total = summary ? summary.correct + summary.incorrect : 0;
+  const accuracy = summary && total ? Math.round(100 * summary.correct / total) : null;
+  const date = session.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.completedAt)) : null;
+  const donut = useMemo<EChartsOption>(() => ({
     color: [chart.primary, chart.secondary],
     tooltip: { ...learnerChartTooltip, trigger: "item", formatter: "{b}: {c} ({d}%)" },
-    legend: { bottom: 0, textStyle: { color: chart.muted, fontSize: 12 } },
-    series: [{ type: "pie", radius: ["58%", "78%"], center: ["50%", "46%"], avoidLabelOverlap: true, label: { show: false }, data: [{ name: "Correct", value: summary?.correct ?? 0 }, { name: "Incorrect", value: summary?.incorrect ?? 0 }] }],
-    graphic: [{ type: "text", left: "center", top: "35%", style: { text: `${pct}%`, fill: chart.foreground, fontSize: 30, fontWeight: 700, align: "center" } }, { type: "text", left: "center", top: "51%", style: { text: "accuracy", fill: chart.muted, fontSize: 12, align: "center" } }],
-  }), [pct, summary?.correct, summary?.incorrect]);
-  const performanceOption = useMemo(() => buildCompletionPerformance(perType.map((row) => ({ ...row, label: typeNames[row.type] }))), [perType]);
-  if (session.status !== "completed" || !session.summary) {
-    return <section role="alert" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-sm">
-      <h1 className="text-lg font-bold text-foreground">Your saved results are not ready yet</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">We couldn’t confirm that this quiz has completed. Reload the saved session or return to Review.</p>
-      <div className="mt-4 flex flex-wrap gap-3"><Button onClick={() => window.location.reload()}>Reload saved results</Button><Link href="/review" className={buttonClassNames({ variant: "outline" })}>Back to Review</Link></div>
-    </section>;
-  }
-  return <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-3 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-7 lg:pb-7">
-    <LearnerNavigation items={[{ label: "Back to Review", href: "/review" }]} back={{ label: "Review", href: "/review" }} single />
+    series: [{ type: "pie", radius: ["65%", "83%"], label: { show: false }, data: [{ name: "Correct", value: summary?.correct ?? 0 }, { name: "Incorrect", value: summary?.incorrect ?? 0 }] }],
+    graphic: [{ type: "text", left: "center", top: "38%", style: { text: `${accuracy}%`, fill: chart.foreground, fontSize: 28, fontWeight: 600 } },
+      { type: "text", left: "center", top: "56%", style: { text: "Accuracy", fill: chart.muted, fontSize: 12 } }],
+  }), [accuracy, summary]);
 
-    <AbiiPageHero
-      variant="completion"
-      headingId="completion-hero-title"
-      eyebrow={<p>{firstName?.trim() && firstName !== "there" ? `Great effort, ${firstName}!` : "Great effort!"}</p>}
-      title={<h1 className="abii-hero-heading">Another step forward. <span className="abii-hero-emphasis">You did it!</span></h1>}
-      description={<p className="max-w-[440px]">Every review brings you closer to mastery.</p>}
-      mascotSrc="/dashboard-hero/review.png"
-      mascotAlt=""
-      priority
-    />
+  const hero = <AbiiPageHero variant="completion" headingId="completion-hero-title" eyebrow={<p>{firstName?.trim() && firstName !== "there" ? `Great effort, ${firstName}!` : "Great effort!"}</p>}
+    title={<h1 className="abii-hero-heading">Another step forward. <span className="abii-hero-emphasis">You did it!</span></h1>} description={<p>Every review brings you closer to mastery.</p>}
+    mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />;
 
-    <QuizCompletionConfetti active={celebrate} />
-
-    <StaggerContainer as="section" aria-label="Quiz summary statistics" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4">{[
-      { label: "Accuracy", value: totalAttempts ? `${pct}%` : "—", description: "Overall saved result", icon: Percent },
-      { label: "Correct attempts", value: completedSummary.correct, description: "Saved answer attempts", icon: Check, status: "success" as const },
-      { label: "Incorrect attempts", value: completedSummary.incorrect, description: "Saved answer attempts", icon: X, status: "error" as const },
-      { label: "Cards mastered", value: `${completedSummary.mastered}/${completedSummary.cards}`, description: "Unique flashcards", icon: Layers3 },
-    ].map(({ label, value, description, icon, status }, index) => <StaggerItem key={label} index={index}><LearnerStatCard label={label} value={value} detail={description} icon={icon} status={status} /></StaggerItem>)}</StaggerContainer>
-
-    <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-12 [&>*]:min-w-0">
-      <ScrollReveal preset="card" className="xl:col-span-6"><section className={`${cardClass} flex h-full min-w-0 flex-col p-4 sm:p-6`}>
-        <header className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Your Quiz Results</h2>{completedDate && <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-[10px] text-muted"><Clock3 className="h-3.5 w-3.5" aria-hidden="true"/><time dateTime={session.completedAt ?? undefined}>{completedDate}</time></span>}</header>
-        <p className="sr-only">{completedSummary.correct} correct and {completedSummary.incorrect} incorrect of {totalAttempts} saved answer attempts; {totalAttempts ? `${pct}% accuracy.` : "accuracy unavailable."}</p>
-        {totalAttempts > 0 ? <LearnerEChart option={resultOption} label={`Quiz results donut: ${completedSummary.correct} correct, ${completedSummary.incorrect} incorrect attempts, ${pct}% accuracy`} className="my-auto h-64 shrink-0" /> : <div className="mt-2 flex h-64 items-center justify-center rounded-xl bg-background text-sm text-muted">No answer attempts were recorded.</div>}
-        <p className="text-center text-xs text-muted">{totalAttempts} total answer {totalAttempts === 1 ? "attempt" : "attempts"}</p>
-        <div className="mt-2 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-3">{[{ label: "First try correct", value: `${completedSummary.firstTryCorrect}/${completedSummary.cards}`, icon: Check }, { label: "Relevant cards", value: completedSummary.cards, icon: Layers3 }, { label: "Retry rounds", value: Math.max(completedSummary.rounds - 1, 0), icon: RotateCcw }].map((item) => <LearnerStatCard key={item.label} size="compact" label={item.label} value={item.value} icon={item.icon} />)}</div>
+  return <ReviewFrame hero={hero} navigation={<LearnerNavigation items={[{ label: "Back to Review", href: "/review" }]} back={{ label: "Review", href: "/review" }} single />}
+    skeleton={<PageLoadingSkeleton variant="finish" knownQuestionCount={attempts.length} reviewUnavailable={session.status !== "completed" || !summary} />}>
+    {session.status !== "completed" || !summary ? <section role="alert" className={reviewCard}>
+      <h2 className={reviewHeading}>Your saved results are not ready yet</h2>
+      <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => location.reload()}>Reload saved results</Button><Link href="/review" className={buttonClassNames({ variant: "outline" })}>Back to Review</Link></div>
+    </section> : <>
+      <QuizCompletionConfetti active={celebrate} />
+      <ScrollReveal preset="card" revealOnFocus>
+        <section className={reviewCard} aria-labelledby="score-title">
+          <header className="flex flex-wrap items-center justify-between gap-2"><h2 id="score-title" className={reviewHeading}>Your Quiz Results</h2>
+            {date && <time suppressHydrationWarning dateTime={session.completedAt ?? undefined} className="text-xs text-muted">{date}</time>}
+          </header>
+          <div className={`mt-3 ${scoreGrid}`}>
+            <div className="text-center">{accuracy !== null ? <LearnerEChart option={donut} className="mx-auto h-40 w-full max-w-64" label={`${accuracy}% accuracy across ${total} attempts`} />
+              : <p className="py-6 text-sm text-muted">Accuracy unavailable</p>}<p className="text-xs text-muted">{total} total answer {total === 1 ? "attempt" : "attempts"}</p></div>
+            <dl className="grid grid-cols-3 gap-2 @[38rem]:divide-x @[38rem]:divide-border @[38rem]:[&>div+div]:pl-4">
+              <Metric label="Correct attempts" value={summary.correct} tone="text-success-text" /><Metric label="Incorrect attempts" value={summary.incorrect} tone="text-error-text" />
+              <Metric label="Cards mastered" value={`${summary.mastered}/${summary.cards}`} />
+            </dl>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-background p-3">
+            <Metric label="First try correct" value={`${summary.firstTryCorrect}/${summary.cards}`} /><Metric label="Relevant cards" value={summary.cards} /><Metric label="Retry rounds" value={Math.max(0, summary.rounds - 1)} />
+          </dl>
+        </section>
+      </ScrollReveal>
+      <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="performance-title">
+        <h2 id="performance-title" className={reviewHeading}>Performance by Question Type</h2>
+        <p className="mb-4 mt-1 text-sm text-muted">Select a question type to filter your answer review.</p>
+        <div className={performanceGrid}>{performance.map((row, index) => <StaggerItem key={row.category} index={index} revealOnFocus preserveShownOnReconfigure>
+          <PerformanceTile row={row} selected={category === row.category} toggle={() => setCategory(current => current === row.category ? null : row.category)} />
+        </StaggerItem>)}</div>
+      </section></ScrollReveal>
+      <ScrollReveal preset="card" revealOnFocus><QuestionReview attempts={attempts} category={category} clearCategory={() => setCategory(null)} /></ScrollReveal>
+      <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="next-title">
+        <div className="flex flex-col gap-3 @[35rem]:flex-row @[35rem]:items-center @[35rem]:justify-between">
+          <div><h2 id="next-title" className={reviewHeading}>What’s Next?</h2><p className="mt-1 text-sm text-muted">Keep your learning momentum going.</p></div>
+          <Button onClick={onAgain} disabled={againBusy} className={reviewAction}><RotateCcw aria-hidden="true" className="size-4" />{againBusy ? "Starting…" : "Review Again"}</Button>
+        </div>
         {againError && <p role="alert" className="mt-3 text-sm text-error-text">{againError}</p>}
-      </section></ScrollReveal>
-
-      <ScrollReveal preset="card" className="xl:col-span-6 xl:self-stretch"><section className={`${cardClass} flex h-full min-w-0 flex-col p-4 sm:p-6`}>
-        <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><ChartNoAxesColumnIncreasing className="h-5 w-5 text-primary" aria-hidden="true"/>Performance by Question Type</h2>
-        <p className="mt-1 text-[13px] text-muted sm:text-sm">Compare your accuracy across question types.</p>
-        {perType.length > 0 && <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted"><span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm bg-primary"/>Correct</span><span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm" style={{ backgroundColor: chart.secondary }}/>Incorrect</span></div>}
-        {perType.length ? <LearnerEChart option={performanceOption} label={`Question type accuracy bars: ${perType.map(({type,count,correct}) => `${typeNames[type]} ${correct} correct, ${count - correct} incorrect`).join("; ")}`} className="mt-3 min-h-28 grow" style={{ minHeight: 52 + perType.length * 55 }} /> : <div className="mt-4 flex min-h-32 items-center justify-center rounded-xl bg-background text-sm text-muted">No question-type attempts were recorded.</div>}
-        {perType.length > 0 && <div className="mt-4 border-t border-border pt-4"><h3 className="text-sm font-semibold text-foreground">Filter question review</h3><div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{perType.map(({ type, count, correct }, index) => <button type="button" key={type} onClick={() => setFilterType(filterType === type ? null : type)} aria-pressed={filterType === type} className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${perType.length % 2 === 1 && index === perType.length - 1 ? "sm:col-span-2" : ""} ${filterType === type ? "border-primary bg-secondary-surface text-primary" : "border-border text-foreground hover:bg-background"}`}><span className="min-w-0"><span className="block break-words text-xs font-semibold">{typeNames[type]}</span><span className="mt-1 block text-xs text-muted">{correct} correct · {count - correct} incorrect</span></span><ChevronRight className="size-5 shrink-0" aria-hidden="true" /></button>)}</div></div>}
-      </section></ScrollReveal>
-    </div>
-    <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-12 [&>*]:min-w-0">
-      <ScrollReveal preset="card" className="xl:col-span-8"><section className={`${cardClass} p-4 sm:p-5`}>
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 className="flex min-w-0 items-center gap-2.5 text-base font-bold tracking-[-.025em] text-foreground sm:text-lg"><List className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>Question Review</h2><button type="button" onClick={() => setShowAll((value) => !value)} className="inline-flex min-h-10 shrink-0 items-center gap-1 text-[11px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{showAll ? "Show Recent" : "View All Questions"}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true"/></button></header>
-        <div role="group" aria-label="Filter question results" className="mt-2 flex flex-wrap gap-2">{([ ["all", "All"], ["correct", "Correct"], ["incorrect", "Incorrect"] ] as const).map(([value,label])=><button key={value} type="button" aria-pressed={resultFilter===value} onClick={()=>setResultFilter(value)} className={`min-h-9 rounded-full border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${resultFilter===value ? "border-primary bg-secondary-surface text-primary" : "border-border text-muted hover:bg-background"}`}>{label}</button>)}{filterType && <button type="button" onClick={()=>setFilterType(null)} className="min-h-9 rounded-full px-3 text-xs font-semibold text-primary underline underline-offset-2">Clear {typeNames[filterType]} filter</button>}</div>
-        <AttemptsList attempts={(showAll ? [...filtered].reverse() : [...filtered].slice(-5).reverse())} heading="" emptyText="No answered questions match these filters." />
-      </section></ScrollReveal>
-
-      <ScrollReveal preset="card" className="xl:col-span-4"><section className={`${cardClass} p-4 sm:p-5`}>
-        <h2 className="flex items-center gap-2.5 text-lg font-bold tracking-[-.025em] text-foreground"><Zap className="h-5 w-5 fill-primary text-primary" aria-hidden="true"/>What’s Next?</h2>
-        <p className="mt-1 text-xs text-muted">Keep your learning momentum going.</p>
-        <div className="mt-4 space-y-3">
-          <div className="rounded-xl bg-secondary-surface p-4"><p className="mb-3 text-sm font-semibold text-foreground">Ready for another round?</p><Button onClick={onAgain} disabled={againBusy} className="min-h-11 w-full"><RotateCcw className="h-4 w-4" aria-hidden="true"/>{againBusy ? "Starting…" : "Review Again"}</Button></div>
-          {[{ href: "/progress", label: "View Progress", description: "Track your learning and mastery.", icon: ChartNoAxesColumnIncreasing }, { href: session.subjectId ? `/subjects/${session.subjectId}` : "/subjects", label: session.subjectId ? "Study This Subject" : "Browse Subjects", description: "Explore topics and flashcards.", icon: BookOpen }, { href: "/review", label: "Back to Review", description: "Return to your review workspace.", icon: ArrowLeft }].map(({ href, label, description, icon: Icon }) => <Link key={label} href={href} className="flex min-h-11 items-center gap-3 rounded-xl border border-border p-3 text-foreground transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><Icon className="size-5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs leading-5 text-muted">{description}</span></span><ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" /></Link>)}
+        <div className="mt-4 grid gap-2 border-t border-border pt-3 @[35rem]:grid-cols-3">
+          {([{ href: "/progress", label: "View Progress", icon: ChartNoAxesColumnIncreasing }, { href: session.subjectId ? `/subjects/${session.subjectId}` : "/subjects", label: session.subjectId ? "Study This Subject" : "Browse Subjects", icon: BookOpen }, { href: "/review", label: "Back to Review", icon: ArrowLeft }]).map(({ href, label, icon: Icon }) =>
+            <Link key={href} href={href} className={buttonClassNames({ variant: "outline", className: `justify-start! ${reviewAction}` })}><Icon aria-hidden="true" className="size-4 shrink-0" />{label}</Link>)}
         </div>
       </section></ScrollReveal>
-    </div>
-  </div>;
+    </>}
+  </ReviewFrame>;
 }

@@ -14,16 +14,16 @@ function result(overrides: Partial<QuestionResult> = {}): QuestionResult {
 test("True or False feedback separates the saved truth value from the flashcard answer", () => {
   const falseQuestion = question("true-false");
   const correctFalse = getQuizAnswerFeedbackContent(falseQuestion, result({ correct: true, selectedTruth: false, correctAnswer: "Push\nPop" }));
-  assert.equal(correctFalse.responseText, "That's right! The statement is False.");
+  assert.equal(correctFalse.responseText, "Your judgment: False. Correct judgment: False.");
   assert.equal(correctFalse.answerLabel, "Actual flashcard answer");
   assert.equal(correctFalse.answer, "Push\nPop");
 
   const incorrectFalse = getQuizAnswerFeedbackContent(falseQuestion, result({ selectedTruth: true, correctAnswer: "Push\nPop" }));
-  assert.equal(incorrectFalse.responseText, "Your answer: True.");
+  assert.equal(incorrectFalse.responseText, "Your judgment: True. Correct judgment: False.");
   assert.equal(incorrectFalse.answer, "Push\nPop");
 
   const incorrectTrue = getQuizAnswerFeedbackContent(falseQuestion, result({ selectedTruth: false, correctAnswer: "Push", explanation: "That statement is true. Explanation." }));
-  assert.equal(incorrectTrue.responseText, "Your answer: False.");
+  assert.equal(incorrectTrue.responseText, "Your judgment: False. Correct judgment: True.");
 });
 
 test("feedback resolves all saved correct-answer representations without splitting ordinary commas", () => {

@@ -25,32 +25,30 @@ test("shared shimmer uses one tokenized 2 second sweep and becomes static for re
 });
 
 test("page and badge loaders share primitives without client-side motion or independent pulse styling", async () => {
-  const [page, badges, study] = await Promise.all([
+  const [page, badges, review] = await Promise.all([
     readFile(`${root}/components/ui/page-loading-skeleton.tsx`, "utf8"),
     readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8"),
-    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/review/review-skeletons.tsx`, "utf8"),
   ]);
   assert.doesNotMatch(page, /"use client"/);
   assert.match(page, /study-page-skeletons/);
-  assert.match(study, /SkeletonBlock/);
+  assert.match(review, /SkeletonBlock/);
   assert.match(badges, /SkeletonBlock/);
-  assert.doesNotMatch(page + study + badges, /animate-pulse|motion-safe:animate-pulse/);
+  assert.doesNotMatch(page + review + badges, /animate-pulse|motion-safe:animate-pulse/);
 });
 
-test("learner hero skeletons share the rendered hero's responsive dimensions and mascot alpha crop", async () => {
-  const [hero, main, study] = await Promise.all([
+test("learner hero skeletons share the rendered hero's responsive dimensions and preserve mascot space", async () => {
+  const [hero, main, review] = await Promise.all([
     readFile(`${root}/components/ui/abii-page-hero.tsx`, "utf8"),
     readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
-    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/review/review-skeletons.tsx`, "utf8"),
   ]);
   assert.match(hero, /export function getLearnerHeroMascotFrame/);
   assert.match(hero, /min-h-\[180px\].*sm:min-h-\[240px\].*lg:min-h-\[280px\]/);
   assert.match(hero, /left-\[60%\].*right-3.*sm:right-6.*lg:right-8/);
   assert.match(main, /getLearnerHeroMascotFrame\(src\)/);
-  assert.match(study, /getLearnerHeroMascotFrame\(src\)/);
-  assert.match(study, /HeroMascotSkeleton src="\/dashboard-hero\/review\.png"/);
   assert.match(main, /frame\.fit === "contain" \? "object-contain object-bottom" : "object-cover object-bottom"/);
-  assert.match(study, /frame\.fit === "contain" \? "object-contain object-bottom" : "object-cover object-bottom"/);
+  assert.match(review, /min-h-\[180px\].*grid-cols-\[3fr_2fr\].*sm:min-h-\[240px\].*lg:min-h-\[280px\]/);
 });
 
 function assertSectionOrder(source: string, component: string, sections: string[]) {
@@ -61,8 +59,8 @@ function assertSectionOrder(source: string, component: string, sections: string[
   let previous = -1;
   for (const section of sections) {
     const aliases: Record<string, string[]> = {
-      hero: ["<MainPageHeroSkeleton", '<StudyHero', '<CompletionHero', 'data-skeleton-section="hero"'],
-      breadcrumb: ["<Breadcrumb", 'data-skeleton-section="breadcrumb"'],
+      hero: ["<MainPageHeroSkeleton", "<Hero ", 'data-skeleton-section="hero"'],
+      breadcrumb: ["<Breadcrumb", "<Crumb ", 'data-skeleton-section="breadcrumb"'],
       "completion-hero": ["<CompletionHero", 'data-skeleton-section="completion-hero"'],
       "review-progress": ["<SessionProgressSkeleton", 'data-skeleton-section="review-progress"'],
       results: ["<ResultPanel", 'data-skeleton-section="results"'],
@@ -94,7 +92,6 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(calendarPlotSkeleton, /width \|\|/);
   assert.doesNotMatch(dashboardReviewSkeleton, /ReviewReminderMascot|review-reminder/);
   assert.match(source, /function SubjectsSkeleton\(\)[\s\S]*?<WorkspaceSkeleton kind="folders" tabs="library"/);
-  assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "quiz-sound-effects", "data-privacy", "notification-preferences", "danger-zone"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
@@ -107,9 +104,8 @@ test("main page skeletons follow each real page's primary section order", async 
 });
 
 test("learner statistic cards share the branded header and skeleton layout across learner pages", async () => {
-  const [card, subjects, main, badges] = await Promise.all([
+  const [card, main, badges] = await Promise.all([
     readFile(`${root}/components/ui/learner-stat-card.tsx`, "utf8"),
-    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
     readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
     readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8"),
   ]);
@@ -118,7 +114,6 @@ test("learner statistic cards share the branded header and skeleton layout acros
   assert.match(card, /data-stat-header/);
   assert.match(card, /data-stat-value/);
   assert.match(card, /min-h-32 p-3 sm:min-h-36 sm:p-4/);
-  assert.match(subjects, /LearnerStatCardSkeleton/);
   assert.match(main, /LearnerStatCardSkeleton/);
   assert.match(badges, /LearnerStatCardSkeleton/);
   assert.match(badges, /auto-rows-fr grid-cols-2.*xl:grid-cols-4/);
@@ -235,35 +230,15 @@ test("Subjects V3 skeletons follow the route hierarchy and share collection and 
   assert.doesNotMatch(workspace, /StudyStatisticsSkeleton|topic-folders|review-reminder|<button|<input|<select/);
 });
 
-test("Review Setup skeleton follows the five independent configuration cards", async () => {
-  const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
+test("Review route loaders follow the four approved compositions", async () => {
+  const source = await readFile(`${root}/components/review/review-skeletons.tsx`, "utf8");
+  assertSectionOrder(source, "ReviewSkeleton", ["hero", "today-practice", "review-workspace"]);
   assertSectionOrder(source, "ReviewSetupSkeleton", ["breadcrumb", "hero", "review-filter", "scope", "quiz-modes", "summary", "scope-mastery"]);
-  assert.match(source, /QUIZ_MODES\.map/);
-  assert.match(source, /data-skeleton-scope(?:\s|>)/);
-  assert.match(source, /data-skeleton-filter(?:\s|>)/);
-  assert.doesNotMatch(source, /aria-checked|role="radio"|<button|<input|<select/);
-});
-
-test("Quiz Session skeleton mirrors the responsive feedback panel and representative answer rows", async () => {
-  const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "QuizSessionSkeleton", ["session-nav", "session-hero", "question-progress", "adaptive-quiz-card", "question"]);
-  const quiz = source.slice(source.indexOf("export function QuizSessionSkeleton"), source.indexOf("const finishGridClass"));
-  assert.match(quiz, /grid-cols-1 items-stretch gap-4 .*lg:grid-cols-12/);
-  assert.match(quiz, /<aside className="order-2 [^"]*lg:col-span-4/);
-  assert.match(quiz, /data-skeleton-section="question"[^>]*className="order-1 [^"]*lg:col-span-8/);
-  assert.match(quiz, /min-h-36 grid-cols-\[40%_60%\][^"]*md:min-h-48/);
-  assert.match(quiz, /min-h-\[52px\][^"]*md:min-h-14/);
-  assert.match(quiz, /size-7 shrink-0 rounded-full md:size-8/);
-  assert.doesNotMatch(quiz, /role="radio"|<button|<input|<select/);
-});
-
-test("inline completion skeleton uses saved answered-question count instead of a fixed recent list", async () => {
-  const [source, session] = await Promise.all([
-    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
-    readFile(`${root}/components/review/quiz-session.tsx`, "utf8"),
-  ]);
-  assertSectionOrder(source, "QuizCompletionSkeleton", ["completion-hero", "results", "performance", "recent-questions", "next-actions"]);
-  assert.match(source, /knownQuestionCount/);
-  assert.match(session, /variant="finish"\s+knownQuestionCount=\{questions\.filter\(\(question\) => Boolean\(results\[question\.index\]\)\)\.length\}/);
-  assert.doesNotMatch(source, /\[0,\s*1,\s*2,\s*3,\s*4\]\.map/);
+  assertSectionOrder(source, "QuizSessionSkeleton", ["breadcrumb", "hero", "question", "session-details"]);
+  assertSectionOrder(source, "QuizCompletionSkeleton", ["breadcrumb", "hero", "results", "performance", "question-review", "next-actions"]);
+  assert.match(source, /min-h-36 grid-cols-\[40%_60%\][^"]*md:min-h-48/);
+  assert.match(source, /renderer === "enumeration-identification" \? itemCount/);
+  assert.match(source, /knownQuestionCount === 0/);
+  assert.match(source, /className=\{reviewAttemptList\}><Rows[^>]*knownQuestionCount[^>]*className=\{attemptRow\}/);
+  assert.doesNotMatch(source, /aria-checked|role="radio"|<button|<input|<select|<aside/);
 });

@@ -40,21 +40,6 @@ export function SubjectsSkeleton() {
   return <WorkspaceSkeleton kind="folders" tabs="library" />;
 }
 
-export function ReviewSkeleton() {
-  return <div className="space-y-6 p-4 sm:p-6 xl:p-7">
-    <MainPageHeroSkeleton variant="review" />
-    <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-12 xl:gap-4">
-      <section data-skeleton-section="review-overview" aria-hidden="true" className="order-1 grid min-w-0 grid-cols-2 items-stretch gap-3 lg:col-span-2 lg:grid-cols-4 xl:col-span-12">{[0,1,2,3].map(i=><LearnerStatCardSkeleton key={i} />)}</section>
-      <section data-skeleton-section="today-practice" aria-hidden="true" className="order-2 min-w-0 xl:col-span-8 xl:col-start-1 xl:row-start-2"><Panel className="h-full min-h-[260px]"><Bar className="h-5 w-40"/><Bar className="mt-5 h-14 w-full rounded-xl"/><div className="mt-4 flex gap-2"><Bar className="h-10 w-32 rounded-full"/><Bar className="h-10 w-32 rounded-full"/></div></Panel></section>
-      <section data-skeleton-section="review-progress" aria-hidden="true" className="order-3 min-w-0 sm:col-span-2 xl:order-none xl:col-span-4 xl:col-start-9 xl:row-start-2"><Panel className="h-full min-h-[260px]"><Bar className="h-5 w-40"/><Bar className="mx-auto mt-4 h-40 w-40 rounded-full"/><Bar className="mx-auto mt-3 h-3 w-32"/></Panel></section>
-      <section data-skeleton-section="due-review-queue" aria-hidden="true" className="order-4 min-w-0 sm:col-span-2 xl:col-span-12 xl:col-start-1 xl:row-start-3"><Panel className="min-h-[400px]"><div className="flex items-start gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-5 w-44 max-w-full"/><Bar className="h-3 w-72 max-w-full"/></div><Bar className="h-7 w-16 rounded-full"/></div><div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3"><Bar className="h-16 rounded-xl"/><Bar className="h-16 rounded-xl"/><Bar className="h-16 rounded-xl"/></div><div className="mt-4 flex flex-wrap gap-2"><Bar className="h-9 w-14 rounded-full"/><Bar className="h-9 w-24 rounded-full"/><Bar className="h-9 w-32 rounded-full"/><Bar className="h-9 w-28 rounded-full"/></div><div className="mt-3 space-y-2 rounded-xl border border-border p-3"><Bar className="h-12 w-full rounded-lg"/><Bar className="h-12 w-full rounded-lg"/></div><div className="mt-4 rounded-xl border border-border bg-background p-4"><Bar className="h-4 w-40"/><Bar className="mt-2 h-3 w-full max-w-3xl"/><Bar className="mt-2 h-3 w-4/5 max-w-2xl"/></div></Panel></section>
-      <section data-skeleton-section="continue-learning" aria-hidden="true" className="order-5 min-w-0 sm:col-span-2 xl:col-span-12 xl:col-start-1 xl:row-start-4"><Panel className="min-h-[184px]"><div className="flex items-center justify-between gap-3"><Bar className="h-5 w-40"/><Bar className="h-3 w-32"/></div><div className="mt-4 flex min-h-[104px] items-center gap-3 rounded-xl bg-background p-4"><Bar className="h-9 w-9 shrink-0 rounded-full"/><div className="flex-1 space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-64 max-w-full"/></div><Bar className="h-9 w-32 rounded-full"/></div></Panel></section>
-      <section data-skeleton-section="recent-subjects" aria-hidden="true" className="order-6 min-w-0 xl:col-span-6 xl:col-start-1 xl:row-start-5"><Panel className="h-full"><div className="flex justify-between"><Bar className="h-5 w-40"/><Bar className="h-4 w-24"/></div><UnknownCollectionPlaceholder className="mt-3"/></Panel></section>
-      <section data-skeleton-section="review-by-topic" aria-hidden="true" className="order-7 min-w-0 sm:col-span-2 xl:order-none xl:col-span-6 xl:col-start-7 xl:row-start-5"><Panel className="h-full"><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-3"/></Panel></section>
-    </div>
-  </div>;
-}
-
 export function ProgressSkeleton() {
   return <div className="space-y-5 p-4 sm:p-6 xl:p-7">
     <MainPageHeroSkeleton variant="progress" />

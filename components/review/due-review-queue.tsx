@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BookOpen, CalendarClock, Check, ChevronDown, CircleHelp } from "lucide-react";
+import { ChevronDown, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import type { DueReviewCategory } from "@/lib/quiz/schedule";
@@ -70,34 +69,23 @@ export function DueReviewQueue({ cards, totalCards, scheduleIssueCount, loadFail
     return [...grouped.values()].sort((a, b) => a.subjectName.localeCompare(b.subjectName) || a.topicName.localeCompare(b.topicName));
   }, [filteredCards]);
 
-  return <section aria-labelledby="due-review-queue-title" className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-    <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary-surface text-primary"><CalendarClock className="h-5 w-5" aria-hidden="true" /></span>
-        <div className="min-w-0">
-          <h2 id="due-review-queue-title" className="text-base font-bold tracking-tight text-foreground sm:text-lg">Due Review Queue</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-5 text-muted">See what needs practice and why it&apos;s ready for review.</p>
-        </div>
-      </div>
-    </div>
-
+  return <section aria-label="Due Review Queue" className="min-w-0 pt-1">
     {loadFailed ? <div role="alert" className="mt-4 rounded-xl bg-background p-4 text-sm text-muted">Your due review data couldn’t load. Try refreshing the page. No study data was changed.</div>
       : <>
-        <div className="mt-4 grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label="Filter due cards by category">
-          {filterOptions.map((option) => { const count = option.value === "all" ? cards.length : counts[option.value]; return <Button key={option.value} type="button" variant={filter === option.value ? "secondary" : "outline"} size="sm" aria-pressed={filter === option.value} onClick={() => setFilter(option.value)} className="min-h-11 min-w-0 justify-between rounded-xl px-3 text-xs"><span>{option.label}</span><span className="tabular-nums">{count}</span></Button>; })}
+        <div className="mt-3 flex min-w-0 flex-nowrap gap-2 overflow-x-auto p-1" role="group" aria-label="Filter due cards by category">
+          {filterOptions.map((option) => { const count = option.value === "all" ? cards.length : counts[option.value]; return <Button key={option.value} type="button" variant={filter === option.value ? "secondary" : "outline"} size="sm" aria-pressed={filter === option.value} onClick={() => setFilter(option.value)} className="min-h-11 shrink-0 justify-between whitespace-nowrap rounded-xl px-3 text-xs @[38rem]:flex-1"><span>{option.label}</span><span className="tabular-nums">{count}</span></Button>; })}
         </div>
         <p className="sr-only" aria-live="polite">Showing {filter === "all" ? cards.length : filteredCards.length} of {cards.length} due cards.</p>
 
         {counts.unclassified > 0 && <p role="status" className="mt-3 rounded-xl border border-border bg-background px-3 py-2 text-xs leading-5 text-muted">{counts.unclassified} due {counts.unclassified === 1 ? "card has" : "cards have"} incomplete review details, so {counts.unclassified === 1 ? "its reason is" : "their reasons are"} listed as unclassified.</p>}
         {scheduleIssueCount > 0 && <p role="status" className="mt-3 rounded-xl border border-border bg-background px-3 py-2 text-xs leading-5 text-muted">{scheduleIssueCount} {scheduleIssueCount === 1 ? "card has" : "cards have"} incomplete schedule data and {scheduleIssueCount === 1 ? "is" : "are"} not included in the current due total.</p>}
 
-        {cards.length > 0 ? groups.length ? <div className="mt-3 divide-y divide-border rounded-xl border border-border" aria-label="Due flashcards grouped by subject and topic">
-          {groups.map((group) => <details key={`${group.subjectId}:${group.topicId ?? "no-topic"}`} className="group min-w-0 p-3 first:rounded-t-xl last:rounded-b-xl last:border-b-0 sm:p-4">
-            <summary className="flex min-w-0 cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover [&::-webkit-details-marker]:hidden">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary-surface text-primary"><BookOpen className="h-4 w-4" aria-hidden="true" /></span>
-              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold text-foreground">{group.topicName}</span><span className="mt-0.5 block break-words text-xs text-muted">{group.subjectName}</span></span>
+        {cards.length > 0 ? groups.length ? <div className="mt-3 divide-y divide-border" aria-label="Due flashcards grouped by subject and topic">
+          {groups.map((group) => <details key={`${group.subjectId}:${group.topicId ?? "no-topic"}`} className="group min-w-0 py-1">
+            <summary className="flex min-h-14 min-w-0 cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-2 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block text-xs text-muted">{group.subjectName}</span><span className="mt-0.5 block text-sm font-semibold text-foreground">{group.topicName}</span></span>
               <span className="shrink-0 rounded-full bg-background px-2.5 py-1 text-xs font-semibold text-muted tabular-nums">{group.cards.length} due</span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted motion-safe:transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
               {group.cards.map((card, index) => <li key={card.id} className="flex min-w-0 gap-3 rounded-xl bg-background p-3 sm:p-4">
@@ -108,27 +96,22 @@ export function DueReviewQueue({ cards, totalCards, scheduleIssueCount, loadFail
                 </div>
               </li>)}
             </ul>
-            {group.topicId && <Link href={`/review/setup?subjectId=${encodeURIComponent(group.subjectId)}&topicId=${encodeURIComponent(group.topicId)}&reviewFilter=due`} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:w-auto">Review Due Cards in Topic</Link>}
+            {group.topicId && <Link href={`/review/setup?subjectId=${encodeURIComponent(group.subjectId)}&topicId=${encodeURIComponent(group.topicId)}&reviewFilter=due`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:w-auto">Review Due Cards in Topic</Link>}
           </details>)}
         </div> : <p role="status" className="mt-3 rounded-xl bg-background p-4 text-sm text-muted">{filter === "all" ? "There are no due cards to show." : `No ${categoryLabels[filter].toLowerCase()} are due right now.`}</p>
           : totalCards === 0 ? <div className="mt-3 flex flex-col items-center gap-2 rounded-xl bg-background p-4 text-center sm:flex-row sm:text-left">
             <p className="min-w-0 flex-1 text-sm leading-5 text-muted">Create flashcards in My Subjects, then return here when you&apos;re ready to review.</p>
-            <Link href="/subjects" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Go to My Subjects</Link>
+            <Link href="/subjects" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Go to My Subjects</Link>
           </div>
           : scheduleIssueCount > 0 ? <div role="status" className="mt-3 flex min-w-0 items-center gap-3 rounded-xl bg-background p-4">
             <CircleHelp className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><p className="text-sm leading-5 text-muted">Some review schedules are incomplete, so we can&apos;t confirm that every card is caught up. See the schedule note above.</p>
           </div>
-          : <div className="mt-3 flex min-w-0 flex-col items-center gap-3 rounded-xl bg-background p-4 text-center sm:flex-row sm:text-left">
-            <Image src="/mascot/complete.png" alt="" width={56} height={56} className="h-14 w-14 shrink-0 object-contain" />
-            <div className="min-w-0"><p className="font-semibold text-foreground">You&apos;re all caught up!</p><p className="mt-1 text-sm leading-5 text-muted">Your next scheduled reviews will appear here.</p></div>
-            <Check className="ml-auto hidden h-5 w-5 shrink-0 text-primary sm:block" aria-hidden="true" />
-          </div>}
+          : <div className="mt-3 rounded-xl bg-background p-4"><p className="font-semibold">You’re all caught up!</p><p className="mt-1 text-sm text-muted">Your next scheduled reviews will appear here.</p></div>}
 
         <details className="mt-4 rounded-xl border border-border bg-background p-3 sm:p-4">
-          <summary className="cursor-pointer text-sm font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover" aria-controls="due-review-explainer">Why are these cards due?</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover" aria-controls="due-review-explainer">Why are these cards due?</summary>
           <div id="due-review-explainer" className="mt-2"><p className="text-xs leading-5 text-muted">New flashcards are ready for a first practice. Correct answers are scheduled again in 24 hours; incorrect answers become available after 10 minutes. These review dates are separate from the consecutive-correct mastery rounds inside a quiz.</p><p className="mt-2 text-xs leading-5 text-muted">Due dates and quiz eligibility are separate: Review Setup checks whether each due card supports the selected question type.</p></div>
         </details>
       </>}
-      <Link href="/subjects" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Continue Learning</Link>
   </section>;
 }

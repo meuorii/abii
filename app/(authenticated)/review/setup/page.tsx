@@ -72,6 +72,7 @@ async function renderReviewSetupPage({ searchParams }: PageProps) {
         masteryProgress: mastery.byTopic.get(id)?.progress ?? 0,
         completedRequirements: mastery.byTopic.get(id)?.completedRequirements ?? 0,
         totalRequirements: mastery.byTopic.get(id)?.totalRequirements ?? 0,
+        typeMastery: mastery.byTypeByTopic.get(id) ?? emptyTypeProgress(),
         eligible: counts.byTopic.get(id) ?? (Object.fromEntries(QUIZ_MODES.map((t) => [t, 0])) as Record<QuizMode, number>),
         dueEligible: counts.due.byTopic.get(id) ?? (Object.fromEntries(QUIZ_MODES.map((t) => [t, 0])) as Record<QuizMode, number>),
         dueCardCount: counts.dueByTopic.get(id) ?? 0,

@@ -68,3 +68,20 @@ Use the approved [V3.6 collection references](docs/wireframes/learner-v3/subject
 - Use the explicit editorial presentation on approved learner dialogs while preserving the default Modal presentation for flashcard editors, Admin, public surfaces, and unrelated overlays.
 - Keep the official action-specific mascot bottom-aligned in the blush header and preserve the shared focus, scroll-lock, and animation infrastructure.
 - Reuse the learner transfer and read-only flashcard content patterns; preserve existing handlers, data, and destructive safeguards.
+
+## Learner Review Cycle V3
+
+- Use the approved [Review Cycle V3 references](docs/wireframes/learner-v3/review-cycle-v3/README.md) for authenticated Review routes. Their layouts supersede older Review phases. Use full-width borderless editorial cards, the shared hero and learner navigation. Setup alone uses an internal 5:7 configuration band when space permits.
+- Keep Overview’s four due-category controls in one native scroll strip on mobile. Keep Session details collapsed initially. Completion shows three reporting categories, folds enumeration into Multiple Choice and Identification, and filters the complete saved-attempt list independently of score totals.
+- Keep Completion’s question review header, filters, and footer outside its capped native list. Pair the loaded and skeleton geometry. Preserve the shared Review artwork-readiness gate, viewport-entry motion, focus reveal, reduced motion, and existing quiz contracts.
+- For this approved V3 task, use static checks and isolated tests. Manual browser acceptance is recorded separately in the [Review Cycle implementation notes](docs/review-cycle-v3-implementation.md).
+
+### Review Cycle V3.4.3
+
+- Setup uses borderless editorial radio cards with standalone icons and searchable library selectors. Preserve native radio selection, actual scope eligibility and dependent topic validation. Keep eligible questions and requirement-based mastery in the unified summary.
+- Keep Session progress inside the answering card, with a compact track and responsive metadata groups. Join Enumeration Multiple Choice list items for display while preserving option indices, saved values and numbered Enumeration Identification fields. Pair both pages with geometry-matched skeletons. [V3.4.3 implementation](docs/review-cycle-v3-implementation.md#v343-setup-and-session-refinement)
+
+### Review Cycle V3.4.4
+
+- Use SC1.2 responsive minimum heights and spacing for Filter, Scope and Mode. Scope stacks as horizontal rows on narrow panels. Keep the existing D3 selectors, S3.2 summary and radio behavior. The Setup skeleton uses the same geometry.
+- True or False uses the original question, official feedback and a neutral proposed-answer panel. Keep one leading icon per segment. Reserve success and error styling for saved grading and state both judgments in feedback. [V3.4.4 implementation](docs/review-cycle-v3-implementation.md#v344-airy-editorial-and-answer-controls)

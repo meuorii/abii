@@ -26,7 +26,7 @@ export const QUIZ_TYPE_LABELS: Record<QuizMode, string> = {
 export const QUIZ_TYPE_DESCRIPTIONS: Record<QuizMode, string> = {
   "multiple-choice": "Choose the correct answer. Items flashcards show complete-list options.",
   identification: "Recall and type the answer. Items flashcards accept the full list in any order.",
-  "true-false": "Decide whether the statement is true or false.",
+  "true-false": "Decide whether the proposed answer is correct.",
   random: "A shuffled mix of Multiple Choice, Identification, and True or False.",
 };
 export type ModeProgress = { done: number; total: number };
@@ -97,4 +97,4 @@ export type SetupSubject = {
   dueEligible?: Record<QuizMode, number>; dueCardCount?: number;
   topics: SetupTopic[];
 };
-export type SetupTopic = { id: string; name: string; flashcardCount: number; mastered: number; usableCount: number; masteryProgress: number; completedRequirements: number; totalRequirements: number; eligible: Record<QuizMode, number>; dueEligible?: Record<QuizMode, number>; dueCardCount?: number };
+export type SetupTopic = { id: string; name: string; flashcardCount: number; mastered: number; usableCount: number; masteryProgress: number; completedRequirements: number; totalRequirements: number; eligible: Record<QuizMode, number>; typeMastery?: TypeProgress; dueEligible?: Record<QuizMode, number>; dueCardCount?: number };

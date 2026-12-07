@@ -351,3 +351,11 @@ The Sunday-first Study Calendar labels all seven rows and displays up to six mon
 The Dashboard initially shows the hero, Review, and Calendar skeletons together. After the layout, mascot, and first chart frame or error fallback settle, the paired desktop sections share a reveal trigger. Stacked sections use their own viewport entry with the same readiness gate.
 
 Progress keeps both daily count series visible on one axis. The solid pink attempts line and dashed emphasized pink sessions line have separate area fills and share a date tooltip. The range control stays in the heading and period totals sit above the chart. The affected charts use a light Onest tooltip with a subtle border and 12px corners. The 6/6 and 8/4 layouts and their loading states stack naturally at narrower widths.
+
+### Review Cycle V3 editorial workspace
+
+All four Review pages align their main sections to the existing learner workspace. Use borderless white cards with 24/20/16px desktop, tablet, and mobile spacing, padding, and radii. Keep Onest, semantic internal dividers, visible focus, and restrained warm action elevation. Shared heroes keep their 280/240/180px desktop, tablet, and mobile minimum heights and official Review mascot.
+
+Today’s Practice uses a 30:70 blush count and editorial content split. The tabbed Review workspace keeps queue categories in a single native horizontal scroll strip where needed. Setup uses a 5:7 configuration band where comfortable. Session uses a wide question canvas with collapsed details and the existing 40:60 feedback panel. Completion uses a white scorecard, three performance categories, a native question-list scroll region capped at 480/420/360px by viewport, and a single primary action in the last card. Keep Completion’s controls and count outside the scrolling region.
+
+The [approved references](wireframes/learner-v3/review-cycle-v3/README.md) and [implementation notes](review-cycle-v3-implementation.md) record the current contracts and manual acceptance checks.

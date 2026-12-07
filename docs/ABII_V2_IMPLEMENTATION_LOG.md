@@ -546,3 +546,9 @@ The paired desktop grid starts at 1280px with the 650px container safeguard. Tab
 The calendar uses the real plot width and retains the six-month visible limit, Sunday-first order, and equal 3px gaps. Fractional square sizes are shared by the canvas, selection, anchored details, and measured placeholders. The route skeleton uses a fluid CSS layout before measurement and a current-date range until account-specific history is available. Sparse windows with fewer than eight weeks cap cells at 56px.
 
 Verification is limited to isolated tests, TypeScript, ESLint, and diff checks. Browser layout, live interactions, and database execution remain pending under the V3.2 restrictions.
+
+#### Learner Review Cycle V3
+
+The authenticated Review Overview, Setup, Quiz Session, and Completion now follow the approved P3.1/Q2.1, S3.1, QS4.2, and C1.3 references. Review uses aligned borderless cards, shared hero readiness, and route-specific skeletons. Completion derives three reporting categories from saved attempts and filters the question list independently of score and chart totals. Quiz generation, grading, scheduling, mastery, and saved session operations retain their existing contracts.
+
+See the [Review Cycle V3 implementation notes](review-cycle-v3-implementation.md) for criterion reconciliation, static results, and pending manual acceptance.

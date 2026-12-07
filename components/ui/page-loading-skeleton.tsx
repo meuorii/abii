@@ -1,9 +1,8 @@
 import { SkeletonRegion } from "@/components/ui/skeleton";
-import { DashboardSkeleton, NotificationsSkeleton, ProfileSkeleton, ProgressSkeleton, ReviewSkeleton, SettingsSkeleton, SubjectsSkeleton } from "@/components/ui/main-page-skeletons";
+import { DashboardSkeleton, NotificationsSkeleton, ProfileSkeleton, ProgressSkeleton, SettingsSkeleton, SubjectsSkeleton } from "@/components/ui/main-page-skeletons";
+import { QuizCompletionSkeleton, QuizSessionSkeleton, ReviewSetupSkeleton, ReviewSkeleton } from "@/components/review/review-skeletons";
+import type { QuizType, ReviewScope } from "@/lib/quiz/types";
 import {
-  QuizCompletionSkeleton,
-  QuizSessionSkeleton,
-  ReviewSetupSkeleton,
   SubjectDetailSkeleton,
   SubjectFolderDetailSkeleton,
   TopicDetailSkeleton,
@@ -24,17 +23,29 @@ export type PageLoadingVariant =
   | "profile"
   | "notifications";
 
-function Content({ variant, knownQuestionCount = 0 }: { variant: PageLoadingVariant; knownQuestionCount?: number }) {
+type LoadingProps = {
+  variant: PageLoadingVariant;
+  knownQuestionCount?: number;
+  queueRows?: number;
+  setupScope?: ReviewScope;
+  quizRenderer?: QuizType;
+  quizItemCount?: number;
+  quizOptionCount?: number;
+  quizHasHint?: boolean;
+  reviewUnavailable?: boolean;
+};
+
+function Content({ variant, knownQuestionCount, queueRows, setupScope, quizRenderer, quizItemCount, quizOptionCount, quizHasHint, reviewUnavailable }: LoadingProps) {
   switch (variant) {
     case "dashboard": return <DashboardSkeleton />;
     case "subjects": return <SubjectsSkeleton />;
     case "subject-detail": return <SubjectDetailSkeleton />;
     case "subject-folder-detail": return <SubjectFolderDetailSkeleton />;
     case "topic-detail": return <TopicDetailSkeleton />;
-    case "review": return <ReviewSkeleton />;
-    case "quiz-setup": return <ReviewSetupSkeleton />;
-    case "quiz": return <QuizSessionSkeleton />;
-    case "finish": return <QuizCompletionSkeleton knownQuestionCount={knownQuestionCount} />;
+    case "review": return <ReviewSkeleton queueRows={queueRows} />;
+    case "quiz-setup": return <ReviewSetupSkeleton scope={setupScope} unavailable={reviewUnavailable} />;
+    case "quiz": return <QuizSessionSkeleton renderer={quizRenderer} itemCount={quizItemCount} optionCount={quizOptionCount} hasHint={quizHasHint} unavailable={reviewUnavailable} />;
+    case "finish": return <QuizCompletionSkeleton knownQuestionCount={knownQuestionCount} unavailable={reviewUnavailable} />;
     case "progress": return <ProgressSkeleton />;
     case "settings": return <SettingsSkeleton />;
     case "profile": return <ProfileSkeleton />;
@@ -42,7 +53,7 @@ function Content({ variant, knownQuestionCount = 0 }: { variant: PageLoadingVari
   }
 }
 
-export function PageLoadingSkeleton({ variant, knownQuestionCount }: { variant: PageLoadingVariant; knownQuestionCount?: number }) {
+export function PageLoadingSkeleton({ variant, ...props }: LoadingProps) {
   const pageLabels: Record<PageLoadingVariant, string> = {
     dashboard: "Loading dashboard page",
     subjects: "Loading subjects page",
@@ -62,13 +73,7 @@ export function PageLoadingSkeleton({ variant, knownQuestionCount }: { variant: 
     return <Content variant={variant} />;
   }
 
-  const pageSpacing = variant === "finish"
-      ? "w-full px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-7 lg:pb-7"
-      : variant === "dashboard" || variant === "profile" || variant === "review" || variant === "progress" || variant === "settings" || variant === "notifications"
-        ? "min-h-full"
-          : "space-y-5 p-4 pb-24 sm:p-5 xl:p-6";
-
   return <SkeletonRegion label={pageLabels[variant]} className="min-h-full">
-    <div className={pageSpacing}><Content variant={variant} knownQuestionCount={knownQuestionCount} /></div>
+    <div className="min-h-full"><Content variant={variant} {...props} /></div>
   </SkeletonRegion>;
 }
