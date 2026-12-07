@@ -4,7 +4,7 @@ import { UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collectio
 import { QUIZ_MODES } from "@/lib/quiz/types";
 import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
 import { LearnerStatCardSkeleton } from "@/components/ui/learner-stat-card";
-import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
+import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
 
 function HeroMascotSkeleton({ src = "/dashboard-hero/my-subjects.png" }: { src?: string }) {
   const frame = getLearnerHeroMascotFrame(src);
@@ -19,11 +19,6 @@ function Panel({ className = "", children }: { className?: string; children?: Re
   return <SkeletonCard className={className}>{children}</SkeletonCard>;
 }
 
-function StudyStatisticsSkeleton({ count, label, variant, detail = true }: { count: 2 | 3 | 4; label: string; variant?: "subject-detail" | "topic-detail"; detail?: boolean | number[] }) {
-  const grid = count === 2 ? "grid-cols-2" : count === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4";
-  return <section data-skeleton-section="statistics" aria-label={label} aria-hidden="true" className={`grid items-stretch ${grid} gap-3 sm:gap-4`}>{Array.from({ length: count }, (_, index) => <LearnerStatCardSkeleton key={index} detail={Array.isArray(detail) ? detail.includes(index) : detail} progress={variant !== undefined && index === 3} supplementary={variant === "topic-detail" && index === 3 ? "mastery" : false} headerAction={variant === "topic-detail" && index === 3} />)}</section>;
-}
-
 function StudyHero({ kind = "detail" }: { kind?: "detail" | "folder" | "topic" }) {
   return <section data-skeleton-section="hero" aria-hidden="true" className="relative isolate grid min-h-[180px] grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px]">
     <div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8">
@@ -36,77 +31,16 @@ function StudyHero({ kind = "detail" }: { kind?: "detail" | "folder" | "topic" }
   </section>;
 }
 
-function Breadcrumb({ count = 3 }: { count?: number }) {
-  return <div aria-hidden="true" data-skeleton-section="breadcrumb" className="flex min-w-0 items-center gap-1.5 overflow-hidden text-xs sm:gap-2 sm:text-sm">
-    <Bar className="size-11 shrink-0 sm:hidden" />
-    {Array.from({ length: count }, (_, index) => <span key={index} className="hidden min-w-0 items-center gap-1.5 sm:flex sm:gap-2">{index > 0 && <Bar className="h-4 w-4 shrink-0 rounded-full" />}<Bar className={`h-3 ${index === count - 1 ? "w-24 max-w-[28vw]" : "w-20 max-w-[32vw]"}`} /></span>)}
-  </div>;
-}
-
 export function SubjectDetailSkeleton() {
-  return <div className="min-w-0 space-y-3 sm:space-y-4">
-    <Breadcrumb count={2} />
-    <StudyHero />
-    <StudyStatisticsSkeleton count={4} label="Loading subject statistics" variant="subject-detail" detail={[3]} />
-    <div data-skeleton-section="tabs" aria-hidden="true" className="flex min-w-0 gap-1 overflow-hidden border-b border-border">{[0, 1, 2, 3].map((tab) => <Bar key={tab} className="h-11 w-24 shrink-0 rounded-none" />)}</div>
-    <section data-skeleton-section="topic-folders" aria-hidden="true" className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="space-y-2"><Bar className="h-5 w-28" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto"><Bar className="h-11 w-full rounded-xl sm:w-32" /><Bar className="h-11 w-full rounded-xl sm:w-32" /></div></div>
-      <Bar className="h-11 w-full max-w-xl rounded-xl" />
-      <UnknownCollectionPlaceholder className="rounded-2xl border border-border bg-surface p-4 sm:p-5" />
-    </section>
-    <section data-skeleton-section="topics" aria-hidden="true" className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <Panel className="min-h-[168px] border-dashed"><Bar className="h-10 w-10 rounded-xl" /><Bar className="mt-4 h-4 w-3/5" /><Bar className="mt-3 h-3 w-1/2" /><Bar className="mt-4 h-4 w-28" /></Panel>
-      <div className="hidden sm:block"><UnknownCollectionPlaceholder className="min-h-[168px] rounded-2xl border border-border bg-surface p-4" /></div>
-    </section>
-  </div>;
+  return <WorkspaceSkeleton kind="topics" tabs="subject" crumbs={2} />;
 }
 
 export function SubjectFolderDetailSkeleton() {
-  return <div className="min-w-0 space-y-5">
-    <Breadcrumb count={2} />
-    <StudyHero kind="folder" />
-    <StudyStatisticsSkeleton count={3} label="Loading subject folder statistics" detail={false} />
-    <section data-skeleton-section="subject-controls" aria-hidden="true" className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div className="space-y-2"><Bar className="h-5 w-32" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto"><Bar className="h-11 w-full rounded-xl sm:w-32" /><Bar className="h-11 w-full rounded-xl sm:w-32" /></div></div>
-      <Bar className="h-11 w-full max-w-xl rounded-xl" />
-      <div className="flex justify-end gap-2"><Bar className="h-9 w-9 rounded-lg" /><Bar className="h-9 w-9 rounded-lg" /></div>
-    </section>
-    <section data-skeleton-section="subjects" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
-  </div>;
-}
-
-export function TopicFolderDetailSkeleton() {
-  return <div className="min-w-0 space-y-4">
-    <Breadcrumb count={3} />
-    <StudyHero kind="topic" />
-    <StudyStatisticsSkeleton count={2} label="Loading topic folder statistics" detail={false} />
-    <section data-skeleton-section="topic-actions" aria-hidden="true" className="space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 space-y-2"><Bar className="h-5 w-28" /><Bar className="h-4 w-72 max-w-[80vw]" /></div><Bar className="h-11 w-36 rounded-xl" /></div>
-      <Bar className="h-11 w-full rounded-xl" />
-    </section>
-    <section data-skeleton-section="topics" aria-hidden="true"><UnknownCollectionPlaceholder className="min-h-32 rounded-2xl border border-border bg-surface p-4 sm:p-5" /><LearnerPaginationSkeleton /></section>
-  </div>;
-}
-
-function FlashcardStudioListSkeleton() {
-  return <ul className="space-y-4">{[0, 1, 2].map(card => <li key={card} data-skeleton-flashcard className="rounded-xl border border-border bg-surface p-4 sm:p-5">
-    <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border pb-3"><Bar className="h-4 w-20"/><div className="flex gap-1"><Bar className="size-11 rounded-lg"/><Bar className="size-11 rounded-lg"/><Bar className="size-11 rounded-lg"/></div></div>
-    <div className="mt-5 space-y-2"><Bar className="h-4 w-full max-w-[90%]"/><Bar className="h-4 w-3/5"/></div>
-    <div className="mt-5 flex min-h-14 min-w-0 flex-wrap items-center gap-3 rounded-lg bg-secondary-surface p-4"><Bar className="h-3 w-12 shrink-0"/><Bar className="h-4 w-1/2 max-w-[260px] bg-border"/></div>
-  </li>)}</ul>;
+  return <WorkspaceSkeleton kind="subjects" crumbs={2} />;
 }
 
 export function TopicDetailSkeleton() {
-  return <div className="min-w-0 space-y-5">
-    <Breadcrumb count={3} />
-    <StudyHero kind="topic" />
-    <StudyStatisticsSkeleton count={4} label="Loading topic statistics" variant="topic-detail" />
-    <section data-skeleton-section="flashcard-controls" aria-hidden="true" className="min-w-0 space-y-4">
-      <div className="flex items-end justify-between gap-2"><div className="space-y-2"><Bar className="h-5 w-32"/><Bar className="h-4 w-64 max-w-[60vw]"/></div><Bar className="h-4 w-20"/></div>
-      <div className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12"><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-5"/><Bar className="col-span-4 h-11 w-full rounded-xl sm:col-span-2"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-2"/><Bar className="col-span-2 h-11 w-full rounded-xl sm:col-span-3"/></div>
-    </section>
-    <section data-skeleton-section="flashcards" aria-hidden="true"><FlashcardStudioListSkeleton /><LearnerPaginationSkeleton /></section>
-  </div>;
+  return <WorkspaceSkeleton kind="flashcards" crumbs={3} />;
 }
 
 export function ReviewSetupSkeleton() {

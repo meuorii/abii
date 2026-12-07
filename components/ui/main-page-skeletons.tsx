@@ -1,7 +1,8 @@
-﻿import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
+import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
+import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
 import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboard-review-calendar-skeleton";
 import { SkeletonBlock, SkeletonCard, SkeletonCircle } from "@/components/ui/skeleton";
-import { SkeletonCollection, UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collection";
+import { UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collection";
 import { FeaturedBadgesSkeletonContent } from "@/components/badges/featured-badges-skeleton-content";
 import Image from "next/image";
 import { dashboardHeroHeightClass, getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
@@ -26,11 +27,6 @@ export function MainPageHeroSkeleton({ variant, className = "" }: { variant: Her
   </section>;
 }
 
-type SubjectSkeletonIdentity = { id: string };
-function SubjectCards({ items = null, visibleLimit }: { items?: readonly SubjectSkeletonIdentity[] | null; visibleLimit?: number }) {
-  return <SkeletonCollection items={items} visibleLimit={visibleLimit} className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4" unknownClassName="sm:px-2" getKey={(item) => item.id} renderItem={() => <Panel className="min-h-[160px] rounded-[18px] p-4 sm:p-5"><div className="flex min-w-0 items-center gap-3"><Bar className="h-11 w-11 shrink-0 rounded-xl bg-secondary-surface"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-4 w-3/4"/><Bar className="h-3 w-1/2"/></div><Bar className="h-8 w-8 shrink-0 rounded-lg"/></div><Bar className="mt-5 h-2.5 w-full rounded-full"/><div className="mt-4 flex items-center justify-between"><Bar className="h-3 w-24"/><Bar className="h-8 w-8 rounded-lg"/></div></Panel>} />;
-}
-
 export function DashboardSkeleton() {
   return <div className={dashboardWorkspaceClass + " " + dashboardContainerClass}>
     <div className={dashboardGridClass}>
@@ -41,7 +37,7 @@ export function DashboardSkeleton() {
 }
 
 export function SubjectsSkeleton() {
-  return <div className="space-y-5 p-4 sm:space-y-7 sm:p-6 xl:p-7"><MainPageHeroSkeleton variant="subjects"/><section data-skeleton-section="statistics" aria-hidden="true" className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4 lg:gap-4">{[0,1,2,3].map(i=><LearnerStatCardSkeleton key={i} detail={false} />)}</section><section data-skeleton-section="subject-controls" className="space-y-4"><div className="grid grid-cols-1 gap-3 sm:grid-cols-12"><Bar className="h-11 w-full rounded-xl sm:col-span-6"/><Bar className="h-11 w-full rounded-xl sm:col-span-3"/><Bar className="h-11 w-full rounded-xl sm:col-span-3"/></div></section><section data-skeleton-section="collections"><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"><Panel className="min-h-[168px]"><Bar className="h-10 w-10 rounded-xl"/><Bar className="mt-4 h-4 w-3/5"/><Bar className="mt-3 h-3 w-1/2"/></Panel><div className="hidden sm:block"><UnknownCollectionPlaceholder className="min-h-[168px] rounded-2xl border border-border bg-surface p-4" /></div></div></section><section data-skeleton-section="subject-grid"><SubjectCards/></section></div>;
+  return <WorkspaceSkeleton kind="folders" tabs="library" />;
 }
 
 export function ReviewSkeleton() {
@@ -86,7 +82,7 @@ export function SettingsSkeleton() {
   return <div className="mx-auto w-full min-w-0 space-y-4 p-4 sm:space-y-5 sm:p-6 xl:px-6 xl:py-7">
     <MainPageHeroSkeleton variant="settings" />
     <div data-skeleton-section="settings-workspace" aria-hidden="true" className="grid min-w-0 items-stretch gap-3 sm:gap-4 lg:grid-cols-12">
-      <section data-skeleton-section="study-preferences" className="min-w-0 lg:col-span-6"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 flex flex-1 flex-col gap-4">{[0,1].map(i=><div key={i} className="space-y-2"><Bar className="h-3 w-40"/><Bar className="h-11 w-full rounded-xl"/></div>)}<div><Bar className="h-3 w-40"/><Bar className="mt-2 h-3 w-56 max-w-full"/><div className="mt-3 grid grid-cols-2 gap-3"><Bar className="h-16 rounded-xl"/><Bar className="h-16 rounded-xl"/></div></div><div><Bar className="h-3 w-32"/><Bar className="mt-2 h-3 w-full max-w-xl"/><Bar className="mt-2 h-11 w-full rounded-xl"/></div><div className="mt-auto flex justify-end border-t border-border pt-4"><Bar className="h-11 w-36 rounded-xl"/></div></div></Panel></section>
+      <section data-skeleton-section="study-preferences" className="min-w-0 lg:col-span-6"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 flex flex-1 flex-col gap-4">{[0,1].map(i=><div key={i} className="space-y-2"><Bar className="h-3 w-40"/><Bar className="h-11 w-full rounded-xl"/></div>)}<div><Bar className="h-3 w-32"/><Bar className="mt-2 h-3 w-full max-w-xl"/><Bar className="mt-2 h-11 w-full rounded-xl"/></div><div className="mt-auto flex justify-end border-t border-border pt-4"><Bar className="h-11 w-36 rounded-xl"/></div></div></Panel></section>
       <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-6 lg:grid-rows-2">
         <section data-skeleton-section="quiz-sound-effects"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 flex flex-1 flex-col"><div className="flex items-center justify-between gap-3"><div className="space-y-2"><Bar className="h-3 w-32"/><Bar className="h-3 w-20"/></div><Bar className="h-7 w-12 rounded-full"/></div><Bar className="mt-4 h-2 w-full rounded-full"/><div className="mt-auto grid grid-cols-1 gap-2 pt-4 sm:grid-cols-3">{[0,1,2].map(i=><Bar key={i} className="h-9 rounded-xl"/>)}</div></div></Panel></section>
         <section data-skeleton-section="data-privacy"><Panel className="h-full p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-36"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 divide-y divide-border rounded-xl border border-border px-3.5 sm:px-4">{[0,1].map(i=><div key={i} className="flex min-h-[92px] items-center gap-3 py-4"><Bar className="h-10 w-10 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-40"/><Bar className="h-3 w-full max-w-[300px]"/></div><Bar className="h-10 w-20 shrink-0 rounded-xl"/></div>)}</div></Panel></section>

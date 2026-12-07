@@ -93,7 +93,7 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.match(calendarPlotSkeleton, /grid-cols-\[repeat\(var\(--placeholder-weeks\),minmax\(0,1fr\)\)\]/);
   assert.doesNotMatch(calendarPlotSkeleton, /width \|\|/);
   assert.doesNotMatch(dashboardReviewSkeleton, /ReviewReminderMascot|review-reminder/);
-  assertSectionOrder(source, "SubjectsSkeleton", ["hero", "subject-controls", "subject-grid"]);
+  assert.match(source, /function SubjectsSkeleton\(\)[\s\S]*?<WorkspaceSkeleton kind="folders" tabs="library"/);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "review-overview", "today-practice", "review-progress", "due-review-queue", "continue-learning", "recent-subjects", "review-by-topic"]);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "quiz-sound-effects", "data-privacy", "notification-preferences", "danger-zone"]);
@@ -204,15 +204,6 @@ test("loaded collection metadata never crosses subject or folder scopes", async 
   assert.equal(collectionStateModule.isCollectionScopeLoaded("subject-a:folder-1", "subject-a:folder-2"), false);
 });
 
-test("Subject Detail folder overview uses an honest initial fallback and scopes retained data", async () => {
-  const source = await readFile(`${root}/components/subjects/folder-overview.tsx`, "utf8");
-  assert.match(source, /isCollectionScopeLoaded/);
-  assert.match(source, /loadedScope/);
-  assert.match(source, /UnknownCollectionPlaceholder/);
-  assert.match(source, /setLoadError\(""\);\s+setLoadErrorScope\(null\);/);
-  assert.doesNotMatch(source, /\[0,\s*1,\s*2\]\.map\(item => <FolderCardSkeleton/);
-});
-
 test("known collections preserve exact visible identity and respect the rendered window", async () => {
   const subjects = ["one", "two", "three", "four", "five"];
   assert.deepEqual(await collectionState(subjects.slice(0, 1)), { kind: "known", items: ["one"] });
@@ -229,17 +220,19 @@ test("Badge catalog loading quantity follows the fixed product catalog, not unlo
   if (state.kind === "known") assert.equal(state.items.length, BADGE_CATALOG.length);
 });
 
-test("nested study skeletons mirror their route content order without inventing collections", async () => {
-  const source = await readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8");
-  assertSectionOrder(source, "SubjectDetailSkeleton", ["breadcrumb", "hero", "tabs", "topic-folders", "topics"]);
-  assert.doesNotMatch(source.match(/function StudyHero[\s\S]*?function Breadcrumb/)?.[0] ?? "", /overview|progressbar|rounded-xl bg-\[#FFE8EF\]/);
-  assertSectionOrder(source, "SubjectFolderDetailSkeleton", ["breadcrumb", "hero", "subject-controls", "subjects"]);
-  assertSectionOrder(source, "TopicFolderDetailSkeleton", ["breadcrumb", "hero", "topic-actions", "topics"]);
-  assertSectionOrder(source, "TopicDetailSkeleton", ["breadcrumb", "hero", "flashcard-controls", "flashcards"]);
-  assert.match(source, /function FlashcardStudioListSkeleton[\s\S]*?data-skeleton-flashcard[\s\S]*?bg-secondary-surface/);
-  assert.match(source, /data-skeleton-section="flashcards"[\s\S]*?FlashcardStudioListSkeleton/);
-  assert.match(source, /UnknownCollectionPlaceholder/);
-  assert.doesNotMatch(source, /\[0,\s*1,\s*2,\s*3,\s*4,\s*5\]/);
+test("Subjects V3 skeletons follow the route hierarchy and share collection and editor geometry", async () => {
+  const [study, workspace] = await Promise.all([
+    readFile(`${root}/components/ui/study-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/subjects/workspace-skeleton.tsx`, "utf8"),
+  ]);
+  assert.match(study, /function SubjectDetailSkeleton[\s\S]*?<WorkspaceSkeleton kind="topics" tabs="subject"/);
+  assert.match(study, /function SubjectFolderDetailSkeleton[\s\S]*?<WorkspaceSkeleton kind="subjects"/);
+  assert.match(study, /function TopicDetailSkeleton[\s\S]*?<WorkspaceSkeleton kind="flashcards"/);
+  assertSectionOrder(workspace, "WorkspaceSkeleton", ["breadcrumb", "hero", "tabs", "collection-toolbar", "collection"]);
+  assert.match(workspace, /className=\{editorCanvasClass\}/);
+  assert.match(workspace, /Math.min\(count \?\? pageSize, pageSize\)/);
+  assert.match(workspace, /count > pageSize\) && <LearnerPaginationSkeleton/);
+  assert.doesNotMatch(workspace, /StudyStatisticsSkeleton|topic-folders|review-reminder|<button|<input|<select/);
 });
 
 test("Review Setup skeleton follows the five independent configuration cards", async () => {

@@ -1,8 +1,18 @@
-# Abii V2 learner implementation guidance
+# Abii learner implementation guidance
 
 ## Design references
 
 Before learner interface work, read `docs/design-system.md`, `docs/wireframes/learner-v2/README.md`, and `docs/wireframes/learner-v2/manifest.json`. Inspect only the relevant SVGs for the current phase. Treat approved wireframes as authoritative subject to the latest user requirements. Change application source, not references as a substitute for implementation.
+
+## Subjects V3
+
+For authenticated Subjects surfaces, use [the approved V3 reference package](docs/wireframes/learner-v3/subjects/README.md) and [the implementation record](docs/subjects-v3-implementation.md). V3 supersedes the Subjects layouts, local page limits, Topic Folder UI, and flashcard editor dialogs described in the historical V2 sections below. The other learner surfaces retain their guidance.
+
+- My Subjects uses Folders and Subjects tabs. Subject Detail uses Topics and All Flashcards. Collections are grid-only with a six-item limit for folders, subjects, and topics. Keep ten full-width flashcard rows per page and reuse global learner pagination.
+- Keep Subject Folders optional and show every owned topic directly in its subject. Legacy Topic Folder URLs require an owned subject and folder before redirecting. Preserve stored folder metadata, all IDs, and study history.
+- Use the shared contextual hero and official Subjects mascot, editorial collection cards and management dialogs, and dedicated Create/Edit Flashcard routes. Keep one divided writing canvas at every width and a horizontal topic-card footer.
+- The contextual Subjects hero uses the approved fluid mobile type scale and keeps the official mascot beside the copy. Retain the shared tablet and desktop typography and minimum heights.
+- The V3 implementation handoff uses static validation and isolated tests. The user reserved browser, server, database, build, and deployment execution for separate approval. The V2 browser instructions below are historical for this handoff.
 
 ## Implementation rules
 
@@ -14,7 +24,7 @@ Before learner interface work, read `docs/design-system.md`, `docs/wireframes/le
 - Keep `app/globals.css` limited to centralized tokens and theme mappings, base behavior, protected motion/reduced-motion rules, and justified technical exceptions. Preserve the learner theme boundaries and do not globally remap legacy aliases to conceal incorrect component usage.
 - Learner wordmarks, active navigation labels/icons, and avatar fallback initials use `text-primary` (`#F8769C`); active navigation backgrounds use `bg-secondary-surface`. Inactive navigation uses `text-muted`.
 - Use `components/ui/learner-stat-card.tsx` for authenticated learner statistic cards. Follow the branded Option B header (icon and label on one aligned row, value beneath), shared dimensions and typography, semantic status colors, and matching `LearnerStatCardSkeleton`; keep compact cards for constrained summary areas. Use equal responsive grid tracks and preserve wrapping rather than introducing per-card offsets.
-- Use `components/ui/learner-pagination.tsx` for authenticated learner page navigation. Keep its controlled presentation as an editorial footer with page details left and equal Previous/Next controls right; pair it with `LearnerPaginationSkeleton`. Consumers own their data, cursor history, page size, and mutation behavior. Do not invent totals; six items per page is specific to Notifications.
+- Use `components/ui/learner-pagination.tsx` for authenticated learner page navigation. Keep its controlled presentation as an editorial footer with page details left and equal Previous/Next controls right; pair it with `LearnerPaginationSkeleton`. Consumers own their data, cursor history, page size, and mutation behavior. Do not invent totals. Notifications keeps its own server-cursor six-item contract. Subjects V3 uses the local limits above.
 - All authenticated learner hero sections must use a solid #FFE8EF background and contain only informational text and the official Abii mascot. Action buttons, decorative header icons, icon containers, gradients, decorative shapes, and graphical progress widgets must remain outside the hero.
 - Standard learner hero dimensions are 180px mobile, 240px tablet, and 280px desktop minimum height, with 16/20px radius and 16/24/32px padding. Use the shared hero component and allow content to expand when needed.
 - Keep learner hero headings identical across routes: Onest 40/32/24px desktop/tablet/mobile, weight 700, line-height 1.15/1.15/1.2, and tracking -0.03em/-0.025em/-0.02em. Eyebrows are 14/14/12px at weight 500; descriptions are 16/14/13px at weight 400 and line-height 1.5. Size official mascot artwork by visible alpha bounds, anchored bottom-right with 12/24/32px inset; constrain its width to avoid copy overlap.

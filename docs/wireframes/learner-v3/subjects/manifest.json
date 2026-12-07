@@ -1,0 +1,1277 @@
+{
+  "version": "3.0",
+  "project": "Abii Learner V3 \u2014 Minimal Subjects Workspace",
+  "reference_only": true,
+  "assets": "Official mascot placeholders; replace in app with existing assets",
+  "references": [
+    {
+      "file": "pages/library-folders-desktop.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1398
+    },
+    {
+      "file": "skeletons/library-folders-desktop-loading.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1398
+    },
+    {
+      "file": "pages/library-subjects-desktop.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1260
+    },
+    {
+      "file": "skeletons/library-subjects-desktop-loading.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1260
+    },
+    {
+      "file": "pages/subject-folder-desktop.svg",
+      "title": "Subject Folder \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1276
+    },
+    {
+      "file": "skeletons/subject-folder-desktop-loading.svg",
+      "title": "Subject Folder \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1276
+    },
+    {
+      "file": "pages/subject-topics-desktop.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1298
+    },
+    {
+      "file": "skeletons/subject-topics-desktop-loading.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1298
+    },
+    {
+      "file": "pages/subject-flashcards-desktop.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 2906
+    },
+    {
+      "file": "skeletons/subject-flashcards-desktop-loading.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 2906
+    },
+    {
+      "file": "pages/topic-detail-desktop.svg",
+      "title": "Topic Detail \u00b7 desktop \u00b7 ready",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 2704
+    },
+    {
+      "file": "skeletons/topic-detail-desktop-loading.svg",
+      "title": "Topic Detail \u00b7 desktop \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 2704
+    },
+    {
+      "file": "pages/create-flashcard-desktop-standard-subject.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "skeletons/create-flashcard-desktop-standard-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "pages/create-flashcard-desktop-standard-topic.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "pages/create-flashcard-desktop-items-subject.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "skeletons/create-flashcard-desktop-items-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "pages/create-flashcard-desktop-items-topic.svg",
+      "title": "Create Flashcard \u00b7 desktop \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "pages/edit-flashcard-desktop-standard-subject.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "skeletons/edit-flashcard-desktop-standard-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "pages/edit-flashcard-desktop-standard-topic.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1002
+    },
+    {
+      "file": "pages/edit-flashcard-desktop-items-subject.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "skeletons/edit-flashcard-desktop-items-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "desktop",
+      "state": "loading",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "pages/edit-flashcard-desktop-items-topic.svg",
+      "title": "Edit Flashcard \u00b7 desktop \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "desktop",
+      "state": "ready",
+      "width": 1440,
+      "height": 1082
+    },
+    {
+      "file": "pages/library-folders-tablet.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1954
+    },
+    {
+      "file": "skeletons/library-folders-tablet-loading.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1954
+    },
+    {
+      "file": "pages/library-subjects-tablet.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1546
+    },
+    {
+      "file": "skeletons/library-subjects-tablet-loading.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1546
+    },
+    {
+      "file": "pages/subject-folder-tablet.svg",
+      "title": "Subject Folder \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1562
+    },
+    {
+      "file": "skeletons/subject-folder-tablet-loading.svg",
+      "title": "Subject Folder \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1562
+    },
+    {
+      "file": "pages/subject-topics-tablet.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1584
+    },
+    {
+      "file": "skeletons/subject-topics-tablet-loading.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1584
+    },
+    {
+      "file": "pages/subject-flashcards-tablet.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 2866
+    },
+    {
+      "file": "skeletons/subject-flashcards-tablet-loading.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 2866
+    },
+    {
+      "file": "pages/topic-detail-tablet.svg",
+      "title": "Topic Detail \u00b7 tablet \u00b7 ready",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 2664
+    },
+    {
+      "file": "skeletons/topic-detail-tablet-loading.svg",
+      "title": "Topic Detail \u00b7 tablet \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 2664
+    },
+    {
+      "file": "pages/create-flashcard-tablet-standard-subject.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "skeletons/create-flashcard-tablet-standard-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "pages/create-flashcard-tablet-standard-topic.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "pages/create-flashcard-tablet-items-subject.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "skeletons/create-flashcard-tablet-items-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "pages/create-flashcard-tablet-items-topic.svg",
+      "title": "Create Flashcard \u00b7 tablet \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "pages/edit-flashcard-tablet-standard-subject.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "skeletons/edit-flashcard-tablet-standard-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "pages/edit-flashcard-tablet-standard-topic.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 962
+    },
+    {
+      "file": "pages/edit-flashcard-tablet-items-subject.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "skeletons/edit-flashcard-tablet-items-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "tablet",
+      "state": "loading",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "pages/edit-flashcard-tablet-items-topic.svg",
+      "title": "Edit Flashcard \u00b7 tablet \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "tablet",
+      "state": "ready",
+      "width": 1024,
+      "height": 1042
+    },
+    {
+      "file": "pages/library-folders-mobile.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1318
+    },
+    {
+      "file": "skeletons/library-folders-mobile-loading.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1318
+    },
+    {
+      "file": "pages/library-subjects-mobile.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 2524
+    },
+    {
+      "file": "skeletons/library-subjects-mobile-loading.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 2524
+    },
+    {
+      "file": "pages/subject-folder-mobile.svg",
+      "title": "Subject Folder \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 2492
+    },
+    {
+      "file": "skeletons/subject-folder-mobile-loading.svg",
+      "title": "Subject Folder \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 2492
+    },
+    {
+      "file": "pages/subject-topics-mobile.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1458
+    },
+    {
+      "file": "skeletons/subject-topics-mobile-loading.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1458
+    },
+    {
+      "file": "pages/subject-flashcards-mobile.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 2906
+    },
+    {
+      "file": "skeletons/subject-flashcards-mobile-loading.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 2906
+    },
+    {
+      "file": "pages/topic-detail-mobile.svg",
+      "title": "Topic Detail \u00b7 mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 2644
+    },
+    {
+      "file": "skeletons/topic-detail-mobile-loading.svg",
+      "title": "Topic Detail \u00b7 mobile \u00b7 loading",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 2644
+    },
+    {
+      "file": "pages/create-flashcard-mobile-standard-subject.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "skeletons/create-flashcard-mobile-standard-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "pages/create-flashcard-mobile-standard-topic.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "pages/create-flashcard-mobile-items-subject.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "skeletons/create-flashcard-mobile-items-subject-loading.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "pages/create-flashcard-mobile-items-topic.svg",
+      "title": "Create Flashcard \u00b7 mobile \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "pages/edit-flashcard-mobile-standard-subject.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "skeletons/edit-flashcard-mobile-standard-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 loading \u00b7 standard \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "pages/edit-flashcard-mobile-standard-topic.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 ready \u00b7 standard \u00b7 topic",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1150
+    },
+    {
+      "file": "pages/edit-flashcard-mobile-items-subject.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 ready \u00b7 items \u00b7 subject",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "skeletons/edit-flashcard-mobile-items-subject-loading.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 loading \u00b7 items \u00b7 subject",
+      "group": "Skeletons",
+      "viewport": "mobile",
+      "state": "loading",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "pages/edit-flashcard-mobile-items-topic.svg",
+      "title": "Edit Flashcard \u00b7 mobile \u00b7 ready \u00b7 items \u00b7 topic",
+      "group": "Pages",
+      "viewport": "mobile",
+      "state": "ready",
+      "width": 390,
+      "height": 1220
+    },
+    {
+      "file": "pages/library-folders-narrow-mobile.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 narrow-mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "narrow-mobile",
+      "state": "ready",
+      "width": 320,
+      "height": 2362
+    },
+    {
+      "file": "pages/library-subjects-narrow-mobile.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 narrow-mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "narrow-mobile",
+      "state": "ready",
+      "width": 320,
+      "height": 2524
+    },
+    {
+      "file": "pages/subject-topics-narrow-mobile.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 narrow-mobile \u00b7 ready",
+      "group": "Pages",
+      "viewport": "narrow-mobile",
+      "state": "ready",
+      "width": 320,
+      "height": 2583
+    },
+    {
+      "file": "pages/create-flashcard-narrow-mobile-standard-subject.svg",
+      "title": "Create Flashcard \u00b7 narrow-mobile \u00b7 ready \u00b7 standard \u00b7 subject",
+      "group": "Pages",
+      "viewport": "narrow-mobile",
+      "state": "ready",
+      "width": 320,
+      "height": 1150
+    },
+    {
+      "file": "states/library-folders-desktop-empty.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-folders-mobile-empty.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 724
+    },
+    {
+      "file": "states/library-folders-desktop-filtered.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-folders-mobile-filtered.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 724
+    },
+    {
+      "file": "states/library-folders-desktop-error.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-folders-mobile-error.svg",
+      "title": "My Subjects \u2014 Folders \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 724
+    },
+    {
+      "file": "states/library-subjects-desktop-empty.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-subjects-mobile-empty.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 778
+    },
+    {
+      "file": "states/library-subjects-desktop-filtered.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-subjects-mobile-filtered.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 778
+    },
+    {
+      "file": "states/library-subjects-desktop-error.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 770
+    },
+    {
+      "file": "states/library-subjects-mobile-error.svg",
+      "title": "My Subjects \u2014 Subjects \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 778
+    },
+    {
+      "file": "states/subject-folder-desktop-empty.svg",
+      "title": "Subject Folder \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/subject-folder-mobile-empty.svg",
+      "title": "Subject Folder \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 746
+    },
+    {
+      "file": "states/subject-folder-desktop-filtered.svg",
+      "title": "Subject Folder \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/subject-folder-mobile-filtered.svg",
+      "title": "Subject Folder \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 746
+    },
+    {
+      "file": "states/subject-folder-desktop-error.svg",
+      "title": "Subject Folder \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/subject-folder-mobile-error.svg",
+      "title": "Subject Folder \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 746
+    },
+    {
+      "file": "states/subject-topics-desktop-empty.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-topics-mobile-empty.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 834
+    },
+    {
+      "file": "states/subject-topics-desktop-filtered.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-topics-mobile-filtered.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 834
+    },
+    {
+      "file": "states/subject-topics-desktop-error.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-topics-mobile-error.svg",
+      "title": "Subject Detail \u2014 Topics \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 834
+    },
+    {
+      "file": "states/subject-flashcards-desktop-empty.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-flashcards-mobile-empty.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 888
+    },
+    {
+      "file": "states/subject-flashcards-desktop-filtered.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-flashcards-mobile-filtered.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 888
+    },
+    {
+      "file": "states/subject-flashcards-desktop-error.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 808
+    },
+    {
+      "file": "states/subject-flashcards-mobile-error.svg",
+      "title": "Subject Detail \u2014 All Flashcards \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 888
+    },
+    {
+      "file": "states/topic-detail-desktop-empty.svg",
+      "title": "Topic Detail \u00b7 desktop \u00b7 empty",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "empty",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/topic-detail-mobile-empty.svg",
+      "title": "Topic Detail \u00b7 mobile \u00b7 empty",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "empty",
+      "width": 390,
+      "height": 806
+    },
+    {
+      "file": "states/topic-detail-desktop-filtered.svg",
+      "title": "Topic Detail \u00b7 desktop \u00b7 filtered",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "filtered",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/topic-detail-mobile-filtered.svg",
+      "title": "Topic Detail \u00b7 mobile \u00b7 filtered",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "filtered",
+      "width": 390,
+      "height": 806
+    },
+    {
+      "file": "states/topic-detail-desktop-error.svg",
+      "title": "Topic Detail \u00b7 desktop \u00b7 error",
+      "group": "States",
+      "viewport": "desktop",
+      "state": "error",
+      "width": 1440,
+      "height": 786
+    },
+    {
+      "file": "states/topic-detail-mobile-error.svg",
+      "title": "Topic Detail \u00b7 mobile \u00b7 error",
+      "group": "States",
+      "viewport": "mobile",
+      "state": "error",
+      "width": 390,
+      "height": 806
+    },
+    {
+      "file": "details/card-families.svg",
+      "title": "Approved card family detail",
+      "group": "Details",
+      "viewport": null,
+      "state": null,
+      "width": 1024,
+      "height": 882
+    },
+    {
+      "file": "modals/create-folder-desktop.svg",
+      "title": "Create Folder \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 512
+    },
+    {
+      "file": "modals/create-folder-mobile.svg",
+      "title": "Create Folder \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 504
+    },
+    {
+      "file": "modals/edit-folder-desktop.svg",
+      "title": "Edit Folder \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 512
+    },
+    {
+      "file": "modals/edit-folder-mobile.svg",
+      "title": "Edit Folder \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 504
+    },
+    {
+      "file": "modals/create-subject-desktop.svg",
+      "title": "Create Subject \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 486
+    },
+    {
+      "file": "modals/create-subject-mobile.svg",
+      "title": "Create Subject \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 478
+    },
+    {
+      "file": "modals/rename-subject-desktop.svg",
+      "title": "Rename Subject \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 400
+    },
+    {
+      "file": "modals/rename-subject-mobile.svg",
+      "title": "Rename Subject \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 392
+    },
+    {
+      "file": "modals/move-subject-desktop.svg",
+      "title": "Move Subject \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 486
+    },
+    {
+      "file": "modals/move-subject-mobile.svg",
+      "title": "Move Subject \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 478
+    },
+    {
+      "file": "modals/create-topic-desktop.svg",
+      "title": "Create Topic \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 512
+    },
+    {
+      "file": "modals/create-topic-mobile.svg",
+      "title": "Create Topic \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 504
+    },
+    {
+      "file": "modals/edit-topic-desktop.svg",
+      "title": "Edit Topic \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 512
+    },
+    {
+      "file": "modals/edit-topic-mobile.svg",
+      "title": "Edit Topic \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 504
+    },
+    {
+      "file": "modals/delete-folder-desktop.svg",
+      "title": "Delete Folder? \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 400
+    },
+    {
+      "file": "modals/delete-folder-mobile.svg",
+      "title": "Delete Folder? \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 392
+    },
+    {
+      "file": "modals/delete-subject-desktop.svg",
+      "title": "Delete Subject? \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 400
+    },
+    {
+      "file": "modals/delete-subject-mobile.svg",
+      "title": "Delete Subject? \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 392
+    },
+    {
+      "file": "modals/delete-topic-desktop.svg",
+      "title": "Delete Topic? \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 486
+    },
+    {
+      "file": "modals/delete-topic-mobile.svg",
+      "title": "Delete Topic? \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 478
+    },
+    {
+      "file": "modals/view-flashcard-desktop.svg",
+      "title": "View Flashcard \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 572
+    },
+    {
+      "file": "modals/view-flashcard-mobile.svg",
+      "title": "View Flashcard \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 564
+    },
+    {
+      "file": "modals/delete-flashcard-desktop.svg",
+      "title": "Delete Flashcard? \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 400
+    },
+    {
+      "file": "modals/delete-flashcard-mobile.svg",
+      "title": "Delete Flashcard? \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 392
+    },
+    {
+      "file": "modals/discard-changes-desktop.svg",
+      "title": "Discard changes? \u00b7 desktop",
+      "group": "Modals",
+      "viewport": "desktop",
+      "state": null,
+      "width": 800,
+      "height": 400
+    },
+    {
+      "file": "modals/discard-changes-mobile.svg",
+      "title": "Discard changes? \u00b7 mobile",
+      "group": "Modals",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 392
+    },
+    {
+      "file": "states/editor-interactions-desktop.svg",
+      "title": "Editor interaction states \u00b7 desktop",
+      "group": "States",
+      "viewport": "desktop",
+      "state": null,
+      "width": 840,
+      "height": 528
+    },
+    {
+      "file": "states/editor-interactions-mobile.svg",
+      "title": "Editor interaction states \u00b7 mobile",
+      "group": "States",
+      "viewport": "mobile",
+      "state": null,
+      "width": 390,
+      "height": 528
+    }
+  ]
+}

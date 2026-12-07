@@ -8,7 +8,7 @@ import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { rangeInputClassName } from "@/components/ui/range-input";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
-import { BellRing, Clock3, Download, Grid2X2, Layers3, List, Play, ShieldCheck, SlidersHorizontal, Volume2 } from "lucide-react";
+import { BellRing, Clock3, Download, Layers3, Play, ShieldCheck, SlidersHorizontal, Volume2 } from "lucide-react";
 import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 import { getAbiiSoundVolume, isAbiiSoundEnabled, playAbiiSound, setAbiiSoundEnabled, setAbiiSoundVolume } from "@/lib/sounds";
 
@@ -112,10 +112,6 @@ export function SettingsClient({ initialUser }: { initialUser: InitialUser }) {
     } finally { setSaving(""); }
   }
 
-  const layoutChoices = [
-    { value: "grid", label: "Grid View", Icon: Grid2X2 },
-    { value: "list", label: "List View", Icon: List },
-  ] as const;
 
   return <div className="mx-auto w-full min-w-0 space-y-4 p-4 sm:space-y-5 sm:p-6 xl:px-6 xl:py-7">
     <AbiiPageHero variant="settings" headingId="settings-hero-title" eyebrow={<p>Your preferences</p>} title={<h1 className="abii-hero-heading">Make Abii feel <span className="abii-hero-emphasis">like yours.</span></h1>} description={<p className="max-w-[390px]">Personalize your study experience and manage your data.</p>} mascotSrc="/dashboard-hero/settings.png" mascotAlt="Abii holding a settings gear" priority />
@@ -128,7 +124,6 @@ export function SettingsClient({ initialUser }: { initialUser: InitialUser }) {
           <div className="grid min-w-0 gap-4">
             <div className="grid min-w-0 gap-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(96px,140px)] sm:items-center"><div><label htmlFor="targetSubjects" className="text-sm font-semibold text-foreground">Target number of subjects</label><p className="mt-1 text-xs leading-5 text-muted">A personal study goal, not a limit on creating subjects.</p></div><input id="targetSubjects" type="number" min={1} max={100} required value={preferences.targetSubjects} onChange={(event) => setPreferences({ ...preferences, targetSubjects: Number(event.target.value) })} className={inputClass + " mt-0"} /></div>
             <div><label htmlFor="landingPage" className="text-sm font-semibold text-foreground">Default landing page</label><p className="mt-1 text-xs leading-5 text-muted">Choose where you want to start after signing in.</p><select id="landingPage" value={preferences.defaultLandingPage} onChange={(event) => setPreferences({ ...preferences, defaultLandingPage: event.target.value })} className={inputClass}><option value="/dashboard">Dashboard</option><option value="/subjects">My Subjects</option><option value="/review">Review</option><option value="/progress">Progress</option></select></div>
-            <fieldset className="min-w-0"><legend className="text-sm font-semibold text-foreground">Preferred subject layout</legend><p className="mt-1 text-xs leading-5 text-muted">Choose how subjects appear in My Subjects.</p><div className="mt-3 grid grid-cols-2 gap-3">{layoutChoices.map(({ value, label, Icon }) => <button key={value} type="button" aria-pressed={preferences.subjectLayout === value} onClick={() => setPreferences({ ...preferences, subjectLayout: value })} className={`flex min-h-[64px] min-w-0 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 ${preferences.subjectLayout === value ? "border-primary bg-secondary-surface text-primary" : "border-border bg-surface text-muted hover:bg-background"}`}><Icon aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="break-words">{label}</span>{preferences.subjectLayout === value && <span className="sr-only">Selected</span>}</button>)}</div></fieldset>
             <div><label htmlFor="studyTimezone" className="text-sm font-semibold text-foreground">Study timezone</label><p className="mt-1 text-xs leading-5 text-muted">Used for study days, streaks, and reminders. Enter a valid IANA timezone such as Asia/Manila.</p><input id="studyTimezone" type="text" autoComplete="off" spellCheck={false} required value={preferences.studyTimezone} onChange={(event) => setPreferences({ ...preferences, studyTimezone: event.target.value })} className={inputClass} /></div>
           </div>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><p className="text-xs text-muted">Saved to your account.</p><Button type="submit" disabled={Boolean(saving)}>{saving === "preferences" ? "Saving Preferences…" : "Save Preferences"}</Button></div>

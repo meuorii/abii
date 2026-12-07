@@ -1,0 +1,22 @@
+# Abii Learner V3 — Minimal Subjects Workspace
+
+Approved reference pack: S1.1, FC1, SC1, TC2.2, H2.2, FE3-C1.1. Open `index.html` locally or inspect individual SVGs directly. Copy the `docs/wireframes/learner-v3/subjects` directory into the project root. `manifest.json` indexes every reference.
+
+## Reference priority
+The approved implementation prompt and latest actual application source are authoritative. These SVGs are static visual references, not production code, browser screenshots, or verified responsive layouts. Do not edit wireframes instead of the app. All names/counts are illustrative. SVG previews use Lato as a local typography substitute; production must use the existing Onest font. Mascot rectangles explicitly represent the existing `public/dashboard-hero/my-subjects.png` and action-specific modal assets; do not implement placeholder boxes. Existing authenticated shell and actual shared components take precedence over simplified shell chrome in drawings.
+
+## Approved visual contracts
+- Main canvas #FFF9FC, outer frame #FFF4F8, white cards #FFFFFF, secondary/hero #FFE8EF, primary #F8769C, text #30262B, muted #6F5964, borders #E8DDE1. Onest. Primary white text intentionally retains known contrast limitation. Hover #EC658D; pressed #D9547D.
+- S1.1: My Subjects Folders/Subjects underline tabs; Subjects includes all owned subjects and No folder filter. Default Folders when present; otherwise Subjects. Subject Folder remains optional. Subject Detail Topics/All Flashcards tabs, direct topics. No duplicate analytics or Grid/List setting.
+- FC1: physical folder silhouette, layered papers, pink back, blush pocket, name/count, independent bottom-right menu. SC1: white editorial card, circle book icon, folder context, title, counts, divider, Study materials/Subject footer and primary Open Subject. TC2.2: overlapping flashcards, independent menu, title, divider, count and primary Open Topic side-by-side at every width.
+- Desktop 3 columns, tablet 2, mobile folders/topics adaptive 2 then 1 when content cannot fit; subjects mobile 1. Responsive grid responds to actual available width. Do not force fixed SVG dimensions. Titles wrap and grow. All interactive targets at least 44px.
+- H2.2: shared hero, actual dynamic names, 280/240/180px minimum heights, natural expansion, side-by-side official mascot bottom-right, mobile clamp typography. No controls or icons inside hero. Desktop breadcrumb, mobile chevron-only.
+- Global pagination: existing LearnerPagination, LearnerPaginationSkeleton, PaginatedCollection. 6 folders, 6 subjects, 6 topics, 10 flashcards. Actual current-page count, Previous/Next only; filter/sort then slice; hide single page; preserve state.
+- Existing FlashcardStudioRows: full-width rows, View/Edit/Delete, topic context only in subject view, blush answer, inline enumeration previews.
+- FE3-C1.1: dedicated Create/Edit, same shared editor. Topic chooser from subject, locked topic from topic. Standard/Enumeration segmented control. Single white writing canvas; 50:50 desktop/tablet when possible; stacked mobile with persistent horizontal divider. 24–32px desktop, 20px mobile padding; 200px/160px minimum per-side writing areas, natural expansion. Optional hint collapsed unless populated. Horizontal Cancel/primary actions. Preserve existing constraints, draft values, validation, saving, ownership, badge/toast and mastery-reset behavior.
+- Keep official editorial management modals. Populated Topic deletion requires destination, no delete-all option. Empty, filtered, unavailable, validation and saving states remain distinct.
+- Non-destructive flattening: all owned topics directly visible; new topics no folder; retain legacy metadata, authorized old route redirects, IDs and history. No migration or deletion of legacy folder records.
+- Skeletons match actual final component geometry; sample skeletons illustrate structure, not exact unknown content height. Synchronize initial hero/data/artwork readiness, bounded fallback, viewport-entry motion, 120ms stagger/240ms cap, reduced motion. Local changes do not replay page entrance.
+
+## Implementation note
+Use references as visual targets, not hardcoded data or layout constants. Reuse actual shared components and existing iconography. The full flashcard pages contain ten illustrative rows; repeated samples only illustrate pagination density. Empty-state and modal copy must match actual semantics. Validate manually later; no browser, server, database, production build or deployment was used to create this pack.

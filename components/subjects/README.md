@@ -1,41 +1,10 @@
-# Subjects and Topics UI
 
-Phase 03 shares a responsive study-statistics component across the subject
-library, subject folder, subject detail, topic folder, and topic detail routes.
-The library totals cover all owned subjects and cards, including unfiled
-subjects; folder and detail metrics remain scoped to their current owner and
-collection. The subject detail Progress tab reports review history for that
-subject and shows mastery per topic.
+# Subjects workspace
 
-Subject and topic detail pages expose search, sorting/filtering, and create
-actions within their relevant collection. Standard and Enumeration flashcards
-retain their existing storage format and editor behavior; the shared editor
-uses a responsive field layout. The page skeletons mirror the live statistics
-and collection hierarchy.
+The authenticated Subjects routes use `WorkspaceFrame` for contextual heroes, artwork readiness, and coordinated viewport-entry motion. `StudyLibrary`, `SubjectDetailClient`, `TopicsSection`, and `FlashcardCollection` render the owned collections and reuse `PaginatedCollection`. The library renders all subjects, including subjects with and without a Subject Folder.
 
-My Subjects displays persisted folders under Collections and actual unfiled
-subject cards in a separate section. Topic folders start expanded while
-remaining collapsible, so assigned and unfiled topics are discoverable without
-changing server data. Topic Detail keeps mastery modes and supplementary counts
-inside its fourth statistic card; its editor locks topic context for both new
-and edited cards. Subject-level editing continues to allow topic selection and
-reassignment.
+`FlashcardEditorPage` resolves owned subject, topic, and card context for both authoring routes. `FlashcardEditor` validates the draft through `lib/subjects/flashcard-draft.ts` and submits through the existing flashcard API. View and Delete continue to use editorial modal dialogs and the existing flashcard rows.
 
-Subject Details opens on Topics. Its All Flashcards, Progress, and Settings
-sections remain available. Subject cards show database Topic counts and totals;
-mastery comes from `getSubjectMastery()`.
+Legacy Topic Folder paths redirect to the parent Topics tab after ownership checks. Topic forms omit the legacy folder field, which preserves existing assignments on edit and creates new topics without a folder.
 
-Topic cards provide view, edit, and delete actions, flashcard totals, and
-streak-based mastery. The Topic Detail page reuses the shared Flashcard Editor,
-supports search and format filters, and links to the common Review Setup for
-either the selected Topic or its whole Subject.
-
-Deleting an empty Topic requires confirmation. A populated Topic requires a
-destination Topic in the same Subject; associated flashcards are transferred
-without changing IDs or review history. Subject deletion removes owned Topics,
-cards, review records, and active sessions transactionally while retaining
-completed quiz snapshots.
-
-Shared modal, toast, progress, and loading components preserve Abii's existing
-design system. Mastery progress includes total and usable card counts so
-content-ineligible cards remain visible in the denominator.
+[Implementation, validation, and manual checklist](../../docs/subjects-v3-implementation.md)

@@ -293,6 +293,12 @@ Keep learner component layout and responsive behavior in complete static class s
 
 The native checkbox uses the shared `checkboxClassName` utility string for its semantic surface, border, brand checked fill, encoded white checkmark, hover, focus-visible, disabled, forced-colors, and 120ms state transition. It is shared with Admin and continues to resolve through existing theme variables. Dynamic progress widths, measured mascot/crop geometry, SVG/Canvas/chart rendering, confetti palette, and notification panel coordinates remain scoped runtime exceptions. The notification panel's mobile `!` position utilities override measured desktop inline coordinates at the mobile breakpoint. `npm run test:style-compliance` checks learner source rules and verifies synthetic violation detection.
 
+### Subjects V3 workspace
+
+Authenticated Subjects uses the approved [V3 visual references](wireframes/learner-v3/subjects/README.md). V3 supersedes the Subjects collection and editor guidance in the historical V2 sections. Use the existing learner tokens and Onest, width-responsive grids with six folders, subjects, or topics per page, and full-width editorial flashcard rows with ten per page. Keep the official mascot side by side with the text in the shared contextual hero. Author flashcards on dedicated pages in one white canvas with a persistent Front/Back divider. Keep management dialogs within the shared editorial modal system.
+
+White text on the approved `#F8769C` primary surface has a contrast ratio of approximately 2.60:1 and falls below WCAG AA text contrast thresholds.
+
 ### Phase 08A local collection presentation
 
 The learner sidebar tagline spans the expanded brand section and remains a single line. Dashboard My Subjects uses full-width editorial rows within its existing four-subject preview. Locally loaded collection consumers may reuse `components/ui/paginated-collection.tsx`, which slices after consumer filtering and sorting, hides its footer for one-page results, and clamps an obsolete page after the result count shrinks. Nested topic-folder instances remain mounted while collapsed to preserve independent page state. Approved local limits are 3 folders, 6 subjects (unfiled and subject-folder), 3 topics per folder or standalone topic folder, and 6 flashcards (Topic Detail and Subject Detail). These do not change the Notification Center's server-issued six-item cursor behavior or restrict statistics and study scopes.

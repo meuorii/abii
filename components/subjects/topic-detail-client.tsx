@@ -1,88 +1,93 @@
+
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, Info, Layers3, ListOrdered, Plus, Search, Sparkles } from "lucide-react";
-import { FlashcardEditorModal, type EditableFlashcard, type FlashcardTopicOption } from "@/components/subjects/flashcard-editor-modal";
-import { Modal, modalCancelClass, modalDangerClass, modalPrimaryClass } from "@/components/ui/modal";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
-import { useToast } from "@/components/ui/toast-provider";
-import { MasteryPills } from "@/components/review/review-setup";
-import type { MasteryStats, TypeProgress } from "@/lib/quiz/types";
-import { StudyStatistics } from "@/components/subjects/study-statistics";
 import { Button, buttonClassNames } from "@/components/ui/button";
-import { Link2 } from "lucide-react";
-import { FlashcardDetailsContent } from "@/components/subjects/flashcard-details-content";
 import { PaginatedCollection } from "@/components/ui/paginated-collection";
-import { FlashcardStudioRows } from "@/components/subjects/flashcard-studio-rows";
+import { useToast } from "@/components/ui/toast-provider";
+import { FLASHCARDS_PAGE_SIZE, flashcardEditorHref, type FlashcardItem, type FolderOption } from "@/lib/subjects/workspace";
+import { FlashcardDetailsContent } from "./flashcard-details-content";
+import { FlashcardStudioRows } from "./flashcard-studio-rows";
+import { TopicForm } from "./topics-section";
+import { CollectionEmpty, CollectionSearch, CollectionSelect, toolbarClass, useCollection } from "./workspace-controls";
 
-type Card = EditableFlashcard;
-type KindFilter = "all" | "standard" | "items";
-
-export function TopicDetailClient({ subjectId, subjectName, topic, mastery, typeMastery, topicOptions, initialCards }: { subjectId: string; subjectName: string; topic: { id: string; name: string; count: number }; mastery: MasteryStats; typeMastery: TypeProgress; topicOptions: FlashcardTopicOption[]; initialCards: Card[] }) {
-  const [cards, setCards] = useState(initialCards);
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<KindFilter>("all");
-  const [editor, setEditor] = useState<"create" | Card | null>(null);
-  const [viewing, setViewing] = useState<Card | null>(null);
-  const [deleting, setDeleting] = useState<Card | null>(null);
+export function FlashcardCollection({ subjectId, topicId, topics, cards }: { subjectId: string; topicId?: string; topics: FolderOption[]; cards: FlashcardItem[] }) {
+  const { state, change, clear, toolbar, pagination } = useCollection(`cards:${subjectId}:${topicId ?? "all"}`);
+  const [view, setView] = useState<FlashcardItem | null>(null);
+  const [remove, setRemove] = useState<FlashcardItem | null>(null);
+  const [createTopic, setCreateTopic] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
   const { toast } = useToast();
-  useEffect(() => setCards(initialCards), [initialCards]);
-  const filtered = useMemo(() => cards.filter((card) => {
-    const textMatches = `${card.question} ${card.answer} ${card.hint}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-    return textMatches && (kind === "all" || card.flashcardType === kind);
-  }), [cards, kind, query]);
-  function saved(card: Card) {
-    if (card.topicId !== topic.id) {
-      setCards((current) => current.filter((row) => row.id !== card.id));
-    } else {
-      setCards((current) => current.some((row) => row.id === card.id) ? current.map((row) => row.id === card.id ? card : row) : [card, ...current]);
-    }
-    setEditor(null); router.refresh();
-  }
-  async function removeCard() {
-    if (!deleting) return;
-    setBusy(true);
+  const term = state.query.trim().toLowerCase();
+  const topicFilter = state.filter === "none" || topics.some(topic => topic.id === state.filter) ? state.filter : "all";
+  const shown = cards.filter(card => (
+    (!term || `${card.question} ${card.answer} ${card.hint}`.toLowerCase().includes(term)) &&
+    (state.type === "all" || state.type === card.flashcardType) &&
+    (topicId || topicFilter === "all" || (topicFilter === "none" ? !card.topicName : topicFilter === card.topicId))
+  ));
+
+  async function deleteCard() {
+    if (!remove || busy) return;
+    setBusy(true); setError("");
     try {
-      const response = await fetch(`/api/subjects/${subjectId}/flashcards/${deleting.id}`, { method: "DELETE" });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Could not delete this flashcard.");
-      setCards((current) => current.filter((row) => row.id !== deleting.id));
-      toast({ kind: "success", title: "Flashcard deleted", message: "Its review history was also removed." });
-      setDeleting(null); router.refresh();
-    } catch (cause) { toast({ kind: "error", title: "Could not delete flashcard", message: cause instanceof Error ? cause.message : "Please try again." }); }
-    finally { setBusy(false); }
+      const response = await fetch(`/api/subjects/${subjectId}/flashcards/${remove.id}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Could not delete this flashcard.");
+      toast({ kind: "success", title: "Flashcard deleted" });
+      setRemove(null);
+      router.refresh();
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Try again.";
+      setError(message);
+      toast({ kind: "error", title: "Could not delete flashcard", message });
+    } finally { setBusy(false); }
   }
-  return <section aria-labelledby="topic-cards-heading" className="min-w-0 space-y-4">
-    <StudyStatistics label={`${topic.name} flashcard statistics`} columns={4} items={[
-      { label: "Total Flashcards", value: cards.length, detail: "Cards in this topic", icon: CreditCard },
-      { label: "Standard", value: cards.filter(card => card.flashcardType === "standard").length, detail: "Single answers", icon: Layers3 },
-      { label: "Enumeration", value: cards.filter(card => card.flashcardType === "items").length, detail: "Multiple items", icon: ListOrdered },
-      { label: "Topic Mastery", value: `${mastery.progress}%`, detail: `${mastery.mastered} mastered`, icon: Sparkles, progress: mastery.progress, headerAction: <details role="group" aria-label="Topic mastery details" className="group relative shrink-0">
-        <summary aria-label="Show mastery statistics" title="Show mastery statistics" className="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-lg text-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"><Info aria-hidden="true" className="h-[18px] w-[18px]" /></summary>
-        <dl className="absolute right-0 top-full z-20 mt-1 grid w-[min(18rem,calc(100vw-2rem))] grid-cols-2 gap-x-3 gap-y-1 rounded-xl border border-border bg-surface p-3 text-xs leading-4 shadow-lg">
-          <dt className="text-muted">Reviewed</dt><dd className="text-right font-medium text-foreground">{mastery.reviewed} / {mastery.total}</dd>
-          <dt className="text-muted">Due</dt><dd className="text-right font-medium text-foreground">{mastery.due}</dd>
-          <dt className="text-muted">Correct attempts</dt><dd className="text-right font-medium text-foreground">{mastery.correct}</dd>
-          <dt className="text-muted">Incorrect attempts</dt><dd className="text-right font-medium text-foreground">{mastery.incorrect}</dd>
-        </dl>
-      </details>, supplementary: <MasteryPills progress={typeMastery} showUnavailable className="mt-2 flex flex-wrap gap-1" /> },
-    ]} />
-    <div className="flex min-w-0 flex-wrap items-end justify-between gap-2"><div><h2 id="topic-cards-heading" className="text-lg font-bold text-foreground">Flashcard Studio</h2><p className="mt-1 text-sm text-muted">Manage and review the cards in this topic.</p></div><p className="shrink-0 text-sm font-semibold tabular-nums text-muted">{cards.length} {cards.length === 1 ? "flashcard" : "flashcards"}</p></div>
-    <div data-testid="topic-flashcard-toolbar" className="grid min-w-0 grid-cols-4 gap-3 sm:grid-cols-12">
-      <label className="relative col-span-4 block min-w-0 sm:col-span-5"><span className="sr-only">Search topic flashcards</span><Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"/><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search flashcards…" className="min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary-hover/15"/></label>
-      <label className="col-span-4 block min-w-0 sm:col-span-2"><span className="sr-only">Filter topic flashcards by type</span><select aria-label="All Types" value={kind} onChange={(event) => setKind(event.target.value as typeof kind)} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-hover/20"><option value="all">All Types · {cards.length}</option><option value="standard">Standard · {cards.filter(card => card.flashcardType === "standard").length}</option><option value="items">Enumeration · {cards.filter(card => card.flashcardType === "items").length}</option></select></label>
-      <Link data-button-variant="outline" href={`/review/setup?subjectId=${encodeURIComponent(subjectId)}&topicId=${encodeURIComponent(topic.id)}`} className={`${buttonClassNames({ variant: "outline" })} col-span-2 min-w-0 whitespace-nowrap px-2 text-xs sm:col-span-2 sm:px-3 sm:text-sm`}>Study Topic <Link2 aria-hidden="true" className="h-4 w-4 shrink-0"/></Link>
-      <Button data-button-variant="primary" type="button" onClick={() => setEditor("create")} className="col-span-2 min-w-0 whitespace-nowrap px-2 text-xs sm:col-span-3 sm:px-3 sm:text-sm"><Plus aria-hidden="true" className="h-4 w-4 shrink-0"/>Add Flashcard</Button>
+
+  return <section aria-label="Flashcards" className="space-y-4">
+    {topicId && <h2 className="text-xl font-bold text-foreground">Flashcards</h2>}
+    <div ref={toolbar} className={toolbarClass}>
+      <CollectionSearch label="Search flashcards" value={state.query} onChange={query => change({ query })} />
+      {!topicId && <CollectionSelect label="Filter by topic" value={topicFilter} onChange={filter => change({ filter })}>
+        <option value="all">All Topics</option>
+        {(cards.some(card => !card.topicName) || topicFilter === "none") && <option value="none">Unassigned</option>}
+        {topics.map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}
+      </CollectionSelect>}
+      <CollectionSelect label="Filter by flashcard type" value={state.type} onChange={type => change({ type })}>
+        <option value="all">All Types</option><option value="standard">Standard</option><option value="items">Enumeration</option>
+      </CollectionSelect>
+      {topicId && <Link href={`/review/setup?subjectId=${subjectId}&topicId=${topicId}`} className={buttonClassNames({ variant: "outline", className: "whitespace-nowrap" })}>Study Topic</Link>}
+      {topics.length ? <Link href={flashcardEditorHref(subjectId, topicId)} className={buttonClassNames({ className: "w-full whitespace-nowrap @[34rem]:w-auto" })}>
+        <Plus aria-hidden="true" className="size-4" />Add Flashcard</Link> :
+        <Button onClick={() => setCreateTopic(true)}><Plus aria-hidden="true" className="size-4" />Create Topic</Button>}
     </div>
-    {cards.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-background px-5 py-10 text-center"><span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary-surface text-primary"><Layers3 className="h-5 w-5"/></span><h3 className="mt-3 font-bold text-foreground">No flashcards in this topic yet</h3><p className="mt-1 text-sm text-muted">Add a card here to keep it with “{topic.name}”.</p><button type="button" onClick={() => setEditor("create")} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"><Plus aria-hidden="true" className="h-4 w-4"/>Add flashcard</button></div>
-      : filtered.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-surface px-4 py-9 text-center"><p className="font-semibold text-foreground">No flashcards match these filters.</p><button type="button" onClick={() => { setQuery(""); setKind("all"); }} className="mt-2 min-h-10 text-sm font-semibold text-primary underline">Clear search and filters</button></div>
-      : <PaginatedCollection items={filtered} pageSize={10} itemLabel="flashcards" navigationLabel="Topic flashcard pagination">{pageCards => <FlashcardStudioRows cards={pageCards} onView={setViewing} onEdit={setEditor} onDelete={setDeleting} />}</PaginatedCollection>}
-    {editor && <FlashcardEditorModal key={typeof editor === "string" ? "new" : editor.id} subjectId={subjectId} subjectName={subjectName} topicId={topic.id} topicOptions={topicOptions} initial={typeof editor === "string" ? undefined : editor} onClose={() => setEditor(null)} onSaved={(card) => saved(card)} />}
-    {viewing && <Modal presentation="editorial" open onClose={() => setViewing(null)} action="view" title="Flashcard Details" accent="Details" description="Review this flashcard's full content." footer={<button type="button" className={modalPrimaryClass} onClick={() => setViewing(null)}>Close</button>}><FlashcardDetailsContent card={viewing} topicName={viewing.topicName ?? topic.name} /></Modal>}
-    {deleting && <Modal presentation="editorial" open onClose={() => !busy && setDeleting(null)} action="delete" alert title="Delete this flashcard?" description="Its saved review history and active quiz questions will also be removed." busy={busy} footer={<><button type="button" disabled={busy} onClick={() => setDeleting(null)} className={modalCancelClass}>Cancel</button><button type="button" disabled={busy} onClick={() => void removeCard()} className={modalDangerClass}><ModalButtonContent loading={busy} label="Delete flashcard" loadingLabel="Deleting…" /></button></>}><p className="break-words rounded-xl bg-background p-3 text-sm text-muted">{deleting.question}</p></Modal>}
+    {!topics.length && <p className="text-sm text-muted">Create a topic before adding a flashcard.</p>}
+    <PaginatedCollection {...pagination} items={shown} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Flashcards pagination">
+        {items => !items.length ? <CollectionEmpty label="flashcards" filtered={Boolean(term) || state.type !== "all" || topicFilter !== "all"} onClear={clear} /> : <FlashcardStudioRows cards={items} showTopicName={!topicId} onView={setView}
+          onEdit={card => router.push(flashcardEditorHref(subjectId, topicId, card.id))}
+          onDelete={card => { setError(""); setRemove(card); }} />}
+      </PaginatedCollection>
+    {createTopic && <TopicForm subjectId={subjectId} editor={{ mode: "create" }} onClose={() => setCreateTopic(false)} onSaved={topic => {
+      setCreateTopic(false);
+      toast({ kind: "success", title: "Topic created", message: topic.name });
+      router.refresh();
+    }} />}
+    {view && <Modal presentation="editorial" open onClose={() => setView(null)} action="view" title="View Flashcard"
+      footer={<Button variant="outline" onClick={() => setView(null)}>Close</Button>}>
+      <FlashcardDetailsContent card={view} topicName={topicId ? undefined : view.topicName}/>
+    </Modal>}
+    {remove && <Modal presentation="editorial" open onClose={() => setRemove(null)} action="delete" alert title="Delete Flashcard?"
+      description="This permanently removes the flashcard and its associated review records." busy={busy}
+      footer={<><button type="button" className={modalCancelClass} disabled={busy} onClick={() => setRemove(null)}>Cancel</button>
+        <button type="button" className={modalDangerClass} disabled={busy} onClick={deleteCard}><ModalButtonContent loading={busy} label="Delete Flashcard" loadingLabel="Deleting…" /></button></>}>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm">{remove.question}</p>
+      {error && <p role="alert" className="mt-3 text-sm text-error-text">{error}</p>}
+    </Modal>}
   </section>;
 }

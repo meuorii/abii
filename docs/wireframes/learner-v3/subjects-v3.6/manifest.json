@@ -1,0 +1,403 @@
+{
+  "version": "V3.6",
+  "status": "PROPOSED \u2014 pending user approval",
+  "scope": "Subjects collection card refinement only",
+  "references": [
+    {
+      "path": "pages/library-folders-desktop.svg",
+      "title": "library-folders \u00b7 desktop",
+      "width": 1368,
+      "height": 1378
+    },
+    {
+      "path": "skeletons/library-folders-desktop-loading.svg",
+      "title": "library-folders \u00b7 desktop \u00b7 loading",
+      "width": 1368,
+      "height": 1378
+    },
+    {
+      "path": "pages/library-folders-narrow-desktop.svg",
+      "title": "library-folders \u00b7 narrow-desktop",
+      "width": 1056,
+      "height": 1782
+    },
+    {
+      "path": "skeletons/library-folders-narrow-desktop-loading.svg",
+      "title": "library-folders \u00b7 narrow-desktop \u00b7 loading",
+      "width": 1056,
+      "height": 1782
+    },
+    {
+      "path": "pages/library-folders-tablet.svg",
+      "title": "library-folders \u00b7 tablet",
+      "width": 768,
+      "height": 2010
+    },
+    {
+      "path": "skeletons/library-folders-tablet-loading.svg",
+      "title": "library-folders \u00b7 tablet \u00b7 loading",
+      "width": 768,
+      "height": 2010
+    },
+    {
+      "path": "pages/library-folders-mobile.svg",
+      "title": "library-folders \u00b7 mobile",
+      "width": 400,
+      "height": 1692
+    },
+    {
+      "path": "skeletons/library-folders-mobile-loading.svg",
+      "title": "library-folders \u00b7 mobile \u00b7 loading",
+      "width": 400,
+      "height": 1692
+    },
+    {
+      "path": "pages/library-folders-mobile-320.svg",
+      "title": "library-folders \u00b7 mobile-320",
+      "width": 320,
+      "height": 3108
+    },
+    {
+      "path": "skeletons/library-folders-mobile-320-loading.svg",
+      "title": "library-folders \u00b7 mobile-320 \u00b7 loading",
+      "width": 320,
+      "height": 3108
+    },
+    {
+      "path": "states/library-folders-desktop-1-items.svg",
+      "title": "library-folders \u00b7 1 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 906
+    },
+    {
+      "path": "states/library-folders-desktop-2-items.svg",
+      "title": "library-folders \u00b7 2 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 906
+    },
+    {
+      "path": "states/library-folders-desktop-5-items.svg",
+      "title": "library-folders \u00b7 5 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 1310
+    },
+    {
+      "path": "states/library-folders-desktop-long-title.svg",
+      "title": "library-folders \u00b7 desktop \u00b7 long title",
+      "width": 1368,
+      "height": 974
+    },
+    {
+      "path": "states/library-folders-mobile-long-title.svg",
+      "title": "library-folders \u00b7 mobile \u00b7 long title",
+      "width": 400,
+      "height": 788
+    },
+    {
+      "path": "states/library-folders-mobile-320-long-title.svg",
+      "title": "library-folders \u00b7 mobile-320 \u00b7 long title",
+      "width": 320,
+      "height": 1122
+    },
+    {
+      "path": "pages/library-subjects-desktop.svg",
+      "title": "library-subjects \u00b7 desktop",
+      "width": 1368,
+      "height": 1378
+    },
+    {
+      "path": "skeletons/library-subjects-desktop-loading.svg",
+      "title": "library-subjects \u00b7 desktop \u00b7 loading",
+      "width": 1368,
+      "height": 1378
+    },
+    {
+      "path": "pages/library-subjects-narrow-desktop.svg",
+      "title": "library-subjects \u00b7 narrow-desktop",
+      "width": 1056,
+      "height": 1782
+    },
+    {
+      "path": "skeletons/library-subjects-narrow-desktop-loading.svg",
+      "title": "library-subjects \u00b7 narrow-desktop \u00b7 loading",
+      "width": 1056,
+      "height": 1782
+    },
+    {
+      "path": "pages/library-subjects-tablet.svg",
+      "title": "library-subjects \u00b7 tablet",
+      "width": 768,
+      "height": 2010
+    },
+    {
+      "path": "skeletons/library-subjects-tablet-loading.svg",
+      "title": "library-subjects \u00b7 tablet \u00b7 loading",
+      "width": 768,
+      "height": 2010
+    },
+    {
+      "path": "pages/library-subjects-mobile.svg",
+      "title": "library-subjects \u00b7 mobile",
+      "width": 400,
+      "height": 3162
+    },
+    {
+      "path": "skeletons/library-subjects-mobile-loading.svg",
+      "title": "library-subjects \u00b7 mobile \u00b7 loading",
+      "width": 400,
+      "height": 3162
+    },
+    {
+      "path": "pages/library-subjects-mobile-320.svg",
+      "title": "library-subjects \u00b7 mobile-320",
+      "width": 320,
+      "height": 3162
+    },
+    {
+      "path": "skeletons/library-subjects-mobile-320-loading.svg",
+      "title": "library-subjects \u00b7 mobile-320 \u00b7 loading",
+      "width": 320,
+      "height": 3162
+    },
+    {
+      "path": "states/library-subjects-desktop-1-items.svg",
+      "title": "library-subjects \u00b7 1 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 906
+    },
+    {
+      "path": "states/library-subjects-desktop-2-items.svg",
+      "title": "library-subjects \u00b7 2 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 906
+    },
+    {
+      "path": "states/library-subjects-desktop-5-items.svg",
+      "title": "library-subjects \u00b7 5 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 1310
+    },
+    {
+      "path": "states/library-subjects-desktop-long-title.svg",
+      "title": "library-subjects \u00b7 desktop \u00b7 long title",
+      "width": 1368,
+      "height": 966
+    },
+    {
+      "path": "states/library-subjects-mobile-long-title.svg",
+      "title": "library-subjects \u00b7 mobile \u00b7 long title",
+      "width": 400,
+      "height": 1176
+    },
+    {
+      "path": "states/library-subjects-mobile-320-long-title.svg",
+      "title": "library-subjects \u00b7 mobile-320 \u00b7 long title",
+      "width": 320,
+      "height": 1202
+    },
+    {
+      "path": "pages/subject-folder-desktop.svg",
+      "title": "subject-folder \u00b7 desktop",
+      "width": 1368,
+      "height": 1402
+    },
+    {
+      "path": "skeletons/subject-folder-desktop-loading.svg",
+      "title": "subject-folder \u00b7 desktop \u00b7 loading",
+      "width": 1368,
+      "height": 1402
+    },
+    {
+      "path": "pages/subject-folder-narrow-desktop.svg",
+      "title": "subject-folder \u00b7 narrow-desktop",
+      "width": 1056,
+      "height": 1806
+    },
+    {
+      "path": "skeletons/subject-folder-narrow-desktop-loading.svg",
+      "title": "subject-folder \u00b7 narrow-desktop \u00b7 loading",
+      "width": 1056,
+      "height": 1806
+    },
+    {
+      "path": "pages/subject-folder-tablet.svg",
+      "title": "subject-folder \u00b7 tablet",
+      "width": 768,
+      "height": 2034
+    },
+    {
+      "path": "skeletons/subject-folder-tablet-loading.svg",
+      "title": "subject-folder \u00b7 tablet \u00b7 loading",
+      "width": 768,
+      "height": 2034
+    },
+    {
+      "path": "pages/subject-folder-mobile.svg",
+      "title": "subject-folder \u00b7 mobile",
+      "width": 400,
+      "height": 3132
+    },
+    {
+      "path": "skeletons/subject-folder-mobile-loading.svg",
+      "title": "subject-folder \u00b7 mobile \u00b7 loading",
+      "width": 400,
+      "height": 3132
+    },
+    {
+      "path": "pages/subject-folder-mobile-320.svg",
+      "title": "subject-folder \u00b7 mobile-320",
+      "width": 320,
+      "height": 3132
+    },
+    {
+      "path": "skeletons/subject-folder-mobile-320-loading.svg",
+      "title": "subject-folder \u00b7 mobile-320 \u00b7 loading",
+      "width": 320,
+      "height": 3132
+    },
+    {
+      "path": "states/subject-folder-desktop-1-items.svg",
+      "title": "subject-folder \u00b7 1 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 930
+    },
+    {
+      "path": "states/subject-folder-desktop-2-items.svg",
+      "title": "subject-folder \u00b7 2 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 930
+    },
+    {
+      "path": "states/subject-folder-desktop-5-items.svg",
+      "title": "subject-folder \u00b7 5 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 1334
+    },
+    {
+      "path": "states/subject-folder-desktop-long-title.svg",
+      "title": "subject-folder \u00b7 desktop \u00b7 long title",
+      "width": 1368,
+      "height": 990
+    },
+    {
+      "path": "states/subject-folder-mobile-long-title.svg",
+      "title": "subject-folder \u00b7 mobile \u00b7 long title",
+      "width": 400,
+      "height": 1146
+    },
+    {
+      "path": "states/subject-folder-mobile-320-long-title.svg",
+      "title": "subject-folder \u00b7 mobile-320 \u00b7 long title",
+      "width": 320,
+      "height": 1172
+    },
+    {
+      "path": "pages/subject-topics-desktop.svg",
+      "title": "subject-topics \u00b7 desktop",
+      "width": 1368,
+      "height": 1408
+    },
+    {
+      "path": "skeletons/subject-topics-desktop-loading.svg",
+      "title": "subject-topics \u00b7 desktop \u00b7 loading",
+      "width": 1368,
+      "height": 1408
+    },
+    {
+      "path": "pages/subject-topics-narrow-desktop.svg",
+      "title": "subject-topics \u00b7 narrow-desktop",
+      "width": 1056,
+      "height": 1812
+    },
+    {
+      "path": "skeletons/subject-topics-narrow-desktop-loading.svg",
+      "title": "subject-topics \u00b7 narrow-desktop \u00b7 loading",
+      "width": 1056,
+      "height": 1812
+    },
+    {
+      "path": "pages/subject-topics-tablet.svg",
+      "title": "subject-topics \u00b7 tablet",
+      "width": 768,
+      "height": 2040
+    },
+    {
+      "path": "skeletons/subject-topics-tablet-loading.svg",
+      "title": "subject-topics \u00b7 tablet \u00b7 loading",
+      "width": 768,
+      "height": 2040
+    },
+    {
+      "path": "pages/subject-topics-mobile.svg",
+      "title": "subject-topics \u00b7 mobile",
+      "width": 400,
+      "height": 1806
+    },
+    {
+      "path": "skeletons/subject-topics-mobile-loading.svg",
+      "title": "subject-topics \u00b7 mobile \u00b7 loading",
+      "width": 400,
+      "height": 1806
+    },
+    {
+      "path": "pages/subject-topics-mobile-320.svg",
+      "title": "subject-topics \u00b7 mobile-320",
+      "width": 320,
+      "height": 3245
+    },
+    {
+      "path": "skeletons/subject-topics-mobile-320-loading.svg",
+      "title": "subject-topics \u00b7 mobile-320 \u00b7 loading",
+      "width": 320,
+      "height": 3245
+    },
+    {
+      "path": "states/subject-topics-desktop-1-items.svg",
+      "title": "subject-topics \u00b7 1 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 936
+    },
+    {
+      "path": "states/subject-topics-desktop-2-items.svg",
+      "title": "subject-topics \u00b7 2 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 936
+    },
+    {
+      "path": "states/subject-topics-desktop-5-items.svg",
+      "title": "subject-topics \u00b7 5 items \u00b7 stable tracks",
+      "width": 1368,
+      "height": 1340
+    },
+    {
+      "path": "states/subject-topics-desktop-long-title.svg",
+      "title": "subject-topics \u00b7 desktop \u00b7 long title",
+      "width": 1368,
+      "height": 996
+    },
+    {
+      "path": "states/subject-topics-mobile-long-title.svg",
+      "title": "subject-topics \u00b7 mobile \u00b7 long title",
+      "width": 400,
+      "height": 902
+    },
+    {
+      "path": "states/subject-topics-mobile-320-long-title.svg",
+      "title": "subject-topics \u00b7 mobile-320 \u00b7 long title",
+      "width": 320,
+      "height": 1285
+    },
+    {
+      "path": "details/card-families.svg",
+      "title": "Final card families",
+      "width": 1024,
+      "height": 444
+    },
+    {
+      "path": "details/card-families-loading.svg",
+      "title": "Final card families \u00b7 skeletons",
+      "width": 1024,
+      "height": 444
+    }
+  ]
+}

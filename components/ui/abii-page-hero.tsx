@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
 export type AbiiHeroVariant =
@@ -69,12 +69,13 @@ export type AbiiPageHeroProps = {
   mascotAlt: string;
   priority?: boolean;
   animateEntrance?: boolean;
+  contextualSubjects?: boolean;
   className?: string;
 };
 
 export function AbiiPageHero({
   variant, headingId, eyebrow, preTitle, title, description, metadata,
-  mascotSrc, mascotAlt, priority = false, animateEntrance = true, className = "",
+  mascotSrc, mascotAlt, priority = false, animateEntrance = true, contextualSubjects = false, className = "",
 }: AbiiPageHeroProps) {
   const hasPreTitle = variant === "quiz-session" && preTitle != null;
   const adminVariant = variant === "admin" || variant === "admin-overview";
@@ -90,16 +91,16 @@ export function AbiiPageHero({
       aria-labelledby={headingId}
       className={`abii-page-hero relative isolate overflow-hidden rounded-2xl border border-border bg-secondary-surface font-sans sm:rounded-[20px] ${heroHeight} ${className}`}
     >
-      <div className={`abii-page-hero__layout relative z-10 grid w-full grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch gap-0 ${layoutHeight}`}>
-        <div className="abii-page-hero__content relative z-10 flex min-w-0 flex-col justify-center gap-2 py-4 pl-4 pr-7 sm:gap-3 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8 lg:pr-8">
-          {eyebrow != null && <div className={`abii-page-hero__eyebrow ${enter} min-w-0 text-xs font-medium leading-[1.35] text-primary sm:text-sm [&>*]:my-0 [&>*]:text-primary`}>{eyebrow}</div>}
+      <div className={`abii-page-hero__layout relative z-10 grid w-full items-stretch gap-0 ${contextualSubjects ? "grid-cols-[minmax(0,7fr)_minmax(0,3fr)] sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"} ${layoutHeight}`}>
+        <div className={`abii-page-hero__content relative z-10 flex min-w-0 flex-col justify-center gap-2 py-4 pl-4 pr-7 sm:gap-3 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8 lg:pr-8 ${contextualSubjects ? "max-sm:pr-2" : ""}`}>
+          {eyebrow != null && <div className={`abii-page-hero__eyebrow ${enter} min-w-0 text-xs font-medium leading-[1.35] text-primary sm:text-sm ${contextualSubjects ? "max-sm:text-[clamp(0.6875rem,0.625rem+0.3vw,0.75rem)]" : ""} [&>*]:my-0 [&>*]:text-primary`}>{eyebrow}</div>}
           {preTitle != null && <div className={`abii-page-hero__pre-title ${hasPreTitle ? "abii-enter-1" : "abii-enter-3"} min-w-0 break-words text-sm leading-[1.55] text-foreground`}>{preTitle}</div>}
-          <div id={headingId} className={`abii-page-hero__title ${enter} ${hasPreTitle ? "abii-enter-2" : "abii-enter-1"} flex min-w-0 flex-col gap-1.5 break-words sm:block text-foreground [&>*]:my-0 [&_.abii-hero-heading]:text-balance [&_.abii-hero-heading]:text-2xl [&_.abii-hero-heading]:font-bold [&_.abii-hero-heading]:leading-[1.2] [&_.abii-hero-heading]:tracking-[-0.02em] [&_.abii-hero-heading]:text-foreground [&_.abii-hero-emphasis]:text-primary [&_.abii-hero-subheading]:text-sm [&_.abii-hero-subheading]:font-medium [&_.abii-hero-subheading]:leading-[1.4] [&_.abii-hero-subheading]:text-muted sm:[&_.abii-hero-heading]:text-[2rem] sm:[&_.abii-hero-heading]:leading-[1.15] sm:[&_.abii-hero-heading]:tracking-[-0.025em] lg:[&_.abii-hero-heading]:text-[2.5rem] lg:[&_.abii-hero-heading]:tracking-[-0.03em]`}>{title}</div>
-          {description != null && <div className={`abii-page-hero__description ${enter} ${hasPreTitle ? "abii-enter-3" : "abii-enter-2"} min-w-0 break-words text-[13px] font-normal leading-[1.5] text-muted sm:text-sm lg:text-base [&>*]:my-0 [&>*]:text-muted`}>{description}</div>}
+          <div id={headingId} className={`abii-page-hero__title ${enter} ${hasPreTitle ? "abii-enter-2" : "abii-enter-1"} flex min-w-0 flex-col gap-1.5 break-words sm:block text-foreground [&>*]:my-0 [&_.abii-hero-heading]:text-balance [&_.abii-hero-heading]:text-2xl [&_.abii-hero-heading]:font-bold [&_.abii-hero-heading]:leading-[1.2] [&_.abii-hero-heading]:tracking-[-0.02em] [&_.abii-hero-heading]:text-foreground [&_.abii-hero-emphasis]:text-primary [&_.abii-hero-subheading]:text-sm [&_.abii-hero-subheading]:font-medium [&_.abii-hero-subheading]:leading-[1.4] [&_.abii-hero-subheading]:text-muted sm:[&_.abii-hero-heading]:text-[2rem] sm:[&_.abii-hero-heading]:leading-[1.15] sm:[&_.abii-hero-heading]:tracking-[-0.025em] lg:[&_.abii-hero-heading]:text-[2.5rem] lg:[&_.abii-hero-heading]:tracking-[-0.03em] ${contextualSubjects ? "[overflow-wrap:anywhere] max-sm:[&_.abii-hero-heading]:text-[clamp(1.25rem,0.9rem+1.65vw,1.5rem)]" : ""}`}>{title}</div>
+          {description != null && <div className={`abii-page-hero__description ${enter} ${hasPreTitle ? "abii-enter-3" : "abii-enter-2"} min-w-0 break-words text-[13px] font-normal leading-[1.5] text-muted sm:text-sm lg:text-base ${contextualSubjects ? "max-sm:text-[clamp(0.75rem,0.68rem+0.35vw,0.8125rem)]" : ""} [&>*]:my-0 [&>*]:text-muted`}>{description}</div>}
           {metadata != null && <div className="abii-page-hero__metadata abii-enter abii-enter-3 min-w-0 break-words text-xs font-medium leading-[1.4] text-muted [&>*]:text-muted">{metadata}</div>}
         </div>
-        <div className="abii-page-hero__mascot pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8">
-          <div className={`abii-page-hero__mascot-motion ${animateEntrance ? "abii-enter-art" : ""} relative h-[88%] w-auto max-w-full overflow-hidden ${adminVariant ? "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]" : ""} sm:h-[90%] sm:max-w-none`} style={{ aspectRatio: frame.aspectRatio }}>
+        <div className={`abii-page-hero__mascot pointer-events-none absolute inset-y-0 ${contextualSubjects ? "left-[70%] sm:left-[60%]" : "left-[60%]"} right-3 flex items-end justify-end sm:right-6 lg:right-8`}>
+          <div className={`abii-page-hero__mascot-motion ${animateEntrance ? "abii-enter-art" : ""} relative overflow-hidden ${contextualSubjects ? "h-auto w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)]" : "h-[88%] w-auto max-w-full sm:h-[90%] sm:max-w-none"} ${adminVariant ? "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]" : ""}`} style={{ aspectRatio: frame.aspectRatio }}>
             <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 40vw, 420px" className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain" : "object-cover"} object-bottom`} style={frame.imageStyle} />
           </div>
         </div>
