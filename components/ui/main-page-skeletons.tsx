@@ -2,11 +2,9 @@ import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
 import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
 import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboard-review-calendar-skeleton";
 import { SkeletonBlock, SkeletonCard, SkeletonCircle } from "@/components/ui/skeleton";
-import { UnknownCollectionPlaceholder } from "@/components/ui/skeleton-collection";
-import { FeaturedBadgesSkeletonContent } from "@/components/badges/featured-badges-skeleton-content";
+import { progressEditorial as editorial, progressLayout, progressWorkspace } from "@/components/progress/progress-layout";
 import Image from "next/image";
 import { dashboardHeroHeightClass, getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
-import { LearnerStatCardSkeleton } from "@/components/ui/learner-stat-card";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 import { studyDayKey } from "@/lib/badges/study-day";
 import { studyCalendarPlaceholderRange } from "@/lib/progress/study-calendar";
@@ -40,25 +38,144 @@ export function SubjectsSkeleton() {
   return <WorkspaceSkeleton kind="folders" tabs="library" />;
 }
 
-export function ProgressSkeleton() {
-  return <div className="space-y-5 p-4 sm:p-6 xl:p-7">
-    <MainPageHeroSkeleton variant="progress" />
-    <section data-skeleton-section="summary" className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-5 xl:gap-4">{[0,1,2,3,4].map(i=><LearnerStatCardSkeleton key={i} className={i === 4 ? "col-span-2 xl:col-span-1" : ""} />)}</section>
-    <div className="grid min-w-0 items-stretch gap-3 xl:grid-cols-12 xl:gap-4">
-      <section data-skeleton-section="study-activity" className="min-w-0 xl:col-span-8">
-        <Panel className="h-full sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><Bar className="h-5 w-36"/><Bar className="mt-2 h-3 w-48 max-w-full"/></div><Bar className="h-11 w-40 rounded-full"/></div>
-          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-border pt-4">{[0, 1].map((item) => <div key={item}><Bar className="h-3 w-28 max-w-full"/><Bar className="mt-2 h-7 w-12"/></div>)}</div>
-          <div className="mt-3 flex h-56 flex-col justify-evenly border-b border-l border-border px-4 sm:h-64">{[0, 1, 2, 3, 4].map((line) => <Bar key={line} className="h-px w-full"/>)}</div>
-          <div className="mt-3 flex flex-wrap justify-center gap-4"><Bar className="h-3 w-24"/><Bar className="h-3 w-28"/></div>
-        </Panel>
+function ProgressHeadingSkeleton() {
+  return <div className="grid min-w-0 gap-2"><Bar className="h-6 w-44 max-w-full" /><Bar className="h-5 w-72 max-w-full" /></div>;
+}
+
+function ProgressMetricSkeleton() {
+  return <div className="grid min-w-0 gap-2">
+    <Bar className="h-5 w-32 max-w-full" />
+    <Bar className={progressLayout.metricValue + " h-[1em] w-[1.8em] max-w-full"} />
+  </div>;
+}
+
+function ProgressTabsSkeleton({ insights = false, selected = 0 }: { insights?: boolean; selected?: 0 | 1 }) {
+  return <div className={editorial.tabs}>
+    {[0, 1].map((index) => <div key={index} className={editorial.tab + " grid place-items-center" + (index === selected ? " bg-secondary-surface" : "")}>
+      <Bar className={insights ? "h-4 w-24 max-w-full" : "h-4 w-16 max-w-full"} />
+    </div>)}
+  </div>;
+}
+
+function ProgressBreakdownRowSkeleton({ topic }: { topic: boolean }) {
+  return <div className={editorial.splitRow}>
+    <div className={editorial.entry}>
+      <Bar className="h-6 w-48 max-w-full" />
+      {topic && <Bar className="h-5 w-32 max-w-full" />}
+      <div className={editorial.inlineMetadata}><Bar className="h-5 w-56 max-w-full" /></div>
+      <div className={topic ? editorial.topicStats : editorial.desktopStats}>
+        {Array.from({ length: topic ? 2 : 4 }, (_, index) => <div key={index} className={editorial.stat}>
+          <Bar className="h-5 w-16 max-w-full" />
+          <Bar className={editorial.statValue + " h-[1em] w-[2em] max-w-full"} />
+        </div>)}
+      </div>
+    </div>
+    <div className={editorial.masteryPanel + (topic ? "" : " " + editorial.masteryPair)}>
+      <div className={editorial.stat}>
+        <Bar className="h-5 w-17 max-w-full" />
+        <Bar className={editorial.masteryValue + " h-[1em] w-[2em] max-w-full"} />
+      </div>
+      {!topic && <div className={editorial.stat + " " + editorial.metricDivider}>
+        <Bar className="h-5 w-17 max-w-full" />
+        <Bar className={editorial.masteryValue + " h-[1em] w-[2em] max-w-full"} />
+      </div>}
+      <div className={editorial.track + " col-span-full"} />
+      <Bar className="col-span-full h-5 w-40 max-w-full" />
+    </div>
+    <div className={editorial.navigation + " " + editorial.splitNavigation}><Bar className="h-4 w-26 max-w-full" /></div>
+  </div>;
+}
+
+export function ProgressSkeleton({ breakdownTab = "subjects", insightsTab = "practice", showTopicFilter = false }: {
+  breakdownTab?: "subjects" | "topics";
+  insightsTab?: "practice" | "sessions";
+  showTopicFilter?: boolean;
+}) {
+  const p = progressLayout;
+  return <div className="@container/progress">
+    <div className={progressWorkspace}>
+      <MainPageHeroSkeleton variant="progress" />
+      <div className={p.band}>
+        <section data-skeleton-section="learning-overview" className={p.overview + " " + p.card}>
+          <ProgressHeadingSkeleton />
+          <div className={p.donutGroup}>
+            <div className={p.donut}>
+              <div className="absolute inset-[1%] rounded-full border-[clamp(12px,3cqi,24px)] border-secondary-surface" />
+              <div className="absolute inset-0 grid content-center justify-items-center gap-2">
+                <Bar className={p.metricValue + " h-[1em] w-[1.8em]"} />
+                <Bar className="h-5 w-24" />
+              </div>
+            </div>
+            <Bar className="mx-auto h-5 w-56 max-w-full @[32rem]/progress-card:mx-0" />
+          </div>
+          <div className={p.metricPair + " " + p.divider}><ProgressMetricSkeleton /><ProgressMetricSkeleton /></div>
+          <Bar className={p.disclosure + " w-full"} />
+        </section>
+        <section data-skeleton-section="study-activity" className={p.activity + " " + p.card}>
+          <div className={p.header}>
+            <ProgressHeadingSkeleton />
+            <div className={p.periods}>{[0, 1, 2].map((period) => <Bar key={period} className={p.period + " @[34rem]/progress-card:w-16"} />)}</div>
+          </div>
+          <div className={p.metricPair}><ProgressMetricSkeleton /><ProgressMetricSkeleton /></div>
+          <div className="grid min-w-0 gap-3">
+            <div className={p.plot + " mx-4 flex flex-col justify-evenly border-b border-l border-border"}>{[0, 1, 2, 3, 4].map((line) => <div key={line} className="border-t border-border" />)}</div>
+            <div className={p.legend}><Bar className="h-5 w-28" /><Bar className="h-5 w-32" /></div>
+            <Bar className={p.disclosure + " w-full"} />
+          </div>
+        </section>
+      </div>
+      <section data-skeleton-section="learning-breakdown" className={editorial.card}>
+        <div className={editorial.header}><ProgressHeadingSkeleton /><ProgressTabsSkeleton selected={breakdownTab === "topics" ? 1 : 0} /></div>
+        <div className={editorial.collection}>
+          {breakdownTab === "topics" && showTopicFilter && <div className="grid w-full max-w-sm gap-2"><Bar className="h-5 w-20" /><Bar className="h-11 w-full" /></div>}
+          <div className={editorial.list}>
+            {[0, 1, 2].map((row) => <ProgressBreakdownRowSkeleton key={row} topic={breakdownTab === "topics"} />)}
+          </div>
+          <LearnerPaginationSkeleton editorial />
+        </div>
       </section>
-      <section data-skeleton-section="overall-mastery" className="min-w-0 xl:col-span-4"><Panel className="h-full min-h-[330px]"><Bar className="h-5 w-40"/><Bar className="mx-auto mt-6 h-56 w-56 rounded-full sm:h-64 sm:w-64"/><div className="mt-3 grid grid-cols-2 gap-3"><Bar className="h-14 rounded-xl"/><Bar className="h-14 rounded-xl"/></div></Panel></section>
-      <section data-skeleton-section="subject-performance" className="min-w-0 xl:col-span-7"><Panel className="h-full"><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      <section data-skeleton-section="topic-mastery" className="min-w-0 xl:col-span-5"><Panel className="h-full"><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      <section data-skeleton-section="needs-more-practice" className="min-w-0 xl:col-span-6"><Panel className="h-full"><Bar className="h-5 w-44"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      <section data-skeleton-section="recent-sessions" className="min-w-0 xl:col-span-6"><Panel className="h-full"><Bar className="h-5 w-40"/><UnknownCollectionPlaceholder className="mt-2"/></Panel></section>
-      <section data-skeleton-section="featured-badges" className="min-w-0 xl:col-span-12"><FeaturedBadgesSkeletonContent surface="progress" /></section>
+      <section data-skeleton-section="study-insights" className={editorial.card}>
+        <div className={editorial.header}><ProgressHeadingSkeleton /><ProgressTabsSkeleton insights selected={insightsTab === "sessions" ? 1 : 0} /></div>
+        {insightsTab === "sessions" ? <div className={editorial.collection}>
+          <ProgressHeadingSkeleton />
+          <div className={editorial.list}>
+            {[0, 1].map((row) => <div key={row} className={editorial.splitRow}>
+              <div className={editorial.entry}><Bar className="h-5 w-40 max-w-full" /><Bar className="h-5 w-52 max-w-full" /></div>
+              <div className={editorial.sessionAccuracy}>
+                <Bar className="h-5 w-28 max-w-full" />
+                <Bar className={editorial.sessionValue + " h-[1em] w-[2em] max-w-full"} />
+                <Bar className="h-5 w-20 max-w-full" />
+              </div>
+            </div>)}
+          </div>
+          <div className={editorial.footer}><Bar className="h-11 w-28 max-w-full rounded-xl" /></div>
+        </div> : <div className={editorial.practice}>
+          <div className={editorial.practiceColumn}>
+            <ProgressHeadingSkeleton />
+            <div className={editorial.list}>
+              {[0, 1].map((row) => <div key={row} className={editorial.practiceRow}>
+                <div className={editorial.entry}><Bar className="h-5 w-64 max-w-full" /><Bar className="h-5 w-28 max-w-full" /></div>
+                <div className={editorial.practiceMetrics}>
+                  <Bar className={editorial.incorrectCount + " h-[1em] w-[5.5em] max-w-full"} />
+                  <Bar className="h-5 w-24 max-w-full" />
+                </div>
+                <div className={editorial.navigation}><Bar className="h-4 w-26 max-w-full" /></div>
+              </div>)}
+            </div>
+          </div>
+          <div className={editorial.revisit}>
+            <ProgressHeadingSkeleton />
+            <div className={editorial.revisitList}>
+              {[0, 1, 2].map((row) => <div key={row} className={editorial.revisitRow}>
+                <Bar className="h-5 w-32 max-w-full" />
+                <Bar className="h-5 w-24 max-w-full" />
+                <div className={editorial.track} />
+              </div>)}
+            </div>
+            <div className={editorial.footer + " mt-auto"}><Bar className="h-11 w-36 max-w-full rounded-xl" /></div>
+          </div>
+        </div>}
+      </section>
     </div>
   </div>;
 }

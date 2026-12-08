@@ -92,7 +92,7 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(calendarPlotSkeleton, /width \|\|/);
   assert.doesNotMatch(dashboardReviewSkeleton, /ReviewReminderMascot|review-reminder/);
   assert.match(source, /function SubjectsSkeleton\(\)[\s\S]*?<WorkspaceSkeleton kind="folders" tabs="library"/);
-  assertSectionOrder(source, "ProgressSkeleton", ["hero", "summary", "study-activity", "overall-mastery", "subject-performance", "topic-mastery", "needs-more-practice", "recent-sessions", "featured-badges"]);
+  assertSectionOrder(source, "ProgressSkeleton", ["hero", "learning-overview", "study-activity", "learning-breakdown", "study-insights"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "quiz-sound-effects", "data-privacy", "notification-preferences", "danger-zone"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
   assertSectionOrder(source, "NotificationsSkeleton", ["hero"]);
@@ -103,10 +103,10 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
 });
 
-test("learner statistic cards share the branded header and skeleton layout across learner pages", async () => {
-  const [card, main, badges] = await Promise.all([
+test("the Badges page and its skeleton share the branded learner statistic card layout", async () => {
+  const [card, loaded, badges] = await Promise.all([
     readFile(`${root}/components/ui/learner-stat-card.tsx`, "utf8"),
-    readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/badges/badges-page.tsx`, "utf8"),
     readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8"),
   ]);
   assert.match(card, /export function LearnerStatCard/);
@@ -114,7 +114,7 @@ test("learner statistic cards share the branded header and skeleton layout acros
   assert.match(card, /data-stat-header/);
   assert.match(card, /data-stat-value/);
   assert.match(card, /min-h-32 p-3 sm:min-h-36 sm:p-4/);
-  assert.match(main, /LearnerStatCardSkeleton/);
+  assert.match(loaded, /<LearnerStatCard /);
   assert.match(badges, /LearnerStatCardSkeleton/);
   assert.match(badges, /auto-rows-fr grid-cols-2.*xl:grid-cols-4/);
 });

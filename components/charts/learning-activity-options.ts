@@ -14,8 +14,16 @@ export function buildStudyActivity(points: readonly ActivityPoint[], range: numb
     attempts: sum.attempts + day.cards,
     sessions: sum.sessions + day.sessions,
   }), { attempts: 0, sessions: 0 });
+  const interval = range === 7 ? 0 : range === 30 ? 5 : 14;
+  const axisLabels = (narrow: boolean) => ({
+    interval: narrow ? range === 7 ? 1 : range === 30 ? 9 : 29 : interval,
+    formatter: (_: string, i: number) => {
+      const day = data[i];
+      return day ? narrow ? formatStudyDate(day.date, { month: "numeric", day: "numeric" }) : day.label : "";
+    },
+  });
   const option: EChartsOption = {
-    grid: { left: 10, right: 12, top: 16, bottom: 8, containLabel: true },
+    grid: { left: 10, right: 26, top: 16, bottom: 8, containLabel: true },
     tooltip: {
       ...learnerChartTooltip, trigger: "axis", axisPointer: { type: "line" },
       formatter: (params) => {
@@ -26,12 +34,16 @@ export function buildStudyActivity(points: readonly ActivityPoint[], range: numb
     xAxis: {
       type: "category", boundaryGap: false, data: data.map(({ date }) => date),
       axisLine: { lineStyle: { color: colors.grid } }, axisTick: { show: false },
-      axisLabel: { color: colors.muted, fontSize: 11, hideOverlap: true, interval: range === 7 ? 0 : range === 30 ? 5 : 14, formatter: (_, i) => data[i]?.label ?? "" },
+      axisLabel: { color: colors.muted, fontSize: 11, hideOverlap: true, showMaxLabel: true, ...axisLabels(false) },
     },
     yAxis: { type: "value", min: 0, minInterval: 1, max: ({ max }) => Math.max(1, Math.ceil(max)), splitLine: { lineStyle: { color: colors.grid } }, axisLabel: { color: colors.muted, fontSize: 11 } },
     series: [
       { name: "Answer attempts", type: "line", smooth: false, data: data.map(({ cards }) => cards), symbol: "circle", showSymbol: range === 7, symbolSize: 6, lineStyle: { color: colors.primary, width: 3, type: "solid" }, itemStyle: { color: colors.primary }, areaStyle: { color: colors.remaining, opacity: 0.8 } },
-      { name: "Completed sessions", type: "line", smooth: false, data: data.map(({ sessions }) => sessions), symbol: "circle", showSymbol: range === 7, symbolSize: 5, lineStyle: { color: colors.emphasized, width: 2.5, type: "dashed" }, itemStyle: { color: colors.emphasized }, areaStyle: { color: colors.secondary, opacity: 0.7 } },
+      { name: "Completed sessions", type: "line", smooth: false, data: data.map(({ sessions }) => sessions), symbol: "circle", showSymbol: range === 7, symbolSize: 5, lineStyle: { color: colors.emphasized, width: 2.5, type: "dashed" }, itemStyle: { color: colors.emphasized }, areaStyle: { color: colors.secondary, opacity: 0.35 } },
+    ],
+    media: [
+      { query: { maxWidth: 420 }, option: { xAxis: { axisLabel: axisLabels(true) } } },
+      { option: { xAxis: { axisLabel: axisLabels(false) } } },
     ],
   };
   return { data, totals, option };

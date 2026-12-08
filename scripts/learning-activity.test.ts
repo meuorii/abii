@@ -82,3 +82,15 @@ test("study activity totals follow the selected range and retain both unstacked 
     assert.ok(!Array.isArray(option.yAxis));
   }
 });
+
+test("Progress plots real zero days and switches to sparse date labels in narrow charts", () => {
+  const points = Array.from({ length: 7 }, (_, index) => ({
+    date: addCalendarDays("2026-03-31", index - 6), label: String(index), cards: 0, sessions: 0,
+  }));
+  const { data, totals, option } = buildStudyActivity(points, 7);
+  assert.deepEqual(data, points);
+  assert.deepEqual(totals, { attempts: 0, sessions: 0 });
+  assert.deepEqual((option.series as LineSeriesOption[]).map((series) => series.data), [Array(7).fill(0), Array(7).fill(0)]);
+  assert.equal(option.media?.[0].query?.maxWidth, 420);
+  assert.equal(buildStudyActivity([], 7).data.length, 0);
+});

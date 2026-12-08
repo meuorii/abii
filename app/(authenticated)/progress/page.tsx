@@ -4,9 +4,10 @@ import { ProgressDashboard, type ProgressPayload } from "@/components/progress/p
 import { getCurrentUser } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSubjectMastery } from "@/lib/quiz/service";
-import { FeaturedBadgesStream } from "@/components/badges/featured-badges-stream";
-import { currentConsecutiveDayStreak, normalizeStudyTimezone, recentStudyDayKeys, studyDayKey } from "@/lib/badges/study-day";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { normalizeStudyTimezone, recentStudyDayKeys, studyDayKey } from "@/lib/badges/study-day";
 import { loadProgressReviewActivity, loadProgressSessionAnalytics } from "@/lib/progress/analytics";
+import { rankChallengingCards } from "@/lib/progress/challenging-cards";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function ProgressPage() {
   const todayKey = studyDayKey(now, timezone);
 
   const [mastery, sessionAnalytics] = await Promise.all([
-    getSubjectMastery(userId, undefined, { includeHistory: false, studyTimezone: timezone, includeCatalog: true }),
+    getSubjectMastery(userId, undefined, { includeHistory: false, studyTimezone: timezone, includeCatalog: true, includeReviewDays: false }),
     loadProgressSessionAnalytics(userId, timezone, todayKey),
   ]);
 
@@ -81,22 +82,21 @@ export default async function ProgressPage() {
     if (index !== undefined) activity[index].sessions = count;
   }
 
-  const streak = currentConsecutiveDayStreak(mastery.reviewDays, todayKey);
-
   const subjectPerformance = subjects.map((subject) => {
     const id = subject.id;
     const stats = subjectStats.get(id)!;
+    const requirements = mastery.bySubject.get(id);
     return {
       id,
       name: subject.name,
       totalCards: stats.total,
       reviewed: stats.reviewed.size,
       accuracy: stats.answered ? percent(stats.correct, stats.answered) : null,
-      progress: mastery.bySubject.get(id)?.progress ?? 0,
-      mastered: mastery.bySubject.get(id)?.mastered ?? 0,
-      usable: mastery.bySubject.get(id)?.usable ?? 0,
-      completedRequirements: mastery.bySubject.get(id)?.completedRequirements ?? 0,
-      totalRequirements: mastery.bySubject.get(id)?.totalRequirements ?? 0,
+      progress: requirements?.progress ?? null,
+      mastered: requirements?.mastered ?? null,
+      usable: requirements?.usable ?? 0,
+      completedRequirements: requirements?.completedRequirements ?? null,
+      totalRequirements: requirements?.totalRequirements ?? null,
     };
   }).sort((a, b) => (a.accuracy ?? 101) - (b.accuracy ?? 101));
 
@@ -104,15 +104,21 @@ export default async function ProgressPage() {
     const id = topic.id;
     const subjectId = topic.subjectId;
     const stats = mastery.byTopic.get(id);
-    return { id, subjectId, subject: subjectNameById.get(subjectId) ?? "Subject", name: topic.name, totalCards: topicCardCounts.get(id) ?? 0, mastered: stats?.mastered ?? 0, usable: stats?.usable ?? 0, progress: stats?.progress ?? 0, completedRequirements: stats?.completedRequirements ?? 0, totalRequirements: stats?.totalRequirements ?? 0 };
+    return { id, subjectId, subject: subjectNameById.get(subjectId) ?? "Subject", name: topic.name, totalCards: topicCardCounts.get(id) ?? 0, mastered: stats?.mastered ?? null, usable: stats?.usable ?? 0, progress: stats?.progress ?? null, completedRequirements: stats?.completedRequirements ?? null, totalRequirements: stats?.totalRequirements ?? null };
   });
 
-  const groupedCardReviews = [...mastery.reviewStatsByCard].map(([id, value]) => ({ _id: id, total: value.total, wrong: value.wrong, latestAt: value.latestReviewedAt?.getTime() ?? 0, latestId: value.latestReviewId ?? "" })).filter((item) => item.total >= 2).sort((a, b) => b.wrong - a.wrong || b.total - a.total || b.latestAt - a.latestAt || b.latestId.localeCompare(a.latestId)).slice(0, 2);
+  const groupedCardReviews = rankChallengingCards([...mastery.reviewStatsByCard].map(([id, value]) => ({
+    _id: id,
+    total: value.total,
+    wrong: value.wrong,
+    latestAt: value.latestReviewedAt?.getTime() ?? 0,
+    latestId: value.latestReviewId ?? "",
+  })));
   const challengingCards = groupedCardReviews.map((item) => {
     const card = cardById.get(String(item._id));
     if (!card) return null;
     return {
-    id: card.id,
+      id: card.id,
       question: card.question,
       subject: subjectNameById.get(card.subjectId) ?? "Subject",
       wrong: item.wrong,
@@ -120,7 +126,7 @@ export default async function ProgressPage() {
       wrongRate: percent(item.wrong, item.total) ?? 0,
       subjectId: card.subjectId,
     };
-  }).filter((item): item is NonNullable<typeof item> => Boolean(item)).slice(0, 2);
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const lowerAccuracySubjects = subjectPerformance.filter((s) => s.accuracy !== null && (subjectStats.get(s.id)?.answered ?? 0) >= 3).slice(0, 3);
   const serializedSessions = sessionAnalytics.recentSessions.map((session) => {
@@ -129,7 +135,7 @@ export default async function ProgressPage() {
   });
 
   const payload: ProgressPayload = {
-    summary: { totalReviews: answeredAll, accuracy: percent(correctAll, answeredAll), sessions: sessionAnalytics.sessionCount, streak, masteredCards: mastery.overall.mastered, totalCards: mastery.overall.total, masteryProgress: mastery.overall.progress, completedRequirements: mastery.overall.completedRequirements, totalRequirements: mastery.overall.totalRequirements },
+    summary: { totalReviews: answeredAll, accuracy: percent(correctAll, answeredAll), sessions: sessionAnalytics.sessionCount, masteredCards: mastery.overall.mastered, totalCards: mastery.overall.total, masteryProgress: mastery.overall.progress, completedRequirements: mastery.overall.completedRequirements, totalRequirements: mastery.overall.totalRequirements },
     activity,
     subjects: subjectPerformance,
     topics: topicPerformance,
@@ -139,7 +145,7 @@ export default async function ProgressPage() {
   };
 
   return (
-      <div className="w-full min-w-0 p-4 sm:p-6 xl:p-7">
+    <ProgressDashboard data={payload} skeleton={<PageLoadingSkeleton variant="progress" />} hero={
         <AbiiPageHero
           variant="progress"
           headingId="progress-hero-title"
@@ -149,10 +155,8 @@ export default async function ProgressPage() {
           mascotSrc="/dashboard-hero/progress.png"
           mascotAlt="Abii cheering you on"
           priority
-          className="mb-5"
+          animateEntrance={false}
         />
-      <ProgressDashboard data={payload} featuredBadges={<FeaturedBadgesStream surface="progress" userId={String(user._id)} />} />
-      </div>
-    
+    } />
   );
 }

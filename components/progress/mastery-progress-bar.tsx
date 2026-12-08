@@ -1,3 +1,5 @@
+import { progressEditorial } from "./progress-layout";
+
 type MasteryProgressBarProps = {
   progress: number;
   label?: string;
@@ -5,7 +7,7 @@ type MasteryProgressBarProps = {
   size?: "sm" | "md" | "lg";
   className?: string;
   showSummary?: boolean;
-  variant?: "default" | "review-summary";
+  variant?: "default" | "review-summary" | "progress-row";
 };
 
 export const reviewMasteryGeometry = {
@@ -25,7 +27,9 @@ export function MasteryProgressBar({
 }: MasteryProgressBarProps) {
   const percentage = Math.max(0, Math.min(100, Math.round(progress)));
   const editorial = variant === "review-summary";
+  const progressRow = variant === "progress-row";
   const barHeight = editorial ? reviewMasteryGeometry.track : size === "lg" ? "h-2.5" : size === "md" ? "h-2" : "h-1.5";
+  const track = progressRow ? progressEditorial.track : `${barHeight} overflow-hidden rounded-full bg-border`;
 
   return (
     <div className={`min-w-0 ${className}`}>
@@ -37,7 +41,7 @@ export function MasteryProgressBar({
         <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{percentage}%</span>
       </div>)}
       <div
-        className={`${showSummary ? (editorial ? "mt-3" : "mt-2") : ""} ${barHeight} overflow-hidden rounded-full bg-border`}
+        className={`${showSummary ? (editorial ? "mt-3" : "mt-2") : ""} ${track}`}
         role="progressbar"
         aria-label={ariaLabel ?? `${label} progress`}
         aria-valuemin={0}
@@ -46,7 +50,7 @@ export function MasteryProgressBar({
         aria-valuetext={`${percentage}%`}
       >
         <div
-          className={`h-full rounded-full bg-primary transition-[width] ${editorial ? "duration-240" : "duration-500"} ease-out motion-reduce:transition-none`}
+          className={`h-full rounded-full bg-primary transition-[width] ${editorial || progressRow ? "duration-240" : "duration-500"} ease-out motion-reduce:transition-none`}
           style={{ width: `${percentage}%` }}
         />
       </div>

@@ -323,7 +323,9 @@ export async function computeStreaks(userId: Types.ObjectId | string, flashcardI
  * Computes streak mastery once per owned card, then aggregates it by topic,
  * subject, and account. Type applicability uses the exact question builder rules.
  */
-async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds?: Types.ObjectId[], options: { includeHistory?: boolean; studyTimezone?: string | null; includeCatalog?: boolean } = {}) {
+type SubjectMasteryOptions = { includeHistory?: boolean; studyTimezone?: string | null; includeCatalog?: boolean; includeReviewDays?: boolean };
+
+async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds?: Types.ObjectId[], options: SubjectMasteryOptions = {}) {
   await connectToDatabase();
   const scopedSubjectFilter = subjectIds ? { $in: subjectIds } : undefined;
   const [rawCards, subjects, topics] = await Promise.all([
@@ -344,10 +346,10 @@ async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds
         { $match: reviewFilter },
         { $facet: {
           groups: [{ $group: { _id: { cardId: "$flashcardId", mode: "$questionType" }, correct: { $sum: { $cond: [{ $eq: ["$result", "correct"] }, 1, 0] } }, incorrect: { $sum: { $cond: [{ $eq: ["$result", "correct"] }, 0, 1] } }, recent: { $topN: { n: MASTERY_STREAK, sortBy: { reviewedAt: -1, _id: -1 }, output: { _id: "$_id", result: "$result", reviewedAt: "$reviewedAt", nextReviewAt: "$nextReviewAt", questionType: "$questionType" } } } } }],
-          days: [
+          ...(options.includeReviewDays !== false && { days: [
             { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$reviewedAt", timezone } } } },
             { $project: { _id: 0, day: "$_id" } },
-          ],
+          ] }),
         } },
       ]), { database: true }).then(([summary]) => {
       const counts = new Map<string, { correct: number; incorrect: number }>();
@@ -479,7 +481,7 @@ async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds
     })),
     cardSummaries: rawCards.map((card) => ({ id: String(card._id), subjectId: String(card.subjectId), topicId: card.topicId ? String(card.topicId) : null, question: card.question, flashcardType: card.flashcardType })),
     latestReviewByCard: new Map([...latestByCard].map(([id, record]) => [id, { reviewedAt: record.reviewedAt, nextReviewAt: record.nextReviewAt }])),
-    reviewDays: compactReviewDays ?? new Set(records.map((record) => studyDayKey(new Date(record.reviewedAt), timezone))),
+    reviewDays: options.includeReviewDays === false ? new Set<string>() : compactReviewDays ?? new Set(records.map((record) => studyDayKey(new Date(record.reviewedAt), timezone))),
     reviewHistory: includeHistory ? records : [],
     ...(options.includeCatalog ? {
       subjectCatalog: subjects.map((subject) => ({ id: String(subject._id), name: subject.name })),
@@ -490,7 +492,7 @@ async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds
   };
 }
 
-export function getSubjectMastery(userId: Types.ObjectId | string, subjectIds?: Types.ObjectId[], options: { includeHistory?: boolean; studyTimezone?: string | null; includeCatalog?: boolean } = {}) {
+export function getSubjectMastery(userId: Types.ObjectId | string, subjectIds?: Types.ObjectId[], options: SubjectMasteryOptions = {}) {
   return measureServerOperation("mastery calculation", () => computeSubjectMastery(userId, subjectIds, options));
 }
 

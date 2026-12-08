@@ -69,6 +69,13 @@ Use the approved [V3.6 collection references](docs/wireframes/learner-v3/subject
 - Keep the official action-specific mascot bottom-aligned in the blush header and preserve the shared focus, scroll-lock, and animation infrastructure.
 - Reuse the learner transfer and read-only flashcard content patterns; preserve existing handlers, data, and destructive safeguards.
 
+## Learner Progress V3
+
+- Use the approved [Progress V3 references](docs/wireframes/learner-v3/progress-v3/README.md) and [implementation record](docs/progress-v3-implementation.md). P1 uses the existing hero, an adaptive 4:8 Learning Overview and Study Activity band, full-width Learning Breakdown, and full-width Study Insights. Share the loaded and loading geometry.
+- Keep recorded-answer accuracy separate from requirement-based mastery. Keep lifetime totals independent of the 7/30/90-day activity range, filter topics by owned subject ID before paging, and retain independent tabs with five subjects and six topics per page.
+- Challenging Flashcards require at least two attempts and one incorrect answer before ranking and taking two. Preserve the existing ranking, up to three subjects to revisit, and up to five deduplicated completed sessions. The Progress route omits standalone statistics, streak and Featured Badges.
+- Use static checks and isolated tests for this handoff. Record browser acceptance separately.
+
 ## Learner Review Cycle V3
 
 - Use the approved [Review Cycle V3 references](docs/wireframes/learner-v3/review-cycle-v3/README.md) for authenticated Review routes. Their layouts supersede older Review phases. Use full-width borderless editorial cards, the shared hero and learner navigation. Setup alone uses an internal 5:7 configuration band when space permits.
