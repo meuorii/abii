@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { compile } from "tailwindcss";
 import { rankChallengingCards } from "../lib/progress/challenging-cards";
 import { filterProgressTopics, progressEditorial, progressPageSize } from "../components/progress/progress-layout";
 import { paginationWindow } from "../components/ui/pagination-window";
@@ -124,6 +125,32 @@ test("loaded and skeleton lower cards share their editorial geometry", async () 
     assert.ok(collections.includes("editorial." + part), part + " is used by loaded content");
     assert.ok(skeleton.includes("editorial." + part), part + " is used by loading content");
   }
+});
+
+test("editorial row interactions change text and chevrons while preserving the row surface", async () => {
+  const { rowLink, rowText, rowChevron } = progressEditorial;
+  assert.doesNotMatch(rowLink, /(?:bg-|shadow|scale-|translate-)/);
+  assert.match(rowLink, /\[--progress-row-hover:#B83D65\] \[--progress-row-pressed:#A33156\]/);
+  assert.match(rowLink, /focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-\(color:--progress-row-hover\)/);
+  assert.match(rowText, /\[@media\(hover:hover\)_and_\(pointer:fine\)\]:group-\[:hover:not\(:active\)\]\/editorial-row:text-\(color:--progress-row-hover\)/);
+  assert.match(rowText, /group-active\/editorial-row:text-\(color:--progress-row-pressed\)/);
+  assert.match(rowChevron, /\btext-primary\b/);
+  assert.match(rowChevron, /group-active\/editorial-row:text-primary-active/);
+  assert.match(rowChevron, /motion-safe:\[@media\(hover:hover\)_and_\(pointer:fine\)\]:group-hover\/editorial-row:translate-x-\[4px\]/);
+  assert.match(rowChevron, /motion-safe:\[@media\(hover:hover\)_and_\(pointer:fine\)\]:\[transition-duration:150ms,180ms\]/);
+
+  const utilities = await compile("@tailwind utilities;");
+  const css = utilities.build([rowLink, rowText, rowChevron].join(" ").split(" "));
+  assert.match(css, /outline-color: var\(--progress-row-hover\)/);
+  assert.match(css, /color: var\(--progress-row-pressed\)/);
+  assert.match(css, /:hover:not\(:active\)/);
+  assert.match(css, /translate: var\(--tw-translate-x\) var\(--tw-translate-y\)/);
+  assert.match(css, /transition-duration: 150ms,180ms/);
+
+  const source = await readFile("components/progress/progress-collections.tsx", "utf8");
+  assert.equal((source.match(/className=\{editorial\.(?:splitRow|practiceRow|revisitRow) \+ rowLink\}/g) ?? []).length, 4);
+  assert.match(source, /editorial\.navigation \+ " " \+ editorial\.rowText/);
+  assert.equal((source.match(/<ChevronRight className=\{editorial\.rowChevron\}/g) ?? []).length, 2);
 });
 
 test("the hero and upper analytics keep their original panel path and chart geometry", async () => {

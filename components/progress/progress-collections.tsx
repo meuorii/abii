@@ -72,19 +72,19 @@ function RequirementMetric({ row, accuracy }: { row: SubjectRow | TopicRow; accu
   </div>;
 }
 
-const rowLink = " " + editorial.rowLink + " " + progressFocus + " focus-visible:ring-inset";
+const rowLink = " " + editorial.rowLink;
 
 function RowNavigation({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={editorial.navigation + " " + className}>
+  return <span className={editorial.navigation + " " + editorial.rowText + " " + className}>
     {children}
-    <ChevronRight className="size-4 shrink-0 text-primary group-active/editorial-row:text-primary-active" aria-hidden="true" />
+    <ChevronRight className={editorial.rowChevron} aria-hidden="true" />
   </span>;
 }
 
 function SubjectDetails({ subject }: { subject: SubjectRow }) {
   return <Link href={"/subjects/" + subject.id} className={editorial.splitRow + rowLink}>
     <div className={editorial.entry}>
-      <h3 className={editorial.entryName}>{subject.name}</h3>
+      <h3 className={editorial.entryName + " " + editorial.rowText}>{subject.name}</h3>
       <p className={editorial.inlineMetadata}>{subject.totalCards} flashcards · {subject.reviewed} reviewed · {subject.mastered ?? "—"} mastered</p>
       <dl className={editorial.desktopStats}>
         <RowMetric label="Flashcards" value={subject.totalCards} />
@@ -101,7 +101,7 @@ function SubjectDetails({ subject }: { subject: SubjectRow }) {
 function TopicDetails({ topic }: { topic: TopicRow }) {
   return <Link href={"/subjects/" + topic.subjectId + "/topics/" + topic.id} className={editorial.splitRow + rowLink}>
     <div className={editorial.entry}>
-      <h3 className={editorial.entryName}>{topic.name}</h3>
+      <h3 className={editorial.entryName + " " + editorial.rowText}>{topic.name}</h3>
       <p className={layout.copy}>{topic.subject}</p>
       <p className={editorial.inlineMetadata}>{topic.totalCards} flashcards · {topic.mastered ?? "—"} mastered</p>
       <dl className={editorial.topicStats}>
@@ -173,7 +173,7 @@ function NeedsMorePractice({ cards, subjects }: { cards: ProgressPayload["challe
       {cards?.length ? <ul className={editorial.list}>{cards.map((card) => <li key={card.id}>
         <Link href={"/subjects/" + card.subjectId} className={editorial.practiceRow + rowLink}>
           <div className={editorial.entry}>
-            <p className={editorial.question}>{card.question}</p>
+            <p className={editorial.question + " " + editorial.rowText}>{card.question}</p>
             <p className={layout.copy}>{card.subject}</p>
           </div>
           <div className={editorial.practiceMetrics}>
@@ -194,8 +194,8 @@ function NeedsMorePractice({ cards, subjects }: { cards: ProgressPayload["challe
       {subjects?.length ? <ul className={editorial.revisitList}>{subjects.map((subject) => <li key={subject.id}>
         <Link href={"/subjects/" + subject.id} className={editorial.revisitRow + rowLink}>
           <span className="flex min-w-0 items-start justify-between gap-2">
-            <span className={layout.title}>{subject.name}</span>
-            <ChevronRight className="size-4 shrink-0 text-primary group-active/editorial-row:text-primary-active" aria-hidden="true" />
+            <span className={layout.title + " " + editorial.rowText}>{subject.name}</span>
+            <ChevronRight className={editorial.rowChevron} aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
             <span className={layout.copy}>Recorded accuracy</span>
