@@ -33,7 +33,7 @@ import { reviewAgainInput } from "@/lib/quiz/restart-input";
 import { displayEnumerationOption } from "@/lib/quiz/option-display";
 import { proposedAnswer, truthJudgment, truthSegmentTone } from "@/lib/quiz/true-false-presentation";
 import { ReviewFrame } from "./review-frame";
-import { proposedAnswerPanel, quizMetadata, quizMetadataGroup, quizProgressTrack, reviewAction, reviewCard, reviewFocus, truthSegment, truthTrack } from "./review-layout";
+import { proposedAnswerPanel, quizMetadata, quizMetadataGroup, quizProgressTrack, reviewAction, reviewCard, reviewSpacing, reviewFocus, truthSegment, truthTrack } from "./review-layout";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const answerCardVariants: Variants = {
@@ -441,7 +441,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   function optionClass(i: number) {
-    const base = "flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1 md:min-h-14 md:text-[15px]";
+    const base = `${reviewSpacing.choice} flex w-full items-center rounded-xl border text-left text-sm font-medium transition-[border-color,background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1 md:text-[15px]`;
     if (result) {
       if (i === result.correctIndex) return `${base} border-success bg-success-bg text-success-text`;
       if (i === selOption) return `${base} border-error bg-error-bg text-error-text`;
@@ -503,7 +503,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
           {isLast && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm text-muted">
             {busy && result ? "Finishing this round and checking saved answers…" : !result ? "This is the final question in this round." : pendingMasteryCards.length ? "The next round depends on the saved mastery results." : "Mastery target reached. Finish the round to confirm your results."}
           </p>}
-          <h2 id="question-heading" className="mt-5 whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl"><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.prompt}</span></h2>
+          <h2 id="question-heading" className={`${reviewSpacing.heading} whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl`}><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.prompt}</span></h2>
           {result && feedbackContent && gradedAnswer !== undefined ? (
             <QuizAnswerFeedback
               type={question.type}
@@ -524,11 +524,11 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             </div>
           )}
 
-          <form onSubmit={onFormSubmit} className="mt-5 flex min-w-0 flex-1 flex-col gap-3 md:mt-6">
+          <form onSubmit={onFormSubmit} className={`${reviewSpacing.heading} ${reviewSpacing.groups} flex min-w-0 flex-1 flex-col`}>
             <p className="text-[15px] font-semibold text-foreground md:text-base">{question.type === "true-false" || question.type.includes("multiple-choice") ? "Choose your answer" : question.type === "enumeration-identification" ? "Your answers" : "Your answer"}</p>
-            <m.div className="min-w-0 space-y-3" initial={false} animate={answerShakeControls}>
+            <m.div className={`min-w-0 ${reviewSpacing.answers}`} initial={false} animate={answerShakeControls}>
             {(question.type === "multiple-choice" || question.type === "enumeration-multiple-choice") && (
-              <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className="space-y-3">
+              <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className={reviewSpacing.answers}>
                 {(question.options ?? []).map((option, i) => (
                   <m.button key={i} ref={(element) => { optionRefs.current[i] = element; }} type="button" role="radio" aria-checked={selOption === i} tabIndex={selOption === null ? (i === 0 ? 0 : -1) : (selOption === i ? 0 : -1)} disabled={Boolean(result) || busy} onClick={() => chooseOption(i)} onKeyDown={(event) => moveRadioSelection(event, i, question.options?.length ?? 0, chooseOption, optionRefs.current)} className={optionClass(i)} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selOption === i ? "selected" : "idle"}>
                     <m.span className={letterClass(i)} animate={reduceMotion ? { scale: 1 } : selOption === i ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}>{LETTERS[i] ?? i + 1}</m.span>
@@ -546,7 +546,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             )}
 
             {question.type === "enumeration-identification" && (
-              <fieldset className="space-y-3" disabled={Boolean(result) || busy}>
+              <fieldset className={reviewSpacing.answers} disabled={Boolean(result) || busy}>
                 <legend className="sr-only">Type all {itemCount} items. Any order is accepted.</legend>
                 <p className="mb-3 text-xs text-muted">{enumTyped.filter((answer) => answer.trim()).length} of {itemCount} completed</p>
                 {Array.from({ length: result ? enumTyped.length : itemCount }, (_, i) => {
@@ -619,13 +619,13 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             </m.div>
 
             {hintOpen && question.hint && !result && (
-              <div className="flex gap-3 rounded-xl border border-border bg-background p-4">
+              <div className={`flex gap-3 rounded-xl border border-border bg-background ${reviewSpacing.panel}`}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><BulbIcon /></span>
                 <div className="min-w-0 flex-1"><p className="text-sm font-bold text-foreground">Hint</p><p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted">{question.hint}</p><button type="button" onClick={() => setHintOpen(false)} className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Got it</button></div>
               </div>
             )}
 
-            <div className="mt-auto flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-muted">
+            <div className={`mt-auto border border-border text-xs text-muted ${reviewSpacing.automatic}`}>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
                 <input type="checkbox" checked={autoNext} onChange={(e) => saveAuto(e.target.checked, autoSeconds)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
                 Auto-next
@@ -643,16 +643,16 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
             {error && <p id="quiz-answer-error" role="alert" className="rounded-xl border border-border bg-error-bg px-3.5 py-3 text-sm text-error-text">{error}</p>}
 
-            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className={reviewSpacing.sessionActions}>
               <div>
                 {question.hint && !result && !hintOpen && (
                   <Button type="button" variant="outline" size="md" onClick={() => setHintOpen(true)} className="w-full rounded-full text-xs sm:w-auto"><BulbIcon />Show Hint</Button>
                 )}
               </div>
               {result ? (
-                <Button type="button" onClick={next} disabled={busy} className={`${reviewAction} rounded-full px-7 disabled:cursor-wait`}>{busy ? "Finishing…" : `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`}{!busy && <span aria-hidden="true">→</span>}</Button>
+                <Button type="button" onClick={next} disabled={busy} className={`${reviewAction} ${reviewSpacing.primary} rounded-full px-7 disabled:cursor-wait`}>{busy ? "Finishing…" : `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`}{!busy && <span aria-hidden="true">→</span>}</Button>
               ) : (
-                <Button type="submit" disabled={!canSubmit} className={`${reviewAction} rounded-full px-7`}>{busy ? <span role="status">Saving Your Answer…</span> : question.type === "identification" || question.type === "enumeration-identification" ? "Submit Answer" : "Check Answer"}{!busy && <span aria-hidden="true">→</span>}</Button>
+                <Button type="submit" disabled={!canSubmit} className={`${reviewAction} ${reviewSpacing.primary} rounded-full px-7`}>{busy ? <span role="status">Saving Your Answer…</span> : question.type === "identification" || question.type === "enumeration-identification" ? "Submit Answer" : "Check Answer"}{!busy && <span aria-hidden="true">→</span>}</Button>
               )}
             </div>
           </form>
@@ -661,7 +661,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         <summary className={`group flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-base font-semibold [&::-webkit-details-marker]:hidden ${reviewFocus}`}>
           Session details <ChevronDown aria-hidden="true" className="size-5 text-muted motion-safe:transition-transform group-open:rotate-180" />
         </summary>
-        <div className="mt-3 grid min-w-0 gap-4 border-t border-border pt-4 @[42rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className={`grid min-w-0 border-t border-border ${reviewSpacing.heading} ${reviewSpacing.insetTop} ${reviewSpacing.groups} @[42rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
           <ProgressPanel answered={answeredCount} correct={correctCount} incorrect={incorrectCount} mastered={masteredCount} cards={cardTotal} />
           <section aria-labelledby="next-up-title" data-testid="adaptive-quiz-card" className="min-w-0">
             <div className="flex min-w-0 items-start justify-between gap-2">

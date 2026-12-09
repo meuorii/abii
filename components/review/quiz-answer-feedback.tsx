@@ -1,5 +1,7 @@
 "use client";
 
+import { quizFeedbackLayout, reviewSpacing } from "./review-layout";
+
 import Image from "next/image";
 import { ChevronDown, CircleCheck, CircleX } from "lucide-react";
 import type { QuizType } from "@/lib/quiz/types";
@@ -51,7 +53,7 @@ export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerTex
   const compactAnswer = items.length > 0 || longAnswer || answerText.length > 40 || /[\r\n]/.test(answerText);
 
   return (
-    <section role={isGuidance ? undefined : "status"} aria-live={isGuidance ? undefined : "polite"} aria-atomic="true" className={`quiz-answer-feedback mt-4 grid min-h-36 min-w-0 grid-cols-[40%_60%] overflow-hidden rounded-xl md:mt-5 md:min-h-48 md:rounded-2xl ${isGuidance ? "bg-secondary-surface" : correct ? "bg-success-bg" : "bg-error-bg"}`}>
+    <section role={isGuidance ? undefined : "status"} aria-live={isGuidance ? undefined : "polite"} aria-atomic="true" className={`quiz-answer-feedback ${quizFeedbackLayout} ${reviewSpacing.heading} overflow-hidden ${isGuidance ? "bg-secondary-surface" : correct ? "bg-success-bg" : "bg-error-bg"}`}>
       <div key={src} aria-hidden="true" className="quiz-answer-feedback-enter flex min-w-0 items-end justify-center [--mascot-height:132px] md:[--mascot-height:178px]">
         <div className="relative" style={{
           aspectRatio: visibleWidth / visibleHeight,
@@ -66,13 +68,13 @@ export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerTex
         </div>
       </div>
 
-      {isGuidance ? <div key="guidance-copy" className="quiz-answer-feedback-enter min-w-0 self-center space-y-1.5 p-4 md:p-6">
+      {isGuidance ? <div key="guidance-copy" className={`quiz-answer-feedback-enter min-w-0 self-center space-y-2 ${reviewSpacing.panel}`}>
         <p className="text-xs font-semibold text-muted md:text-sm">How to answer</p>
         <h3 className="break-words text-lg font-bold leading-tight tracking-[-0.02em] text-foreground md:text-2xl">{instruction}</h3>
         <p className="break-words text-[13px] leading-5 text-muted md:text-[15px] md:leading-6">{support}</p>
-      </div> : <div key="graded-copy" className="quiz-answer-feedback-enter min-w-0 self-center p-4 md:p-6">
+      </div> : <div key="graded-copy" className={`quiz-answer-feedback-enter min-w-0 self-center ${reviewSpacing.panel}`}>
         <p className={`flex items-center gap-1.5 text-[13px] font-semibold md:text-[15px] ${tone}`}>{correct ? <CircleCheck className="size-4 shrink-0" aria-hidden="true" /> : <CircleX className="size-4 shrink-0" aria-hidden="true" />}{correct ? "Correct!" : "Not quite!"}</p>
-        <div className="mt-3 space-y-1.5">
+        <div className="mt-4 space-y-2">
           <p className="text-xs font-medium text-muted">{answerLabel ?? feedbackLabel}</p>
           <p className={`whitespace-pre-wrap break-words ${tone} ${compactAnswer ? "text-[15px] font-medium leading-6 md:text-base" : "text-2xl font-bold leading-tight md:text-[30px]"}`}>
             {items.length
@@ -81,7 +83,7 @@ export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerTex
             {items.length > previewItems.length && `, and ${items.length - previewItems.length} more`}
           </p>
         </div>
-        <div className="mt-3 space-y-1.5 break-words text-[13px] leading-5 text-muted md:text-sm">
+        <div className="mt-4 space-y-2 break-words text-[13px] leading-5 text-muted md:text-sm">
           {responseText && <p>{responseText}</p>}
           <p>{correct ? "Great job! Keep up the good work." : "Keep practicing. You've got this!"}</p>
         </div>

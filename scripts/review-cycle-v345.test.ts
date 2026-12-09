@@ -1,10 +1,39 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { reviewCard, reviewSetupCard, reviewSpacing, reviewWorkspace } from "../components/review/review-layout";
 
 const setup = readFile("components/review/review-setup.tsx", "utf8");
 const skeleton = readFile("components/review/review-skeletons.tsx", "utf8");
 const progressBar = readFile("components/progress/mastery-progress-bar.tsx", "utf8");
+
+test("airy Review spacing shares the responsive targets without resizing approved Setup cards", () => {
+  assert.match(reviewWorkspace, /space-y-5.*md:space-y-6.*lg:space-y-8/);
+  assert.match(reviewCard, /p-4.*p-6.*p-8/);
+  assert.match(reviewSetupCard, /p-4.*md:p-5.*lg:p-6/);
+  assert.match(reviewSpacing.panel, /p-4.*p-5.*p-6/);
+  assert.match(reviewSpacing.answers, /space-y-3.*space-y-4/);
+  assert.equal(reviewSpacing.buttons, "gap-3");
+  assert.equal(reviewSpacing.primary, "min-h-12!");
+});
+
+test("loaded review pages use the same spacing contracts as their placeholders", async () => {
+  const [loading, overview, session, completion] = await Promise.all([
+    skeleton,
+    ...["review-overview", "quiz-session", "quiz-completion"].map((file) => readFile("components/review/" + file + ".tsx", "utf8")),
+  ]);
+  for (const [loaded, keys] of [
+    [overview, ["heading", "panel", "buttons"]],
+    [session, ["heading", "answers", "choice", "sessionActions"]],
+    [completion, ["heading", "panel", "buttons", "nextLinks"]],
+  ] as const) {
+    for (const key of keys) {
+      assert.ok(loaded.includes("reviewSpacing." + key), key + " in loaded view");
+      assert.ok(loading.includes("reviewSpacing." + key), key + " in skeleton");
+    }
+  }
+  assert.match(loading, /SetupChoiceSkeleton key=\{index\} layout="mode"/);
+});
 
 test("summary and loading state share S4.1 geometry with scope-aware metadata", async () => {
   const [loaded, loading] = await Promise.all([setup, skeleton]);

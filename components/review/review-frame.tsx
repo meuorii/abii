@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
-import { reviewWorkspace } from "./review-layout";
+import { reviewSpacing, reviewWorkspace } from "./review-layout";
 
 export function ReviewRetry() {
   const router = useRouter();
-  return <Button onClick={() => router.refresh()}>Try again</Button>;
+  return <Button className={reviewSpacing.primary} onClick={() => router.refresh()}>Try again</Button>;
 }
 
 export function ReviewFrame({ hero, navigation, skeleton, onReady, children }: {

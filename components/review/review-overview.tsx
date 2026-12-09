@@ -12,7 +12,7 @@ import type { ActiveQuizSummary } from "@/lib/quiz/types";
 import { DueReviewQueue, type DueReviewQueueCard } from "./due-review-queue";
 import { ActiveSessions } from "./active-sessions";
 import { ReviewFrame } from "./review-frame";
-import { practiceGrid, reviewAction, reviewCard, reviewHeading } from "./review-layout";
+import { practiceGrid, reviewAction, reviewCard, reviewSpacing, reviewHeading } from "./review-layout";
 
 type Practice = { totalCards: number; reviewedToday: number; attempts: number; queue: DueReviewQueueCard[]; scheduleIssueCount: number };
 const noSessions: ActiveQuizSummary[] = [];
@@ -31,20 +31,20 @@ export function ReviewOverview({ firstName, practice, sessions }: { firstName: s
   return <ReviewFrame hero={hero} skeleton={<PageLoadingSkeleton variant="review" queueRows={queueRows} />}>
     <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="practice-title">
       <h2 id="practice-title" className={reviewHeading}>Today’s Practice</h2>
-      <div className={`mt-4 ${practiceGrid}`}>
-        <div className="flex min-h-28 flex-col items-start justify-center rounded-2xl bg-secondary-surface p-4 md:p-5">
+      <div className={`${reviewSpacing.heading} ${practiceGrid}`}>
+        <div className={`flex min-h-28 flex-col items-start justify-center rounded-2xl bg-secondary-surface ${reviewSpacing.panel}`}>
           <strong className="text-4xl font-semibold leading-none tabular-nums sm:text-5xl">{due ?? "—"}</strong>
           <span className="mt-2 text-sm text-muted">{due === 1 ? "flashcard due" : "flashcards due"}</span>
         </div>
         <div className="min-w-0 self-center">
           <h3 className="text-lg font-semibold">{!practice ? "Practice is unavailable" : !practice.totalCards ? "Your study library is empty" : due ? "Ready for your next review?" : practice.scheduleIssueCount ? "No confirmed cards due" : "You’re all caught up!"}</h3>
-          <p className="mt-1 text-sm leading-6 text-muted">{!practice ? "Refresh to load your daily review data." : !practice.totalCards ? "Add flashcards to begin reviewing." : due ? "A little practice today makes remembering easier tomorrow." : "Choose a custom review whenever you’re ready."}</p>
+          <p className="mt-2 text-sm leading-6 text-muted">{!practice ? "Refresh to load your daily review data." : !practice.totalCards ? "Add flashcards to begin reviewing." : due ? "A little practice today makes remembering easier tomorrow." : "Choose a custom review whenever you’re ready."}</p>
           {practice && <p className="mt-2 text-sm tabular-nums text-muted">{practice.reviewedToday} reviewed today · {practice.attempts} answer {practice.attempts === 1 ? "attempt" : "attempts"}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {!practice ? <Button onClick={() => router.refresh()} className={reviewAction}>Try again</Button> : !practice.totalCards ?
-              <Link href="/subjects" className={buttonClassNames({ className: reviewAction })}>Go to My Subjects</Link> : <>
-                {Boolean(due) && <Link href="/review/setup?reviewFilter=due" className={buttonClassNames({ className: reviewAction })}>Start Due Review</Link>}
-                <Link href="/review/setup" className={buttonClassNames({ variant: due ? "outline" : "primary", className: reviewAction })}>Custom Review</Link>
+          <div className={`${reviewSpacing.heading} flex flex-wrap ${reviewSpacing.buttons}`}>
+            {!practice ? <Button onClick={() => router.refresh()} className={`${reviewAction} ${reviewSpacing.primary}`}>Try again</Button> : !practice.totalCards ?
+              <Link href="/subjects" className={buttonClassNames({ className: `${reviewAction} ${reviewSpacing.primary}` })}>Go to My Subjects</Link> : <>
+                {Boolean(due) && <Link href="/review/setup?reviewFilter=due" className={buttonClassNames({ className: `${reviewAction} ${reviewSpacing.primary}` })}>Start Due Review</Link>}
+                <Link href="/review/setup" className={buttonClassNames({ variant: due ? "outline" : "primary", className: `${reviewAction} ${reviewSpacing.primary}` })}>Custom Review</Link>
               </>}
           </div>
         </div>
@@ -52,7 +52,7 @@ export function ReviewOverview({ firstName, practice, sessions }: { firstName: s
     </section></ScrollReveal>
     <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="review-workspace-title">
       <h2 id="review-workspace-title" className={reviewHeading}>Your review workspace</h2>
-      <div className="mt-2"><WorkspaceTabs tabs={tabs} active={tab} onChange={setTab} /></div>
+      <div className={reviewSpacing.heading}><WorkspaceTabs tabs={tabs} active={tab} onChange={setTab} /></div>
       <CollectionPanel id="queue" active={tab === "queue"}>
         <DueReviewQueue cards={practice?.queue ?? []} totalCards={practice?.totalCards ?? 0} scheduleIssueCount={practice?.scheduleIssueCount ?? 0} loadFailed={!practice} />
       </CollectionPanel>

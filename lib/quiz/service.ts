@@ -539,7 +539,14 @@ export function toPublicSession(session: SessionDoc, streaks?: Map<string, numbe
   }));
   const results: Record<number, QuestionResult> = {};
   session.questions.forEach((q, index) => {
-    if (q.answered) results[index] = resultFor(q, session);
+    if (!q.answered) return;
+    const result = resultFor(q, session);
+    const { type } = questions[index];
+    // Only completed answer review needs the stored list for these renderers.
+    if (session.status === "completed" && q.expectedItems?.length && (type === "true-false" || type === "enumeration-multiple-choice")) {
+      result.correctItems = q.expectedItems;
+    }
+    results[index] = result;
   });
   const mastery: Record<number, number> = {};
   session.questions.forEach((q, i) => {

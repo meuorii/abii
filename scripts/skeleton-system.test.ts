@@ -231,12 +231,16 @@ test("Subjects V3 skeletons follow the route hierarchy and share collection and 
 });
 
 test("Review route loaders follow the four approved compositions", async () => {
-  const source = await readFile(`${root}/components/review/review-skeletons.tsx`, "utf8");
+  const [source, layout] = await Promise.all([
+    readFile(`${root}/components/review/review-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/review/review-layout.ts`, "utf8"),
+  ]);
   assertSectionOrder(source, "ReviewSkeleton", ["hero", "today-practice", "review-workspace"]);
   assertSectionOrder(source, "ReviewSetupSkeleton", ["breadcrumb", "hero", "review-filter", "scope", "quiz-modes", "summary", "scope-mastery"]);
   assertSectionOrder(source, "QuizSessionSkeleton", ["breadcrumb", "hero", "question", "session-details"]);
   assertSectionOrder(source, "QuizCompletionSkeleton", ["breadcrumb", "hero", "results", "performance", "question-review", "next-actions"]);
-  assert.match(source, /min-h-36 grid-cols-\[40%_60%\][^"]*md:min-h-48/);
+  assert.match(source, /className=\{[^\n]*\$\{quizFeedbackLayout\}/);
+  assert.match(layout, /quizFeedbackLayout = "[^"]*min-h-36[^"]*grid-cols-\[40%_60%\][^"]*md:min-h-48/);
   assert.match(source, /renderer === "enumeration-identification" \? itemCount/);
   assert.match(source, /knownQuestionCount === 0/);
   assert.match(source, /className=\{reviewAttemptList\}><Rows[^>]*knownQuestionCount[^>]*className=\{attemptRow\}/);

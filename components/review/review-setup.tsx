@@ -13,7 +13,7 @@ import { LearnerNavigation } from "@/components/ui/learner-navigation";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { hasEligibleReview } from "@/lib/quiz/completion-reporting";
 import { ReviewFrame } from "./review-frame";
-import { filterGrid, libraryGrid, modeGrid, reviewCard, reviewFocus, reviewHeading, scopeGrid, setupBand, setupSummaryFooter, setupSummaryGeometry, setupSummaryGrid } from "./review-layout";
+import { filterGrid, libraryGrid, modeGrid, reviewSetupCard, reviewFocus, reviewHeading, scopeGrid, setupBand, setupSummaryFooter, setupSummaryGeometry, setupSummaryGrid } from "./review-layout";
 import { MASTERY_STREAK } from "@/lib/quiz/config";
 import { LibrarySelect } from "./library-select";
 import { SetupChoice } from "./setup-choice";
@@ -190,18 +190,18 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible, 
     : "Eligible flashcards are included in random order.";
 
   return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz-setup" setupScope={scope} reviewUnavailable={loadFailed || !subjects.length || !totalCards} />}>
-    {loadFailed ? <section role="alert" className={reviewCard}>
+    {loadFailed ? <section role="alert" className={reviewSetupCard}>
       <h2 className={reviewHeading}>Your review options couldn’t load.</h2>
-      <Button onClick={() => router.refresh()} className="mt-4">Try again</Button>
-    </section> : !subjects.length || !totalCards ? <section className={`${reviewCard} text-center`}>
+      <Button onClick={() => router.refresh()} className="mt-4 min-h-12!">Try again</Button>
+    </section> : !subjects.length || !totalCards ? <section className={`${reviewSetupCard} text-center`}>
       <Image src="/mascot/empty.png" alt="" width={112} height={112} className="mx-auto object-contain" />
       <h2 className={reviewHeading}>{!subjects.length ? "Create a subject to start reviewing." : "Add flashcards to start reviewing."}</h2>
       <p className="mt-2 text-sm text-muted">Quizzes are built from your own flashcards.</p>
-      <Link href="/subjects" className={buttonClassNames({ className: "mt-4" })}>Go to My Subjects</Link>
+      <Link href="/subjects" className={buttonClassNames({ className: "mt-4 min-h-12!" })}>Go to My Subjects</Link>
     </section> : <>
       <div className={setupBand}>
         <ScrollReveal preset="card" revealOnFocus className="min-w-0 @[54rem]:col-span-5">
-          <section className={`${reviewCard} h-full`}>
+          <section className={`${reviewSetupCard} h-full`}>
             <fieldset className="min-w-0">
               <legend className={reviewHeading}>Review Filter</legend>
               <div className={`mt-3 ${filterGrid}`}>
@@ -218,7 +218,7 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible, 
           </section>
         </ScrollReveal>
         <ScrollReveal preset="card" revealOnFocus className="min-w-0 @[54rem]:col-span-7">
-          <section className={`@container/scope ${reviewCard} h-full`}>
+          <section className={`@container/scope ${reviewSetupCard} h-full`}>
             <fieldset className="min-w-0">
               <legend className={reviewHeading}>Review Scope</legend>
               <div className={`mt-3 ${scopeGrid}`}>
@@ -242,7 +242,7 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible, 
           </section>
         </ScrollReveal>
       </div>
-      <ScrollReveal preset="card" revealOnFocus><section className={reviewCard}>
+      <ScrollReveal preset="card" revealOnFocus><section className={reviewSetupCard}>
         <fieldset className="min-w-0">
           <legend className={reviewHeading}>Quiz Mode</legend>
           <div className={`mt-3 ${modeGrid}`}>
