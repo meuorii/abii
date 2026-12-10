@@ -42,12 +42,13 @@ test("caught-up, empty, and unavailable reviews each have accurate counts and ac
 });
 
 test("Dashboard preserves independent review/calendar results and only the approved sections", async () => {
-  const [page, overview, panels, layout, calendar] = await Promise.all([
+  const [page, overview, panels, layout, calendar, skeleton] = await Promise.all([
     readFile("app/(authenticated)/dashboard/page.tsx", "utf8"),
     readFile("components/dashboard/dashboard-overview.tsx", "utf8"),
     readFile("components/dashboard/dashboard-review-panels.tsx", "utf8"),
     readFile("components/dashboard/dashboard-layout.ts", "utf8"),
     readFile("components/dashboard/study-calendar.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-review-calendar-skeleton.tsx", "utf8"),
   ]);
   assert.match(page, /Promise\.allSettled/);
   assert.match(page, /review\.status === "fulfilled" \? review\.value : null/);
@@ -57,12 +58,17 @@ test("Dashboard preserves independent review/calendar results and only the appro
   assert.doesNotMatch(overview, /LearnerStatCard|FeaturedBadges|MasteryProgressBar/);
   assert.match(panels, /retryDashboardReview/);
   assert.match(panels, /unclassified due/);
-  assert.doesNotMatch(panels, /ReviewReminderMascot|rounded-xl bg-secondary-surface/);
+  assert.doesNotMatch(panels, /ReviewReminderMascot|LearnerStatCard/);
   assert.doesNotMatch(panels, /text-muted!/);
-  assert.match(layout, /dashboardReviewBodyClass = "mt-8 [^"]*xl:mt-9/);
-  assert.match(layout, /dashboardReviewCountClass = "[^"]*md:text-\[64px\][^"]*xl:text-\[76px\]/);
-  assert.match(layout, /dashboardReviewActionsClass = "[^"]*self-end/);
-  assert.match(panels, /className=\{dashboardReviewStructureClass\}/);
+  assert.match(layout, /dashboardReviewFocusClass = [^\n]*bg-secondary-surface/);
+  assert.match(layout, /dashboardReviewBreakdownClass = [^\n]*bg-surface/);
+  assert.match(layout, /dashboardReviewCountClass = "text-\[64px\][^"]*md:text-\[76px\][^"]*xl:text-\[92px\]/);
+  assert.match(layout, /dashboardReviewValueClass = "[^"]*text-2xl[^"]*md:text-\[28px\][^"]*xl:text-4xl/);
+  assert.match(panels, /<dd className=\{dashboardReviewMeasureClass\}>[\s\S]*?className=\{dashboardReviewValueClass\}>\{value\}[\s\S]*?className=\{dashboardMetricUnitClass\}>\{unit\}/);
+  assert.match(skeleton, /className=\{dashboardReviewCategoryClass\}[\s\S]*?className=\{dashboardReviewMeasureClass\}[\s\S]*?dashboardReviewValueClass[\s\S]*?dashboardMetricUnitClass/);
+  assert.match(layout, /dashboardCalendarSectionClass = "[^"]*border-t border-border/);
+  assert.match(panels, /const breakdown = review.state === "due" \? data\?\.categories : undefined/);
+  assert.match(panels, /className=\{dashboardReviewNumberClass\}[\s\S]*?className=\{dashboardReviewActionsClass\}[\s\S]*?\{breakdown &&[\s\S]*?className=\{dashboardReviewBreakdownClass\}[\s\S]*?>Review Breakdown<\/[\s\S]*?className=\{dashboardReviewMetadataClass\}/);
   assert.match(overview, /sharedTriggerActive: paired === true/);
   assert.match(layout, /xl:@min-\[650px\]\/dashboard:grid-cols-12/);
   assert.match(layout, /\/dashboard:col-span-4/);

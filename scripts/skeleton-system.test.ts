@@ -78,11 +78,12 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.match(dashboard, /MainPageHeroSkeleton[\s\S]*<DashboardReviewCalendarSkeleton/);
   assert.doesNotMatch(dashboard, /statistics|subjects|featured-badges/);
   const dashboardReviewSkeleton = await readFile(`${root}/components/dashboard/dashboard-review-calendar-skeleton.tsx`, "utf8");
-  assertSectionOrder(dashboardReviewSkeleton, "DashboardReviewSkeleton", ["due-review"]);
+  assertSectionOrder(dashboardReviewSkeleton, "DashboardReviewSkeleton", ["due-review", "review-breakdown"]);
   assertSectionOrder(dashboardReviewSkeleton, "DashboardCalendarSkeleton", ["study-calendar"]);
   assert.match(dashboardReviewSkeleton, /function DashboardReviewCalendarSkeleton[\s\S]*<DashboardReviewSkeleton[\s\S]*<DashboardCalendarSkeleton/);
   assert.match(dashboardReviewSkeleton, /StudyCalendarPlotSkeleton/);
-  assert.match(dashboardReviewSkeleton, /dashboardReviewStructureClass[\s\S]*dashboardReviewBodyClass[\s\S]*dashboardReviewMetadataClass/);
+  assert.match(dashboardReviewSkeleton, /dashboardReviewStackClass[\s\S]*?dashboardReviewPairClass[\s\S]*?className=\{dashboardReviewFocusClass\}[\s\S]*?className=\{dashboardReviewNumberClass\}[\s\S]*?className=\{dashboardReviewActionsClass\}[\s\S]*?\{hasBreakdown &&[\s\S]*?className=\{dashboardReviewBreakdownClass\}[\s\S]*?className=\{dashboardReviewMetadataClass\}/);
+  assert.match(dashboardReviewSkeleton, /className=\{dashboardCalendarSectionClass\}[\s\S]*<StudyCalendarPlotSkeleton/);
   assert.match(dashboardReviewSkeleton, /className=\{dashboardCalendarFooterClass\}/);
   const calendarPlotSkeleton = await readFile(`${root}/components/dashboard/study-calendar-skeleton.tsx`, "utf8");
   assert.match(calendarPlotSkeleton, /STUDY_CALENDAR_WEEKDAYS\.map/);

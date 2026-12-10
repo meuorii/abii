@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { SkeletonBlock } from "@/components/ui/skeleton";
 import { fitStudyCalendar, studyCalendarCellRect, studyCalendarGrid, STUDY_CALENDAR_WEEKDAYS, type StudyCalendarData } from "@/lib/progress/study-calendar";
-import { dashboardCalendarMonthClass, dashboardCalendarPlotClass } from "./dashboard-layout";
+import { dashboardCalendarMonthClass, dashboardCalendarMonthOffset, dashboardCalendarPlotClass } from "./dashboard-layout";
 import { useDashboardWidth } from "./use-dashboard-width";
 
 type CalendarRange = Pick<StudyCalendarData, "start" | "end" | "month">;
@@ -34,7 +34,7 @@ export function StudyCalendarPlotSkeleton({ range, className = "" }: { range?: C
           )}
         </div>
         <div className={dashboardCalendarMonthClass}>
-          {geometry ? days.filter(({ date }) => date.endsWith("-01")).map(({ date, week }) => <div key={date} className="absolute" style={{ left: week * geometry.pitch }}><SkeletonBlock className="h-2 w-5 rounded-sm" /></div>) : (
+          {geometry ? days.filter(({ date }) => date.endsWith("-01")).map(({ date, week }) => <div key={date} className="absolute" style={{ left: dashboardCalendarMonthOffset(week * geometry.pitch, geometry.width) }}><SkeletonBlock className="h-2 w-5 rounded-sm" /></div>) : (
             <div className="grid w-full grid-cols-3 @min-[375px]/plot:grid-cols-5 @min-[440px]/plot:grid-cols-6">
               {[0, 1, 2, 3, 4, 5].map((label) => <SkeletonBlock key={label} className={"h-2 w-5 rounded-sm " + (label === 5 ? "hidden @min-[440px]/plot:block" : label > 2 ? "hidden @min-[375px]/plot:block" : "")} />)}
             </div>

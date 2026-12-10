@@ -9,7 +9,7 @@ import { TodayReview } from "./dashboard-review-panels";
 import { StudyCalendar } from "./study-calendar";
 import { DashboardCalendarSkeleton, DashboardReviewSkeleton } from "./dashboard-review-calendar-skeleton";
 import { watchDashboardArtwork } from "./dashboard-artwork";
-import { dashboardCalendarColumnClass, dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardReviewColumnClass, dashboardWorkspaceClass } from "./dashboard-layout";
+import { dashboardCalendarColumnClass, dashboardCardRevealClass, dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardReviewColumnClass, dashboardWorkspaceClass } from "./dashboard-layout";
 import type { DashboardReviewSummary } from "@/lib/dashboard/review-presentation";
 import type { StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
 
@@ -56,7 +56,9 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
     rootMargin: "0px",
     revealOnFocus: true,
   };
+  const cardReveal = { ...reveal, className: reveal.className + " " + dashboardCardRevealClass };
   const calendarRange = initialStudyCalendar.status === "success" ? initialStudyCalendar.data : undefined;
+  const calendarDelay = initialReview && initialReview.dueCount > 0 ? 0.24 : 0.12;
 
   return (
     <div className={dashboardWorkspaceClass + " " + dashboardContainerClass} aria-busy={!ready}>
@@ -80,11 +82,11 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
           {!ready && <MainPageHeroSkeleton variant="dashboard" className="col-start-1 row-start-1" />}
         </div>
         <div className={dashboardReviewColumnClass + " grid"}>
-          <ScrollReveal {...reveal}><TodayReview initialReview={initialReview} /></ScrollReveal>
-          {!ready && <DashboardReviewSkeleton className="col-start-1 row-start-1" hasMetadata={Boolean(initialReview?.dueCount)} />}
+          <TodayReview className="col-start-1 row-start-1" initialReview={initialReview} reveal={reveal} />
+          {!ready && <DashboardReviewSkeleton className="col-start-1 row-start-1" initialReview={initialReview} />}
         </div>
         <div className={dashboardCalendarColumnClass + " grid"}>
-          <ScrollReveal {...reveal}><StudyCalendar initialResult={initialStudyCalendar} onInitialReady={markCalendarReady} /></ScrollReveal>
+          <ScrollReveal {...cardReveal} delay={paired ? calendarDelay : 0}><StudyCalendar initialResult={initialStudyCalendar} onInitialReady={markCalendarReady} /></ScrollReveal>
           {!ready && <DashboardCalendarSkeleton className="col-start-1 row-start-1" range={calendarRange} />}
         </div>
       </div>

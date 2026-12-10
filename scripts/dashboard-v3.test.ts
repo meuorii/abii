@@ -7,31 +7,51 @@ import * as calendar from "../lib/progress/study-calendar";
 import * as schedule from "../lib/quiz/schedule";
 import { studyCalendarCompletionPipeline } from "../lib/progress/analytics";
 import { studyDayKey } from "../lib/badges/study-day";
-import { dashboardCalendarColumnClass, dashboardGridClass, dashboardReviewActionsClass, dashboardReviewColumnClass, dashboardReviewStructureClass } from "../components/dashboard/dashboard-layout";
+import { dashboardCalendarColumnClass, dashboardCalendarHeaderClass, dashboardCalendarMonthOffset, dashboardCardClass, dashboardCardRevealClass, dashboardGridClass, dashboardReviewActionsClass, dashboardReviewBreakdownClass, dashboardReviewColumnClass, dashboardReviewFocusClass, dashboardReviewPairClass, dashboardReviewStackClass } from "../components/dashboard/dashboard-layout";
 import { watchDashboardArtwork } from "../components/dashboard/dashboard-artwork";
 
 test("Tailwind compiles the workspace and action container breakpoints", async () => {
   const css = await compile("@theme { --breakpoint-md: 48rem; --breakpoint-lg: 64rem; --breakpoint-xl: 80rem; } @tailwind utilities;");
-  const output = css.build([dashboardGridClass, dashboardReviewColumnClass, dashboardCalendarColumnClass, dashboardReviewStructureClass, dashboardReviewActionsClass].join(" ").split(" "));
+  const output = css.build([dashboardGridClass, dashboardReviewColumnClass, dashboardCalendarColumnClass, dashboardCardClass, dashboardCardRevealClass, dashboardReviewStackClass, dashboardReviewPairClass, dashboardReviewActionsClass, dashboardCalendarHeaderClass].join(" ").split(" "));
   assert.match(output, /@media \(width >= 80rem\)/);
   assert.doesNotMatch(output, /md\\:\\@min[^\n]*grid-cols-12/);
   assert.match(output, /@container dashboard \(width >= 650px\)/);
   assert.match(output, /grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
   assert.match(output, /grid-column: span 4 \/ span 4/);
   assert.match(output, /grid-column: span 8 \/ span 8/);
-  assert.match(output, /@container card \(width < 280px\)/);
-  assert.match(output, /@container card \(width >= 500px\)/);
-  assert.match(output, /@container card \(width >= 660px\)/);
-  assert.match(output, /grid-template-columns: minmax\(0,2fr\) minmax\(0,3fr\)/);
-  assert.match(output, /grid-template-columns: minmax\(0,1fr\) minmax\(0,1\.4fr\) minmax\(9\.25rem,\.7fr\)/);
+  assert.match(output, /@container dashboard \(width >= 650px\)[\s\S]*?align-self: stretch/);
+  assert.match(output, /@container dashboard \(width >= 650px\)[\s\S]*?grid-template-rows: minmax\(min-content,\s*3fr\) minmax\(min-content,\s*2fr\)/);
+  assert.doesNotMatch(output, /align-content: space-between/);
+  assert.match(dashboardReviewStackClass, /\bself-start\b/);
+  assert.doesNotMatch(dashboardReviewStackClass, /grid-rows|self-stretch/);
+  assert.match(dashboardCardClass, /xl:@min-\[650px\]\/dashboard:self-stretch/);
+  assert.match(dashboardCardRevealClass, /xl:@min-\[650px\]\/dashboard:grid/);
+  assert.match(dashboardCalendarHeaderClass, /xl:@min-\[650px\]\/dashboard:items-start/);
+  assert.match(dashboardReviewActionsClass, /flex-wrap/);
+  assert.doesNotMatch(dashboardReviewActionsClass, /mt-auto/);
+  assert.doesNotMatch(dashboardReviewActionsClass, /flex-col/);
+  for (const card of [dashboardCardClass, dashboardReviewFocusClass, dashboardReviewBreakdownClass]) {
+    for (const utility of ["rounded-[20px]", "p-5", "md:rounded-3xl", "md:p-6", "xl:p-8"]) {
+      assert.ok(card.split(" ").includes(utility), `Expected ${utility} in ${card}`);
+    }
+    assert.doesNotMatch(card, /\bborder\b|\bh-full\b|\bshadow\b/);
+  }
+});
+
+test("month labels stay inside the measured plot, including a partial final month", () => {
+  assert.equal(dashboardCalendarMonthOffset(0, 218), 0);
+  assert.equal(dashboardCalendarMonthOffset(54, 218), 54);
+  assert.equal(dashboardCalendarMonthOffset(209, 218), 182);
+  assert.equal(dashboardCalendarMonthOffset(209, 24), 0);
 });
 
 test("Dashboard coordinates one inert loading phase and shares an entrance only when paired", async () => {
-  const [overview, chart, calendarSource, shell] = await Promise.all([
+  const [overview, chart, calendarSource, shell, panels] = await Promise.all([
     readFile("components/dashboard/dashboard-overview.tsx", "utf8"),
     readFile("components/charts/learner-echart.tsx", "utf8"),
     readFile("components/dashboard/study-calendar.tsx", "utf8"),
     readFile("components/app-shell.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-review-panels.tsx", "utf8"),
   ]);
   assert.match(overview, /calendarReady && artwork !== "pending" && paired !== null/);
   assert.match(overview, /useState\(initialStudyCalendar.status === "error"\)/);
@@ -41,7 +61,11 @@ test("Dashboard coordinates one inert loading phase and shares an entrance only 
   assert.match(overview, /animateEntrance=\{false\}/);
   assert.match(overview, /artwork === "failed"[^\n]*:hidden/);
   assert.match(overview, /sharedTriggerActive: paired === true/);
-  assert.equal(overview.match(/<ScrollReveal \{\.\.\.reveal\}>/g)?.length, 3);
+  assert.equal(overview.match(/<ScrollReveal \{\.\.\.reveal\}>/g)?.length, 1);
+  assert.match(overview, /calendarDelay = initialReview && initialReview.dueCount > 0 \? 0\.24 : 0\.12/);
+  assert.match(overview, /<ScrollReveal \{\.\.\.cardReveal\} delay=\{paired \? calendarDelay : 0\}>/);
+  assert.match(overview, /<TodayReview[^>]*reveal=\{reveal\}/);
+  assert.match(panels, /<ScrollReveal \{\.\.\.reveal\} className=\{revealClass\}>[\s\S]*today-review-heading[\s\S]*<ScrollReveal \{\.\.\.reveal\} className=\{revealClass\} delay=\{reveal.sharedTriggerActive \? 0\.12 : 0\}>[\s\S]*review-breakdown-heading/);
   assert.equal(overview.match(/!ready && <(?:MainPageHeroSkeleton|DashboardReviewSkeleton|DashboardCalendarSkeleton)/g)?.length, 3);
   assert.match(overview, /observer\?\.disconnect\(\)/);
   assert.match(chart, /appliedOption\.current !== currentOption\.current/);

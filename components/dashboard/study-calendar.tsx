@@ -9,9 +9,11 @@ import { formatStudyDate } from "@/components/charts/learning-activity-options";
 import { Button } from "@/components/ui/button";
 import { StudyCalendarPlotSkeleton } from "./study-calendar-skeleton";
 import {
-  dashboardCalendarFooterClass, dashboardCalendarHeaderClass, dashboardCalendarHeadingClass, dashboardCalendarInspectSizeClass,
-  dashboardCalendarLabelClass, dashboardCalendarLegendClass, dashboardCalendarLegendSquareClass, dashboardCalendarMetricLabelClass,
-  dashboardCalendarMetricsClass, dashboardCalendarMetricValueClass, dashboardCalendarMonthClass, dashboardCalendarPlotClass, dashboardCardClass,
+  dashboardActionSizeClass, dashboardCalendarContextClass, dashboardCalendarFooterClass, dashboardCalendarHeaderClass,
+  dashboardCalendarInspectSizeClass, dashboardCalendarLabelClass, dashboardCalendarLegendClass, dashboardCalendarLegendSquareClass,
+  dashboardCalendarMetricsClass, dashboardCalendarMetricValueClass, dashboardCalendarMonthClass, dashboardCalendarMonthOffset,
+  dashboardCalendarNavButtonClass, dashboardCalendarNavClass, dashboardCalendarPlotClass, dashboardCalendarSectionClass,
+  dashboardCardClass, dashboardHeadingClass, dashboardMetricClass, dashboardMetricLabelClass, dashboardMetricUnitClass,
 } from "./dashboard-layout";
 import { useDashboardWidth } from "./use-dashboard-width";
 import {
@@ -66,7 +68,7 @@ function CalendarPlot({ data, geometry, days, selected, keyboardFocus, onCellCha
         </div>
         <div className={dashboardCalendarMonthClass + " " + dashboardCalendarLabelClass} aria-hidden="true">
           {days.filter(({ date }) => date.endsWith("-01")).map(({ date, week }) => (
-            <span key={date} className="absolute" style={{ left: week * geometry.pitch }}>{formatStudyDate(date, { month: "short" })}</span>
+            <span key={date} className="absolute" style={{ left: dashboardCalendarMonthOffset(week * geometry.pitch, geometry.width) }}>{formatStudyDate(date, { month: "short" })}</span>
           ))}
         </div>
       </div>
@@ -212,13 +214,13 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
   return (
     <section aria-labelledby="study-calendar-heading" className={dashboardCardClass}>
       <div ref={header} className={dashboardCalendarHeaderClass + " relative"}>
-        <h2 id="study-calendar-heading" className={dashboardCalendarHeadingClass}>Study Calendar</h2>
-        <div className="flex min-w-0 items-center">
-          <button type="button" className={control} aria-label="Previous month" disabled={!active || !earliest || active <= earliest} onClick={() => active && navigate(shiftStudyMonth(active, -1))}><ChevronLeft className="size-4" aria-hidden="true" /></button>
-          <button ref={pickerTrigger} type="button" className={control + " min-w-0 shrink! gap-1 px-1 text-xs font-medium"} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
+        <h2 id="study-calendar-heading" className={dashboardHeadingClass}>Study Calendar</h2>
+        <div className={dashboardCalendarNavClass}>
+          <button type="button" className={control + " " + dashboardCalendarNavButtonClass} aria-label="Previous month" disabled={!active || !earliest || active <= earliest} onClick={() => active && navigate(shiftStudyMonth(active, -1))}><ChevronLeft className="size-4" aria-hidden="true" /></button>
+          <button ref={pickerTrigger} type="button" className={control + " min-h-12! min-w-0! shrink! gap-2 px-1 text-sm font-semibold wrap-anywhere"} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
             {active ? formatStudyDate(active + "-01", { month: "long", year: "numeric" }) : "Select month"}<ChevronDown className="size-3 shrink-0" aria-hidden="true" />
           </button>
-          <button type="button" className={control} aria-label="Next month" disabled={!active || !latest || active >= latest} onClick={() => active && navigate(shiftStudyMonth(active, 1))}><ChevronRight className="size-4" aria-hidden="true" /></button>
+          <button type="button" className={control + " " + dashboardCalendarNavButtonClass} aria-label="Next month" disabled={!active || !latest || active >= latest} onClick={() => active && navigate(shiftStudyMonth(active, 1))}><ChevronRight className="size-4" aria-hidden="true" /></button>
         </div>
         {pickerYear !== undefined && active && earliest && latest && <div ref={pickerDialog} role="dialog" aria-label="Choose calendar month" className="absolute top-full right-0 z-20 mt-1 w-64 max-w-full rounded-xl border border-border bg-surface p-3 shadow-sm">
           <div className="mb-2 flex items-center justify-between">
@@ -238,17 +240,17 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
       </div>
       <dl className={dashboardCalendarMetricsClass} aria-label="All-time study activity">
         {([["Study Days", metrics?.studyDays], ["Longest Streak", metrics?.longestStreak], ["Current Streak", metrics?.currentStreak]] as const).map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className={dashboardCalendarMetricLabelClass}>{label}</dt>
+          <div key={label} className={dashboardMetricClass}>
+            <dt className={dashboardMetricLabelClass}>{label}</dt>
             <dd className={dashboardCalendarMetricValueClass}>
               {value?.toLocaleString("en-US") ?? "—"}
-              {value !== undefined && <span className="text-xs font-normal text-muted">{value === 1 ? "day" : "days"}</span>}
+              {value !== undefined && <span className={dashboardMetricUnitClass}>{value === 1 ? "day" : "days"}</span>}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="mt-1 text-[11px] leading-4 text-muted">All time</p>
-      <div ref={plotRegion} className="min-w-0" aria-busy={loading}>
+      <p className={dashboardCalendarContextClass}>All time</p>
+      <div ref={plotRegion} className={dashboardCalendarSectionClass} aria-busy={loading}>
         <div className="relative grid min-w-0">
           <div aria-hidden={!windowReady || undefined} className={dashboardCalendarPlotClass + " col-start-1 row-start-1" + (windowReady ? "" : " invisible absolute inset-x-0 top-0")}>
             <div ref={plotMeasure} className="pointer-events-none col-start-2 row-start-1 h-0 min-w-0 self-start" aria-hidden="true" />
@@ -258,18 +260,18 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
               }} onInitialReady={onInitialReady} onError={handleChartError} />}
           </div>
           {loading && <><span role="status" className="sr-only">Loading study calendar</span><StudyCalendarPlotSkeleton range={requestedRange} className="col-start-1 row-start-1" /></>}
-          {!loading && (request.status === "error" || chartFailed) && <div className="col-start-1 row-start-1 mt-3 flex min-h-44 flex-col items-start justify-center gap-2 text-sm text-muted">
+          {!loading && (request.status === "error" || chartFailed) && <div className="col-start-1 row-start-1 flex min-h-44 flex-col items-start justify-center gap-3 text-sm text-muted">
             <p role="alert">{chartFailed ? "The study heatmap couldn’t display." : snapshot ? "This calendar month couldn’t load." : "Study activity couldn’t load."}</p>
-            <Button variant="outline" onClick={() => {
+            <Button variant="outline" className={dashboardActionSizeClass} onClick={() => {
               if (chartFailed) { setChartAttempt((value) => value + 1); setChartFailed(false); }
               else loadMonth(request.month);
             }}>Try calendar again</Button>
           </div>}
         </div>
-        {windowReady && metrics?.studyDays === 0 && <p className="mt-2 text-xs text-muted">Complete a study session to see it here.</p>}
+        {windowReady && metrics?.studyDays === 0 && <p className="mt-3 text-[13px] text-muted">Complete a study session to see it here.</p>}
         <div className={dashboardCalendarFooterClass}>
           <select ref={inspect} aria-label="Inspect a study date" aria-describedby={selected && popover ? "study-calendar-date" : undefined}
-            className={dashboardCalendarInspectSizeClass + " rounded-lg border border-border bg-surface px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"}
+            className={dashboardCalendarInspectSizeClass + " rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"}
             disabled={!windowReady} value={selected?.date ?? ""} onFocus={() => setKeyboardFocus(true)} onBlur={() => setKeyboardFocus(false)} onChange={(event) => setDate(event.target.value)}>
             <option value="">Inspect a date</option>
             {windowReady && days.map(({ date }) => <option key={date} value={date}>{formatStudyDate(date)}</option>)}
