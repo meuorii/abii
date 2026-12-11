@@ -13,7 +13,7 @@ test("Profile is authenticated, receives account data, and renders one branded h
   assert.match(profile, /AbiiPageHero/);
   assert.match(profile, /variant="profile"/);
   assert.match(profile, /mascotSrc="\/dashboard-hero\/profile-hero\.png"/);
-  assert.match(profile, /Your Profile, Your Space\./);
+  assert.match(profile, /Your profile, <span[^>]*>your space\./);
   assert.equal((profile.match(/<h1\b/g) ?? []).length, 1, "the Profile page should expose one primary heading");
 });
 
@@ -38,7 +38,8 @@ test("Profile preserves email verification, password invalidation, and deletion 
   const profileRoute = await read("../app/api/account/profile/route.ts");
   const passwordRoute = await read("../app/api/account/password/route.ts");
   const accountRoute = await read("../app/api/account/route.ts");
-  assert.match(profile, /id="profileEmail"[^>]*readOnly/);
+  assert.match(profile, /<textarea id="profileEmail"[^>]*readOnly/);
+  assert.match(profile, /Email address<\/label>[\s\S]*?Read only[\s\S]*?Email changes require a separate verification process/);
   assert.match(profileRoute, /email !== user\.email/);
   assert.match(profileRoute, /Email changes require a separate verification flow/);
   assert.match(profile, /autoComplete="current-password"/);
@@ -49,6 +50,49 @@ test("Profile preserves email verification, password invalidation, and deletion 
   assert.match(profile, /confirmation: "DELETE"/);
   assert.match(accountRoute, /body\.confirmation !== "DELETE"/);
   assert.match(accountRoute, /withRequiredTransaction/);
+});
+
+test("Profile keeps confirmed identity separate from edits and reports verification truthfully", async () => {
+  const profile = await read("../components/profile/profile-client.tsx");
+  const page = await read("../app/(authenticated)/profile/page.tsx");
+  assert.match(profile, /setSavedName\(data\.user\.name\)/);
+  assert.match(profile, /\{savedName\.trim\(\) \|\| "Abii learner"\}/);
+  assert.match(profile, /Email verified[\s\S]+Email not verified/);
+  assert.match(profile, /initialUser\.memberSince &&/);
+  assert.match(page, /Number\.isFinite\(createdAt\.getTime\(\)\)/);
+  assert.match(page, /verified: Boolean\(user\.emailVerifiedAt\)/);
+});
+
+test("Change Password uses the global editorial modal and its native form footer", async () => {
+  const profile = await read("../components/profile/profile-client.tsx");
+  assert.match(profile, /\[passwordOpen, setPasswordOpen\] = useState\(false\)/);
+  assert.match(profile, /data-testid="password-security"[^]*?<Button variant="outline"[^]*?setPasswordOpen\(true\)[^]*?>Change Password/);
+  assert.doesNotMatch(profile, /aria-expanded=\{passwordOpen\}|grid-rows-\[0fr\]|ChevronDown/);
+  assert.match(profile, /<Modal presentation="editorial" open=\{passwordOpen\} onClose=\{closePassword\} action="update" busy=\{passwordBusy\}/);
+  assert.match(profile, /<button type="submit" form="profile-password-form"[^>]*className=\{modalPrimaryClass\}[^>]*>\s*<ModalButtonContent loading=\{passwordBusy\}/);
+  assert.match(profile, /<form id="profile-password-form" onSubmit=\{changePassword\}/);
+  assert.doesNotMatch(profile, /<form [^>]*id="profile-password-form"[^>]*noValidate/);
+  assert.equal((profile.match(/<PasswordField\b/g) ?? []).length, 3);
+  assert.match(profile, /type=\{visible \? "text" : "password"\}/);
+});
+
+test("The password modal clears drafts on dismissal and guards the existing mutation", async () => {
+  const [profile, modal, shell] = await Promise.all([
+    read("../components/profile/profile-client.tsx"),
+    read("../components/ui/modal.tsx"),
+    read("../components/app-shell.tsx"),
+  ]);
+  assert.match(profile, /function closePassword\(\) \{\s*if \(!passwordOpen \|\| savingRef\.current\) return;\s*clearPasswords\(\);\s*setPasswordOpen\(false\);/);
+  assert.match(profile, /function clearPasswords\(\) \{[\s\S]*?setCurrentPassword\(""\)[\s\S]*?setNewPassword\(""\)[\s\S]*?setConfirmPassword\(""\)[\s\S]*?setPasswordReset/);
+  const submit = profile.slice(profile.indexOf("async function changePassword"), profile.indexOf("async function deleteAccount"));
+  assert.match(submit, /if \(!passwordOpen \|\| savingRef\.current\) return;/);
+  assert.match(submit, /request\("\/api\/account\/password", "PATCH", \{ currentPassword, newPassword, confirmPassword \}\)/);
+  assert.match(submit, /clearPasswords\(\);[^]*?kind: "success"[^]*?router\.replace\(data\.redirectTo \|\| "\/login"\)/);
+  assert.match(submit, /catch \(error\)[^]*?setPasswordError\(message\)[^]*?savingRef\.current = false;/);
+  assert.match(modal, /event\.key === "Escape" && openRef\.current && !busyRef\.current/);
+  assert.match(modal, /e\.target === e\.currentTarget && !busyRef\.current/);
+  assert.match(modal, /previousFocus\.current\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(shell, /pathname === "\/profile"[^\n]+\[scrollbar-gutter:stable\]/);
 });
 
 test("Failed photo saves leave the existing photo state untouched", async () => {

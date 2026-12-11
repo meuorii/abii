@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { compile } from "tailwindcss";
 import { BADGE_CATALOG } from "../lib/badges/catalog";
+import { profileLayout } from "../components/profile/profile-layout";
 
 const root = process.cwd();
 
@@ -95,7 +97,7 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.match(source, /function SubjectsSkeleton\(\)[\s\S]*?<WorkspaceSkeleton kind="folders" tabs="library"/);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "learning-overview", "study-activity", "learning-breakdown", "study-insights"]);
   assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "sound-feedback", "notification-preferences", "data-privacy", "danger-zone"]);
-  assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
+  assertSectionOrder(source, "ProfileSkeleton", ["hero", "personal-identity", "account-verification", "personal-information", "password-security", "delete-account"]);
   assertSectionOrder(source, "NotificationsSkeleton", ["hero"]);
   assert.match(source, /function NotificationsSkeleton\(\)[\s\S]*?<NotificationInboxSkeleton/);
   assert.doesNotMatch(source, /data-skeleton-section="(?:unread-summary|notification-guide)"/);
@@ -136,6 +138,31 @@ test("Profile route uses the shared Profile skeleton variant and accessible load
   assert.match(page, /case "profile"/);
   assert.match(page, /ProfileSkeleton/);
   assert.match(page, /Loading profile page/);
+});
+
+test("Profile shares its content-sized account stacks and right-column Delete Account with the static skeleton", async () => {
+  const [loaded, skeletonSource] = await Promise.all([
+    readFile(`${root}/components/profile/profile-client.tsx`, "utf8"),
+    readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
+  ]);
+  const skeleton = skeletonSource.slice(skeletonSource.indexOf("export function ProfileSkeleton"), skeletonSource.indexOf("export function NotificationsSkeleton"));
+  for (const utility of ["workspace", "container", "stack", "accountGrid", "identityBand", "card", "avatar", "verificationIcon", "inputSize"]) {
+    const reference = new RegExp("layout\\." + utility + "\\b");
+    assert.match(loaded, reference);
+    assert.match(skeleton, reference);
+  }
+  assert.match(loaded, /layout\.stack\}>\s*<ScrollReveal[^>]*>\s*<section[^>]*data-testid="personal-information"[^]*?<\/ScrollReveal>\s*<ScrollReveal[^>]*>\s*<section[^>]*data-testid="password-security"/);
+  assert.match(skeleton, /layout\.stack\}>\s*<section data-skeleton-section="personal-information"[^]*?<\/section>\s*<section data-skeleton-section="password-security"/);
+  assert.match(loaded, /data-testid="password-security"[^]*?<\/section>\s*<\/ScrollReveal>\s*<ScrollReveal[^>]*>\s*<section[^>]*data-testid="delete-account"[^]*?<\/section>\s*<\/ScrollReveal>\s*<\/div>\s*<\/div>/);
+  assert.match(skeleton, /data-skeleton-section="password-security"[^]*?<\/section>\s*<section data-skeleton-section="delete-account"[^]*?<\/section>\s*<\/div>\s*<\/div>/);
+  assert.doesNotMatch(profileLayout.card, /\bh-full\b/);
+  assert.match(profileLayout.accountGrid, /\bitems-start\b/);
+  assert.equal((loaded.match(/preset="card"[^>]*rootMargin="0px" revealOnFocus/g) ?? []).length, 5);
+  assert.doesNotMatch(skeleton, /<form\b|<input\b|<button\b|<StaggerItem\b|<ScrollReveal\b/);
+  const utilities = await compile("@tailwind utilities;");
+  const css = utilities.build([profileLayout.accountGrid, profileLayout.identityBand, profileLayout.avatar].join(" ").split(/\s+/));
+  assert.match(css, /@container profile \(width >= 38rem\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@container profile \(width >= 54rem\)[\s\S]*?grid-template-columns: minmax\(0,1fr\) minmax\(0,2fr\)/);
 });
 
 test("Notifications route uses the shared cursor-pagination skeleton geometry", async () => {

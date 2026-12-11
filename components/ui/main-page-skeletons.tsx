@@ -1,3 +1,4 @@
+import { profileLayout } from "@/components/profile/profile-layout";
 import { NotificationInboxSkeleton } from "@/components/notifications/notification-inbox-skeleton";
 import { notificationLayout } from "@/components/notifications/notification-layout";
 import { settingsLayout } from "@/components/settings/settings-layout";
@@ -5,7 +6,7 @@ import { NotificationSettingsSkeleton, SaveFooterSkeleton, SettingsBar, Settings
 import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
 import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
 import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboard-review-calendar-skeleton";
-import { SkeletonBlock, SkeletonCard, SkeletonCircle } from "@/components/ui/skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/components/ui/skeleton";
 import { progressEditorial as editorial, progressLayout, progressWorkspace } from "@/components/progress/progress-layout";
 import Image from "next/image";
 import { dashboardHeroHeightClass, getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
@@ -16,14 +17,12 @@ import { studyCalendarPlaceholderRange } from "@/lib/progress/study-calendar";
 type HeroVariant = "dashboard" | "subjects" | "review" | "progress" | "badges" | "settings" | "profile" | "notifications" | "admin";
 
 function Bar({ className = "" }: { className?: string }) { return <SkeletonBlock className={`rounded-lg ${className}`} />; }
-function Panel({ className = "", children }: { className?: string; children: React.ReactNode }) { return <SkeletonCard className={className}>{children}</SkeletonCard>; }
-
 export function MainPageHeroSkeleton({ variant, className = "" }: { variant: HeroVariant; className?: string }) {
   const src = variant === "admin" ? "/dashboard-hero/admin/admin-overview.png" : variant === "dashboard" ? "/dashboard-hero/dashboard.png" : variant === "review" ? "/dashboard-hero/review.png" : variant === "progress" ? "/dashboard-hero/progress.png" : variant === "badges" ? "/dashboard-hero/badges.png" : variant === "settings" ? "/dashboard-hero/settings.png" : variant === "profile" ? "/dashboard-hero/profile-hero.png" : variant === "notifications" ? "/dashboard-hero/notifications.png" : "/dashboard-hero/my-subjects.png";
   const frame = getLearnerHeroMascotFrame(src);
   return <section data-skeleton-section="hero" aria-hidden="true" className={`relative isolate grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:rounded-[20px] ${variant === "dashboard" ? dashboardHeroHeightClass : "min-h-[180px] sm:min-h-[240px] lg:min-h-[280px]"} ${className}`}>
     <div className="relative z-10 flex min-w-0 flex-col justify-center py-4 pl-4 pr-7 sm:py-6 sm:pl-6 sm:pr-8 lg:py-8 lg:pl-8">
-      {variant === "profile" ? <><Bar className="h-7 w-4/5 max-w-[340px] bg-border sm:h-9" /><Bar className="h-3 w-full max-w-[380px]" /><Bar className="h-3 w-4/5 max-w-[310px]" /></> : <><Bar className="h-3 w-24 bg-border" />{variant === "dashboard" || variant === "admin" ? <div className="space-y-1"><Bar className="h-7 w-full max-w-[490px] bg-border sm:h-11" /><Bar className="h-7 w-4/5 max-w-[390px] bg-border sm:h-11" /></div> : <Bar className="h-6 w-full max-w-[330px] bg-border sm:h-9" />}<Bar className="h-3 w-full max-w-[300px]" /><Bar className="h-3 w-4/5 max-w-[240px]" /></>}
+      {variant === "profile" ? <div className="grid gap-2 sm:gap-3"><Bar className="h-3 w-24 max-w-full" /><Bar className="h-7 w-full max-w-[390px] bg-border sm:h-9 lg:h-11" /><Bar className="h-7 w-3/4 bg-border sm:hidden" /><Bar className="h-3 w-full max-w-[350px]" /><Bar className="h-3 w-3/4 max-w-[220px]" /></div> : <><Bar className="h-3 w-24 bg-border" />{variant === "dashboard" || variant === "admin" ? <div className="space-y-1"><Bar className="h-7 w-full max-w-[490px] bg-border sm:h-11" /><Bar className="h-7 w-4/5 max-w-[390px] bg-border sm:h-11" /></div> : <Bar className="h-6 w-full max-w-[330px] bg-border sm:h-9" />}<Bar className="h-3 w-full max-w-[300px]" /><Bar className="h-3 w-4/5 max-w-[240px]" /></>}
     </div>
     <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8"><div className={`relative h-[88%] w-auto max-w-full overflow-hidden ${variant === "admin" ? "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]" : ""} sm:h-[90%] sm:max-w-none`} style={{ aspectRatio: frame.aspectRatio }}>{variant === "dashboard" ? <SkeletonBlock className="h-full w-full rounded-t-[40%]" /> : <Image src={src} alt="" width={frame.width} height={frame.height} sizes="(max-width: 639px) 40vw, 420px" className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain object-bottom" : "object-cover object-bottom"}`} style={frame.imageStyle} />}</div></div>
   </section>;
@@ -222,11 +221,83 @@ export function SettingsSkeleton() {
 }
 
 export function ProfileSkeleton() {
-  return <div className="mx-auto w-full min-w-0 max-w-[1500px] space-y-4 px-4 py-4 pb-24 sm:space-y-5 sm:px-6 sm:py-6 xl:px-6 xl:py-7"><MainPageHeroSkeleton variant="profile"/>
-    <section data-skeleton-section="account-overview" aria-hidden="true"><Panel className="p-4 sm:p-5"><Bar className="mb-4 h-4 w-36"/><div className="grid min-w-0 items-center gap-5 sm:grid-cols-12 sm:gap-6"><div className="flex min-w-0 items-center gap-4 sm:col-span-7"><SkeletonCircle className="h-16 w-16 shrink-0 bg-secondary-surface sm:h-[88px] sm:w-[88px]"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-5 w-48 max-w-full"/><Bar className="h-3 w-64 max-w-full"/><Bar className="h-3 w-36"/></div></div><div className="min-w-0 border-t border-border pt-4 sm:col-span-5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0"><Bar className="h-4 w-32"/><Bar className="mt-2 h-3 w-full max-w-[300px]"/><Bar className="mt-3 h-11 w-full rounded-xl"/><div className="mt-2 grid grid-cols-2 gap-2"><Bar className="h-9 rounded-xl"/><Bar className="h-9 rounded-xl"/></div></div></div></Panel></section>
-    <div className="grid min-w-0 items-stretch gap-3 sm:gap-4 lg:grid-cols-12"><section data-skeleton-section="personal-information" className="min-w-0 lg:col-span-6"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="border-b border-border pb-4"><Bar className="h-4 w-44"/><Bar className="mt-2 h-3 w-56 max-w-full"/></div><div className="flex flex-1 flex-col gap-4 pt-4">{[0,1].map(i=><div key={i} className="space-y-2"><Bar className="h-3 w-28"/><Bar className="h-11 w-full rounded-xl"/><Bar className="h-3 w-56 max-w-full"/></div>)}<div className="mt-auto flex justify-end border-t border-border pt-4"><Bar className="h-11 w-32 rounded-xl"/></div></div></Panel></section>
-      <section data-skeleton-section="password-security" className="min-w-0 lg:col-span-6"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="border-b border-border pb-4"><Bar className="h-4 w-44"/><Bar className="mt-2 h-3 w-64 max-w-full"/></div><div className="flex flex-1 flex-col gap-4 pt-4">{[0,1,2].map(i=><div key={i} className="space-y-2"><Bar className="h-3 w-32"/><Bar className="h-11 w-full rounded-xl"/></div>)}<div className="mt-auto border-t border-border pt-4"><Bar className="mb-3 h-3 w-72 max-w-full"/><Bar className="h-11 w-40 rounded-xl"/></div></div></Panel></section></div>
-    <section data-skeleton-section="danger-zone" aria-hidden="true"><Panel className="flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div className="flex min-w-0 items-start gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="min-w-0 space-y-2"><Bar className="h-4 w-32"/><Bar className="h-3 w-80 max-w-full"/></div></div><Bar className="h-11 w-full rounded-xl sm:w-36"/></Panel></section>
+  const layout = profileLayout;
+  const card = layout.card + " " + layout.sectionGap;
+  const heading = (width: string) => <Bar className={layout.heading + " h-[1.25em] max-w-full " + width} />;
+  const control = layout.inputSize + " w-full rounded-xl";
+
+  return <div className={layout.workspace}>
+    <MainPageHeroSkeleton variant="profile" />
+    <div aria-hidden="true" className={layout.container}>
+      <div className={layout.accountGrid}>
+        <div className={layout.identityBand}>
+          <section data-skeleton-section="personal-identity" className={card}>
+            {heading("w-32")}
+            <div className={layout.identity}>
+              <SkeletonCircle className={layout.avatar} />
+              <div className="grid justify-items-center gap-1">
+                <Bar className="h-6 w-36 max-w-full" />
+                <Bar className={layout.supporting + " h-[1.625em] w-20"} />
+              </div>
+            </div>
+            <div className="grid min-w-0 gap-2">
+              <Bar className="h-12 w-full rounded-xl" />
+              <div className={layout.secondaryActions}>
+                <div className="grid h-12 w-20 place-items-center"><Bar className="h-3.5 w-16" /></div>
+                <div className="grid h-12 w-24 place-items-center"><Bar className="h-3.5 w-20" /></div>
+              </div>
+              <Bar className={layout.supporting + " mx-auto h-[1.625em] w-56 max-w-full"} />
+            </div>
+          </section>
+          <section data-skeleton-section="account-verification" className={card}>
+            {heading("w-48")}
+            <div className={layout.verificationRow}>
+              <Bar className={layout.verificationIcon} />
+              <div className="grid min-w-0 gap-1"><Bar className="h-5 w-28 max-w-full" /><Bar className={layout.supporting + " h-[1.625em] w-52 max-w-full"} /></div>
+            </div>
+            <div className={layout.verificationRow + " " + layout.membership}>
+              <div className="grid w-12 place-items-center @min-[54rem]/profile:w-14"><Bar className="size-5" /></div>
+              <div className="min-w-0"><Bar className={layout.supporting + " h-[1.625em] w-20"} /><Bar className="h-[23px] w-32 max-w-full" /></div>
+            </div>
+          </section>
+        </div>
+        <div className={layout.stack}>
+          <section data-skeleton-section="personal-information" className={card}>
+            <div className="space-y-2">{heading("w-48")}<Bar className={layout.body + " h-[1.625em] w-72 max-w-full"} /></div>
+            <div className={"grid min-w-0 " + layout.sectionGap}>
+              <div className={layout.field}><Bar className="h-5 w-20" /><Bar className={control} /></div>
+              <div className={layout.field}>
+                <div className="flex flex-wrap gap-x-3 items-baseline justify-between"><Bar className="h-5 w-24" /><Bar className="h-4 w-14" /></div>
+                <Bar className={control} />
+                <Bar className={layout.supporting + " h-[1.625em] w-80 max-w-full"} />
+              </div>
+              <div className={layout.footer}><Bar className="h-12 w-full rounded-xl @min-[38rem]/profile:w-28" /></div>
+            </div>
+          </section>
+          <section data-skeleton-section="password-security" className={layout.card + " " + layout.splitHeader}>
+            <div className={layout.headerRow}>
+              <div className={layout.verificationRow}>
+                <Bar className={layout.securityIcon} />
+                <div className="min-w-0 space-y-2">{heading("w-48")}<Bar className={layout.body + " h-[1.625em] w-52 max-w-full"} /></div>
+              </div>
+              <Bar className="h-12 w-full rounded-xl @min-[31rem]/profile-card:w-40 @min-[31rem]/profile-card:shrink-0" />
+            </div>
+          </section>
+          <section data-skeleton-section="delete-account" className={layout.card + " " + layout.splitHeader}>
+            <div className={layout.headerRow}>
+              <div className="min-w-0 space-y-2">
+                {heading("w-36")}
+                <div className="flex min-w-0 flex-wrap gap-x-1">
+                  <Bar className={layout.body + " h-[1.625em] w-56 max-w-full"} />
+                  <Bar className={layout.body + " h-[1.625em] w-40 max-w-full"} />
+                </div>
+              </div>
+              <Bar className="h-12 w-full rounded-xl @min-[31rem]/profile-card:w-36 @min-[31rem]/profile-card:shrink-0" />
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   </div>;
 }
 
