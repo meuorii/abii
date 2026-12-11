@@ -71,7 +71,7 @@ export function TimezoneLibrary({ value, disabled, onSelect }: { value: string; 
           {matches.map((zone, position) => (
             <button key={zone} ref={position === index ? activeOption : undefined} id={id + "-option-" + position}
               type="button" role="option" aria-selected={zone === value} tabIndex={-1} onClick={() => choose(zone)}
-              className={"flex min-h-14 w-full min-w-0 items-center justify-between gap-2 rounded-xl p-2.5 text-left hover:bg-surface-hover" + (zone === value ? " bg-surface-hover" : "") + (position === index ? " outline-2 -outline-offset-2 outline-primary-hover" : "")}>
+              className={"flex min-h-14 w-full min-w-0 items-center justify-between gap-2 rounded-xl p-2.5 text-left aria-[selected=false]:hover:bg-surface-hover aria-selected:bg-secondary-surface" + (position === index ? " outline-2 -outline-offset-2 outline-primary-active" : "")}>
               <span className="min-w-0 wrap-anywhere"><span className="block text-sm font-medium">{timezoneLabel(zone)}</span><span className={layout.help}>{zone}</span></span>
               {zone === value && <Check aria-hidden="true" className="size-4 shrink-0 text-foreground" />}
             </button>

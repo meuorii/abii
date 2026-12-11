@@ -201,7 +201,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
                     onChange={event => change({ items: draft.items.map((value, i) => i === index ? event.target.value : value) }, "items")}
                     placeholder="Write an answer…" className={`${writingField} min-h-11 flex-1`} />
                   <button type="button" aria-label={`Remove answer ${index + 1}`} disabled={draft.items.length <= ENUM_MIN_ITEMS}
-                    className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40"
+                    className="grid size-11 shrink-0 place-items-center rounded-lg text-muted enabled:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40"
                     onClick={() => {
                       change({ items: draft.items.filter((_, i) => i !== index) }, "items");
                       requestAnimationFrame(() => form.current?.querySelectorAll<HTMLInputElement>('[data-editor-field="items"]')[Math.min(index, draft.items.length - 2)]?.focus());

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -24,7 +24,7 @@ import {
   type StudyCalendarData, type StudyCalendarInitialResult,
 } from "@/lib/progress/study-calendar";
 
-const calendarButton = "inline-flex items-center justify-center rounded-lg text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40";
+const calendarButton = "inline-flex items-center justify-center rounded-lg text-foreground enabled:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40";
 const control = calendarButton + " min-h-11 min-w-11 shrink-0";
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const intensityClasses = ["bg-background", "bg-secondary-surface", "bg-(--study-calendar-level-two)", "bg-(--study-calendar-level-three)", "bg-primary"];
@@ -222,7 +222,7 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
         <h2 id="study-calendar-heading" className={dashboardCalendarHeadingClass}>Study Calendar</h2>
         <div className={dashboardCalendarNavClass}>
           <button type="button" className={dashboardCalendarNavButtonClass + " " + calendarButton} aria-label="Previous month" disabled={!active || !earliest || active <= earliest} onClick={() => active && navigate(shiftStudyMonth(active, -1))}><ChevronLeft className={dashboardCalendarNavIconClass} aria-hidden="true" /></button>
-          <button ref={pickerTrigger} type="button" className={dashboardCalendarPickerClass + " " + calendarButton} aria-label={fullMonth} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
+          <button ref={pickerTrigger} type="button" className={dashboardCalendarPickerClass + " " + calendarButton + " aria-expanded:bg-secondary-surface aria-expanded:enabled:hover:bg-secondary-surface"} aria-label={fullMonth} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
             <span className={dashboardCalendarShortMonthClass} aria-hidden="true">{shortMonth}</span>
             <span className={dashboardCalendarFullMonthClass} aria-hidden="true">{fullMonth}</span>
             <ChevronDown className={dashboardCalendarPickerIconClass} aria-hidden="true" />
@@ -239,7 +239,7 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
             {monthNames.map((name, index) => {
               const candidate = pickerYear + "-" + String(index + 1).padStart(2, "0");
               return <button key={candidate} type="button" disabled={candidate < earliest || candidate > latest} aria-pressed={candidate === active}
-                className="min-h-11 min-w-0 rounded-lg text-sm wrap-anywhere text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover aria-pressed:bg-secondary-surface aria-pressed:font-semibold disabled:opacity-40"
+                className="min-h-11 min-w-0 rounded-lg text-sm wrap-anywhere text-foreground enabled:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover aria-pressed:bg-secondary-surface aria-pressed:enabled:hover:bg-secondary-surface aria-pressed:font-semibold disabled:opacity-40"
                 onClick={() => { navigate(candidate); setPickerYear(undefined); pickerTrigger.current?.focus(); }}>{name}</button>;
             })}
           </div>

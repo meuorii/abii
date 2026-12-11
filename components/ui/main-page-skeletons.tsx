@@ -1,3 +1,5 @@
+import { NotificationInboxSkeleton } from "@/components/notifications/notification-inbox-skeleton";
+import { notificationLayout } from "@/components/notifications/notification-layout";
 import { settingsLayout } from "@/components/settings/settings-layout";
 import { NotificationSettingsSkeleton, SaveFooterSkeleton, SettingsBar, SettingsManagementSkeleton, SoundStudioSkeleton } from "@/components/settings/settings-placeholders";
 import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
@@ -229,15 +231,8 @@ export function ProfileSkeleton() {
 }
 
 export function NotificationsSkeleton() {
-  return <div className="mx-auto w-full min-w-0 space-y-5 p-4 sm:space-y-6 sm:p-6 xl:px-6 xl:py-7">
+  return <div className={notificationLayout.workspace}>
     <MainPageHeroSkeleton variant="notifications" />
-    <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 lg:grid-cols-12 lg:gap-4">
-      <aside className="contents lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:flex lg:min-h-full lg:min-w-0 lg:flex-col lg:gap-4">
-        <section data-skeleton-section="unread-summary" className="order-1 col-span-full min-w-0 lg:order-none"><div className="flex h-full flex-col rounded-2xl border border-border bg-secondary-surface p-4 sm:p-5"><div className="flex items-start gap-3"><Bar className="size-10 shrink-0 rounded-xl bg-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-36"/></div></div><Bar className="mt-3 h-11 w-24"/><Bar className="mt-auto h-11 w-full rounded-xl"/></div></section>
-        <section data-skeleton-section="notification-preferences" className="order-3 col-span-full min-w-0 lg:order-none"><Panel className="flex flex-col gap-4 p-4 sm:p-5"><div className="flex gap-3"><Bar className="size-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-5 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><Bar className="h-14 w-full rounded-xl"/><Bar className="h-11 w-full rounded-xl"/></Panel></section>
-        <section data-skeleton-section="notification-guide" className="order-4 col-span-full flex min-w-0 lg:order-none lg:flex-1"><Panel className="flex h-full min-h-full w-full flex-col p-4 sm:p-5"><Bar className="h-4 w-40 shrink-0"/><div className="mt-4 grid flex-1 grid-cols-1 gap-3 lg:grid-rows-[repeat(4,minmax(min-content,1fr))]">{[0,1,2,3].map((item)=><div key={item} className="flex min-h-20 items-center gap-3 rounded-xl bg-background p-3"><Bar className="size-9 shrink-0 rounded-lg bg-secondary-surface"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-24"/><Bar className="h-3 w-4/5"/></div></div>)}</div></Panel></section>
-      </aside>
-      <section data-skeleton-section="notification-inbox" className="order-2 col-span-full min-w-0 lg:order-none lg:col-span-8 lg:col-start-1 lg:row-start-1"><Panel className="flex h-full flex-col overflow-hidden p-0"><div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div className="space-y-2"><Bar className="h-5 w-44"/><Bar className="h-3 w-64 max-w-full"/></div><Bar className="h-10 w-36 rounded-xl"/></div><div className="flex flex-nowrap gap-1 overflow-hidden border-b border-border px-3 py-2">{[0,1,2,3,4,5].map((item)=><Bar key={item} className="h-10 w-20 shrink-0 rounded-xl"/>)}</div><div className="flex-1 divide-y divide-border">{[0,1,2,3,4,5].map((item)=><div key={item} className="flex gap-3 px-4 py-3.5"><Bar className="size-9 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3.5 w-2/5"/><Bar className="h-3 w-4/5"/><Bar className="h-3 w-2/3"/></div><Bar className="size-9 shrink-0 rounded-lg"/></div>)}</div><LearnerPaginationSkeleton /></Panel></section>
-    </div>
+    <NotificationInboxSkeleton />
   </div>;
 }

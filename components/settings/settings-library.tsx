@@ -72,4 +72,4 @@ export function SettingsLibrary({ id, label, trigger, onDismiss, children }: {
   );
 }
 
-export const libraryTriggerClass = "flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 text-left text-sm wrap-anywhere text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary-hover disabled:opacity-60 xl:min-h-12";
+export const libraryTriggerClass = "flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 text-left text-sm wrap-anywhere text-foreground enabled:hover:bg-surface-hover aria-expanded:bg-secondary-surface aria-expanded:enabled:hover:bg-secondary-surface focus-visible:outline-2 focus-visible:outline-primary-hover disabled:opacity-60 xl:min-h-12";

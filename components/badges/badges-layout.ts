@@ -2,7 +2,7 @@ export const badgeRarities = ["common", "uncommon", "rare", "legendary"] as cons
 export const badgeStatuses = [["all", "All"], ["unlocked", "Unlocked"], ["locked", "Locked"]] as const;
 
 export const badgeLayout = {
-  workspace: "@container/badges grid w-full min-w-0 gap-4 p-4 pb-24 [--badge-accent:#B83D65] sm:p-6 md:gap-6",
+  workspace: "@container/badges grid w-full min-w-0 gap-4 p-4 pb-24 sm:p-6 md:gap-6",
   overview: "grid min-w-0 items-stretch gap-4 md:gap-6 @min-[900px]/badges:grid-cols-2",
   surface: "min-w-0 rounded-[20px] bg-surface p-5 md:rounded-3xl md:p-6 xl:p-8",
   heading: "text-xl leading-tight font-semibold wrap-anywhere text-foreground md:text-[22px] xl:text-2xl",

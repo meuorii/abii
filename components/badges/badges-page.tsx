@@ -1,5 +1,6 @@
 "use client";
 
+import { learnerUnderlineState } from "@/components/ui/learner-underline-state";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { RotateCw, SlidersHorizontal } from "lucide-react";
 import { BADGE_CATALOG, BADGE_CATEGORIES_METADATA } from "@/lib/badges/catalog";
@@ -19,7 +20,7 @@ import type { BadgePageData, BadgePageItem } from "./types";
 
 const categoryOrder = Array.from(new Set(BADGE_CATALOG.map((badge) => badge.category)));
 const EMPTY_BADGES: BadgePageItem[] = [];
-const clearClass = "min-h-11 rounded-md px-2 text-sm font-semibold text-(color:--badge-accent) underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary-hover";
+const clearClass = "min-h-11 rounded-md px-2 text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary-hover";
 
 export function BadgesPage({ initialData, initialError = false }: {
   initialData: BadgePageData | null;
@@ -129,14 +130,14 @@ export function BadgesPage({ initialData, initialError = false }: {
                 <div ref={statusControls} role="group" aria-label="Filter by badge status" className={layout.statuses}>
                   {badgeStatuses.map(([value, label]) => (
                     <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}
-                      className={layout.status + (status === value ? " border-primary text-(color:--badge-accent)" : " border-transparent text-muted hover:text-foreground")}>
+                      className={`${layout.status} ${status === value ? learnerUnderlineState.selected : learnerUnderlineState.idle}`}>
                       {label} <span className="tabular-nums">{statusCounts[value]}</span>
                     </button>
                   ))}
                 </div>
                 <button ref={filterTrigger} type="button" className={layout.filterToggle} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen} aria-controls={filterId}>
                   <SlidersHorizontal aria-hidden="true" className="size-4" />
-                  Filters{additionalFilters > 0 && <span className="tabular-nums text-(color:--badge-accent)"> ({additionalFilters})</span>}
+                  Filters{additionalFilters > 0 && <span className="tabular-nums text-muted"> ({additionalFilters})</span>}
                 </button>
                 <div id={filterId} className={layout.filterFields + (filtersOpen ? " flex" : " hidden @min-[650px]/gallery:flex")}>
                   <label className="min-w-0 flex-[1_1_7rem]"><span className="sr-only">Rarity</span>

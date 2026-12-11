@@ -172,7 +172,7 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
                   aria-label="Open account menu"
                   aria-expanded={profileMenuOpen}
                   onClick={() => { window.dispatchEvent(new Event("abii:close-notification-popover")); setProfileMenuOpen((open) => !open); }}
-                  className={workspaceAccountButton}
+                  className={`${workspaceAccountButton} aria-expanded:bg-secondary-surface aria-expanded:hover:bg-secondary-surface`}
                 >
                   <span className={workspaceAvatar}>
                     {profileImage ? (
@@ -199,7 +199,7 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
                       href="/profile"
                       aria-current={pathname === "/profile" ? "page" : undefined}
                       onClick={() => setProfileMenuOpen(false)}
-                      className={`block rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${pathname === "/profile" ? "bg-secondary-surface font-semibold text-primary" : "text-muted hover:bg-background"}`}
+                      className={`block rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${pathname === "/profile" ? "bg-secondary-surface font-semibold text-primary" : "text-muted hover:bg-surface-hover"}`}
                     >
                       Profile
                     </Link>
@@ -241,7 +241,7 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
                   className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover ${
                     active
                       ? "bg-secondary-surface text-primary [&>svg]:text-primary"
-                      : "text-muted hover:bg-background hover:text-primary"
+                      : "text-muted hover:bg-surface-hover hover:text-primary"
                   }`}
                 >
                   <item.icon aria-hidden="true" className="h-5 w-5" />

@@ -8,7 +8,7 @@ export const workspaceChevron = "hidden h-4 w-4 text-muted sm:block";
 export const workspaceAccountPanel = "absolute right-0 top-full mt-2 w-48 rounded-xl border border-border bg-surface p-2 shadow-lg";
 export const workspaceNavLink = "flex min-h-[43px] items-center gap-3 rounded-[10px] px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover";
 export const workspaceNavActive = "bg-secondary-surface text-primary [&>svg]:text-primary";
-export const workspaceNavInactive = "text-muted hover:bg-secondary-surface hover:text-primary [&>svg]:text-current";
+export const workspaceNavInactive = "text-muted hover:bg-surface-hover hover:text-primary [&>svg]:text-current";
 
 export function WorkspaceBrandMark({ alt = "" }: { alt?: string }) {
   return (

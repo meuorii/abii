@@ -1,11 +1,9 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
-import { SkeletonBlock } from "@/components/ui/skeleton";
+import { useEffect, useId, useState } from "react";
 import type { NotificationDTO } from "@/lib/notifications/contracts";
 import { NOTIFICATION_CATEGORY, NOTIFICATION_PRESENTATION } from "./notification-display";
-import { StaggerItem } from "@/components/motion/scroll-reveal";
+import { notificationLayout as layout } from "./notification-layout";
 
 function initialTimestamp(value: string): string {
   const date = new Date(value);
@@ -21,33 +19,61 @@ function relativeTimestamp(value: string, now: number): string {
   return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(amount, unit);
 }
 
-export function NotificationItem({ notification, compact = false, busy = false, reveal = false, onOpen, onMarkRead }: {
+export function NotificationItem({ notification, compact = false, busy = false, readLocked = false, onOpen }: {
   notification: NotificationDTO;
   compact?: boolean;
   busy?: boolean;
-  reveal?: boolean;
+  readLocked?: boolean;
   onOpen: (notification: NotificationDTO) => void;
-  onMarkRead: (notification: NotificationDTO) => void;
 }) {
   const Icon = NOTIFICATION_PRESENTATION[notification.type].icon;
   const unread = !notification.readAt;
+  const id = useId();
+  const rowClass = layout.row + " " + (compact ? layout.compactRow : layout.inboxRow);
+  const elevated = !compact && (unread ? !readLocked : Boolean(notification.target));
+  const interactive = compact
+    ? rowClass + " rounded-xl text-left hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-hover"
+    : layout.inboxAction;
+  const labelledBy = id + "-title " + id + "-state";
+  const visibleWeight = unread ? "font-semibold" : "font-medium";
+  const measuringWeight = unread ? "font-medium" : "font-semibold";
   const content = <>
-    <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className={`min-w-0 flex-1 break-words text-[13px] leading-5 text-foreground ${unread ? "font-semibold" : "font-medium"}`}>{notification.title}</span><time dateTime={notification.createdAt} title={`${new Date(notification.createdAt).toLocaleString("en", { timeZone: "UTC" })} UTC`} className="shrink-0 text-[10px] tabular-nums text-muted" suppressHydrationWarning><Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)}/></time></span>
-    <span className={`mt-1 block break-words text-xs leading-[1.5] text-muted ${compact ? "line-clamp-2" : "whitespace-pre-wrap"}`}>{notification.message}</span>
-    <span className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1"><span className="rounded-full bg-secondary-surface px-2 py-0.5 text-[10px] font-medium text-primary">{NOTIFICATION_CATEGORY[notification.type]}</span>{unread ? <span className="sr-only">Unread</span> : <span className="text-[10px] text-muted">Read</span>}</span>
+    <span aria-hidden="true" className={layout.rowIcon + " " + (compact ? layout.compactIcon : layout.inboxIcon) + (elevated ? " " + layout.inboxActionIcon : "")}>
+      <Icon className={compact ? "size-5 text-primary" : "size-5 text-primary md:size-6"} strokeWidth={1.9} />
+    </span>
+    <span className={elevated ? "pointer-events-auto min-w-0" : "min-w-0"}>
+      <span className={(compact ? "text-sm" : layout.inboxTitle) + " grid leading-snug wrap-anywhere text-foreground"}>
+        <span id={id + "-title"} className={"col-start-1 row-start-1 " + visibleWeight}>{notification.title}</span>
+        {/* Reserve the larger line count across both title weights. */}
+        <span aria-hidden="true" className={"invisible col-start-1 row-start-1 " + measuringWeight}>{notification.title}</span>
+      </span>
+      <span id={id + "-state"} className="sr-only">
+        {unread ? (notification.target ? "Unread" : "Unread. Mark as read.") : "Read"}
+      </span>
+      <span id={id + "-message"} className={layout.message}>{notification.message}</span>
+      <span className={layout.metadata}>
+        {!compact && <><span>{NOTIFICATION_CATEGORY[notification.type]}</span><span aria-hidden="true">·</span></>}
+        <time dateTime={notification.createdAt} title={new Date(notification.createdAt).toLocaleString("en", { timeZone: "UTC" }) + " UTC"} suppressHydrationWarning>
+          <Timestamp value={notification.createdAt} initial={initialTimestamp(notification.createdAt)} />
+        </time>
+      </span>
+    </span>
+    <span aria-hidden="true" className={layout.indicator}>
+      {unread && <span className={(compact ? layout.compactDot : layout.inboxDot) + " bg-primary"} />}
+    </span>
   </>;
-  const row = <article data-notification-id={notification.id} data-notification-type={notification.type} className={`notification-item flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${unread ? "bg-background" : "bg-surface"}`}>
-    <span aria-hidden="true" className={`relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${unread ? "bg-secondary-surface text-primary" : "bg-background text-muted"}`}><Icon className="size-[17px]" strokeWidth={1.9}/></span>
-    {notification.target ? <a href={notification.target} onClick={(event) => { event.preventDefault(); onOpen(notification); }} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</a>
-      : unread ? <button type="button" onClick={() => onOpen(notification)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2">{content}</button>
-        : <div className="min-w-0 flex-1">{content}</div>}
-    <div className="flex shrink-0 flex-col items-center gap-2 pt-1">{unread && <span aria-hidden="true" className="size-2 rounded-full bg-primary"/>}{unread && <button type="button" aria-label={`Mark ${notification.title} as read`} disabled={busy} onClick={() => onMarkRead(notification)} className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-secondary-surface hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"><Check aria-hidden="true" className="size-4"/></button>}</div>
+  // Keep the activation area stationary while the inbox reading surface lifts.
+  const actionContent = compact ? content : <span className={rowClass + (elevated ? " " + layout.inboxActionSurface : "")}>{content}</span>;
+  return <article data-notification-id={notification.id} data-notification-type={notification.type} aria-busy={busy || undefined}
+    className="notification-item bg-surface">
+    {notification.target ? <a href={notification.target} aria-disabled={unread && readLocked || undefined}
+      aria-labelledby={labelledBy} aria-describedby={id + "-message"}
+      onClick={(event) => { event.preventDefault(); if (!unread || !readLocked) onOpen(notification); }}
+      className={interactive}>{actionContent}</a> :
+      unread ? <button type="button" disabled={readLocked} aria-labelledby={labelledBy} aria-describedby={id + "-message"}
+        onClick={() => onOpen(notification)} className={interactive}>{actionContent}</button> :
+        <div className={rowClass}>{content}</div>}
   </article>;
-  return reveal ? <StaggerItem className="min-w-0">{row}</StaggerItem> : row;
-}
-
-export function NotificationItemSkeleton({ compact = false }: { compact?: boolean }) {
-  return <div aria-hidden="true" className={`flex min-w-0 items-start gap-3 px-3 py-3.5 sm:px-4 ${compact ? "border-b border-border" : "border-b border-border"}`}><SkeletonBlock className="mt-0.5 size-9 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><SkeletonBlock className="h-3.5 w-2/5 max-w-full rounded"/><SkeletonBlock className="h-3 w-4/5 max-w-full rounded"/><SkeletonBlock className="h-3 w-2/3 max-w-full rounded"/><SkeletonBlock className="h-4 w-16 rounded-full"/></div><SkeletonBlock className="size-9 shrink-0 rounded-lg"/></div>;
 }
 
 function Timestamp({ value, initial }: { value: string; initial: string }) {

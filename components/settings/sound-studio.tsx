@@ -58,9 +58,9 @@ function SoundEvent({ event, selected, enabled, audible, open, preview, toggle, 
       </div>
       {open && <SettingsLibrary id={id} label={label + " sound library"} trigger={trigger} onDismiss={close}>
         <ul className="grid gap-1">{ABII_SOUNDS[kind].map((option) => (
-          <li key={option.id} className={"flex min-h-16 min-w-0 items-center gap-2 rounded-xl p-1.5 " + (option.id === selected ? "bg-surface-hover" : "")}>
+          <li key={option.id} className={"flex min-h-16 min-w-0 items-center gap-2 rounded-xl p-1.5 " + (option.id === selected ? "bg-secondary-surface" : "")}>
             <button type="button" data-library-focus={option.id === selected ? true : undefined} aria-pressed={option.id === selected}
-              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-1.5 text-left focus-visible:outline-2 focus-visible:outline-primary-hover"
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-1.5 text-left hover:bg-surface-hover aria-pressed:hover:bg-secondary-surface focus-visible:outline-2 focus-visible:outline-primary-hover"
               onClick={() => { select(kind, option.id); close(true); }}>
               <span className="min-w-0 wrap-anywhere"><span className="block text-sm font-medium">{option.label}</span><span className={layout.help}>{option.description}</span></span>
               {option.id === selected ? <Check aria-hidden="true" className="size-4 shrink-0" /> : option.id === "silent" ? <VolumeX aria-hidden="true" className="size-4 shrink-0 text-muted" /> : null}

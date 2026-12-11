@@ -73,7 +73,7 @@ function QuestionReview({ attempts, category, clearCategory }: { attempts: Attem
     <h2 id="question-review-title" className={reviewHeading}>Question Review</h2>
     <div role="group" aria-label="Filter question results" className={`${reviewSpacing.heading} mb-4 flex flex-wrap items-center ${reviewSpacing.buttons}`}>
       {filters.map(([value, label]) => <button key={value} ref={element => { filterButtons.current[value] = element; }} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-        className={`min-h-11 rounded-xl px-3 text-xs font-semibold ${reviewFocus} ${filter === value ? "bg-secondary-surface text-foreground" : "bg-background text-muted hover:bg-secondary-surface"}`}>
+        className={`min-h-11 rounded-xl px-3 text-xs font-semibold ${reviewFocus} ${filter === value ? "bg-secondary-surface text-foreground" : "bg-background text-muted hover:bg-surface-hover"}`}>
         {label} <span className="tabular-nums">{filtered.counts[value]}</span>
       </button>)}
       {category && <button type="button" onClick={() => clear(false)} className={`min-h-11 rounded-xl px-2 text-left text-xs text-muted underline ${reviewFocus}`}>Clear {QUIZ_TYPE_LABELS[category]} filter</button>}
@@ -85,7 +85,7 @@ function QuestionReview({ attempts, category, clearCategory }: { attempts: Attem
           const open = expanded.has(index);
           return <li key={index} value={attempt.number}>
             <button type="button" aria-expanded={open} aria-controls={open ? `attempt-answer-${index}` : undefined}
-              className={`${attemptRow} ${reviewFocus} hover:bg-background focus-visible:ring-inset`}
+              className={`${attemptRow} ${reviewFocus} hover:bg-surface-hover focus-visible:ring-inset`}
               onClick={() => setExpanded(current => {
                 const next = new Set(current);
                 if (next.has(index)) next.delete(index); else next.add(index);
@@ -125,7 +125,7 @@ function PerformanceTile({ row, selected, toggle }: { row: ReturnType<typeof att
     xAxis: { type: "value", min: 0, max: 100, show: false },
     yAxis: { type: "category", data: [label], show: false },
   }), [label, row.total, row.correct]);
-  return <article className={`relative h-full min-w-0 rounded-2xl ${reviewSpacing.panel} ${reviewAction} ${selected ? "bg-secondary-surface" : "bg-background hover:bg-secondary-surface/55"}`}>
+  return <article className={`relative h-full min-w-0 rounded-2xl ${reviewSpacing.panel} ${reviewAction} ${selected ? "bg-secondary-surface" : "bg-background hover:bg-surface-hover"}`}>
     <button type="button" onClick={toggle} aria-label={`Filter question review by ${label}: ${accuracy === null ? "Not attempted" : `${accuracy}% accuracy, ${row.total} attempts, ${row.correct} correct`}`} aria-pressed={selected}
       className={`absolute inset-0 rounded-2xl ${reviewFocus}`} />
     <div className="pointer-events-none flex items-start justify-between gap-2"><h3 className="font-semibold">{label}</h3>{selected && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}</div>

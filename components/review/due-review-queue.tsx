@@ -98,7 +98,7 @@ export function DueReviewQueue({ cards, totalCards, scheduleIssueCount, loadFail
                 </div>
               </li>)}
             </ul>
-            {group.topicId && <Link href={`/review/setup?subjectId=${encodeURIComponent(group.subjectId)}&topicId=${encodeURIComponent(group.topicId)}&reviewFilter=due`} className={`${reviewSpacing.heading} inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:w-auto`}>Review Due Cards in Topic</Link>}
+            {group.topicId && <Link href={`/review/setup?subjectId=${encodeURIComponent(group.subjectId)}&topicId=${encodeURIComponent(group.topicId)}&reviewFilter=due`} className={`${reviewSpacing.heading} inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-center text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-surface-hover active:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover sm:w-auto`}>Review Due Cards in Topic</Link>}
           </details>)}
         </div> : <p role="status" className="rounded-xl bg-background p-4 text-sm text-muted">{filter === "all" ? "There are no due cards to show." : `No ${categoryLabels[filter].toLowerCase()} are due right now.`}</p>
           : totalCards === 0 ? <div className={`flex flex-col items-center rounded-xl bg-background text-center sm:flex-row sm:text-left ${reviewSpacing.panel} ${reviewSpacing.buttons}`}>

@@ -621,7 +621,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             {hintOpen && question.hint && !result && (
               <div className={`flex gap-3 rounded-xl border border-border bg-background ${reviewSpacing.panel}`}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><BulbIcon /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-foreground">Hint</p><p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted">{question.hint}</p><button type="button" onClick={() => setHintOpen(false)} className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Got it</button></div>
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-foreground">Hint</p><p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted">{question.hint}</p><button type="button" onClick={() => setHintOpen(false)} className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Got it</button></div>
               </div>
             )}
 

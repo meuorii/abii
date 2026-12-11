@@ -20,6 +20,14 @@ The dropdown is portaled to the document body so it escapes the authenticated sh
 
 Phase 2 only displays and manages notifications already persisted by trusted server services. There are no notification producers in the client, no generated sample records, and no scheduling or polling. Users may therefore see an empty inbox until later producer phases ship. The navbar refreshes the count at shell initialization and when the page regains focus; live delivery is not provided.
 
+## Learner Notifications V3.1
+
+- **NC1.4 and NR1.4** use one airy, white inbox and shared editorial rows with primary icons on blush, full messages, and a reserved trailing unread indicator. Rows with destinations are links. Activating an unread row without a destination marks it as read in place through the existing mutation.
+- **ND1.4** uses a preferred 440px anchored dropdown with wrapping messages. Its viewport measures the first three rows within the available height, and the nine most recent items remain reachable through native scrolling. Loading rows use the same spacing and indicator geometry.
+- **NF1.1 and NE1.1** retain the six server-backed underline filters, six-item cursor pages, and editorial empty states. Read changes reconcile through the shared provider and use the existing global feedback rules.
+
+Application changes are implemented. Static checks and isolated tests cover the source and contracts. Browser layout, live synchronization, and interaction acceptance are pending.
+
 ## Phase 3 event producers
 
 `notifyLiveBadgeAward` is called only by the shared badge evaluation boundary after reconciliation reports a newly inserted award and the persisted `UserBadge.source` is `live`. Official badge names come from the badge catalog. Backfill and dry-run reconciliation do not notify. The event key is `badge-unlocked:<badgeId>`.

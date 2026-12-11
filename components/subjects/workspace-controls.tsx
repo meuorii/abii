@@ -1,6 +1,7 @@
 
 "use client";
 
+import { learnerUnderlineState } from "@/components/ui/learner-underline-state";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function WorkspaceTabs<T extends string>({ tabs, active, onChange, action
           onChange(tabs[next].id);
           document.getElementById(`tab-${tabs[next].id}`)?.focus();
         }}
-        className={`min-h-11 border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${active === id ? "border-primary text-primary" : "border-transparent text-muted hover:text-foreground"}`}>{label}</button>)}
+        className={`min-h-11 border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover ${active === id ? learnerUnderlineState.selected : learnerUnderlineState.idle}`}>{label}</button>)}
     </div>
     {actions && <div className="ml-auto flex flex-wrap gap-2 pb-2">{actions}</div>}
   </div>;
@@ -143,11 +144,11 @@ export function Options({ label, actions, className = "" }: { label: string; act
     if (open && event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
   }}>
     <button ref={trigger} type="button" aria-label={label} aria-expanded={open} aria-controls={open ? id : undefined}
-      onClick={() => setOpen(!open)} className="grid size-11 place-items-center rounded-xl border border-border bg-background text-muted hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">
+      onClick={() => setOpen(!open)} className="grid size-11 place-items-center rounded-xl border border-border bg-background text-muted hover:bg-surface-hover aria-expanded:bg-secondary-surface aria-expanded:hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">
       <Ellipsis aria-hidden="true" className="size-5" />
     </button>
     {open && <div id={id} role="group" aria-label={label} className="absolute right-0 top-full z-20 mt-1 w-max max-w-[min(12rem,80vw)] rounded-xl border border-border bg-surface p-1 shadow-sm">
-      {actions.map(action => <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className="block min-h-11 w-full rounded-lg px-3 text-left text-sm text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{action.label}</button>)}
+      {actions.map(action => <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className="block min-h-11 w-full rounded-lg px-3 text-left text-sm text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{action.label}</button>)}
     </div>}
   </div>;
 }

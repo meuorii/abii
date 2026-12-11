@@ -3,9 +3,11 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Search, type LucideIcon } from "lucide-react";
 import { layoutLibraryMenu, searchLibrary } from "./review-setup-state";
-import { libraryTrigger, reviewFocus } from "./review-layout";
+import { libraryTrigger } from "./review-layout";
 
 type LibraryOption = { id: string; name: string; flashcardCount: number; dueCardCount?: number };
+
+const libraryFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-active";
 
 export function LibrarySelect({ label, icon: Icon, placeholder, options, value, onSelect, disabled = false }: {
   label: string;
@@ -141,7 +143,7 @@ export function LibrarySelect({ label, icon: Icon, placeholder, options, value, 
             show(event.key === "ArrowUp");
           }
         }}
-        className={libraryTrigger + " " + reviewFocus + " mt-1 text-left text-sm hover:bg-surface-hover active:bg-secondary-surface aria-expanded:bg-secondary-surface disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[background-color,scale] motion-safe:duration-200 motion-safe:active:scale-[.99]"}>
+        className={libraryTrigger + " " + libraryFocus + " mt-1 text-left text-sm hover:bg-surface-hover active:bg-secondary-surface aria-expanded:bg-secondary-surface disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[background-color,scale] motion-safe:duration-200 motion-safe:active:scale-[.99]"}>
         <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
         <span className={"min-w-0 flex-1 [overflow-wrap:anywhere] " + (selected ? "text-foreground" : "text-muted")}>{selected?.name ?? placeholder}</span>
         <ChevronDown aria-hidden="true" className={"size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:duration-200 " + (open ? "motion-safe:rotate-180" : "")} />
@@ -157,20 +159,20 @@ export function LibrarySelect({ label, icon: Icon, placeholder, options, value, 
             aria-activedescendant={open && matches.length ? id + "-option-" + activeIndex : undefined}
             autoComplete="off" value={query} placeholder={"Search " + label.toLowerCase() + "s…"}
             onChange={event => { setQuery(event.target.value); setActiveId(""); }} onKeyDown={handleSearchKeys}
-            className={"min-h-11 w-full rounded-xl bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted " + reviewFocus} />
+            className={"min-h-11 w-full rounded-xl bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted " + libraryFocus} />
         </div>
         {!matches.length && <p role="status" className="px-4 py-3 text-sm text-muted">No matching {label.toLowerCase()}s.</p>}
         <ul ref={list} id={id + "-options"} role="listbox" aria-labelledby={id + "-label"} className="min-h-0 overflow-y-auto p-2 [scrollbar-gutter:stable]">
           {matches.map((option, index) => (
             <li key={option.id} id={id + "-option-" + index} ref={activeIndex === index ? activeOption : undefined}
               role="option" aria-selected={option.id === value} onMouseDown={event => event.preventDefault()} onClick={() => choose(option)}
-              className={"flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-sm hover:bg-surface-hover " + (activeIndex === index ? "bg-background" : "")}>
+              className={"flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-sm aria-[selected=false]:hover:bg-surface-hover active:bg-secondary-surface aria-selected:bg-secondary-surface" + (activeIndex === index ? " outline-2 -outline-offset-2 outline-primary-active" : "")}>
               <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <span className="block font-medium">{option.name}</span>
                 <span className="block text-xs text-muted">{option.flashcardCount} {option.flashcardCount === 1 ? "flashcard" : "flashcards"}{option.dueCardCount !== undefined && " · " + option.dueCardCount + " due"}</span>
               </span>
-              {option.id === value && <Check aria-hidden="true" className="size-4 shrink-0 text-primary-active" />}
+              {option.id === value && <Check aria-hidden="true" className="size-4 shrink-0 text-foreground" />}
             </li>
           ))}
         </ul>

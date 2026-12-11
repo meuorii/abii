@@ -10,7 +10,7 @@ export function BadgeCard({ badge, onSelect }: { badge: BadgePageItem; onSelect:
       <span className={badgeLayout.artwork}>
         <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt="" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.035] motion-safe:group-active:scale-[.98]" />
       </span>
-      <span className={badgeLayout.name + " group-active:text-(color:--badge-accent)"}>{badge.name}</span>
+      <span className={badgeLayout.name + " group-active:text-primary-active"}>{badge.name}</span>
       <span className={badgeLayout.metadata}>
         <span>{RARITY_DEFINITIONS[badge.rarity].label}</span>
         <span aria-hidden="true">·</span>
