@@ -9,11 +9,13 @@ import { formatStudyDate } from "@/components/charts/learning-activity-options";
 import { Button } from "@/components/ui/button";
 import { StudyCalendarPlotSkeleton } from "./study-calendar-skeleton";
 import {
-  dashboardActionSizeClass, dashboardCalendarContextClass, dashboardCalendarFooterClass, dashboardCalendarHeaderClass,
-  dashboardCalendarInspectSizeClass, dashboardCalendarLabelClass, dashboardCalendarLegendClass, dashboardCalendarLegendSquareClass,
-  dashboardCalendarMetricsClass, dashboardCalendarMetricValueClass, dashboardCalendarMonthClass, dashboardCalendarMonthOffset,
-  dashboardCalendarNavButtonClass, dashboardCalendarNavClass, dashboardCalendarPlotClass, dashboardCalendarSectionClass,
-  dashboardCardClass, dashboardHeadingClass, dashboardMetricClass, dashboardMetricLabelClass, dashboardMetricUnitClass,
+  dashboardActionSizeClass, dashboardCalendarContextClass, dashboardCalendarFooterClass, dashboardCalendarFullMonthClass,
+  dashboardCalendarHeaderClass, dashboardCalendarHeadingClass, dashboardCalendarInspectSizeClass, dashboardCalendarInspectVisualClass,
+  dashboardCalendarLabelClass, dashboardCalendarLegendClass, dashboardCalendarLegendSquareClass, dashboardCalendarMetricLabelClass,
+  dashboardCalendarMetrics, dashboardCalendarMetricsClass, dashboardCalendarMetricValueClass, dashboardCalendarMonthClass, dashboardCalendarMonthOffset,
+  dashboardCalendarNavButtonClass, dashboardCalendarNavClass, dashboardCalendarNavIconClass, dashboardCalendarPickerClass,
+  dashboardCalendarPickerIconClass, dashboardCalendarPlotClass, dashboardCalendarSectionClass, dashboardCalendarShortMonthClass,
+  dashboardCardClass, dashboardMetricClass, dashboardMetricUnitClass,
 } from "./dashboard-layout";
 import { useDashboardWidth } from "./use-dashboard-width";
 import {
@@ -22,8 +24,9 @@ import {
   type StudyCalendarData, type StudyCalendarInitialResult,
 } from "@/lib/progress/study-calendar";
 
-const control = "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40";
-const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const calendarButton = "inline-flex items-center justify-center rounded-lg text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-40";
+const control = calendarButton + " min-h-11 min-w-11 shrink-0";
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const intensityClasses = ["bg-background", "bg-secondary-surface", "bg-(--study-calendar-level-two)", "bg-(--study-calendar-level-three)", "bg-primary"];
 
 type Geometry = ReturnType<typeof fitStudyCalendar>;
@@ -211,16 +214,20 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
   }, [cellRect, closeDate, count, selected]);
 
   const metrics = snapshot?.metrics;
+  const fullMonth = active ? formatStudyDate(active + "-01", { month: "long", year: "numeric" }) : "Select month";
+  const shortMonth = active ? formatStudyDate(active + "-01", { month: "short", year: "numeric" }) : fullMonth;
   return (
     <section aria-labelledby="study-calendar-heading" className={dashboardCardClass}>
       <div ref={header} className={dashboardCalendarHeaderClass + " relative"}>
-        <h2 id="study-calendar-heading" className={dashboardHeadingClass}>Study Calendar</h2>
+        <h2 id="study-calendar-heading" className={dashboardCalendarHeadingClass}>Study Calendar</h2>
         <div className={dashboardCalendarNavClass}>
-          <button type="button" className={control + " " + dashboardCalendarNavButtonClass} aria-label="Previous month" disabled={!active || !earliest || active <= earliest} onClick={() => active && navigate(shiftStudyMonth(active, -1))}><ChevronLeft className="size-4" aria-hidden="true" /></button>
-          <button ref={pickerTrigger} type="button" className={control + " min-h-12! min-w-0! shrink! gap-2 px-1 text-sm font-semibold wrap-anywhere"} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
-            {active ? formatStudyDate(active + "-01", { month: "long", year: "numeric" }) : "Select month"}<ChevronDown className="size-3 shrink-0" aria-hidden="true" />
+          <button type="button" className={dashboardCalendarNavButtonClass + " " + calendarButton} aria-label="Previous month" disabled={!active || !earliest || active <= earliest} onClick={() => active && navigate(shiftStudyMonth(active, -1))}><ChevronLeft className={dashboardCalendarNavIconClass} aria-hidden="true" /></button>
+          <button ref={pickerTrigger} type="button" className={dashboardCalendarPickerClass + " " + calendarButton} aria-label={fullMonth} disabled={!active} aria-expanded={choosingMonth} aria-haspopup="dialog" onClick={() => setPickerYear(choosingMonth ? undefined : Number(active?.slice(0, 4)))}>
+            <span className={dashboardCalendarShortMonthClass} aria-hidden="true">{shortMonth}</span>
+            <span className={dashboardCalendarFullMonthClass} aria-hidden="true">{fullMonth}</span>
+            <ChevronDown className={dashboardCalendarPickerIconClass} aria-hidden="true" />
           </button>
-          <button type="button" className={control + " " + dashboardCalendarNavButtonClass} aria-label="Next month" disabled={!active || !latest || active >= latest} onClick={() => active && navigate(shiftStudyMonth(active, 1))}><ChevronRight className="size-4" aria-hidden="true" /></button>
+          <button type="button" className={dashboardCalendarNavButtonClass + " " + calendarButton} aria-label="Next month" disabled={!active || !latest || active >= latest} onClick={() => active && navigate(shiftStudyMonth(active, 1))}><ChevronRight className={dashboardCalendarNavIconClass} aria-hidden="true" /></button>
         </div>
         {pickerYear !== undefined && active && earliest && latest && <div ref={pickerDialog} role="dialog" aria-label="Choose calendar month" className="absolute top-full right-0 z-20 mt-1 w-64 max-w-full rounded-xl border border-border bg-surface p-3 shadow-sm">
           <div className="mb-2 flex items-center justify-between">
@@ -232,22 +239,23 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
             {monthNames.map((name, index) => {
               const candidate = pickerYear + "-" + String(index + 1).padStart(2, "0");
               return <button key={candidate} type="button" disabled={candidate < earliest || candidate > latest} aria-pressed={candidate === active}
-                className="min-h-11 rounded-lg text-sm text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover aria-pressed:bg-secondary-surface aria-pressed:font-semibold disabled:opacity-40"
+                className="min-h-11 min-w-0 rounded-lg text-sm wrap-anywhere text-foreground hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover aria-pressed:bg-secondary-surface aria-pressed:font-semibold disabled:opacity-40"
                 onClick={() => { navigate(candidate); setPickerYear(undefined); pickerTrigger.current?.focus(); }}>{name}</button>;
             })}
           </div>
         </div>}
       </div>
       <dl className={dashboardCalendarMetricsClass} aria-label="All-time study activity">
-        {([["Study Days", metrics?.studyDays], ["Longest Streak", metrics?.longestStreak], ["Current Streak", metrics?.currentStreak]] as const).map(([label, value]) => (
-          <div key={label} className={dashboardMetricClass}>
-            <dt className={dashboardMetricLabelClass}>{label}</dt>
+        {dashboardCalendarMetrics.map(([metric, label]) => {
+          const value = metrics?.[metric];
+          return <div key={metric} className={dashboardMetricClass}>
+            <dt className={dashboardCalendarMetricLabelClass}>{label}</dt>
             <dd className={dashboardCalendarMetricValueClass}>
               {value?.toLocaleString("en-US") ?? "—"}
               {value !== undefined && <span className={dashboardMetricUnitClass}>{value === 1 ? "day" : "days"}</span>}
             </dd>
-          </div>
-        ))}
+          </div>;
+        })}
       </dl>
       <p className={dashboardCalendarContextClass}>All time</p>
       <div ref={plotRegion} className={dashboardCalendarSectionClass} aria-busy={loading}>
@@ -270,12 +278,18 @@ export function StudyCalendar({ initialResult, onInitialReady }: { initialResult
         </div>
         {windowReady && metrics?.studyDays === 0 && <p className="mt-3 text-[13px] text-muted">Complete a study session to see it here.</p>}
         <div className={dashboardCalendarFooterClass}>
-          <select ref={inspect} aria-label="Inspect a study date" aria-describedby={selected && popover ? "study-calendar-date" : undefined}
-            className={dashboardCalendarInspectSizeClass + " rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover disabled:opacity-50"}
-            disabled={!windowReady} value={selected?.date ?? ""} onFocus={() => setKeyboardFocus(true)} onBlur={() => setKeyboardFocus(false)} onChange={(event) => setDate(event.target.value)}>
-            <option value="">Inspect a date</option>
-            {windowReady && days.map(({ date }) => <option key={date} value={date}>{formatStudyDate(date)}</option>)}
-          </select>
+          <div className={dashboardCalendarInspectSizeClass + " group"}>
+            <div className={dashboardCalendarInspectVisualClass + " pointer-events-none flex items-center justify-between gap-1 border border-border bg-surface px-2 text-xs leading-tight wrap-anywhere text-foreground group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-primary-hover group-has-[:disabled]:opacity-50 md:hidden"} aria-hidden="true">
+              {selected ? formatStudyDate(selected.date, { month: "short", day: "numeric", year: "numeric" }) : "Inspect a date"}
+              <ChevronDown className={dashboardCalendarPickerIconClass} aria-hidden="true" />
+            </div>
+            <select ref={inspect} aria-label="Inspect a study date" aria-describedby={selected && popover ? "study-calendar-date" : undefined}
+              className="col-start-1 row-start-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-sm text-foreground opacity-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover md:min-h-12 md:opacity-100 md:disabled:opacity-50"
+              disabled={!windowReady} value={selected?.date ?? ""} onFocus={() => setKeyboardFocus(true)} onBlur={() => setKeyboardFocus(false)} onChange={(event) => setDate(event.target.value)}>
+              <option value="">Inspect a date</option>
+              {windowReady && days.map(({ date }) => <option key={date} value={date}>{formatStudyDate(date)}</option>)}
+            </select>
+          </div>
           <div className={dashboardCalendarLegendClass} role="img" aria-label="Study intensity from less to more: 0, 1, 2, 3 to 4, and 5 or more sessions">
             Less {intensityClasses.map((color) => <span key={color} aria-hidden="true" className={dashboardCalendarLegendSquareClass + " border border-border " + color} />)} More
           </div>

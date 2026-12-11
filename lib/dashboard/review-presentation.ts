@@ -20,24 +20,26 @@ export function formatReviewCardCount(count: number) {
   return `${count.toLocaleString("en-US")} ${count === 1 ? "card" : "cards"}`;
 }
 
+export const dashboardReviewDuePhrase = "due for review";
+
 export function getDashboardReviewPresentation(data: DashboardReviewSummary | null) {
   if (!data) return {
-    state: "unavailable", count: null, countLabel: "Cards due",
+    state: "unavailable", count: null, countUnit: "cards", countPhrase: dashboardReviewDuePhrase,
     message: "Today’s review couldn’t load.", actions: [],
   } as const;
   if (data.dueCount > 0) return {
-    state: "due", count: data.dueCount, countLabel: data.dueCount === 1 ? "Card due" : "Cards due",
+    state: "due", count: data.dueCount, countUnit: data.dueCount === 1 ? "card" : "cards", countPhrase: dashboardReviewDuePhrase,
     message: null, actions: [
       { label: "Start Due Review", href: "/review/setup?reviewFilter=due", variant: "primary" },
       { label: "Custom Review", href: "/review/setup", variant: "ghost" },
     ],
   } as const;
   if (data.totalCards > 0) return {
-    state: "caught-up", count: 0, countLabel: "Cards due", message: "You’re all caught up.",
+    state: "caught-up", count: 0, countUnit: "cards", countPhrase: dashboardReviewDuePhrase, message: "You’re all caught up.",
     actions: [{ label: "Custom Review", href: "/review/setup", variant: "primary" }],
   } as const;
   return {
-    state: "empty", count: 0, countLabel: "Flashcards", message: "Add flashcards to start your first review.",
+    state: "empty", count: 0, countUnit: "flashcards", countPhrase: null, message: "Add flashcards to start your first review.",
     actions: [{ label: "Add Study Materials", href: "/subjects", variant: "primary" }],
   } as const;
 }

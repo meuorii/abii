@@ -7,7 +7,12 @@ import * as calendar from "../lib/progress/study-calendar";
 import * as schedule from "../lib/quiz/schedule";
 import { studyCalendarCompletionPipeline } from "../lib/progress/analytics";
 import { studyDayKey } from "../lib/badges/study-day";
-import { dashboardCalendarColumnClass, dashboardCalendarHeaderClass, dashboardCalendarMonthOffset, dashboardCardClass, dashboardCardRevealClass, dashboardGridClass, dashboardReviewActionsClass, dashboardReviewBreakdownClass, dashboardReviewColumnClass, dashboardReviewFocusClass, dashboardReviewPairClass, dashboardReviewStackClass } from "../components/dashboard/dashboard-layout";
+import {
+  dashboardCalendarColumnClass, dashboardCalendarFullMonthClass, dashboardCalendarHeaderClass, dashboardCalendarHeadingClass,
+  dashboardCalendarInspectSizeClass, dashboardCalendarMonthOffset, dashboardCalendarNavButtonClass, dashboardCardClass,
+  dashboardCardRevealClass, dashboardGridClass, dashboardReviewActionsClass, dashboardReviewBreakdownClass,
+  dashboardReviewColumnClass, dashboardReviewFocusClass, dashboardReviewPairClass, dashboardReviewStackClass,
+} from "../components/dashboard/dashboard-layout";
 import { watchDashboardArtwork } from "../components/dashboard/dashboard-artwork";
 
 test("Tailwind compiles the workspace and action container breakpoints", async () => {
@@ -35,7 +40,40 @@ test("Tailwind compiles the workspace and action container breakpoints", async (
       assert.ok(card.split(" ").includes(utility), `Expected ${utility} in ${card}`);
     }
     assert.doesNotMatch(card, /\bborder\b|\bh-full\b|\bshadow\b/);
+    assert.ok(card.split(" ").includes("bg-surface"));
   }
+});
+
+test("compact calendar controls share wrapping rows, touch sizes and month labels with loading", async () => {
+  const [layout, calendarSource, skeleton] = await Promise.all([
+    readFile("components/dashboard/dashboard-layout.ts", "utf8"),
+    readFile("components/dashboard/study-calendar.tsx", "utf8"),
+    readFile("components/dashboard/dashboard-review-calendar-skeleton.tsx", "utf8"),
+  ]);
+  for (const name of ["Header", "Heading", "Nav", "NavButton", "Picker", "ShortMonth", "FullMonth", "Footer", "InspectSize", "InspectVisual", "Legend", "LegendSquare"]) {
+    const utility = new RegExp("className=\\{dashboardCalendar" + name + "Class\\b");
+    assert.match(calendarSource, utility);
+    assert.match(skeleton, utility);
+  }
+  assert.match(layout, /dashboardCalendarHeaderClass = "[^"]*flex-wrap[^"]*justify-between/);
+  assert.doesNotMatch(dashboardCalendarHeaderClass, /\bflex-col\b/);
+  assert.match(layout, /dashboardCalendarFooterClass = "[^"]*flex-wrap[^"]*justify-between/);
+  assert.match(layout, /dashboardCalendarNavButtonClass = "[^"]*min-h-11[^"]*min-w-11/);
+  assert.match(layout, /dashboardCalendarInspectSizeClass = "[^"]*min-h-11/);
+  assert.match(layout, /dashboardCalendarInspectVisualClass = "[^"]*h-9/);
+  assert.match(calendarSource, /aria-label=\{fullMonth\}/);
+  assert.match(calendarSource, /monthNames = \["January", "February"[\s\S]*?"December"\]/);
+  assert.match(calendarSource, /<select[\s\S]*?onChange=\{\(event\) => setDate\(event\.target\.value\)\}/);
+
+  const css = await compile("@theme { --breakpoint-md: 48rem; --breakpoint-xl: 80rem; --spacing: 0.25rem; --text-xl: 1.25rem; --color-primary-hover: #ec658d; } @tailwind utilities;");
+  const output = css.build([
+    dashboardCalendarHeadingClass, dashboardCalendarFullMonthClass, dashboardCalendarNavButtonClass,
+    dashboardCalendarInspectSizeClass, "group-has-[:focus-visible]:ring-primary-hover",
+  ].join(" ").split(" "));
+  assert.match(output, /@container card \(width >= 315px\)/);
+  assert.match(output, /@container card \(width >= 361px\)/);
+  assert.match(output, /min-height: calc\(var\(--spacing\) \* 11\)/);
+  assert.match(output, /:has\([^)]*:focus-visible/);
 });
 
 test("month labels stay inside the measured plot, including a partial final month", () => {

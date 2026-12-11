@@ -6,11 +6,12 @@ import { retryDashboardReview } from "@/actions/dashboard-review";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Button, buttonClassNames } from "@/components/ui/button";
 import {
-  dashboardHeadingClass, dashboardMetricLabelClass, dashboardMetricUnitClass,
-  dashboardReviewActionClass, dashboardReviewActionsClass, dashboardReviewBreakdownClass, dashboardReviewBreakdownHeadingClass,
-  dashboardReviewCategoryClass, dashboardReviewCountClass, dashboardReviewCountLabelClass, dashboardReviewFocusClass,
+  dashboardHeadingClass,
+  dashboardReviewActionClass, dashboardReviewActionsClass, dashboardReviewBreakdownClass, dashboardReviewCategories,
+  dashboardReviewCategoryClass, dashboardReviewCountClass, dashboardReviewCountPhraseClass, dashboardReviewCountUnitClass,
+  dashboardReviewFocusClass, dashboardReviewFocusHeadingClass, dashboardReviewLabelClass,
   dashboardReviewMeasureClass, dashboardReviewMessageClass, dashboardReviewMetadataClass, dashboardReviewNoticeClass,
-  dashboardReviewNumberClass, dashboardReviewPairClass, dashboardReviewStackClass, dashboardReviewValueClass,
+  dashboardReviewNumberClass, dashboardReviewPairClass, dashboardReviewStackClass, dashboardReviewStatementClass, dashboardReviewUnitClass, dashboardReviewValueClass,
 } from "./dashboard-layout";
 import { formatReviewCardCount, getDashboardReviewPresentation, type DashboardReviewSummary } from "@/lib/dashboard/review-presentation";
 
@@ -29,11 +30,14 @@ export function TodayReview({ initialReview, className, reveal }: {
     <div className={[className, dashboardReviewStackClass, breakdown && dashboardReviewPairClass].filter(Boolean).join(" ")}>
       <ScrollReveal {...reveal} className={revealClass}>
         <section className={dashboardReviewFocusClass} aria-labelledby="today-review-heading" aria-busy={retrying}>
-          <h2 id="today-review-heading" className={dashboardHeadingClass}>Today’s Review</h2>
-          <div className={dashboardReviewNumberClass}>
-            <span className={dashboardReviewCountClass + " wrap-anywhere"}>{review.count?.toLocaleString("en-US") ?? "—"}</span>
-            <span className={dashboardReviewCountLabelClass}>{review.countLabel}</span>
-          </div>
+          <h2 id="today-review-heading" className={dashboardReviewFocusHeadingClass}>Today’s Review</h2>
+          <p className={dashboardReviewStatementClass}>
+            <span className={dashboardReviewNumberClass}>
+              <span className={dashboardReviewCountClass}>{review.count?.toLocaleString("en-US") ?? "—"}</span>{" "}
+              <span className={dashboardReviewCountUnitClass}>{review.countUnit}</span>
+            </span>{" "}
+            {review.countPhrase && <span className={dashboardReviewCountPhraseClass}>{review.countPhrase}</span>}
+          </p>
           {review.message && <p role={review.state === "unavailable" ? "alert" : undefined} className={dashboardReviewMessageClass + (review.state === "caught-up" ? " w-fit rounded-lg bg-success-bg px-3 py-2 text-success-text" : " text-muted")}>{review.message}</p>}
           <div className={dashboardReviewActionsClass}>
             {review.actions.map(({ href, label, variant }) => (
@@ -49,15 +53,15 @@ export function TodayReview({ initialReview, className, reveal }: {
       {breakdown && (
         <ScrollReveal {...reveal} className={revealClass} delay={reveal.sharedTriggerActive ? 0.12 : 0}>
           <section className={dashboardReviewBreakdownClass} aria-labelledby="review-breakdown-heading">
-            <h2 id="review-breakdown-heading" className={dashboardReviewBreakdownHeadingClass}>Review Breakdown</h2>
+            <h2 id="review-breakdown-heading" className={dashboardHeadingClass}>Review Breakdown</h2>
             <dl className={dashboardReviewMetadataClass}>
-              {([["New cards", breakdown.new], ["Scheduled", breakdown.scheduled], ["Practice", breakdown.practice]] as const).map(([label, count]) => {
-                const [value, unit] = formatReviewCardCount(count).split(" ");
-                return <div key={label} className={dashboardReviewCategoryClass}>
-                  <dt className={dashboardMetricLabelClass}>{label}</dt>
+              {dashboardReviewCategories.map(([category, label]) => {
+                const [value, unit] = formatReviewCardCount(breakdown[category]).split(" ");
+                return <div key={category} className={dashboardReviewCategoryClass}>
+                  <dt className={dashboardReviewLabelClass}>{label}</dt>
                   <dd className={dashboardReviewMeasureClass}>
-                    <span className={dashboardReviewValueClass}>{value}</span>
-                    <span className={dashboardMetricUnitClass}>{unit}</span>
+                    <span className={dashboardReviewValueClass}>{value}</span>{" "}
+                    <span className={dashboardReviewUnitClass}>{unit}</span>
                   </dd>
                 </div>;
               })}
