@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { BadgeHero } from "@/components/badges/badge-hero";
 import { BadgesPage } from "@/components/badges/badges-page";
 import type { BadgePageData } from "@/components/badges/types";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -38,9 +37,6 @@ export default async function BadgesRoute() {
   }
 
   return (
-    <div className="w-full min-w-0 p-4 pb-24 sm:px-6 sm:py-6 sm:pb-6 xl:px-6">
-      <BadgeHero />
-      <BadgesPage initialData={initialData} initialError={initialError} />
-    </div>
+    <BadgesPage initialData={initialData} initialError={initialError} />
   );
 }

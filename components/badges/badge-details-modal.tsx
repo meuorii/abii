@@ -2,6 +2,7 @@
 
 import { CheckCircle2, LockKeyhole } from "lucide-react";
 import { Modal, modalPrimaryClass } from "@/components/ui/modal";
+import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { BadgeImage } from "./badge-image";
 import { BadgeProgress, remainingRequirement } from "./badge-progress";
 import { RarityIndicator } from "./rarity-indicator";
@@ -17,7 +18,61 @@ function earnedDate(value: string | null) {
   };
 }
 
-export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | null; onClose: () => void }) {
+const detailHeading = "text-base leading-tight font-semibold text-foreground md:text-[17px] xl:text-lg";
+const detailCopy = "mt-1.5 text-sm leading-normal wrap-anywhere text-muted md:mt-2 xl:text-[15px]";
+
+function EditorialBadgeDetails({ badge, date }: { badge: BadgePageItem; date: ReturnType<typeof earnedDate> }) {
+  return (
+    <div className="@container/badge-details">
+      <div className="grid min-w-0 items-start gap-6 xl:gap-8 @min-[460px]/badge-details:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="flex min-w-0 flex-col items-center text-center">
+          <div className="abii-enter-art aspect-square w-[clamp(96px,36cqw,128px)] max-w-full md:w-[148px] xl:w-[176px]">
+            <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={badge.name + (badge.unlocked ? " unlocked badge" : " locked badge")} priority />
+          </div>
+          <p className="abii-enter abii-enter-1 mt-3 flex flex-wrap justify-center gap-x-2 text-xs wrap-anywhere text-muted md:text-[13px] xl:text-sm">
+            <span>{RARITY_DEFINITIONS[badge.rarity].label}</span>
+            <span aria-hidden="true">·</span>
+            <span>{badge.unlocked ? "Unlocked" : "Locked"}</span>
+          </p>
+        </div>
+        <div className="grid min-w-0 gap-6 xl:gap-7">
+          <section className="abii-enter abii-enter-2" aria-labelledby="badge-about-heading">
+            <h3 id="badge-about-heading" className={detailHeading}>About this achievement</h3>
+            <p className={detailCopy}>{badge.description}</p>
+          </section>
+          <section className="abii-enter abii-enter-3" aria-labelledby="badge-requirement-heading">
+            <h3 id="badge-requirement-heading" className={detailHeading}>{badge.unlocked ? "How you earned it" : "How to unlock"}</h3>
+            <p className={detailCopy}>{badge.instructions}</p>
+          </section>
+          {date && <section>
+            <h3 className={detailHeading}>Date earned</h3>
+            <p className={detailCopy}><time dateTime={date.dateTime}>{date.label}</time></p>
+          </section>}
+        </div>
+      </div>
+      {badge.unlocked ? (
+        <div role="status" className="abii-enter abii-enter-4 mt-6 flex items-start gap-3 rounded-2xl bg-success-bg p-4 text-success-text md:mt-7 md:p-5 xl:mt-8 xl:gap-4 xl:rounded-[18px] xl:p-6">
+          <CheckCircle2 aria-hidden="true" className="size-6 shrink-0 xl:size-7" />
+          <div className="min-w-0 wrap-anywhere">
+            <h3 className="text-sm leading-tight font-semibold md:text-[15px] xl:text-base">Achievement completed</h3>
+            <p className="mt-1.5 text-[13px] leading-snug md:text-sm">Permanently added to your collection.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 grid min-w-0 gap-4 md:mt-7 xl:mt-8">
+          {badge.historicalNote && <p className="abii-enter abii-enter-3 rounded-xl bg-background p-4 text-sm leading-snug wrap-anywhere text-muted xl:text-[15px]">{badge.historicalNote}</p>}
+          <section aria-labelledby="badge-progress-heading" className="abii-enter abii-enter-4">
+            <h3 id="badge-progress-heading" className={detailHeading}>Your Progress</h3>
+            <div className="mt-2"><BadgeProgress badge={badge} editorial /></div>
+            <p className={detailCopy}>{remainingRequirement(badge)}</p>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BadgeDetailsModal({ badge, onClose, collection = false }: { badge: BadgePageItem | null; onClose: () => void; collection?: boolean }) {
   if (!badge) return null;
   const date = badge.unlocked ? earnedDate(badge.unlockedAt) : null;
   const StatusIcon = badge.unlocked ? CheckCircle2 : LockKeyhole;
@@ -28,13 +83,14 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
       onClose={onClose}
       action="view"
       size="lg"
-      headerLayout="badge-details"
+      headerLayout={collection ? "badge-collection" : "badge-details"}
+      accent={collection ? "" : undefined}
       title={badge.name}
       eyebrow={badge.unlocked ? "Achievement unlocked" : "Your next achievement"}
       description={badge.unlocked ? "Celebrate your learning achievement." : "Discover what it takes to earn this badge."}
-      footer={<button type="button" className={modalPrimaryClass} onClick={onClose}>Close</button>}
+      footer={<button type="button" className={modalPrimaryClass + (collection ? " col-span-full min-h-12!" : "")} onClick={onClose}>Close</button>}
     >
-      <div className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start">
+      {collection ? <EditorialBadgeDetails badge={badge} date={date} /> : <div className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start">
         <div className="relative mx-auto flex w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl bg-secondary-surface px-4 py-4 sm:col-span-5 sm:py-5">
           <div className="abii-enter-art relative z-10 h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40">
             <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full" priority />
@@ -73,7 +129,7 @@ export function BadgeDetailsModal({ badge, onClose }: { badge: BadgePageItem | n
           <p className="mt-2.5 break-words text-sm leading-[1.55] text-muted">{remainingRequirement(badge)}</p>
         </section>}
         </div>
-      </div>
+      </div>}
     </Modal>
   );
 }

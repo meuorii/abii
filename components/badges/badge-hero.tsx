@@ -1,6 +1,6 @@
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 
-export function BadgeHero() {
+export function BadgeHero({ animateEntrance = true }: { animateEntrance?: boolean }) {
   return (
     <AbiiPageHero
       variant="badges"
@@ -11,7 +11,7 @@ export function BadgeHero() {
       mascotSrc="/dashboard-hero/badges.png"
       mascotAlt="Abii celebrating your learning achievements"
       priority
-      className="mb-5"
+      animateEntrance={animateEntrance}
     />
   );
 }

@@ -5,6 +5,7 @@ import ts from "typescript";
 
 const routePath = new URL("../app/(authenticated)/badges/page.tsx", import.meta.url);
 const catalogPath = new URL("../lib/badges/catalog.ts", import.meta.url);
+const pagePath = new URL("../components/badges/badges-page.tsx", import.meta.url);
 
 function visit(node, predicate, matches = []) {
   if (predicate(node)) matches.push(node);
@@ -15,9 +16,10 @@ function visit(node, predicate, matches = []) {
 }
 
 test("authenticated Badges route returns its hero and full badge collection", async () => {
-  const [routeText, catalogText] = await Promise.all([
+  const [routeText, catalogText, pageText] = await Promise.all([
     readFile(routePath, "utf8"),
     readFile(catalogPath, "utf8"),
+    readFile(pagePath, "utf8"),
   ]);
   const source = ts.createSourceFile(routePath.pathname, routeText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const route = visit(source, (node) =>
@@ -27,16 +29,16 @@ test("authenticated Badges route returns its hero and full badge collection", as
 
   const returns = visit(route, ts.isReturnStatement);
   const contentReturn = returns.find((statement) =>
-    statement.expression && visit(statement.expression, ts.isJsxElement).length > 0,
+    statement.expression && visit(statement.expression, ts.isJsxSelfClosingElement).length > 0,
   );
   assert.ok(contentReturn?.expression, "BadgesRoute should return rendered content");
-  const returnedJsx = visit(contentReturn.expression, ts.isJsxElement)[0];
+  const returnedJsx = visit(contentReturn.expression, ts.isJsxSelfClosingElement)[0];
   assert.ok(returnedJsx, "the return expression should contain JSX");
 
   const returnedComponents = visit(returnedJsx, (node) =>
     ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node),
   ).map((element) => element.tagName.getText(source));
-  assert.ok(returnedComponents.includes("BadgeHero"), "the route should render BadgeHero");
+  assert.match(pageText, /<BadgeHero animateEntrance=\{ready\}/);
   assert.ok(returnedComponents.includes("BadgesPage"), "the route should render BadgesPage");
   assert.match(returnedJsx.getText(source), /<BadgesPage\s+initialData=\{initialData\}\s+initialError=\{initialError\}\s*\/>/);
   assert.doesNotMatch(routeText, /<AppShell\b/, "the authenticated layout owns the persistent shell");

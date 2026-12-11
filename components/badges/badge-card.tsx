@@ -1,26 +1,21 @@
+import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { BadgeImage } from "./badge-image";
-import { BadgeProgress } from "./badge-progress";
-import { RarityIndicator } from "./rarity-indicator";
+import { badgeLayout } from "./badges-layout";
 import type { BadgePageItem } from "./types";
-import { CheckCircle2, LockKeyhole } from "lucide-react";
 
 export function BadgeCard({ badge, onSelect }: { badge: BadgePageItem; onSelect: (badge: BadgePageItem) => void }) {
-  const StatusIcon = badge.unlocked ? CheckCircle2 : LockKeyhole;
-
+  const status = badge.unlocked ? "Unlocked" : "Locked";
   return (
-    <button type="button" onClick={() => onSelect(badge)} aria-haspopup="dialog" aria-label={`${badge.name}, ${badge.unlocked ? "unlocked" : "locked"}. View details.`} className="group flex h-full w-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-2.5 text-left shadow-[0_2px_10px_rgba(47,41,48,.035)] transition hover:border-border hover:shadow-[0_8px_24px_rgba(47,41,48,.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-2 motion-reduce:transition-none sm:p-3.5 lg:p-4">
-      <span className="flex min-h-5 w-full min-w-0 flex-nowrap items-center justify-between gap-1">
-        <span role="img" aria-label={badge.unlocked ? "Unlocked" : "Locked"} title={badge.unlocked ? "Unlocked" : "Locked"} className="flex h-5 w-5 shrink-0 items-center justify-center">
-          <StatusIcon aria-hidden="true" className={`h-4 w-4 ${badge.unlocked ? "text-primary" : "text-muted"}`} strokeWidth={2} />
-        </span>
-        <RarityIndicator rarity={badge.rarity} />
+    <button type="button" onClick={() => onSelect(badge)} aria-haspopup="dialog" aria-label={badge.name + ", " + status + ". View details."} className={badgeLayout.tile}>
+      <span className={badgeLayout.artwork}>
+        <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt="" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.035] motion-safe:group-active:scale-[.98]" />
       </span>
-      <span className="mx-auto mt-2 flex aspect-square w-full max-w-[104px] items-center justify-center sm:max-w-[124px] xl:max-w-[148px]">
-        <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none" />
+      <span className={badgeLayout.name + " group-active:text-(color:--badge-accent)"}>{badge.name}</span>
+      <span className={badgeLayout.metadata}>
+        <span>{RARITY_DEFINITIONS[badge.rarity].label}</span>
+        <span aria-hidden="true">·</span>
+        <span>{status}</span>
       </span>
-      <span className="mt-2 block min-h-9 w-full break-words text-center text-[12px] font-bold leading-[17px] text-foreground sm:min-h-10 sm:text-sm sm:leading-5">{badge.name}</span>
-      <div className="mt-auto w-full pt-2 text-left"><BadgeProgress badge={badge} compact /></div>
-      <span className="mt-1 block min-h-4 w-full text-center text-[10px] leading-4 text-muted">{badge.unlockedAt ? `Earned ${new Date(badge.unlockedAt).toLocaleDateString()}` : <span aria-hidden="true">&nbsp;</span>}</span>
     </button>
   );
 }

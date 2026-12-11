@@ -104,30 +104,28 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
 });
 
-test("the Badges page and its skeleton share the branded learner statistic card layout", async () => {
-  const [card, loaded, badges] = await Promise.all([
-    readFile(`${root}/components/ui/learner-stat-card.tsx`, "utf8"),
+test("the Badges page and its skeleton share the collection canvas geometry", async () => {
+  const [overview, loaded, tile, badges] = await Promise.all([
+    readFile(`${root}/components/badges/badges-overview.tsx`, "utf8"),
     readFile(`${root}/components/badges/badges-page.tsx`, "utf8"),
+    readFile(`${root}/components/badges/badge-card.tsx`, "utf8"),
     readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8"),
   ]);
-  assert.match(card, /export function LearnerStatCard/);
-  assert.match(card, /export function LearnerStatCardSkeleton/);
-  assert.match(card, /data-stat-header/);
-  assert.match(card, /data-stat-value/);
-  assert.match(card, /min-h-32 p-3 sm:min-h-36 sm:p-4/);
-  assert.match(loaded, /<LearnerStatCard /);
-  assert.match(badges, /LearnerStatCardSkeleton/);
-  assert.match(badges, /auto-rows-fr grid-cols-2.*xl:grid-cols-4/);
+  const rendered = overview + loaded + tile;
+  for (const utility of ["surface", "overview", "ring", "rarityGrid", "medal", "toolbar", "statuses", "filterToggle", "galleryGrid", "artwork", "name", "metadata"]) {
+    assert.match(rendered, new RegExp("layout\\." + utility + "\\b", "i"));
+    assert.match(badges, new RegExp("layout\\." + utility + "\\b"));
+  }
+  assert.doesNotMatch(rendered + badges, /LearnerStatCard|SkeletonCard/);
 });
 
-test("Badges skeleton follows fixed statistics and collection hierarchy with loaded breakpoints", async () => {
+test("Badges skeleton follows the hero and three collection surfaces", async () => {
   const source = await readFile(`${root}/components/badges/badges-page-skeleton.tsx`, "utf8");
-  assertSectionOrder(source, "BadgesPageSkeleton", ["hero", "statistics", "collection-progress", "rarity", "filters", "badge-grid"]);
-  assert.match(source, /min-\[380px\]:grid-cols-2/);
-  assert.match(source, /xl:grid-cols-4/);
-  assert.match(source, /min-\[360px\]:grid-cols-2/);
-  assert.match(source, /data-skeleton-stat=/);
-  assert.equal((source.match(/data-skeleton-stat=/g) ?? []).length, 4);
+  assertSectionOrder(source, "BadgesPageSkeleton", ["hero", "collection-progress", "rarity", "badge-grid"]);
+  assert.match(source, /items=\{catalog\}/);
+  assert.match(source, /badgeRarities\.map/);
+  assert.match(source, /badgeStatuses\.map/);
+  assert.doesNotMatch(source, /data-skeleton-stat=/);
   assert.doesNotMatch(source, /<(?:button|input|select|textarea|a)(?:\s|>)/i);
 });
 

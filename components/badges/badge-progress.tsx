@@ -6,15 +6,15 @@ function percentage(badge: BadgePageItem) {
   return Math.max(0, Math.min(100, (badge.progress / badge.target) * 100));
 }
 
-export function BadgeProgress({ badge, compact = false }: { badge: BadgePageItem; compact?: boolean }) {
+export function BadgeProgress({ badge, compact = false, editorial = false }: { badge: BadgePageItem; compact?: boolean; editorial?: boolean }) {
   const value = percentage(badge);
   return (
     <div className="min-w-0">
       <div className="flex min-w-0 items-start justify-between gap-2">
-        <p className={`${compact ? "text-[11px]" : "text-sm"} min-w-0 flex-1 break-words leading-5 text-muted`}>{badge.unlocked ? "Requirement completed" : badge.progressLabel}</p>
-        {!compact && <span className="shrink-0 text-xs font-bold tabular-nums text-muted">{Math.round(value)}%</span>}
+        <p className={`min-w-0 flex-1 text-muted ${editorial ? "text-sm leading-snug wrap-anywhere xl:text-[15px]" : compact ? "text-[11px] leading-5 break-words" : "text-sm leading-5 break-words"}`}>{badge.unlocked ? "Requirement completed" : badge.progressLabel}</p>
+        {!compact && <span className={editorial ? "shrink-0 text-xl leading-none font-semibold tabular-nums text-foreground md:text-[22px] xl:text-2xl" : "shrink-0 text-xs font-bold tabular-nums text-muted"}>{Math.round(value)}%</span>}
       </div>
-      <div role="progressbar" aria-label={`${badge.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-valuetext={badge.unlocked ? "Requirement completed" : badge.progressLabel} className={`mt-2 overflow-hidden rounded-full bg-border ${compact ? "h-1.5" : "h-2.5"}`}>
+      <div role="progressbar" aria-label={`${badge.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-valuetext={badge.unlocked ? "Requirement completed" : badge.progressLabel} className={`mt-2 overflow-hidden rounded-full bg-border ${editorial ? "h-2 xl:h-2.5" : compact ? "h-1.5" : "h-2.5"}`}>
         <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${value}%` }} />
       </div>
     </div>
