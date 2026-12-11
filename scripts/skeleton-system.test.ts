@@ -94,7 +94,7 @@ test("main page skeletons follow each real page's primary section order", async 
   assert.doesNotMatch(dashboardReviewSkeleton, /ReviewReminderMascot|review-reminder/);
   assert.match(source, /function SubjectsSkeleton\(\)[\s\S]*?<WorkspaceSkeleton kind="folders" tabs="library"/);
   assertSectionOrder(source, "ProgressSkeleton", ["hero", "learning-overview", "study-activity", "learning-breakdown", "study-insights"]);
-  assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "quiz-sound-effects", "data-privacy", "notification-preferences", "danger-zone"]);
+  assertSectionOrder(source, "SettingsSkeleton", ["hero", "study-preferences", "sound-feedback", "notification-preferences", "data-privacy", "danger-zone"]);
   assertSectionOrder(source, "ProfileSkeleton", ["hero", "account-overview", "personal-information", "password-security", "danger-zone"]);
   assertSectionOrder(source, "NotificationsSkeleton", ["hero"]);
   assert.match(source, /data-skeleton-section="unread-summary" className="order-1/);

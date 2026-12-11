@@ -1,13 +1,16 @@
 import { canPlayAbiiSound, resolveAbiiSoundVolume, resumeAbiiAudioContext } from "@/lib/sounds-core.mjs";
+import { getAbiiSoundOption, type SoundKind } from "./sound-catalog";
 
 const SOUND_KEY = "abii-sounds-enabled";
 const VOLUME_KEY = "abii-sounds-volume";
 const DEFAULT_VOLUME = 42;
 const MIN_GAIN = 0.0001;
 
-type SoundKind = "correct" | "wrong" | "complete";
 type AudioContextWithWebkit = typeof window & { webkitAudioContext?: typeof AudioContext };
 type Voice = { oscillator: OscillatorNode; gain: GainNode; nodes: AudioNode[] };
+export type AbiiPlaybackState = "starting" | "playing" | "ended" | "canceled" | "muted" | "unavailable" | "failed";
+type PlaybackOptions = { owner?: symbol; variant?: string; onState?: (state: AbiiPlaybackState) => void };
+type Playback = { owner?: symbol; onState?: PlaybackOptions["onState"]; remaining: number };
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -15,6 +18,9 @@ let voices: Voice[] = [];
 let playbackToken = 0;
 let enabledOverride: boolean | null = null;
 let volumeOverride: number | null = null;
+let playback: Playback | undefined;
+const selections: Partial<Record<SoundKind, string>> = {};
+const storageFailures = new Set<string>();
 
 function audioDebug(message: string, details?: unknown) {
   if (process.env.NODE_ENV === "development") console.debug(`[Abii audio] ${message}`, details);
@@ -25,7 +31,36 @@ function audioFailure(message: string, error: unknown) {
 }
 
 function readStorage(key: string): string | null {
-  try { return window.localStorage.getItem(key); } catch { return null; }
+  try { return window.localStorage.getItem(key); }
+  catch { storageFailures.add(key); return null; }
+}
+
+function writeStorage(key: string, value: string) {
+  try { window.localStorage.setItem(key, value); storageFailures.delete(key); }
+  catch { storageFailures.add(key); }
+}
+
+function soundSelection(kind: SoundKind) {
+  return getAbiiSoundOption(kind, selections[kind] ?? readStorage("abii-sounds-" + kind)).id;
+}
+
+export function getAbiiSoundPreferences() {
+  const enabled = isAbiiSoundEnabled();
+  const volume = getAbiiSoundVolume();
+  const choices = { correct: soundSelection("correct"), wrong: soundSelection("wrong"), complete: soundSelection("complete") };
+  return { enabled, volume, choices, persisted: storageFailures.size === 0 };
+}
+
+export function setAbiiSoundSelection(kind: SoundKind, variant: string) {
+  const choice = getAbiiSoundOption(kind, variant).id;
+  selections[kind] = choice;
+  writeStorage("abii-sounds-" + kind, choice);
+}
+
+export function resetAbiiSoundPreferences() {
+  setAbiiSoundEnabled(true);
+  setAbiiSoundVolume(DEFAULT_VOLUME);
+  for (const kind of ["correct", "wrong", "complete"] as const) setAbiiSoundSelection(kind, "classic");
 }
 
 export function isAbiiSoundEnabled(): boolean {
@@ -40,14 +75,15 @@ export function getAbiiSoundVolume(): number {
 
 export function setAbiiSoundEnabled(enabled: boolean): void {
   enabledOverride = enabled;
-  try { window.localStorage.setItem(SOUND_KEY, String(enabled)); } catch { /* browser storage is optional */ }
+  writeStorage(SOUND_KEY, String(enabled));
   if (!enabled) stopAbiiSound();
 }
 
 export function setAbiiSoundVolume(volume: number): void {
   const normalized = Math.round(Math.max(0, Math.min(100, volume)));
   volumeOverride = normalized;
-  try { window.localStorage.setItem(VOLUME_KEY, String(normalized)); } catch { /* browser storage is optional */ }
+  writeStorage(VOLUME_KEY, String(normalized));
+  if (normalized === 0) stopAbiiSound();
   if (context && master) {
     const now = context.currentTime;
     master.gain.cancelScheduledValues(now);
@@ -96,8 +132,16 @@ export function unlockAbiiAudio(): void {
   } catch (error) { audioFailure("Gesture resume failed", error); }
 }
 
-export function stopAbiiSound(): void {
+function endPlayback(state: AbiiPlaybackState) {
+  const current = playback;
+  playback = undefined;
+  current?.onState?.(state);
+}
+
+export function stopAbiiSound(owner?: symbol): void {
+  if (owner !== undefined && playback?.owner !== owner) return;
   playbackToken += 1;
+  endPlayback("canceled");
   audioDebug("Playback canceled", { token: playbackToken, voices: voices.length });
   const audio = context;
   if (!audio) return;
@@ -147,19 +191,21 @@ function addTone(
   envelope.gain.setTargetAtTime(MIN_GAIN, start + attack, Math.max(0.035, (duration - attack) / 3.5));
 
   const voice: Voice = { oscillator, gain: envelope, nodes };
+  const current = playback;
+  if (current) current.remaining += 1;
   voices.push(voice);
   oscillator.onended = () => {
     for (const node of nodes) {
       try { node.disconnect(); } catch { /* already disconnected */ }
     }
     voices = voices.filter((active) => active !== voice);
+    if (current && playback === current && --current.remaining === 0) endPlayback("ended");
   };
   oscillator.start(start);
   oscillator.stop(start + duration + 0.055);
 }
 
-function scheduleSound(audio: AudioContext, kind: SoundKind) {
-  const start = audio.currentTime + 0.015;
+function scheduleSound(audio: AudioContext, kind: SoundKind, start: number) {
   if (kind === "correct") {
     // A plucky, pentatonic bubble pop with a light octave shimmer.
     const notes = [
@@ -201,51 +247,74 @@ function scheduleSound(audio: AudioContext, kind: SoundKind) {
 }
 
 /** Plays one synthesized, optional quiz sound using the shared browser audio context. */
-export function playAbiiSound(kind: SoundKind): void {
+export function playAbiiSound(kind: SoundKind, options: PlaybackOptions = {}): void {
   if (typeof window === "undefined") return;
   const enabled = isAbiiSoundEnabled();
   const volume = getAbiiSoundVolume();
+  const sound = getAbiiSoundOption(kind, options.variant ?? soundSelection(kind));
   audioDebug("Playback requested", { kind, enabled, volume, visibility: document.visibilityState });
-  if (document.visibilityState === "hidden" || !canPlayAbiiSound(enabled, volume)) {
+  if (document.visibilityState === "hidden" || !canPlayAbiiSound(enabled, volume) || sound.id === "silent") {
     audioDebug("Playback skipped by preference or visibility", { kind });
+    options.onState?.("muted");
     return;
   }
 
   const audio = getAudioContext();
-  if (!audio || !master) return;
+  if (!audio || !master) { options.onState?.("unavailable"); return; }
+  const replacingPreview = options.owner !== undefined || playback?.owner !== undefined;
   const token = ++playbackToken;
-  stopCurrentVoicesForReplacement();
+  endPlayback("canceled");
+  const previousEnd = stopCurrentVoicesForReplacement();
+  const current = { owner: options.owner, onState: options.onState, remaining: 0 };
+  playback = current;
+  const fail = (error?: unknown) => {
+    if (playback !== current) return;
+    if (error) audioFailure("Sound playback failed", error);
+    endPlayback("failed");
+    stopAbiiSound();
+  };
   const play = () => {
-    if (token !== playbackToken || document.visibilityState === "hidden") {
+    if (token !== playbackToken) {
       audioDebug("Pending playback canceled", { kind, token, latestToken: playbackToken });
+      return;
+    }
+    if (document.visibilityState === "hidden") {
+      stopAbiiSound();
       return;
     }
     if (!canPlayAbiiSound(isAbiiSoundEnabled(), getAbiiSoundVolume())) {
       audioDebug("Pending playback muted", { kind });
+      endPlayback("muted");
       return;
     }
     if (audio.state !== "running") {
       audioDebug("Context is not running; playback skipped", { kind, state: audio.state });
+      fail();
       return;
     }
     try {
       const now = audio.currentTime;
       master?.gain.setTargetAtTime(getAbiiSoundVolume() / 100, now, 0.02);
-      const previousVoices = voices.length;
-      scheduleSound(audio, kind);
-      audioDebug("Notes scheduled", { kind, state: audio.state, token, voices: voices.length - previousVoices, volume: getAbiiSoundVolume() });
+      const start = Math.max(now + 0.015, replacingPreview ? previousEnd : 0);
+      if (sound.tones) {
+        for (const [at, frequency, duration, gain, wave = "sine"] of sound.tones) {
+          addTone(audio, frequency, start + at, duration, gain, wave, 2600);
+        }
+      } else scheduleSound(audio, kind, start);
+      if (current.remaining) current.onState?.("playing");
+      else fail();
     } catch (error) {
-      audioFailure(`Failed to schedule ${kind}`, error);
-      stopAbiiSound();
+      fail(error);
     }
   };
   if (audio.state === "suspended") {
+    current.onState?.("starting");
     try {
       void resumeAbiiAudioContext(audio).then(() => {
         audioDebug("Preview resume finished", { kind, state: audio.state });
         play();
-      }).catch((error) => audioFailure(`Resume failed for ${kind}`, error));
-    } catch (error) { audioFailure(`Resume failed for ${kind}`, error); }
+      }).catch(fail);
+    } catch (error) { fail(error); }
   } else {
     play();
   }
@@ -253,7 +322,7 @@ export function playAbiiSound(kind: SoundKind): void {
 
 function stopCurrentVoicesForReplacement() {
   const audio = context;
-  if (!audio) return;
+  if (!audio || !voices.length) return 0;
   const now = audio.currentTime;
   for (const voice of voices) {
     try {
@@ -262,4 +331,5 @@ function stopCurrentVoicesForReplacement() {
       voice.oscillator.stop(now + 0.055);
     } catch { /* voice already ended */ }
   }
+  return now + 0.055;
 }

@@ -1,3 +1,5 @@
+import { settingsLayout } from "@/components/settings/settings-layout";
+import { NotificationSettingsSkeleton, SaveFooterSkeleton, SettingsBar, SettingsManagementSkeleton, SoundStudioSkeleton } from "@/components/settings/settings-placeholders";
 import { WorkspaceSkeleton } from "@/components/subjects/workspace-skeleton";
 import { dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardWorkspaceClass } from "@/components/dashboard/dashboard-layout";
 import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboard-review-calendar-skeleton";
@@ -181,17 +183,39 @@ export function ProgressSkeleton({ breakdownTab = "subjects", insightsTab = "pra
 }
 
 export function SettingsSkeleton() {
-  return <div className="mx-auto w-full min-w-0 space-y-4 p-4 sm:space-y-5 sm:p-6 xl:px-6 xl:py-7">
+  return <div className={settingsLayout.workspace}>
     <MainPageHeroSkeleton variant="settings" />
-    <div data-skeleton-section="settings-workspace" aria-hidden="true" className="grid min-w-0 items-stretch gap-3 sm:gap-4 lg:grid-cols-12">
-      <section data-skeleton-section="study-preferences" className="min-w-0 lg:col-span-6"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 flex flex-1 flex-col gap-4">{[0,1].map(i=><div key={i} className="space-y-2"><Bar className="h-3 w-40"/><Bar className="h-11 w-full rounded-xl"/></div>)}<div><Bar className="h-3 w-32"/><Bar className="mt-2 h-3 w-full max-w-xl"/><Bar className="mt-2 h-11 w-full rounded-xl"/></div><div className="mt-auto flex justify-end border-t border-border pt-4"><Bar className="h-11 w-36 rounded-xl"/></div></div></Panel></section>
-      <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-6 lg:grid-rows-2">
-        <section data-skeleton-section="quiz-sound-effects"><Panel className="flex h-full flex-col p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-40"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 flex flex-1 flex-col"><div className="flex items-center justify-between gap-3"><div className="space-y-2"><Bar className="h-3 w-32"/><Bar className="h-3 w-20"/></div><Bar className="h-7 w-12 rounded-full"/></div><Bar className="mt-4 h-2 w-full rounded-full"/><div className="mt-auto grid grid-cols-1 gap-2 pt-4 sm:grid-cols-3">{[0,1,2].map(i=><Bar key={i} className="h-9 rounded-xl"/>)}</div></div></Panel></section>
-        <section data-skeleton-section="data-privacy"><Panel className="h-full p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-36"/><Bar className="h-3 w-56 max-w-full"/></div></div><div className="mt-5 divide-y divide-border rounded-xl border border-border px-3.5 sm:px-4">{[0,1].map(i=><div key={i} className="flex min-h-[92px] items-center gap-3 py-4"><Bar className="h-10 w-10 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-40"/><Bar className="h-3 w-full max-w-[300px]"/></div><Bar className="h-10 w-20 shrink-0 rounded-xl"/></div>)}</div></Panel></section>
+    <section data-skeleton-section="study-preferences" aria-hidden="true" className={settingsLayout.card}>
+      <SettingsBar className={settingsLayout.heading + " h-[1.25em] w-48"} />
+      <SettingsBar className={settingsLayout.description + " h-4 w-80"} />
+      <div className={settingsLayout.content}>
+        <div className={settingsLayout.trio}>{[0, 1, 2].map((field) => <div key={field} className={settingsLayout.field}>
+          <SettingsBar className={settingsLayout.label + " h-[1.35em] w-40"} />
+          <SettingsBar className={settingsLayout.control + " w-full"} />
+          <SettingsBar className="h-4 w-56" />
+        </div>)}</div>
+        <SaveFooterSkeleton />
       </div>
-    </div>
-    <section data-skeleton-section="notification-preferences" aria-hidden="true"><Panel className="p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-48"/><Bar className="h-3 w-64 max-w-full"/></div></div><Bar className="mt-4 h-3 w-80 max-w-full"/><div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">{[0,1].map(group=><div key={group} className="rounded-xl border border-border p-3.5 sm:p-4"><Bar className="mb-3 h-4 w-40"/><div className="divide-y divide-border rounded-xl border border-border px-3.5 sm:px-4">{[0,1,2,3,4].map(row=><div key={row} className="flex min-h-[72px] items-center gap-3 py-3"><Bar className="h-9 w-9 shrink-0 rounded-xl"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3.5 w-44 max-w-full"/><Bar className="h-3 w-full max-w-[260px]"/></div><Bar className="h-7 w-12 shrink-0 rounded-full"/></div>)}</div></div>)}</div><div className="mt-4 flex justify-end border-t border-border pt-4"><Bar className="h-10 w-48 rounded-xl"/></div></Panel></section>
-    <section data-skeleton-section="danger-zone" aria-hidden="true"><Panel className="p-4 sm:p-5"><div className="flex items-center gap-3"><Bar className="h-10 w-10 shrink-0 rounded-xl bg-secondary-surface"/><div className="space-y-2"><Bar className="h-4 w-28"/><Bar className="h-3 w-72 max-w-full"/></div></div><div className="mt-4 grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4">{[0,1].map(i=><div key={i} className="flex min-h-36 flex-col justify-between gap-4 rounded-xl border border-border bg-background p-4"><div className="flex gap-3"><Bar className="mt-1 h-5 w-5 shrink-0"/><div className="min-w-0 flex-1 space-y-2"><Bar className="h-3 w-40"/><Bar className="h-3 w-full"/><Bar className="h-3 w-4/5"/></div></div><Bar className="h-10 w-36 rounded-xl"/></div>)}</div></Panel></section>
+    </section>
+    <section data-skeleton-section="sound-feedback" aria-hidden="true" className={settingsLayout.card}>
+      <SettingsBar className={settingsLayout.heading + " h-[1.25em] w-48"} />
+      <SettingsBar className={settingsLayout.description + " h-4 w-72"} />
+      <div className={settingsLayout.content}><SoundStudioSkeleton /></div>
+    </section>
+    <section data-skeleton-section="notification-preferences" aria-hidden="true" className={settingsLayout.card}>
+      <SettingsBar className={settingsLayout.heading + " h-[1.25em] w-64"} />
+      <div className={settingsLayout.content}><NotificationSettingsSkeleton /></div>
+    </section>
+    <section data-skeleton-section="data-privacy" aria-hidden="true" className={settingsLayout.card}>
+      <SettingsBar className={settingsLayout.heading + " h-[1.25em] w-40"} />
+      <SettingsBar className={settingsLayout.description + " h-4 w-80"} />
+      <div className={settingsLayout.content}><SettingsManagementSkeleton /></div>
+    </section>
+    <section data-skeleton-section="danger-zone" aria-hidden="true" className={settingsLayout.card}>
+      <SettingsBar className={settingsLayout.heading + " h-[1.25em] w-32"} />
+      <SettingsBar className={settingsLayout.description + " h-4 w-80"} />
+      <div className={settingsLayout.content}><SettingsManagementSkeleton /></div>
+    </section>
   </div>;
 }
 
