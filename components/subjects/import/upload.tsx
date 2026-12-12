@@ -1,0 +1,94 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { checkFile, stages, type Stage } from "./client";
+import { checkClass, dropArea, errorClass, heading, utility } from "./layout";
+
+function FileInfo({ file }: { file: File }) {
+  return <div className="min-w-0">
+    <p className="font-semibold [overflow-wrap:anywhere]">{file.name}</p>
+    <p className="mt-1 text-sm text-muted">{file.name.split(".").pop()?.toUpperCase()} · {file.size.toLocaleString()} bytes</p>
+  </div>;
+}
+
+export function Upload({ topicName, fileMB, onGenerate }: {
+  topicName: string; fileMB: number; onGenerate: (file: File) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
+  const browse = useRef<HTMLButtonElement>(null);
+
+  function choose(files: FileList | null) {
+    if (files && !files.length) return;
+    const candidate = files?.[0];
+    const reason = files && files.length > 1 ? "Choose just one file." : candidate && checkFile(candidate, fileMB);
+    setError(reason ?? "");
+    setFile(reason ? null : candidate ?? null);
+    setConsent(false);
+    if (picker.current) picker.current.value = "";
+    browse.current?.focus();
+  }
+
+  return <ScrollReveal className={utility} preset="card" rootMargin="0px" amount={0.01} revealOnFocus>
+    <header>
+      <h2 className={heading}>Upload your document</h2>
+      <p className="mt-1 text-sm text-muted">Import into {topicName}</p>
+    </header>
+    <div className={`${dropArea} ${dragging ? "border-primary bg-secondary-surface" : "border-border bg-background"}`}
+      onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDragging(true); }}
+      onDragLeave={event => { if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setDragging(false); }}
+      onDrop={event => { event.preventDefault(); setDragging(false); choose(event.dataTransfer.files); }}>
+      <div aria-live="polite">
+        {dragging ? <p className="font-semibold">Drop your file here</p> : file ? <FileInfo file={file} /> :
+          <p className="font-semibold"><span className="hidden sm:inline">Drag and drop your file</span><span className="sm:hidden">Choose your document</span></p>}
+      </div>
+      <p id="file-rules" className="text-sm leading-5 text-muted">PDF · DOCX · PPTX<br />Up to {fileMB} MB · One file</p>
+      <input hidden type="file" ref={picker} accept=".pdf,.docx,.pptx" aria-label="Choose a document"
+        onChange={event => choose(event.currentTarget.files)} />
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button ref={browse} variant="outline" onClick={() => picker.current?.click()} aria-describedby={error ? "file-rules file-error" : "file-rules"}>
+          {file ? "Replace file" : "Browse files"}
+        </Button>
+        {file && <Button variant="ghost" onClick={() => choose(null)}>Remove</Button>}
+      </div>
+    </div>
+    {error && <p role="alert" id="file-error" className={errorClass}>{error}</p>}
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6 text-muted">
+      <input type="checkbox" checked={consent} onChange={event => setConsent(event.currentTarget.checked)}
+        disabled={!file} className={`mt-1 ${checkClass}`} />
+      <span>I have permission to send extracted text to Groq for AI processing. Abii discards the file and expires drafts and excerpts after 24 hours. Images and scans aren’t read.</span>
+    </label>
+    <details className="text-sm leading-6 text-muted">
+      <summary className="min-h-11 cursor-pointer rounded-lg py-2.5 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary-active">Document handling</summary>
+      <p>Leave out private or sensitive information. Groq may keep safety logs for up to 30 days or longer if legally required, depending on account settings. A generation attempt uses your daily allowance once the provider request starts, even if you cancel.</p>
+    </details>
+    <Button disabled={!file || !consent} onClick={() => file && consent && onGenerate(file)} className="w-full">Generate Flashcards</Button>
+  </ScrollReveal>;
+}
+
+export function Processing({ file, stage, interruption, retry, cancel }: {
+  file: File; stage: Stage; interruption: string; retry: () => void; cancel: () => void;
+}) {
+  const active = Object.keys(stages).indexOf(stage);
+  return <ScrollReveal className={utility} preset="card" rootMargin="0px" revealOnFocus>
+    <h2 className={heading}>Creating your flashcards</h2>
+    <FileInfo file={file} />
+    <ol className="divide-y divide-border border-y border-border">
+      {Object.entries(stages).map(([name, label], index) => <li key={name} aria-current={index === active ? "step" : undefined}
+        className="flex flex-wrap items-center justify-between gap-2 py-4 text-sm">
+        <span className={index === active ? "font-semibold" : "text-muted"}>{label}</span>
+        {index < active ? <span className="rounded-lg bg-success-bg px-2 py-1 text-success-text">Done</span> :
+          index === active ? <span className="rounded-lg bg-secondary-surface px-2 py-1 font-medium">{interruption ? "Last known step" : "Active"}</span> :
+          <span className="text-muted">Pending</span>}
+      </li>)}
+    </ol>
+    <span className="sr-only" role="status">{interruption || stages[stage]}</span>
+    {interruption && <><p role="alert" className={errorClass}>{interruption}</p><Button className="w-full" onClick={retry}>Reconnect</Button></>}
+    <Button variant="outline" className="w-full" onClick={cancel}>Cancel import</Button>
+  </ScrollReveal>;
+}

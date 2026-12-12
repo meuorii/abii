@@ -14,8 +14,10 @@ const adminPages = {
 
 export type AdminPageKey = keyof typeof adminPages;
 
-export function AdminPageHero({ page }: { page: AdminPageKey }) {
-  const content = adminPages[page];
+export function AdminPageHero({ page, smartImport = false }: { page: AdminPageKey; smartImport?: boolean }) {
+  const content = smartImport && page === "settings"
+    ? { eyebrow: "ADMIN SETTINGS", heading: "Smart Import", highlight: "", description: "Manage document imports." }
+    : adminPages[page];
   return <AbiiPageHero variant="admin-overview" headingId="admin-page-title" priority className="admin-page-hero"
     eyebrow={content.eyebrow}
     title={<h1 className="abii-hero-heading">{content.heading}<span className="abii-hero-emphasis">{content.highlight}</span></h1>}

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { Button, buttonClassNames } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { FlashcardStudioRows } from "./flashcard-studio-rows";
 import { TopicForm } from "./topics-section";
 import { CollectionEmpty, CollectionSearch, CollectionSelect, toolbarClass, useCollection } from "./workspace-controls";
 
-export function FlashcardCollection({ subjectId, topicId, topics, cards }: { subjectId: string; topicId?: string; topics: FolderOption[]; cards: FlashcardItem[] }) {
+export function FlashcardCollection({ subjectId, topicId, topics, cards, importAvailable }: { subjectId: string; topicId?: string; topics: FolderOption[]; cards: FlashcardItem[]; importAvailable?: boolean }) {
   const { state, change, clear, toolbar, pagination } = useCollection(`cards:${subjectId}:${topicId ?? "all"}`);
   const [view, setView] = useState<FlashcardItem | null>(null);
   const [remove, setRemove] = useState<FlashcardItem | null>(null);
@@ -63,10 +63,17 @@ export function FlashcardCollection({ subjectId, topicId, topics, cards }: { sub
         <option value="all">All Types</option><option value="standard">Standard</option><option value="items">Enumeration</option>
       </CollectionSelect>
       {topicId && <Link href={`/review/setup?subjectId=${subjectId}&topicId=${topicId}`} className={buttonClassNames({ variant: "outline", className: "whitespace-nowrap" })}>Study Topic</Link>}
-      {topics.length ? <Link href={flashcardEditorHref(subjectId, topicId)} className={buttonClassNames({ className: "w-full whitespace-nowrap @[34rem]:w-auto" })}>
+      {topicId ? <div className="flex w-full flex-col gap-2 @[34rem]:w-auto @[34rem]:flex-row-reverse @[34rem]:flex-wrap @[34rem]:gap-3">
+        <Link href={flashcardEditorHref(subjectId, topicId)} className={buttonClassNames()}>
+          <Plus aria-hidden="true" className="size-4" />Create Flashcard</Link>
+        {importAvailable ? <Link href={`/subjects/${subjectId}/topics/${topicId}/import`} className={buttonClassNames({ variant: "outline" })}>
+          <FileUp aria-hidden="true" className="size-4" />Import from File</Link> :
+          <Button variant="outline" disabled aria-describedby="import-paused"><FileUp aria-hidden="true" className="size-4" />Import from File</Button>}
+      </div> : topics.length ? <Link href={flashcardEditorHref(subjectId)} className={buttonClassNames({ className: "w-full whitespace-nowrap @[34rem]:w-auto" })}>
         <Plus aria-hidden="true" className="size-4" />Add Flashcard</Link> :
         <Button onClick={() => setCreateTopic(true)}><Plus aria-hidden="true" className="size-4" />Create Topic</Button>}
     </div>
+    {topicId && !importAvailable && <p id="import-paused" className="text-sm text-muted">File import is unavailable. You can still create flashcards manually.</p>}
     {!topics.length && <p className="text-sm text-muted">Create a topic before adding a flashcard.</p>}
     <PaginatedCollection {...pagination} items={shown} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Flashcards pagination">
         {items => !items.length ? <CollectionEmpty label="flashcards" filtered={Boolean(term) || state.type !== "all" || topicFilter !== "all"} onClear={clear} /> : <FlashcardStudioRows cards={items} showTopicName={!topicId} onView={setView}

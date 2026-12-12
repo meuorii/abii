@@ -4,6 +4,12 @@ Abii organizes study material into Subjects, Topics, and Flashcards. Topics can
 contain Standard cards and Enumeration (`items`) cards. The same quiz engine
 supports All Subjects, one Subject, or one Topic review.
 
+## Smart Import
+
+Topic Detail supports reviewed imports from text-based PDF, DOCX and PPTX files.
+Generation starts disabled. See the [Smart Import V1 implementation and acceptance record](docs/smart-import-v1.md)
+for operator setup, privacy, budgets, verification and the 64-item checklist.
+
 ## Topic system
 
 ```text

@@ -119,7 +119,7 @@ export async function deleteTopic(userId: string, subjectId: string, topicId: st
     if (count && !destination) throw new TopicError(409, "This topic contains flashcards. Choose a destination topic in this subject.");
     let movedFlashcardCount = 0;
     if (destination) {
-      const result = await Flashcard.updateMany(filter, { $set: { topicId: destination._id } }, { session, timestamps: false });
+      const result = await Flashcard.updateMany(filter, { $set: { topicId: destination._id }, $unset: { importFingerprint: 1 } }, { session, timestamps: false });
       movedFlashcardCount = result.modifiedCount;
       destination.updatedAt = nextDate(destination.updatedAt);
       await destination.save({ session, timestamps: false });

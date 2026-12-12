@@ -1,0 +1,20 @@
+export type DraftCard = {
+  id: string;
+  question: string;
+  answer: string;
+  flashcardType: "standard" | "items";
+  source: string;
+  excerpt: string;
+  duplicate: "exact" | "potential" | null;
+};
+export type Review = {
+  filename: string;
+  cards: DraftCard[];
+  generated: number;
+  duplicates: number;
+  skipped: number;
+  warnings: string[];
+  expiresAt: string;
+};
+export type SaveResult = { saved: number; skipped: number; failed: number };
+export type Stage = "uploading" | "extracting" | "generating" | "validating";

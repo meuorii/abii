@@ -8,6 +8,7 @@ export const auditLabels = {
   "support.status": "Support ticket status changed", "support.note": "Support note added", "support.response": "Support response submitted",
   "settings.profile": "Administrator profile updated", "settings.preferences": "Administrator preferences updated",
   "settings.monitoring": "Monitoring alert preferences updated", "settings.platform": "Platform support notice updated",
+  "settings.smartImport": "Smart Import settings updated",
   "settings.password": "Administrator password changed and sessions revoked",
   logout: "Administrator sessions revoked", "user.suspend": "Learner suspended", "user.restore": "Learner reactivated",
 } as const;

@@ -12,6 +12,7 @@
     "admin:setup": "node --conditions=react-server --import ./scripts/register-typescript.mjs scripts/bootstrap-admin.ts",
     "test:admin-security": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-factor.test.ts scripts/admin-operator.test.ts scripts/admin-session.test.ts scripts/admin-bootstrap.test.ts",
     "test:admin-settings": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-settings.test.ts",
+    "test:smart-import": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test --test-concurrency=1 scripts/smart-import-admin.test.ts scripts/smart-import-extraction.test.ts scripts/smart-import-learner.test.ts scripts/smart-import.test.ts scripts/smart-import-storage.test.ts",
     "test:admin-performance": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-performance.test.ts",
     "test:admin-security-logs": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-security-logs.test.ts",
     "test:admin-announcements": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-announcements.test.ts",
@@ -61,6 +62,7 @@
     "@vercel/schedules": "^0.0.3",
     "bcryptjs": "^3.0.3",
     "echarts": "^6.1.0",
+    "gpt-tokenizer": "4.1.2",
     "jose": "^6.1.0",
     "lucide-react": "^1.61.0",
     "mongodb-connection-string-url": "^3.0.2",
@@ -68,9 +70,12 @@
     "motion": "^14.9.0",
     "next": "^15.5.29",
     "otpauth": "9.6.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "server-only": "^0.0.1"
+    "saxes": "6.0.0",
+    "server-only": "^0.0.1",
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

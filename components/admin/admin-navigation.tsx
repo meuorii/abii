@@ -15,12 +15,13 @@ export const adminNavigation = [
 ] as const;
 
 export function AdminNavigation({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const active = pathname === "/admin/settings/smart-import" ? "/admin/settings" : pathname;
   return (
     <nav aria-label="Admin navigation" className="shrink-0 space-y-1 px-3">
       {adminNavigation.map(({ href, label, icon: Icon }) => (
         // Document navigation checks authorization on every visit and avoids an RSC prefetch cache.
-        <a key={href} href={href} onClick={onNavigate} aria-current={pathname === href ? "page" : undefined}
-          className={`${workspaceNavLink} ${pathname === href ? "bg-surface-selected text-primary [&>svg]:text-primary" : "text-muted hover:bg-surface-hover hover:text-primary"} max-lg:min-h-11`}>
+        <a key={href} href={href} onClick={onNavigate} aria-current={active === href ? "page" : undefined}
+          className={`${workspaceNavLink} ${active === href ? "bg-surface-selected text-primary [&>svg]:text-primary" : "text-muted hover:bg-surface-hover hover:text-primary"} max-lg:min-h-11`}>
           <Icon className="size-5 shrink-0" aria-hidden="true" />
           {label}
         </a>

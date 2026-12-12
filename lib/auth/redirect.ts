@@ -1,5 +1,5 @@
 const APP_ORIGIN = "https://abii.invalid";
-const adminPaths = new Set(["/admin", "/admin/users", "/admin/analytics", "/admin/performance", "/admin/security", "/admin/announcements", "/admin/support", "/admin/settings"]);
+const adminPaths = new Set(["/admin", "/admin/users", "/admin/analytics", "/admin/performance", "/admin/security", "/admin/announcements", "/admin/support", "/admin/settings", "/admin/settings/smart-import"]);
 
 export function safeAdminPath(candidate: unknown): string {
   return typeof candidate === "string" && adminPaths.has(candidate) ? candidate : "/admin";

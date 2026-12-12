@@ -14,6 +14,7 @@ const flashcardSchema = new Schema(
       required: [true, "Flashcard subject is required"],
     },
     topicId: { type: Schema.Types.ObjectId, ref: "Topic", required: false },
+    importFingerprint: { type: String, select: false, match: /^[a-f0-9]{64}$/ },
     flashcardType: { type: String, enum: ["standard", "items"], default: "standard", required: true },
     question: {
       type: String,
@@ -45,9 +46,19 @@ flashcardSchema.index(
 );
 
 flashcardSchema.index({ userId: 1, subjectId: 1, topicId: 1 }, { name: "flashcard_owner_subject_topic" });
+flashcardSchema.index({ userId: 1, subjectId: 1, topicId: 1, importFingerprint: 1 }, {
+  unique: true, name: "flashcard_import_identity", partialFilterExpression: { importFingerprint: { $type: "string" } },
+});
+// An edit or transfer must not leave a stale key or block ordinary library moves.
+flashcardSchema.pre("save", function () {
+  if (!this.isNew && this.isModified(["question", "answer", "flashcardType", "topicId"])) {
+    this.set("importFingerprint", undefined);
+    this.markModified("importFingerprint");
+  }
+});
 
 // Replace stale development schemas without touching stored documents.
-if (mongoose.models.Flashcard && (!mongoose.models.Flashcard.schema.path("flashcardType") || !mongoose.models.Flashcard.schema.path("topicId"))) mongoose.deleteModel("Flashcard");
+if (mongoose.models.Flashcard && !mongoose.models.Flashcard.schema.path("importFingerprint")) mongoose.deleteModel("Flashcard");
 
 export type FlashcardDocument = InferSchemaType<typeof flashcardSchema>;
 export const Flashcard: Model<FlashcardDocument> =

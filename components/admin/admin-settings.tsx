@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, MonitorCog, ShieldCheck } from "lucide-react";
 import { AdminPanel } from "./admin-ui";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassNames } from "@/components/ui/button";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { checkboxClassName } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/toast-provider";
@@ -131,6 +131,10 @@ export function AdminSettings() {
           <p className="text-xs leading-5 text-muted">Displayed as plain text on the public Support page. Environment variables, authentication policy, credentials, and deployment configuration are never editable here.</p>
           <div><Button type="submit" disabled={pending !== "" || JSON.stringify(platform) === JSON.stringify(data.settings.platform) || (platform.publicSupportNoticeEnabled && !platform.publicSupportNoticeText.trim())}>{pending === "platform" ? "Saving…" : "Save platform configuration"}</Button></div>
         </form>
+        <div className="mt-5 flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div><h3 className="font-semibold">Smart Import</h3><p className="mt-1 text-sm text-muted">Manage document imports, learner limits and shared usage.</p></div>
+          <a href="/admin/settings/smart-import" className={buttonClassNames({ variant: "outline" })}>Manage Smart Import</a>
+        </div>
       </AdminPanel>
     </div>
     <div className="contents">

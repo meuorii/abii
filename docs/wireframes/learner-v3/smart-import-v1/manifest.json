@@ -1,0 +1,1483 @@
+{
+  "project": "Abii Smart Import V1",
+  "status": "Proposed for approval",
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "wireframes": [
+    {
+      "id": "SI1.1",
+      "state": "topic",
+      "title": "Topic detail \u2014 import entry",
+      "viewport": 1440,
+      "path": "wireframes/SI1.1_topic_1440.svg"
+    },
+    {
+      "id": "SI1.1",
+      "state": "topic",
+      "title": "Topic detail \u2014 import entry",
+      "viewport": 1024,
+      "path": "wireframes/SI1.1_topic_1024.svg"
+    },
+    {
+      "id": "SI1.1",
+      "state": "topic",
+      "title": "Topic detail \u2014 import entry",
+      "viewport": 768,
+      "path": "wireframes/SI1.1_topic_768.svg"
+    },
+    {
+      "id": "SI1.1",
+      "state": "topic",
+      "title": "Topic detail \u2014 import entry",
+      "viewport": 390,
+      "path": "wireframes/SI1.1_topic_390.svg"
+    },
+    {
+      "id": "SI1.1",
+      "state": "topic",
+      "title": "Topic detail \u2014 import entry",
+      "viewport": 320,
+      "path": "wireframes/SI1.1_topic_320.svg"
+    },
+    {
+      "id": "SI1.2",
+      "state": "topic_disabled",
+      "title": "Topic detail \u2014 import unavailable",
+      "viewport": 1440,
+      "path": "wireframes/SI1.2_topic_disabled_1440.svg"
+    },
+    {
+      "id": "SI1.2",
+      "state": "topic_disabled",
+      "title": "Topic detail \u2014 import unavailable",
+      "viewport": 1024,
+      "path": "wireframes/SI1.2_topic_disabled_1024.svg"
+    },
+    {
+      "id": "SI1.2",
+      "state": "topic_disabled",
+      "title": "Topic detail \u2014 import unavailable",
+      "viewport": 768,
+      "path": "wireframes/SI1.2_topic_disabled_768.svg"
+    },
+    {
+      "id": "SI1.2",
+      "state": "topic_disabled",
+      "title": "Topic detail \u2014 import unavailable",
+      "viewport": 390,
+      "path": "wireframes/SI1.2_topic_disabled_390.svg"
+    },
+    {
+      "id": "SI1.2",
+      "state": "topic_disabled",
+      "title": "Topic detail \u2014 import unavailable",
+      "viewport": 320,
+      "path": "wireframes/SI1.2_topic_disabled_320.svg"
+    },
+    {
+      "id": "SI2.1",
+      "state": "upload",
+      "title": "Centered editorial upload",
+      "viewport": 1440,
+      "path": "wireframes/SI2.1_upload_1440.svg"
+    },
+    {
+      "id": "SI2.1",
+      "state": "upload",
+      "title": "Centered editorial upload",
+      "viewport": 1024,
+      "path": "wireframes/SI2.1_upload_1024.svg"
+    },
+    {
+      "id": "SI2.1",
+      "state": "upload",
+      "title": "Centered editorial upload",
+      "viewport": 768,
+      "path": "wireframes/SI2.1_upload_768.svg"
+    },
+    {
+      "id": "SI2.1",
+      "state": "upload",
+      "title": "Centered editorial upload",
+      "viewport": 390,
+      "path": "wireframes/SI2.1_upload_390.svg"
+    },
+    {
+      "id": "SI2.1",
+      "state": "upload",
+      "title": "Centered editorial upload",
+      "viewport": 320,
+      "path": "wireframes/SI2.1_upload_320.svg"
+    },
+    {
+      "id": "SI2.1a",
+      "state": "selected",
+      "title": "Selected document",
+      "viewport": 1440,
+      "path": "wireframes/SI2.1a_selected_1440.svg"
+    },
+    {
+      "id": "SI2.1a",
+      "state": "selected",
+      "title": "Selected document",
+      "viewport": 1024,
+      "path": "wireframes/SI2.1a_selected_1024.svg"
+    },
+    {
+      "id": "SI2.1a",
+      "state": "selected",
+      "title": "Selected document",
+      "viewport": 768,
+      "path": "wireframes/SI2.1a_selected_768.svg"
+    },
+    {
+      "id": "SI2.1a",
+      "state": "selected",
+      "title": "Selected document",
+      "viewport": 390,
+      "path": "wireframes/SI2.1a_selected_390.svg"
+    },
+    {
+      "id": "SI2.1a",
+      "state": "selected",
+      "title": "Selected document",
+      "viewport": 320,
+      "path": "wireframes/SI2.1a_selected_320.svg"
+    },
+    {
+      "id": "SI2.1b",
+      "state": "drag",
+      "title": "Drag-over",
+      "viewport": 1440,
+      "path": "wireframes/SI2.1b_drag_1440.svg"
+    },
+    {
+      "id": "SI2.1b",
+      "state": "drag",
+      "title": "Drag-over",
+      "viewport": 1024,
+      "path": "wireframes/SI2.1b_drag_1024.svg"
+    },
+    {
+      "id": "SI2.1b",
+      "state": "drag",
+      "title": "Drag-over",
+      "viewport": 768,
+      "path": "wireframes/SI2.1b_drag_768.svg"
+    },
+    {
+      "id": "SI2.1b",
+      "state": "drag",
+      "title": "Drag-over",
+      "viewport": 390,
+      "path": "wireframes/SI2.1b_drag_390.svg"
+    },
+    {
+      "id": "SI2.1b",
+      "state": "drag",
+      "title": "Drag-over",
+      "viewport": 320,
+      "path": "wireframes/SI2.1b_drag_320.svg"
+    },
+    {
+      "id": "SI2.1c",
+      "state": "invalid",
+      "title": "Invalid file",
+      "viewport": 1440,
+      "path": "wireframes/SI2.1c_invalid_1440.svg"
+    },
+    {
+      "id": "SI2.1c",
+      "state": "invalid",
+      "title": "Invalid file",
+      "viewport": 1024,
+      "path": "wireframes/SI2.1c_invalid_1024.svg"
+    },
+    {
+      "id": "SI2.1c",
+      "state": "invalid",
+      "title": "Invalid file",
+      "viewport": 768,
+      "path": "wireframes/SI2.1c_invalid_768.svg"
+    },
+    {
+      "id": "SI2.1c",
+      "state": "invalid",
+      "title": "Invalid file",
+      "viewport": 390,
+      "path": "wireframes/SI2.1c_invalid_390.svg"
+    },
+    {
+      "id": "SI2.1c",
+      "state": "invalid",
+      "title": "Invalid file",
+      "viewport": 320,
+      "path": "wireframes/SI2.1c_invalid_320.svg"
+    },
+    {
+      "id": "SI2.1d",
+      "state": "privacy",
+      "title": "Privacy / file handling",
+      "viewport": 1440,
+      "path": "wireframes/SI2.1d_privacy_1440.svg"
+    },
+    {
+      "id": "SI2.1d",
+      "state": "privacy",
+      "title": "Privacy / file handling",
+      "viewport": 1024,
+      "path": "wireframes/SI2.1d_privacy_1024.svg"
+    },
+    {
+      "id": "SI2.1d",
+      "state": "privacy",
+      "title": "Privacy / file handling",
+      "viewport": 768,
+      "path": "wireframes/SI2.1d_privacy_768.svg"
+    },
+    {
+      "id": "SI2.1d",
+      "state": "privacy",
+      "title": "Privacy / file handling",
+      "viewport": 390,
+      "path": "wireframes/SI2.1d_privacy_390.svg"
+    },
+    {
+      "id": "SI2.1d",
+      "state": "privacy",
+      "title": "Privacy / file handling",
+      "viewport": 320,
+      "path": "wireframes/SI2.1d_privacy_320.svg"
+    },
+    {
+      "id": "SI3.1a",
+      "state": "uploading",
+      "title": "Uploading",
+      "viewport": 1440,
+      "path": "wireframes/SI3.1a_uploading_1440.svg"
+    },
+    {
+      "id": "SI3.1a",
+      "state": "uploading",
+      "title": "Uploading",
+      "viewport": 1024,
+      "path": "wireframes/SI3.1a_uploading_1024.svg"
+    },
+    {
+      "id": "SI3.1a",
+      "state": "uploading",
+      "title": "Uploading",
+      "viewport": 768,
+      "path": "wireframes/SI3.1a_uploading_768.svg"
+    },
+    {
+      "id": "SI3.1a",
+      "state": "uploading",
+      "title": "Uploading",
+      "viewport": 390,
+      "path": "wireframes/SI3.1a_uploading_390.svg"
+    },
+    {
+      "id": "SI3.1a",
+      "state": "uploading",
+      "title": "Uploading",
+      "viewport": 320,
+      "path": "wireframes/SI3.1a_uploading_320.svg"
+    },
+    {
+      "id": "SI3.1b",
+      "state": "extracting",
+      "title": "Extracting content",
+      "viewport": 1440,
+      "path": "wireframes/SI3.1b_extracting_1440.svg"
+    },
+    {
+      "id": "SI3.1b",
+      "state": "extracting",
+      "title": "Extracting content",
+      "viewport": 1024,
+      "path": "wireframes/SI3.1b_extracting_1024.svg"
+    },
+    {
+      "id": "SI3.1b",
+      "state": "extracting",
+      "title": "Extracting content",
+      "viewport": 768,
+      "path": "wireframes/SI3.1b_extracting_768.svg"
+    },
+    {
+      "id": "SI3.1b",
+      "state": "extracting",
+      "title": "Extracting content",
+      "viewport": 390,
+      "path": "wireframes/SI3.1b_extracting_390.svg"
+    },
+    {
+      "id": "SI3.1b",
+      "state": "extracting",
+      "title": "Extracting content",
+      "viewport": 320,
+      "path": "wireframes/SI3.1b_extracting_320.svg"
+    },
+    {
+      "id": "SI3.1c",
+      "state": "generating",
+      "title": "Generating flashcards",
+      "viewport": 1440,
+      "path": "wireframes/SI3.1c_generating_1440.svg"
+    },
+    {
+      "id": "SI3.1c",
+      "state": "generating",
+      "title": "Generating flashcards",
+      "viewport": 1024,
+      "path": "wireframes/SI3.1c_generating_1024.svg"
+    },
+    {
+      "id": "SI3.1c",
+      "state": "generating",
+      "title": "Generating flashcards",
+      "viewport": 768,
+      "path": "wireframes/SI3.1c_generating_768.svg"
+    },
+    {
+      "id": "SI3.1c",
+      "state": "generating",
+      "title": "Generating flashcards",
+      "viewport": 390,
+      "path": "wireframes/SI3.1c_generating_390.svg"
+    },
+    {
+      "id": "SI3.1c",
+      "state": "generating",
+      "title": "Generating flashcards",
+      "viewport": 320,
+      "path": "wireframes/SI3.1c_generating_320.svg"
+    },
+    {
+      "id": "SI3.1d",
+      "state": "validating",
+      "title": "Validating results",
+      "viewport": 1440,
+      "path": "wireframes/SI3.1d_validating_1440.svg"
+    },
+    {
+      "id": "SI3.1d",
+      "state": "validating",
+      "title": "Validating results",
+      "viewport": 1024,
+      "path": "wireframes/SI3.1d_validating_1024.svg"
+    },
+    {
+      "id": "SI3.1d",
+      "state": "validating",
+      "title": "Validating results",
+      "viewport": 768,
+      "path": "wireframes/SI3.1d_validating_768.svg"
+    },
+    {
+      "id": "SI3.1d",
+      "state": "validating",
+      "title": "Validating results",
+      "viewport": 390,
+      "path": "wireframes/SI3.1d_validating_390.svg"
+    },
+    {
+      "id": "SI3.1d",
+      "state": "validating",
+      "title": "Validating results",
+      "viewport": 320,
+      "path": "wireframes/SI3.1d_validating_320.svg"
+    },
+    {
+      "id": "SI3.1e",
+      "state": "cancel",
+      "title": "Cancel confirmation",
+      "viewport": 1440,
+      "path": "wireframes/SI3.1e_cancel_1440.svg"
+    },
+    {
+      "id": "SI3.1e",
+      "state": "cancel",
+      "title": "Cancel confirmation",
+      "viewport": 1024,
+      "path": "wireframes/SI3.1e_cancel_1024.svg"
+    },
+    {
+      "id": "SI3.1e",
+      "state": "cancel",
+      "title": "Cancel confirmation",
+      "viewport": 768,
+      "path": "wireframes/SI3.1e_cancel_768.svg"
+    },
+    {
+      "id": "SI3.1e",
+      "state": "cancel",
+      "title": "Cancel confirmation",
+      "viewport": 390,
+      "path": "wireframes/SI3.1e_cancel_390.svg"
+    },
+    {
+      "id": "SI3.1e",
+      "state": "cancel",
+      "title": "Cancel confirmation",
+      "viewport": 320,
+      "path": "wireframes/SI3.1e_cancel_320.svg"
+    },
+    {
+      "id": "SI4.1",
+      "state": "review",
+      "title": "Editorial review list",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1_review_1440.svg"
+    },
+    {
+      "id": "SI4.1",
+      "state": "review",
+      "title": "Editorial review list",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1_review_1024.svg"
+    },
+    {
+      "id": "SI4.1",
+      "state": "review",
+      "title": "Editorial review list",
+      "viewport": 768,
+      "path": "wireframes/SI4.1_review_768.svg"
+    },
+    {
+      "id": "SI4.1",
+      "state": "review",
+      "title": "Editorial review list",
+      "viewport": 390,
+      "path": "wireframes/SI4.1_review_390.svg"
+    },
+    {
+      "id": "SI4.1",
+      "state": "review",
+      "title": "Editorial review list",
+      "viewport": 320,
+      "path": "wireframes/SI4.1_review_320.svg"
+    },
+    {
+      "id": "SI4.1a",
+      "state": "partial",
+      "title": "Partial selection / duplicate warning",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1a_partial_1440.svg"
+    },
+    {
+      "id": "SI4.1a",
+      "state": "partial",
+      "title": "Partial selection / duplicate warning",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1a_partial_1024.svg"
+    },
+    {
+      "id": "SI4.1a",
+      "state": "partial",
+      "title": "Partial selection / duplicate warning",
+      "viewport": 768,
+      "path": "wireframes/SI4.1a_partial_768.svg"
+    },
+    {
+      "id": "SI4.1a",
+      "state": "partial",
+      "title": "Partial selection / duplicate warning",
+      "viewport": 390,
+      "path": "wireframes/SI4.1a_partial_390.svg"
+    },
+    {
+      "id": "SI4.1a",
+      "state": "partial",
+      "title": "Partial selection / duplicate warning",
+      "viewport": 320,
+      "path": "wireframes/SI4.1a_partial_320.svg"
+    },
+    {
+      "id": "SI4.1b",
+      "state": "none",
+      "title": "No cards selected",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1b_none_1440.svg"
+    },
+    {
+      "id": "SI4.1b",
+      "state": "none",
+      "title": "No cards selected",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1b_none_1024.svg"
+    },
+    {
+      "id": "SI4.1b",
+      "state": "none",
+      "title": "No cards selected",
+      "viewport": 768,
+      "path": "wireframes/SI4.1b_none_768.svg"
+    },
+    {
+      "id": "SI4.1b",
+      "state": "none",
+      "title": "No cards selected",
+      "viewport": 390,
+      "path": "wireframes/SI4.1b_none_390.svg"
+    },
+    {
+      "id": "SI4.1b",
+      "state": "none",
+      "title": "No cards selected",
+      "viewport": 320,
+      "path": "wireframes/SI4.1b_none_320.svg"
+    },
+    {
+      "id": "SI4.1c",
+      "state": "truncated",
+      "title": "Limited coverage / partial results",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1c_truncated_1440.svg"
+    },
+    {
+      "id": "SI4.1c",
+      "state": "truncated",
+      "title": "Limited coverage / partial results",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1c_truncated_1024.svg"
+    },
+    {
+      "id": "SI4.1c",
+      "state": "truncated",
+      "title": "Limited coverage / partial results",
+      "viewport": 768,
+      "path": "wireframes/SI4.1c_truncated_768.svg"
+    },
+    {
+      "id": "SI4.1c",
+      "state": "truncated",
+      "title": "Limited coverage / partial results",
+      "viewport": 390,
+      "path": "wireframes/SI4.1c_truncated_390.svg"
+    },
+    {
+      "id": "SI4.1c",
+      "state": "truncated",
+      "title": "Limited coverage / partial results",
+      "viewport": 320,
+      "path": "wireframes/SI4.1c_truncated_320.svg"
+    },
+    {
+      "id": "SI4.1d",
+      "state": "empty",
+      "title": "No usable results",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1d_empty_1440.svg"
+    },
+    {
+      "id": "SI4.1d",
+      "state": "empty",
+      "title": "No usable results",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1d_empty_1024.svg"
+    },
+    {
+      "id": "SI4.1d",
+      "state": "empty",
+      "title": "No usable results",
+      "viewport": 768,
+      "path": "wireframes/SI4.1d_empty_768.svg"
+    },
+    {
+      "id": "SI4.1d",
+      "state": "empty",
+      "title": "No usable results",
+      "viewport": 390,
+      "path": "wireframes/SI4.1d_empty_390.svg"
+    },
+    {
+      "id": "SI4.1d",
+      "state": "empty",
+      "title": "No usable results",
+      "viewport": 320,
+      "path": "wireframes/SI4.1d_empty_320.svg"
+    },
+    {
+      "id": "SI4.1e",
+      "state": "duplicates",
+      "title": "All results already exist",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1e_duplicates_1440.svg"
+    },
+    {
+      "id": "SI4.1e",
+      "state": "duplicates",
+      "title": "All results already exist",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1e_duplicates_1024.svg"
+    },
+    {
+      "id": "SI4.1e",
+      "state": "duplicates",
+      "title": "All results already exist",
+      "viewport": 768,
+      "path": "wireframes/SI4.1e_duplicates_768.svg"
+    },
+    {
+      "id": "SI4.1e",
+      "state": "duplicates",
+      "title": "All results already exist",
+      "viewport": 390,
+      "path": "wireframes/SI4.1e_duplicates_390.svg"
+    },
+    {
+      "id": "SI4.1e",
+      "state": "duplicates",
+      "title": "All results already exist",
+      "viewport": 320,
+      "path": "wireframes/SI4.1e_duplicates_320.svg"
+    },
+    {
+      "id": "SI4.1f",
+      "state": "saving",
+      "title": "Saving selected cards",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1f_saving_1440.svg"
+    },
+    {
+      "id": "SI4.1f",
+      "state": "saving",
+      "title": "Saving selected cards",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1f_saving_1024.svg"
+    },
+    {
+      "id": "SI4.1f",
+      "state": "saving",
+      "title": "Saving selected cards",
+      "viewport": 768,
+      "path": "wireframes/SI4.1f_saving_768.svg"
+    },
+    {
+      "id": "SI4.1f",
+      "state": "saving",
+      "title": "Saving selected cards",
+      "viewport": 390,
+      "path": "wireframes/SI4.1f_saving_390.svg"
+    },
+    {
+      "id": "SI4.1f",
+      "state": "saving",
+      "title": "Saving selected cards",
+      "viewport": 320,
+      "path": "wireframes/SI4.1f_saving_320.svg"
+    },
+    {
+      "id": "SI4.1g",
+      "state": "save_error",
+      "title": "Save failed / retained draft",
+      "viewport": 1440,
+      "path": "wireframes/SI4.1g_save_error_1440.svg"
+    },
+    {
+      "id": "SI4.1g",
+      "state": "save_error",
+      "title": "Save failed / retained draft",
+      "viewport": 1024,
+      "path": "wireframes/SI4.1g_save_error_1024.svg"
+    },
+    {
+      "id": "SI4.1g",
+      "state": "save_error",
+      "title": "Save failed / retained draft",
+      "viewport": 768,
+      "path": "wireframes/SI4.1g_save_error_768.svg"
+    },
+    {
+      "id": "SI4.1g",
+      "state": "save_error",
+      "title": "Save failed / retained draft",
+      "viewport": 390,
+      "path": "wireframes/SI4.1g_save_error_390.svg"
+    },
+    {
+      "id": "SI4.1g",
+      "state": "save_error",
+      "title": "Save failed / retained draft",
+      "viewport": 320,
+      "path": "wireframes/SI4.1g_save_error_320.svg"
+    },
+    {
+      "id": "SI5.1",
+      "state": "edit",
+      "title": "Global edit modal",
+      "viewport": 1440,
+      "path": "wireframes/SI5.1_edit_1440.svg"
+    },
+    {
+      "id": "SI5.1",
+      "state": "edit",
+      "title": "Global edit modal",
+      "viewport": 1024,
+      "path": "wireframes/SI5.1_edit_1024.svg"
+    },
+    {
+      "id": "SI5.1",
+      "state": "edit",
+      "title": "Global edit modal",
+      "viewport": 768,
+      "path": "wireframes/SI5.1_edit_768.svg"
+    },
+    {
+      "id": "SI5.1",
+      "state": "edit",
+      "title": "Global edit modal",
+      "viewport": 390,
+      "path": "wireframes/SI5.1_edit_390.svg"
+    },
+    {
+      "id": "SI5.1",
+      "state": "edit",
+      "title": "Global edit modal",
+      "viewport": 320,
+      "path": "wireframes/SI5.1_edit_320.svg"
+    },
+    {
+      "id": "SI5.1a",
+      "state": "edit_invalid",
+      "title": "Edit validation",
+      "viewport": 1440,
+      "path": "wireframes/SI5.1a_edit_invalid_1440.svg"
+    },
+    {
+      "id": "SI5.1a",
+      "state": "edit_invalid",
+      "title": "Edit validation",
+      "viewport": 1024,
+      "path": "wireframes/SI5.1a_edit_invalid_1024.svg"
+    },
+    {
+      "id": "SI5.1a",
+      "state": "edit_invalid",
+      "title": "Edit validation",
+      "viewport": 768,
+      "path": "wireframes/SI5.1a_edit_invalid_768.svg"
+    },
+    {
+      "id": "SI5.1a",
+      "state": "edit_invalid",
+      "title": "Edit validation",
+      "viewport": 390,
+      "path": "wireframes/SI5.1a_edit_invalid_390.svg"
+    },
+    {
+      "id": "SI5.1a",
+      "state": "edit_invalid",
+      "title": "Edit validation",
+      "viewport": 320,
+      "path": "wireframes/SI5.1a_edit_invalid_320.svg"
+    },
+    {
+      "id": "SI5.1b",
+      "state": "remove",
+      "title": "Remove draft card confirmation",
+      "viewport": 1440,
+      "path": "wireframes/SI5.1b_remove_1440.svg"
+    },
+    {
+      "id": "SI5.1b",
+      "state": "remove",
+      "title": "Remove draft card confirmation",
+      "viewport": 1024,
+      "path": "wireframes/SI5.1b_remove_1024.svg"
+    },
+    {
+      "id": "SI5.1b",
+      "state": "remove",
+      "title": "Remove draft card confirmation",
+      "viewport": 768,
+      "path": "wireframes/SI5.1b_remove_768.svg"
+    },
+    {
+      "id": "SI5.1b",
+      "state": "remove",
+      "title": "Remove draft card confirmation",
+      "viewport": 390,
+      "path": "wireframes/SI5.1b_remove_390.svg"
+    },
+    {
+      "id": "SI5.1b",
+      "state": "remove",
+      "title": "Remove draft card confirmation",
+      "viewport": 320,
+      "path": "wireframes/SI5.1b_remove_320.svg"
+    },
+    {
+      "id": "SI5.1c",
+      "state": "leave",
+      "title": "Leave unsaved review confirmation",
+      "viewport": 1440,
+      "path": "wireframes/SI5.1c_leave_1440.svg"
+    },
+    {
+      "id": "SI5.1c",
+      "state": "leave",
+      "title": "Leave unsaved review confirmation",
+      "viewport": 1024,
+      "path": "wireframes/SI5.1c_leave_1024.svg"
+    },
+    {
+      "id": "SI5.1c",
+      "state": "leave",
+      "title": "Leave unsaved review confirmation",
+      "viewport": 768,
+      "path": "wireframes/SI5.1c_leave_768.svg"
+    },
+    {
+      "id": "SI5.1c",
+      "state": "leave",
+      "title": "Leave unsaved review confirmation",
+      "viewport": 390,
+      "path": "wireframes/SI5.1c_leave_390.svg"
+    },
+    {
+      "id": "SI5.1c",
+      "state": "leave",
+      "title": "Leave unsaved review confirmation",
+      "viewport": 320,
+      "path": "wireframes/SI5.1c_leave_320.svg"
+    },
+    {
+      "id": "SI6.1",
+      "state": "complete",
+      "title": "Import completion",
+      "viewport": 1440,
+      "path": "wireframes/SI6.1_complete_1440.svg"
+    },
+    {
+      "id": "SI6.1",
+      "state": "complete",
+      "title": "Import completion",
+      "viewport": 1024,
+      "path": "wireframes/SI6.1_complete_1024.svg"
+    },
+    {
+      "id": "SI6.1",
+      "state": "complete",
+      "title": "Import completion",
+      "viewport": 768,
+      "path": "wireframes/SI6.1_complete_768.svg"
+    },
+    {
+      "id": "SI6.1",
+      "state": "complete",
+      "title": "Import completion",
+      "viewport": 390,
+      "path": "wireframes/SI6.1_complete_390.svg"
+    },
+    {
+      "id": "SI6.1",
+      "state": "complete",
+      "title": "Import completion",
+      "viewport": 320,
+      "path": "wireframes/SI6.1_complete_320.svg"
+    },
+    {
+      "id": "SI6.1a",
+      "state": "complete_partial",
+      "title": "Completion with skipped duplicates",
+      "viewport": 1440,
+      "path": "wireframes/SI6.1a_complete_partial_1440.svg"
+    },
+    {
+      "id": "SI6.1a",
+      "state": "complete_partial",
+      "title": "Completion with skipped duplicates",
+      "viewport": 1024,
+      "path": "wireframes/SI6.1a_complete_partial_1024.svg"
+    },
+    {
+      "id": "SI6.1a",
+      "state": "complete_partial",
+      "title": "Completion with skipped duplicates",
+      "viewport": 768,
+      "path": "wireframes/SI6.1a_complete_partial_768.svg"
+    },
+    {
+      "id": "SI6.1a",
+      "state": "complete_partial",
+      "title": "Completion with skipped duplicates",
+      "viewport": 390,
+      "path": "wireframes/SI6.1a_complete_partial_390.svg"
+    },
+    {
+      "id": "SI6.1a",
+      "state": "complete_partial",
+      "title": "Completion with skipped duplicates",
+      "viewport": 320,
+      "path": "wireframes/SI6.1a_complete_partial_320.svg"
+    },
+    {
+      "id": "SI7.1",
+      "state": "scan",
+      "title": "No extractable text / scanned PDF",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1_scan_1440.svg"
+    },
+    {
+      "id": "SI7.1",
+      "state": "scan",
+      "title": "No extractable text / scanned PDF",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1_scan_1024.svg"
+    },
+    {
+      "id": "SI7.1",
+      "state": "scan",
+      "title": "No extractable text / scanned PDF",
+      "viewport": 768,
+      "path": "wireframes/SI7.1_scan_768.svg"
+    },
+    {
+      "id": "SI7.1",
+      "state": "scan",
+      "title": "No extractable text / scanned PDF",
+      "viewport": 390,
+      "path": "wireframes/SI7.1_scan_390.svg"
+    },
+    {
+      "id": "SI7.1",
+      "state": "scan",
+      "title": "No extractable text / scanned PDF",
+      "viewport": 320,
+      "path": "wireframes/SI7.1_scan_320.svg"
+    },
+    {
+      "id": "SI7.1a",
+      "state": "extract_error",
+      "title": "Extraction failure",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1a_extract_error_1440.svg"
+    },
+    {
+      "id": "SI7.1a",
+      "state": "extract_error",
+      "title": "Extraction failure",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1a_extract_error_1024.svg"
+    },
+    {
+      "id": "SI7.1a",
+      "state": "extract_error",
+      "title": "Extraction failure",
+      "viewport": 768,
+      "path": "wireframes/SI7.1a_extract_error_768.svg"
+    },
+    {
+      "id": "SI7.1a",
+      "state": "extract_error",
+      "title": "Extraction failure",
+      "viewport": 390,
+      "path": "wireframes/SI7.1a_extract_error_390.svg"
+    },
+    {
+      "id": "SI7.1a",
+      "state": "extract_error",
+      "title": "Extraction failure",
+      "viewport": 320,
+      "path": "wireframes/SI7.1a_extract_error_320.svg"
+    },
+    {
+      "id": "SI7.1b",
+      "state": "provider_error",
+      "title": "AI service unavailable",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1b_provider_error_1440.svg"
+    },
+    {
+      "id": "SI7.1b",
+      "state": "provider_error",
+      "title": "AI service unavailable",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1b_provider_error_1024.svg"
+    },
+    {
+      "id": "SI7.1b",
+      "state": "provider_error",
+      "title": "AI service unavailable",
+      "viewport": 768,
+      "path": "wireframes/SI7.1b_provider_error_768.svg"
+    },
+    {
+      "id": "SI7.1b",
+      "state": "provider_error",
+      "title": "AI service unavailable",
+      "viewport": 390,
+      "path": "wireframes/SI7.1b_provider_error_390.svg"
+    },
+    {
+      "id": "SI7.1b",
+      "state": "provider_error",
+      "title": "AI service unavailable",
+      "viewport": 320,
+      "path": "wireframes/SI7.1b_provider_error_320.svg"
+    },
+    {
+      "id": "SI7.1c",
+      "state": "quota",
+      "title": "Usage limit reached",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1c_quota_1440.svg"
+    },
+    {
+      "id": "SI7.1c",
+      "state": "quota",
+      "title": "Usage limit reached",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1c_quota_1024.svg"
+    },
+    {
+      "id": "SI7.1c",
+      "state": "quota",
+      "title": "Usage limit reached",
+      "viewport": 768,
+      "path": "wireframes/SI7.1c_quota_768.svg"
+    },
+    {
+      "id": "SI7.1c",
+      "state": "quota",
+      "title": "Usage limit reached",
+      "viewport": 390,
+      "path": "wireframes/SI7.1c_quota_390.svg"
+    },
+    {
+      "id": "SI7.1c",
+      "state": "quota",
+      "title": "Usage limit reached",
+      "viewport": 320,
+      "path": "wireframes/SI7.1c_quota_320.svg"
+    },
+    {
+      "id": "SI7.1d",
+      "state": "disabled",
+      "title": "Feature unavailable",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1d_disabled_1440.svg"
+    },
+    {
+      "id": "SI7.1d",
+      "state": "disabled",
+      "title": "Feature unavailable",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1d_disabled_1024.svg"
+    },
+    {
+      "id": "SI7.1d",
+      "state": "disabled",
+      "title": "Feature unavailable",
+      "viewport": 768,
+      "path": "wireframes/SI7.1d_disabled_768.svg"
+    },
+    {
+      "id": "SI7.1d",
+      "state": "disabled",
+      "title": "Feature unavailable",
+      "viewport": 390,
+      "path": "wireframes/SI7.1d_disabled_390.svg"
+    },
+    {
+      "id": "SI7.1d",
+      "state": "disabled",
+      "title": "Feature unavailable",
+      "viewport": 320,
+      "path": "wireframes/SI7.1d_disabled_320.svg"
+    },
+    {
+      "id": "SI7.1e",
+      "state": "expired",
+      "title": "Draft expired / permission lost",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1e_expired_1440.svg"
+    },
+    {
+      "id": "SI7.1e",
+      "state": "expired",
+      "title": "Draft expired / permission lost",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1e_expired_1024.svg"
+    },
+    {
+      "id": "SI7.1e",
+      "state": "expired",
+      "title": "Draft expired / permission lost",
+      "viewport": 768,
+      "path": "wireframes/SI7.1e_expired_768.svg"
+    },
+    {
+      "id": "SI7.1e",
+      "state": "expired",
+      "title": "Draft expired / permission lost",
+      "viewport": 390,
+      "path": "wireframes/SI7.1e_expired_390.svg"
+    },
+    {
+      "id": "SI7.1e",
+      "state": "expired",
+      "title": "Draft expired / permission lost",
+      "viewport": 320,
+      "path": "wireframes/SI7.1e_expired_320.svg"
+    },
+    {
+      "id": "SI7.1f",
+      "state": "resume",
+      "title": "Reconnect / recover job",
+      "viewport": 1440,
+      "path": "wireframes/SI7.1f_resume_1440.svg"
+    },
+    {
+      "id": "SI7.1f",
+      "state": "resume",
+      "title": "Reconnect / recover job",
+      "viewport": 1024,
+      "path": "wireframes/SI7.1f_resume_1024.svg"
+    },
+    {
+      "id": "SI7.1f",
+      "state": "resume",
+      "title": "Reconnect / recover job",
+      "viewport": 768,
+      "path": "wireframes/SI7.1f_resume_768.svg"
+    },
+    {
+      "id": "SI7.1f",
+      "state": "resume",
+      "title": "Reconnect / recover job",
+      "viewport": 390,
+      "path": "wireframes/SI7.1f_resume_390.svg"
+    },
+    {
+      "id": "SI7.1f",
+      "state": "resume",
+      "title": "Reconnect / recover job",
+      "viewport": 320,
+      "path": "wireframes/SI7.1f_resume_320.svg"
+    },
+    {
+      "id": "SI8.1",
+      "state": "skeleton",
+      "title": "Learner loading skeleton",
+      "viewport": 1440,
+      "path": "wireframes/SI8.1_skeleton_1440.svg"
+    },
+    {
+      "id": "SI8.1",
+      "state": "skeleton",
+      "title": "Learner loading skeleton",
+      "viewport": 1024,
+      "path": "wireframes/SI8.1_skeleton_1024.svg"
+    },
+    {
+      "id": "SI8.1",
+      "state": "skeleton",
+      "title": "Learner loading skeleton",
+      "viewport": 768,
+      "path": "wireframes/SI8.1_skeleton_768.svg"
+    },
+    {
+      "id": "SI8.1",
+      "state": "skeleton",
+      "title": "Learner loading skeleton",
+      "viewport": 390,
+      "path": "wireframes/SI8.1_skeleton_390.svg"
+    },
+    {
+      "id": "SI8.1",
+      "state": "skeleton",
+      "title": "Learner loading skeleton",
+      "viewport": 320,
+      "path": "wireframes/SI8.1_skeleton_320.svg"
+    },
+    {
+      "id": "SI8.1a",
+      "state": "review_skeleton",
+      "title": "Review loading skeleton",
+      "viewport": 1440,
+      "path": "wireframes/SI8.1a_review_skeleton_1440.svg"
+    },
+    {
+      "id": "SI8.1a",
+      "state": "review_skeleton",
+      "title": "Review loading skeleton",
+      "viewport": 1024,
+      "path": "wireframes/SI8.1a_review_skeleton_1024.svg"
+    },
+    {
+      "id": "SI8.1a",
+      "state": "review_skeleton",
+      "title": "Review loading skeleton",
+      "viewport": 768,
+      "path": "wireframes/SI8.1a_review_skeleton_768.svg"
+    },
+    {
+      "id": "SI8.1a",
+      "state": "review_skeleton",
+      "title": "Review loading skeleton",
+      "viewport": 390,
+      "path": "wireframes/SI8.1a_review_skeleton_390.svg"
+    },
+    {
+      "id": "SI8.1a",
+      "state": "review_skeleton",
+      "title": "Review loading skeleton",
+      "viewport": 320,
+      "path": "wireframes/SI8.1a_review_skeleton_320.svg"
+    },
+    {
+      "id": "AI1.1",
+      "state": "admin",
+      "title": "Admin Smart Import settings",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1_admin_1440.svg"
+    },
+    {
+      "id": "AI1.1",
+      "state": "admin",
+      "title": "Admin Smart Import settings",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1_admin_1024.svg"
+    },
+    {
+      "id": "AI1.1",
+      "state": "admin",
+      "title": "Admin Smart Import settings",
+      "viewport": 768,
+      "path": "wireframes/AI1.1_admin_768.svg"
+    },
+    {
+      "id": "AI1.1",
+      "state": "admin",
+      "title": "Admin Smart Import settings",
+      "viewport": 390,
+      "path": "wireframes/AI1.1_admin_390.svg"
+    },
+    {
+      "id": "AI1.1",
+      "state": "admin",
+      "title": "Admin Smart Import settings",
+      "viewport": 320,
+      "path": "wireframes/AI1.1_admin_320.svg"
+    },
+    {
+      "id": "AI1.1a",
+      "state": "admin_off",
+      "title": "Admin disabled state",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1a_admin_off_1440.svg"
+    },
+    {
+      "id": "AI1.1a",
+      "state": "admin_off",
+      "title": "Admin disabled state",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1a_admin_off_1024.svg"
+    },
+    {
+      "id": "AI1.1a",
+      "state": "admin_off",
+      "title": "Admin disabled state",
+      "viewport": 768,
+      "path": "wireframes/AI1.1a_admin_off_768.svg"
+    },
+    {
+      "id": "AI1.1a",
+      "state": "admin_off",
+      "title": "Admin disabled state",
+      "viewport": 390,
+      "path": "wireframes/AI1.1a_admin_off_390.svg"
+    },
+    {
+      "id": "AI1.1a",
+      "state": "admin_off",
+      "title": "Admin disabled state",
+      "viewport": 320,
+      "path": "wireframes/AI1.1a_admin_off_320.svg"
+    },
+    {
+      "id": "AI1.1b",
+      "state": "admin_dirty",
+      "title": "Admin unsaved settings",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1b_admin_dirty_1440.svg"
+    },
+    {
+      "id": "AI1.1b",
+      "state": "admin_dirty",
+      "title": "Admin unsaved settings",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1b_admin_dirty_1024.svg"
+    },
+    {
+      "id": "AI1.1b",
+      "state": "admin_dirty",
+      "title": "Admin unsaved settings",
+      "viewport": 768,
+      "path": "wireframes/AI1.1b_admin_dirty_768.svg"
+    },
+    {
+      "id": "AI1.1b",
+      "state": "admin_dirty",
+      "title": "Admin unsaved settings",
+      "viewport": 390,
+      "path": "wireframes/AI1.1b_admin_dirty_390.svg"
+    },
+    {
+      "id": "AI1.1b",
+      "state": "admin_dirty",
+      "title": "Admin unsaved settings",
+      "viewport": 320,
+      "path": "wireframes/AI1.1b_admin_dirty_320.svg"
+    },
+    {
+      "id": "AI1.1c",
+      "state": "admin_confirm",
+      "title": "Admin disable confirmation",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1c_admin_confirm_1440.svg"
+    },
+    {
+      "id": "AI1.1c",
+      "state": "admin_confirm",
+      "title": "Admin disable confirmation",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1c_admin_confirm_1024.svg"
+    },
+    {
+      "id": "AI1.1c",
+      "state": "admin_confirm",
+      "title": "Admin disable confirmation",
+      "viewport": 768,
+      "path": "wireframes/AI1.1c_admin_confirm_768.svg"
+    },
+    {
+      "id": "AI1.1c",
+      "state": "admin_confirm",
+      "title": "Admin disable confirmation",
+      "viewport": 390,
+      "path": "wireframes/AI1.1c_admin_confirm_390.svg"
+    },
+    {
+      "id": "AI1.1c",
+      "state": "admin_confirm",
+      "title": "Admin disable confirmation",
+      "viewport": 320,
+      "path": "wireframes/AI1.1c_admin_confirm_320.svg"
+    },
+    {
+      "id": "AI1.1d",
+      "state": "admin_error",
+      "title": "Admin save / metrics error",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1d_admin_error_1440.svg"
+    },
+    {
+      "id": "AI1.1d",
+      "state": "admin_error",
+      "title": "Admin save / metrics error",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1d_admin_error_1024.svg"
+    },
+    {
+      "id": "AI1.1d",
+      "state": "admin_error",
+      "title": "Admin save / metrics error",
+      "viewport": 768,
+      "path": "wireframes/AI1.1d_admin_error_768.svg"
+    },
+    {
+      "id": "AI1.1d",
+      "state": "admin_error",
+      "title": "Admin save / metrics error",
+      "viewport": 390,
+      "path": "wireframes/AI1.1d_admin_error_390.svg"
+    },
+    {
+      "id": "AI1.1d",
+      "state": "admin_error",
+      "title": "Admin save / metrics error",
+      "viewport": 320,
+      "path": "wireframes/AI1.1d_admin_error_320.svg"
+    },
+    {
+      "id": "AI1.1e",
+      "state": "admin_skeleton",
+      "title": "Admin loading skeleton",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1e_admin_skeleton_1440.svg"
+    },
+    {
+      "id": "AI1.1e",
+      "state": "admin_skeleton",
+      "title": "Admin loading skeleton",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1e_admin_skeleton_1024.svg"
+    },
+    {
+      "id": "AI1.1e",
+      "state": "admin_skeleton",
+      "title": "Admin loading skeleton",
+      "viewport": 768,
+      "path": "wireframes/AI1.1e_admin_skeleton_768.svg"
+    },
+    {
+      "id": "AI1.1e",
+      "state": "admin_skeleton",
+      "title": "Admin loading skeleton",
+      "viewport": 390,
+      "path": "wireframes/AI1.1e_admin_skeleton_390.svg"
+    },
+    {
+      "id": "AI1.1e",
+      "state": "admin_skeleton",
+      "title": "Admin loading skeleton",
+      "viewport": 320,
+      "path": "wireframes/AI1.1e_admin_skeleton_320.svg"
+    },
+    {
+      "id": "AI1.1f",
+      "state": "admin_quota",
+      "title": "Admin quota pressure",
+      "viewport": 1440,
+      "path": "wireframes/AI1.1f_admin_quota_1440.svg"
+    },
+    {
+      "id": "AI1.1f",
+      "state": "admin_quota",
+      "title": "Admin quota pressure",
+      "viewport": 1024,
+      "path": "wireframes/AI1.1f_admin_quota_1024.svg"
+    },
+    {
+      "id": "AI1.1f",
+      "state": "admin_quota",
+      "title": "Admin quota pressure",
+      "viewport": 768,
+      "path": "wireframes/AI1.1f_admin_quota_768.svg"
+    },
+    {
+      "id": "AI1.1f",
+      "state": "admin_quota",
+      "title": "Admin quota pressure",
+      "viewport": 390,
+      "path": "wireframes/AI1.1f_admin_quota_390.svg"
+    },
+    {
+      "id": "AI1.1f",
+      "state": "admin_quota",
+      "title": "Admin quota pressure",
+      "viewport": 320,
+      "path": "wireframes/AI1.1f_admin_quota_320.svg"
+    }
+  ]
+}

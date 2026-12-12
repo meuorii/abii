@@ -3,6 +3,7 @@ import mongoose, { isValidObjectId } from "mongoose";
 import { getCurrentUser } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Flashcard } from "@/models/Flashcard";
+import { fingerprint } from "@/lib/smart-import/fingerprint";
 import { Subject } from "@/models/Subject";
 import { Topic } from "@/models/Topic";
 import { parseEnumeration } from "@/lib/quiz/normalize";
@@ -51,6 +52,9 @@ export async function POST(request: Request, { params }: RouteContext) {
         if (!subject.matchedCount) throw new TopicAssignmentError(404, "This subject could not be found.");
         const topic = await Topic.findOne({ _id: body.topicId, userId: user._id, subjectId }).select("_id name").session(session).lean();
         if (!topic) throw new TopicAssignmentError(404, "This topic could not be found in this subject.");
+        const imported = await Flashcard.exists({ userId: user._id, subjectId, topicId: topic._id,
+          importFingerprint: fingerprint({ flashcardType, question, answer }) }).session(session);
+        if (imported) throw new TopicAssignmentError(409, "This flashcard has already been imported into this topic.");
         const [card] = await Flashcard.create([{ userId: user._id, subjectId, topicId: topic._id, flashcardType, question, answer, ...(hint ? { hint } : {}) }], { session });
         await recordAchievementEvent(String(user._id), { idempotencyKey: `flashcard-created:${String(card._id)}`, kind: "flashcard-created", occurredAt: card.createdAt ?? new Date(), subjectId: String(subjectId) }, session);
         createdCard = card;

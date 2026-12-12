@@ -1,12 +1,19 @@
+import { importLabels, limitKeys, maxLimits, minimum, validLimit, type Limits } from "@/lib/smart-import/limits";
+
 export const ADMIN_SETTINGS_ID = "primary" as const;
 export const sessionWarningLeads = [2, 5, 10] as const;
 
-export type SettingsSection = "preferences" | "monitoring" | "platform";
-export type SettingsPatch = { section: SettingsSection; revision: number; values: Record<string, unknown> };
+export type SettingsSection = "preferences" | "monitoring" | "platform" | "smartImport";
+export type SettingsPatch = { section: SettingsSection; revision: number; values: Record<string, unknown>; confirmed?: boolean };
 
 export class SettingsInputError extends Error { constructor(message: string) { super(message); this.name = "SettingsInputError"; } }
 export class SettingsConflict extends Error { constructor() { super("This settings section was changed elsewhere. Reload and try again."); this.name = "SettingsConflict"; } }
 export class SettingsRateLimitError extends Error { constructor() { super("Too many password attempts. Please try again later."); this.name = "SettingsRateLimitError"; } }
+
+export function assertImportChange(patch: SettingsPatch, currentlyEnabled: boolean, ready: boolean) {
+  if (patch.values.enabled && !ready) throw new SettingsInputError("Complete provider verification before enabling Smart Import.");
+  if (currentlyEnabled && !patch.values.enabled && !patch.confirmed) throw new SettingsInputError("Confirm disabling Smart Import first.");
+}
 
 const preferenceKeys = ["sessionWarningEnabled", "sessionWarningLeadMinutes", "operationalWarnings"] as const;
 const monitoringKeys = ["serverErrorPercent", "latencyMs", "reminderWarnings", "monitoringNotices"] as const;
@@ -25,12 +32,24 @@ function integer(value: unknown, label: string, values: readonly number[]) {
   return value;
 }
 
-export function validateSettingsPatch(input: unknown): SettingsPatch {
+export function validateSettingsPatch(input: unknown, caps: Limits = maxLimits): SettingsPatch {
   const record = object(input);
   exact(record, ["section", "revision", "values"]);
-  if (record.section !== "preferences" && record.section !== "monitoring" && record.section !== "platform") throw new SettingsInputError("Unsupported settings section.");
+  if (record.section !== "preferences" && record.section !== "monitoring" && record.section !== "platform" && record.section !== "smartImport") throw new SettingsInputError("Unsupported settings section.");
   if (typeof record.revision !== "number" || !Number.isSafeInteger(record.revision) || record.revision < 0) throw new SettingsInputError("Invalid settings revision.");
   const values = object(record.values);
+  if (record.section === "smartImport") {
+    exact(values, [...limitKeys, "enabled", "confirmed"]);
+    const enabled = bool(values.enabled, "Smart Import");
+    const confirmed = bool(values.confirmed, "Disable confirmation");
+    const limits = { ...caps };
+    for (const key of limitKeys) {
+      const value = values[key];
+      if (!validLimit(key, value, caps)) throw new SettingsInputError(`${importLabels[key]} must be a whole number between ${minimum(key)} and ${caps[key]}.`);
+      limits[key] = value;
+    }
+    return { section: record.section, revision: record.revision, confirmed, values: { ...limits, enabled } };
+  }
   if (record.section === "preferences") {
     exact(values, preferenceKeys);
     return { section: record.section, revision: record.revision, values: {

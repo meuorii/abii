@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { ADMIN_COOKIE, requireAdmin } from "@/lib/auth/admin-session";
 import { AdminAccessError } from "@/lib/auth/admin-session-state";
 import { privateJson, trustedAdminOrigin } from "@/lib/auth/admin-http";
-import { changeAdminPassword, readSettingsSnapshot, saveAdminProfile, saveSettings } from "@/lib/admin/settings";
+import { changeAdminPassword, readSettingsSnapshot, readSmartImportSnapshot, saveAdminProfile, saveSettings } from "@/lib/admin/settings";
 import { SettingsConflict, SettingsInputError, SettingsRateLimitError } from "@/lib/admin/settings-contract";
 import { SESSION_COOKIE_OPTIONS } from "@/lib/auth/constants";
 import { measureServerOperation } from "@/lib/performance/server-timing";
@@ -25,10 +25,11 @@ function failure(error: unknown) {
   if (error instanceof SettingsInputError) return privateJson({ message: error.message }, (error as Error & { status?: number }).status ?? 400);
   return privateJson({ message: "Settings service is unavailable. Please retry." }, 503);
 }
-export async function GET() {
+export async function GET(request: Request) {
   if (process.env.ABII_ADMIN_UI_ENABLED !== "true") return privateJson({ message: "Not found." }, 404);
   try {
     const access = await measureServerOperation("admin settings authorization", () => requireAdmin());
+    if (new URL(request.url).searchParams.get("section") === "smartImport") return privateJson(await readSmartImportSnapshot());
     const snapshot = await measureServerOperation("admin settings snapshot", () => readSettingsSnapshot(access.authenticatedAt));
     return privateJson(snapshot);
   } catch (error) { return failure(error); }
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     if (data.action === "profile") { await saveAdminProfile(rawCookie, { name: data.name, revision: data.revision }); return privateJson({ ok: true, snapshot: await readSettingsSnapshot(access.authenticatedAt) }); }
     if (data.action === "password") { await changeAdminPassword(rawCookie, { currentPassword: data.currentPassword, newPassword: data.newPassword, confirmPassword: data.confirmPassword, confirmed: data.confirmed }); (await cookies()).set(ADMIN_COOKIE, "", { ...SESSION_COOKIE_OPTIONS, maxAge: 0 }); return privateJson({ ok: true, signedOut: true }); }
     await saveSettings(rawCookie, { section: data.section, revision: data.revision, values: data.values });
+    if (data.section === "smartImport") return privateJson({ ok: true, snapshot: await readSmartImportSnapshot() });
     return privateJson({ ok: true, snapshot: await readSettingsSnapshot(access.authenticatedAt) });
   } catch (error) { return failure(error); }
 }

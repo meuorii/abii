@@ -1,14 +1,15 @@
 
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
+import { UploadSkeleton } from "./import/skeletons";
 import { FLASHCARDS_PAGE_SIZE, MATERIALS_PAGE_SIZE } from "@/lib/subjects/workspace";
 import { FolderCardFrame, TopicDeck } from "./workspace-card-frames";
 import { collectionGrid, compactTopicAction, editorCanvasClass, editorSideClass, materialCard, materialCardAction, materialCardFooter, toolbarClass, workspaceClass, writingAreaClass } from "./workspace-layout";
 
-type Kind = keyof typeof collectionGrid | "flashcards" | "editor";
+type Kind = keyof typeof collectionGrid | "flashcards" | "editor" | "import";
 const bar = (className: string) => <SkeletonBlock className={`rounded-lg ${className}`} />;
 
-function CollectionCard({ kind }: { kind: Exclude<Kind, "editor"> }) {
+function CollectionCard({ kind }: { kind: Exclude<Kind, "editor" | "import"> }) {
   if (kind === "folders") return <FolderCardFrame loading>
     {bar("h-5 w-2/3 @[56rem]:h-6")}
     <div className="flex items-center justify-between gap-2">{bar("h-3 w-1/3")}{bar("size-11 shrink-0")}</div>
@@ -63,7 +64,7 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration }
         <div className="flex gap-4">{bar("h-11 w-16")}{bar("h-11 w-24")}</div>
         {tabs === "subject" && <div className="flex gap-2 pb-2">{bar("h-11 w-28")}{bar("size-11")}</div>}
       </div>}
-      {kind === "editor" ? <>
+      {kind === "import" ? <UploadSkeleton /> : kind === "editor" ? <>
         <div className="space-y-2">{bar("h-6 w-40")}{bar("h-4 w-28")}</div>
         <div className="grid gap-4 @[36rem]:grid-cols-2"><div className="space-y-2">{bar("h-4 w-12")}{bar("h-11 w-full")}</div><div className="space-y-2">{bar("h-4 w-28")}{bar("h-11 w-full")}</div></div>
         <div data-writing-canvas-skeleton className={editorCanvasClass}>
@@ -78,7 +79,9 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration }
           {bar("h-11 min-w-28 flex-1 @[34rem]:flex-none")}
           {((kind === "subjects" && tabs === "library") || (kind === "flashcards" && tabs === "subject")) && bar("h-11 min-w-28 flex-1 @[34rem]:flex-none")}
           {kind === "flashcards" && !tabs && bar("h-11 w-28")}
-          {bar(kind === "flashcards" ? "h-11 w-full @[34rem]:w-28" : "h-11 w-28")}
+          {kind === "flashcards" && !tabs ? <div className="flex w-full flex-col gap-2 @[34rem]:w-auto @[34rem]:flex-row @[34rem]:gap-3">
+            {bar("h-11 @[34rem]:w-42")}{bar("h-11 @[34rem]:w-42")}
+          </div> : bar(kind === "flashcards" ? "h-11 w-full @[34rem]:w-28" : "h-11 w-28")}
         </div>
         <div data-skeleton-section="collection" className={kind === "flashcards" ? "space-y-4" : collectionGrid[kind]}>
           {Array.from({ length: Math.min(count ?? pageSize, pageSize) }, (_, index) => <CollectionCard key={index} kind={kind} />)}

@@ -14,6 +14,7 @@ playwright/.auth/
 .env.local
 .env.*.local
 .env.local.example
+.env.smart-import.example
 
 # Locally installed Codex / AI design skills
 .agents/skills/
