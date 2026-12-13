@@ -1,0 +1,307 @@
+{
+  "title": "Abii Unified Import Studio V2",
+  "status": "Design reference; not implementation screenshots",
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "selections": [
+    "IS2.1",
+    "SU2.2",
+    "SP2.2",
+    "PI3.1",
+    "IR2.1",
+    "IC2.1"
+  ],
+  "states": [
+    {
+      "id": "entry",
+      "label": "Topic entry / creation menu",
+      "files": [
+        "wireframes/entry-1440.svg",
+        "wireframes/entry-1024.svg",
+        "wireframes/entry-768.svg",
+        "wireframes/entry-390.svg",
+        "wireframes/entry-320.svg"
+      ]
+    },
+    {
+      "id": "file-upload",
+      "label": "SU2.2 / empty upload",
+      "files": [
+        "wireframes/file-upload-1440.svg",
+        "wireframes/file-upload-1024.svg",
+        "wireframes/file-upload-768.svg",
+        "wireframes/file-upload-390.svg",
+        "wireframes/file-upload-320.svg"
+      ]
+    },
+    {
+      "id": "file-selected",
+      "label": "SU2.2 / selected document",
+      "files": [
+        "wireframes/file-selected-1440.svg",
+        "wireframes/file-selected-1024.svg",
+        "wireframes/file-selected-768.svg",
+        "wireframes/file-selected-390.svg",
+        "wireframes/file-selected-320.svg"
+      ]
+    },
+    {
+      "id": "file-error",
+      "label": "SU2.2 / rejected document",
+      "files": [
+        "wireframes/file-error-1440.svg",
+        "wireframes/file-error-1024.svg",
+        "wireframes/file-error-768.svg",
+        "wireframes/file-error-390.svg",
+        "wireframes/file-error-320.svg"
+      ]
+    },
+    {
+      "id": "file-unavailable",
+      "label": "Smart Import unavailable",
+      "files": [
+        "wireframes/file-unavailable-1440.svg",
+        "wireframes/file-unavailable-1024.svg",
+        "wireframes/file-unavailable-768.svg",
+        "wireframes/file-unavailable-390.svg",
+        "wireframes/file-unavailable-320.svg"
+      ]
+    },
+    {
+      "id": "processing",
+      "label": "SP2.2 / generating",
+      "files": [
+        "wireframes/processing-1440.svg",
+        "wireframes/processing-1024.svg",
+        "wireframes/processing-768.svg",
+        "wireframes/processing-390.svg",
+        "wireframes/processing-320.svg"
+      ]
+    },
+    {
+      "id": "processing-interrupted",
+      "label": "SP2.2 / interrupted",
+      "files": [
+        "wireframes/processing-interrupted-1440.svg",
+        "wireframes/processing-interrupted-1024.svg",
+        "wireframes/processing-interrupted-768.svg",
+        "wireframes/processing-interrupted-390.svg",
+        "wireframes/processing-interrupted-320.svg"
+      ]
+    },
+    {
+      "id": "paste-empty",
+      "label": "PI3.1 / empty editor",
+      "files": [
+        "wireframes/paste-empty-1440.svg",
+        "wireframes/paste-empty-1024.svg",
+        "wireframes/paste-empty-768.svg",
+        "wireframes/paste-empty-390.svg",
+        "wireframes/paste-empty-320.svg"
+      ]
+    },
+    {
+      "id": "paste-ready",
+      "label": "PI3.1 / valid text",
+      "files": [
+        "wireframes/paste-ready-1440.svg",
+        "wireframes/paste-ready-1024.svg",
+        "wireframes/paste-ready-768.svg",
+        "wireframes/paste-ready-390.svg",
+        "wireframes/paste-ready-320.svg"
+      ]
+    },
+    {
+      "id": "paste-format",
+      "label": "PI3.1 / expanded format + malformed row",
+      "files": [
+        "wireframes/paste-format-1440.svg",
+        "wireframes/paste-format-1024.svg",
+        "wireframes/paste-format-768.svg",
+        "wireframes/paste-format-390.svg",
+        "wireframes/paste-format-320.svg"
+      ]
+    },
+    {
+      "id": "file-review",
+      "label": "IR2.1 / file review",
+      "files": [
+        "wireframes/file-review-1440.svg",
+        "wireframes/file-review-1024.svg",
+        "wireframes/file-review-768.svg",
+        "wireframes/file-review-390.svg",
+        "wireframes/file-review-320.svg"
+      ]
+    },
+    {
+      "id": "paste-review",
+      "label": "IR2.1 / paste review",
+      "files": [
+        "wireframes/paste-review-1440.svg",
+        "wireframes/paste-review-1024.svg",
+        "wireframes/paste-review-768.svg",
+        "wireframes/paste-review-390.svg",
+        "wireframes/paste-review-320.svg"
+      ]
+    },
+    {
+      "id": "review-warning",
+      "label": "IR2.1 / duplicates + partial coverage",
+      "files": [
+        "wireframes/review-warning-1440.svg",
+        "wireframes/review-warning-1024.svg",
+        "wireframes/review-warning-768.svg",
+        "wireframes/review-warning-390.svg",
+        "wireframes/review-warning-320.svg"
+      ]
+    },
+    {
+      "id": "review-empty",
+      "label": "IR2.1 / no eligible cards",
+      "files": [
+        "wireframes/review-empty-1440.svg",
+        "wireframes/review-empty-1024.svg",
+        "wireframes/review-empty-768.svg",
+        "wireframes/review-empty-390.svg",
+        "wireframes/review-empty-320.svg"
+      ]
+    },
+    {
+      "id": "review-saving",
+      "label": "IR2.1 / saving",
+      "files": [
+        "wireframes/review-saving-1440.svg",
+        "wireframes/review-saving-1024.svg",
+        "wireframes/review-saving-768.svg",
+        "wireframes/review-saving-390.svg",
+        "wireframes/review-saving-320.svg"
+      ]
+    },
+    {
+      "id": "review-retry",
+      "label": "IR2.1 / uncertain save",
+      "files": [
+        "wireframes/review-retry-1440.svg",
+        "wireframes/review-retry-1024.svg",
+        "wireframes/review-retry-768.svg",
+        "wireframes/review-retry-390.svg",
+        "wireframes/review-retry-320.svg"
+      ]
+    },
+    {
+      "id": "view-modal",
+      "label": "View draft details",
+      "files": [
+        "wireframes/view-modal-1440.svg",
+        "wireframes/view-modal-1024.svg",
+        "wireframes/view-modal-768.svg",
+        "wireframes/view-modal-390.svg",
+        "wireframes/view-modal-320.svg"
+      ]
+    },
+    {
+      "id": "edit-modal",
+      "label": "Edit draft",
+      "files": [
+        "wireframes/edit-modal-1440.svg",
+        "wireframes/edit-modal-1024.svg",
+        "wireframes/edit-modal-768.svg",
+        "wireframes/edit-modal-390.svg",
+        "wireframes/edit-modal-320.svg"
+      ]
+    },
+    {
+      "id": "discard-modal",
+      "label": "Discard confirmation",
+      "files": [
+        "wireframes/discard-modal-1440.svg",
+        "wireframes/discard-modal-1024.svg",
+        "wireframes/discard-modal-768.svg",
+        "wireframes/discard-modal-390.svg",
+        "wireframes/discard-modal-320.svg"
+      ]
+    },
+    {
+      "id": "remove-modal",
+      "label": "Remove draft confirmation",
+      "files": [
+        "wireframes/remove-modal-1440.svg",
+        "wireframes/remove-modal-1024.svg",
+        "wireframes/remove-modal-768.svg",
+        "wireframes/remove-modal-390.svg",
+        "wireframes/remove-modal-320.svg"
+      ]
+    },
+    {
+      "id": "completion",
+      "label": "IC2.1 / direct return + toast",
+      "files": [
+        "wireframes/completion-1440.svg",
+        "wireframes/completion-1024.svg",
+        "wireframes/completion-768.svg",
+        "wireframes/completion-390.svg",
+        "wireframes/completion-320.svg"
+      ]
+    },
+    {
+      "id": "upload-skeleton",
+      "label": "Upload skeleton",
+      "files": [
+        "wireframes/upload-skeleton-1440.svg",
+        "wireframes/upload-skeleton-1024.svg",
+        "wireframes/upload-skeleton-768.svg",
+        "wireframes/upload-skeleton-390.svg",
+        "wireframes/upload-skeleton-320.svg"
+      ]
+    },
+    {
+      "id": "paste-skeleton",
+      "label": "Paste skeleton",
+      "files": [
+        "wireframes/paste-skeleton-1440.svg",
+        "wireframes/paste-skeleton-1024.svg",
+        "wireframes/paste-skeleton-768.svg",
+        "wireframes/paste-skeleton-390.svg",
+        "wireframes/paste-skeleton-320.svg"
+      ]
+    },
+    {
+      "id": "processing-skeleton",
+      "label": "Processing skeleton",
+      "files": [
+        "wireframes/processing-skeleton-1440.svg",
+        "wireframes/processing-skeleton-1024.svg",
+        "wireframes/processing-skeleton-768.svg",
+        "wireframes/processing-skeleton-390.svg",
+        "wireframes/processing-skeleton-320.svg"
+      ]
+    },
+    {
+      "id": "review-skeleton",
+      "label": "Review skeleton",
+      "files": [
+        "wireframes/review-skeleton-1440.svg",
+        "wireframes/review-skeleton-1024.svg",
+        "wireframes/review-skeleton-768.svg",
+        "wireframes/review-skeleton-390.svg",
+        "wireframes/review-skeleton-320.svg"
+      ]
+    },
+    {
+      "id": "paste-review-skeleton",
+      "label": "Paste review skeleton",
+      "files": [
+        "wireframes/paste-review-skeleton-1440.svg",
+        "wireframes/paste-review-skeleton-1024.svg",
+        "wireframes/paste-review-skeleton-768.svg",
+        "wireframes/paste-review-skeleton-390.svg",
+        "wireframes/paste-review-skeleton-320.svg"
+      ]
+    }
+  ]
+}
