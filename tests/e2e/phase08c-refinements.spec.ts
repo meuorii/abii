@@ -267,7 +267,7 @@ test("@phase08c2 Topic Detail uses the same spacious cards and type selector", a
   await expect(typeSelect.locator("option").nth(0)).toHaveText("All Types · 12");
   await expect(typeSelect.locator("option").nth(1)).toHaveText("Standard · 11");
   await expect(typeSelect.locator("option").nth(2)).toHaveText("Enumeration · 1");
-  await expect(learnerPage.getByRole("link", { name: /Study Topic/ })).toHaveAttribute("href", new RegExp(`topicId=${fixture.editorialTopicId}`));
+  await expect(learnerPage.getByRole("button", { name: "Delete All", exact: true })).toBeEnabled();
   await expect(learnerPage.getByRole("button", { name: "Add Flashcard" })).toBeVisible();
   await expect(cards.first().locator("[data-card-topic]")).toHaveCount(0);
   const firstRow = await cards.first().boundingBox();

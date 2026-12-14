@@ -13,16 +13,20 @@ import { controlClass, Options } from "./workspace-controls";
 type Mode = "rename" | "move" | "delete";
 const labels = { rename: "Rename Subject", move: "Move Subject", delete: "Delete Subject" };
 
-export function SubjectActions({ subject, folders, afterDelete }: {
+export function SubjectActions({ subject, folders, afterDelete, deleteFlashcards }: {
   subject: { id: string; name: string; subjectFolderId: string | null };
   folders: FolderOption[];
   afterDelete?: string;
+  deleteFlashcards?: { run: () => void; disabledReason?: string };
 }) {
   const [mode, setMode] = useState<Mode | null>(null);
   return <>
-    <Options label={`Options for ${subject.name}`} actions={(["rename", "move", "delete"] as const).map(action => ({
-      label: labels[action], run: () => setMode(action),
-    }))} />
+    <Options label={`Options for ${subject.name}`} actions={[
+      { label: labels.rename, run: () => setMode("rename") },
+      { label: labels.move, run: () => setMode("move") },
+      ...(deleteFlashcards ? [{ label: "Delete All Flashcards", ...deleteFlashcards }] : []),
+      { label: labels.delete, run: () => setMode("delete") },
+    ]} />
     {mode && <SubjectActionDialog mode={mode} subject={subject} folders={folders} afterDelete={afterDelete} onClose={() => setMode(null)} />}
   </>;
 }

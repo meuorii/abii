@@ -83,7 +83,7 @@ test("@phase3 all five Subjects routes and all four subject tabs render at mobil
         }
         await learnerPage.getByRole("tab", { name: "Topics" }).click();
       }
-      if (name === "topic-detail") await expect(learnerPage.getByRole("link", { name: "Study Topic" })).toHaveAttribute("href", `/review/setup?subjectId=${fixture.subjectId}&topicId=${fixture.topicId}`);
+      if (name === "topic-detail") await expect(learnerPage.getByRole("button", { name: "Delete All", exact: true })).toBeVisible();
       if (!(name === "subject-detail" && size === "desktop")) {
         await revealPageForEvidence(learnerPage);
         await learnerPage.screenshot({ path: `docs/ABII_V2/evidence/phase03-final-${name}-${size}.png`, fullPage: true });
@@ -149,7 +149,7 @@ test("@phase3 complete library and subject statistics use the correct owner and 
   await expect(topicStats.getByLabel("Question type completion").getByLabel(/Multiple Choice|Identification|True or False|Mixed \/ Random/)).toHaveCount(4);
   await expect(learnerPage.getByRole("region", { name: /mastery summary/ })).toHaveCount(0);
   await expect(learnerPage.getByText("Ready to review?")).toHaveCount(0);
-  await expect(learnerPage.getByTestId("topic-flashcard-toolbar").getByRole("link", { name: /Study Topic/ })).toHaveAttribute("data-button-variant", "outline");
+  await expect(learnerPage.getByRole("button", { name: "Delete All", exact: true })).toHaveAttribute("data-button-variant", "outline");
   await expect(learnerPage.getByTestId("topic-flashcard-toolbar").getByRole("button", { name: /Add Flashcard/ })).toHaveAttribute("data-button-variant", "primary");
   await expect(learnerPage.getByRole("group", { name: "Topic mastery details" })).toBeVisible();
 });

@@ -126,7 +126,7 @@ export function WorkspaceUnavailable({ reset, pending = false }: { reset: () => 
   </section>;
 }
 
-type Option = { label: string; run: () => void } | { label: string; href: string; unavailable?: boolean };
+type Option = { label: string; run: () => void; disabledReason?: string } | { label: string; href: string; unavailable?: boolean };
 const optionClass = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm wrap-anywhere text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover";
 
 export function Options({ label, actions, className = "", triggerContent }: {
@@ -179,10 +179,10 @@ export function Options({ label, actions, className = "", triggerContent }: {
     </button>
     {open && <div ref={group} id={id} role="group" aria-label={label} className={`absolute right-0 top-full z-20 mt-1 rounded-xl border border-border bg-surface p-1 shadow-sm ${triggerContent ? "w-full @[34rem]:w-56" : "w-max max-w-[min(12rem,80vw)]"}`}>
       {actions.map(action => {
-        if ("run" in action) return <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className={optionClass}>{action.label}</button>;
-        if (action.unavailable) return <button key={action.label} type="button" disabled className="block min-h-11 w-full px-3 py-2 text-left text-sm wrap-anywhere text-muted">
-          {action.label}<span className="block text-xs">Currently unavailable</span>
+        if ("run" in action ? action.disabledReason : action.unavailable) return <button key={action.label} type="button" disabled className="block min-h-11 w-full px-3 py-2 text-left text-sm wrap-anywhere text-muted">
+          {action.label}<span className="block text-xs">{"run" in action ? action.disabledReason : "Currently unavailable"}</span>
         </button>;
+        if ("run" in action) return <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className={optionClass}>{action.label}</button>;
         return <Link key={action.label} href={action.href} prefetch={false} onClick={() => setOpen(false)} className={optionClass}>{action.label}</Link>;
       })}
     </div>}
