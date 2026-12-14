@@ -26,7 +26,9 @@ The editor previews after a short typing debounce. **Copy AI Prompt** copies the
 - **Import format** supports tab, comma, vertical bar or a literal custom field separator and newline, semicolon or a literal custom record separator. Quoted CSV accepts escaped double quotes and commas inside a quoted field. Keep each CSV record on one physical line. Empty or conflicting delimiters and malformed records produce feedback.
 - A leading BOM and CRLF are normalized. One unambiguous surrounding plain-text code fence is accepted. The editor retains the original text and format while the tab is open. Source labels refer to pasted rows. Corrections and explicit exclusions happen before review. Back from review asks before discarding draft changes and selections.
 - The parser allows 2,200,000 UTF-8 bytes, 200 rows and 100 valid cards per batch. These limits fit the existing 100-card writer and the 2,000-unit question and 5,000-unit Standard answer schema. Custom separators allow up to 16 UTF-16 code units. The route also enforces the 3,800,000-byte JSON request envelope, including escaping. Split oversized batches. No subscription or lifetime quota was added.
-- Pasted cards start as Standard. An explicit edit can change a pasted draft to Enumeration. Use 2–10 unique items, one per line, up to 120 characters per item and 400 characters in total. Existing quiz modes have separate eligibility rules, including the 120-character short-answer limit. The app does not infer Enumeration from punctuation.
+- Unmarked rows start as Standard. In Tab + New line format, the exact `[ENUMERATION]` prefix creates an Enumeration draft. For example, type `[ENUMERATION] What are the three common states of matter?`, insert a literal tab, then type `Solid;Liquid;Gas`. The parser removes the prefix and stores the trimmed items on separate lines. The question should state the expected count. The shared validator checks the actual list, not numbers written in the question.
+- Use 2–10 unique items, up to 120 characters per item and 400 characters in total, counting the line breaks that join items. Empty, repeated, oversized or malformed items invalidate the row. Correct the row or explicitly exclude it. If you select incompatible delimiters for marked rows, switch to Tab + New line before reviewing. Explicit Enumeration editing remains available for pasted drafts. The existing 120-character Standard answer limit for quiz eligibility still applies independently of storage validation.
+- **Copy AI Prompt** now asks for self-contained definition-to-term recall, concise answers and comprehensive, faithful coverage. It produces mixed Standard and marked Enumeration rows in one plain-text code block for pasting back into Abii.
 - The API discards raw request buffers. Draft text renders as text. Avoid logging request bodies, excerpts, file names or credentials in deployment infrastructure. The server retains normalized drafts and truthful row references in the existing expiring job. It does not store a separate clipboard or original document. The active link, unsaved edits, selections and original paste remain tab-local. Leaving or refreshing can lose that state.
 
 ### Persistence and operations
@@ -49,7 +51,11 @@ Draft rows reuse the library’s 16px gap, rounded border, 16/20px padding, 15px
 
 **Contrast audit.** The [existing token audit](smart-import-v1-acceptance.md#contrast-audit) applies to these unchanged pairs. Foreground on white measures 14.61:1 and muted on white 6.39:1. White text on primary pink measures 2.60:1, hover 3.08:1 and pressed 3.81:1. Pink on blush measures 2.24:1, affecting hero text and the shared answer panel. The neutral border on white measures 1.32:1. These approved pairs retain known text and control contrast limitations. Labels, glyphs, native states and focus indicators supplement color. This is a token-level review. No WCAG or rendered contrast certification is implied.
 
-## Verification
+## Enumeration Import V3 verification
+
+`npm run test:unified-import` passed 48 isolated checks for the V3 handoff. The new cases exercise mixed types, malformed marked rows, conflicting delimiters, order-independent duplicate checks, both existing Enumeration quiz builders, and type preservation through mocked write retries. The browser and live persistence checks below remain manual.
+
+## Unified Import V2 verification
 
 The two combined runs cover 103 tests. Focused runs below overlap those suites. No browser, Playwright, application server, live database, migration, index creation, AI request, production build or deployment was used for this handoff.
 
@@ -106,7 +112,7 @@ Numbers match the [64-item approval checklist](wireframes/learner-v3/unified-imp
 | 34 | Isolated | Quoted commas, escaped quotes, conflicting delimiters and malformed rows are checked. |
 | 35 | Manual | Debounced count, validation feedback, Clear and discard safeguards need interaction checks. |
 | 36 | Isolated | Original text and format remain local. Row issues require correction or explicit exclusion. |
-| 37 | Isolated | Standard remains the default. An explicit paste edit validates Enumeration through the shared schema. |
+| 37 | Isolated | Unmarked rows import as Standard. Marked Tab + New line rows and explicit paste edits validate Enumeration through the shared schema. |
 | 38 | Isolated | The server enforces text, row, batch and request bounds. Draft text uses React text nodes. |
 | 39 | Manual | Back warns before replacing reviewed drafts and retains the paste in the current tab. Verify browser history. |
 | 40 | Source | IR2.1 has one count and selection toolbar above rows, pagination and bottom actions. |

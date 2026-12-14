@@ -1,8 +1,10 @@
-import { QUESTION_LIMIT, STANDARD_ANSWER_LIMIT } from "@/lib/subjects/flashcard-draft";
+import { ENUM_MAX_ITEMS } from "@/lib/quiz/config";
+import { QUESTION_LIMIT, STANDARD_ANSWER_LIMIT, validateDraft } from "@/lib/subjects/flashcard-draft";
+import type { DraftCard } from "./contract";
 
 export type Separators = { field: string; record: string };
 export type PasteFormat = "auto" | Separators;
-type PastedCard = { row: number; question: string; answer: string };
+type PastedCard = Pick<DraftCard, "question" | "answer" | "flashcardType"> & { row: number };
 type ParseResult = {
   cards: PastedCard[];
   issues: { row: number; message: string }[];
@@ -19,6 +21,13 @@ export const SEPARATOR_LIMIT = 16;
 const ambiguous = "This format is ambiguous. Choose the separators under Import format.";
 const tooManyRows = "Use at most 200 rows. Split this text into smaller batches.";
 const fence = "```";
+const enumerationMarker = "[ENUMERATION]";
+const enumerationFormat = "Use Tab + New line for [ENUMERATION] rows. Separate the answers with semicolons.";
+const canonical = { field: "\t", record: "\n" };
+
+function marked(text: string) {
+  return text.trimStart().startsWith(enumerationMarker);
+}
 
 function fail(error: string): ParseResult {
   return { cards: [], issues: [], detected: null, error };
@@ -81,6 +90,11 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
   const rows = records(text, detected);
   if (rows.at(-1) === "") rows.pop(); // One optional trailing record terminator.
   if (rows.length > PASTE_ROW_LIMIT) return fail(tooManyRows);
+  if ((field !== canonical.field || record !== canonical.record) &&
+      (rows.some(marked) || text.split("\n").some(marked))) {
+    // Refuse before interpreting fragments of an enumeration as separate cards.
+    return fail(enumerationFormat);
+  }
   const cards: PastedCard[] = [];
   const issues: ParseResult["issues"] = [];
   for (const [index, line] of rows.entries()) {
@@ -88,7 +102,9 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
     const split = line.indexOf(field);
     const parts = field === "," ? commaFields(line) :
       split < 0 ? [line] : [line.slice(0, split), line.slice(split + field.length)];
-    const question = parts?.[0]?.trim() ?? "";
+    const rawQuestion = parts?.[0]?.trim() ?? "";
+    const enumeration = marked(rawQuestion);
+    const question = enumeration ? rawQuestion.slice(enumerationMarker.length).trim() : rawQuestion;
     const answer = parts?.[1]?.trim() ?? "";
     let message = "";
     if (!parts || (field === "," && line.trim().includes("\n"))) message = "Malformed CSV. Quote fields containing commas and keep each pair on one line.";
@@ -96,9 +112,20 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
     else if (parts.length < 2) message = "Missing question and answer separator.";
     else if (!answer) message = "Missing answer.";
     else if (question.length > QUESTION_LIMIT) message = "The question exceeds " + QUESTION_LIMIT + " characters.";
-    else if (answer.length > STANDARD_ANSWER_LIMIT) message = "The answer exceeds " + STANDARD_ANSWER_LIMIT + " characters.";
+    else if (enumeration) {
+      if (field !== canonical.field || record !== canonical.record) return fail(enumerationFormat);
+      // Keep empty parts and detect excess items. Never filter invalid items out.
+      const items = answer.split(";", ENUM_MAX_ITEMS + 1).map(item => item.trim());
+      if (parts[1].includes("\t") || items.some(item => /^(?:[\p{Nd}]+\.(?=\s|$)|\(?[\p{Nd}]+\)|[-*•–]\s)/u.test(item))) {
+        message = "Use a single tab between fields and leave numbering and bullets out of the answers.";
+      } else {
+        const validated = validateDraft({ type: "items", question, answer: "", items, hint: "", topicId: "paste" }, ["paste"]);
+        if ("error" in validated) message = validated.error;
+        else cards.push({ row, question: validated.payload.question, answer: validated.payload.answer, flashcardType: "items" });
+      }
+    } else if (answer.length > STANDARD_ANSWER_LIMIT) message = "The answer exceeds " + STANDARD_ANSWER_LIMIT + " characters.";
+    else cards.push({ row, question, answer, flashcardType: "standard" });
     if (message) issues.push({ row, message });
-    else cards.push({ row, question, answer });
   }
   if (cards.length > PASTE_CARD_LIMIT) return fail("Review at most 100 flashcards at once. Split this batch.");
   return { cards, issues, detected, error: null };
@@ -106,7 +133,7 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
 
 function detect(text: string, offset: number): ParseResult {
   // A literal tab is the strongest signal. Later tabs belong to the answer.
-  if (text.includes("\t")) return parseRows(text, { field: "\t", record: "\n" }, offset);
+  if (text.includes("\t") || text.split("\n").some(marked)) return parseRows(text, canonical, offset);
   const pipe = text.includes("|"), comma = text.includes(",");
   if (!pipe && !comma) return fail("Format not recognized. Use a tab between fields or choose an import format.");
   const candidates: ParseResult[] = [];

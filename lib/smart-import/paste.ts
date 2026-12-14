@@ -31,8 +31,8 @@ export async function preparePaste(key: JobKey, input: unknown): Promise<Review>
     throw new ImportError("Correct the invalid entries or explicitly exclude them before review.");
   }
 
-  const drafts = parsed.cards.map(({ row, question, answer }): DraftCard => ({
-    ...validate({ question, answer, flashcardType: "standard" }),
+  const drafts = parsed.cards.map(({ row, question, answer, flashcardType }): DraftCard => ({
+    ...validate({ question, answer, flashcardType }),
     id: new Types.ObjectId().toHexString(), source: "Pasted row " + row, excerpt: "", duplicate: null,
   }));
   const checked = await checkDuplicates(key, drafts);

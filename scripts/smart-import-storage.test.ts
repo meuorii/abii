@@ -11,6 +11,7 @@ import { maxLimits } from "@/lib/smart-import/limits";
 import { readJob, requireDestination, status, cancel } from "@/lib/smart-import/jobs";
 import type { DraftCard } from "@/lib/smart-import/contract";
 import { save } from "@/lib/smart-import/save";
+import { parsePaste } from "@/lib/smart-import/paste-parser";
 
 const id = () => new Types.ObjectId().toHexString();
 const key: JobKey = { _id: "job-1", userId: id(), subjectId: id(), topicId: id() };
@@ -178,9 +179,11 @@ test("standalone ambiguity reconciles ids and accepts only the same approved pay
 
 test("paste approval binds explicit Enumeration during partial and completed retries", async t => {
   const { records, events, job } = fakeStorage(t, true);
-  job.review = { ...review, paste: true };
-  const selection = [{ ...cards[0], flashcardType: "items", answer: "first\nsecond" }, cards[1]];
-  const changed = [{ ...selection[0], flashcardType: "standard" }, cards[1]];
+  const { cards: parsed, issues } = parsePaste("[ENUMERATION] Name the two entries.\tfirst; second\nWhich entry follows A?\tB");
+  assert.deepEqual(issues, []);
+  const selection = parsed.map(({ question, answer, flashcardType }, i) => ({ ...cards[i], question, answer, flashcardType }));
+  job.review = { ...review, paste: true, cards: selection };
+  const changed = [{ ...selection[0], flashcardType: "standard" }, selection[1]];
   const approve = () => save(key, selection, async () => []);
   const different = () => save(key, changed, async () => []);
   await assert.rejects(save(key, [{ ...selection[0], answer: "first" }]), { status: 400 });
@@ -190,6 +193,8 @@ test("paste approval binds explicit Enumeration during partial and completed ret
   assert.equal(records.get(cards[0].id)?.flashcardType, "items");
   await assert.rejects(different(), { status: 409 });
   assert.deepEqual(await approve(), { saved: 2, skipped: 0, failed: 0 });
+  assert.equal(records.get(cards[0].id)?.answer, "first\nsecond");
+  assert.equal(records.get(cards[1].id)?.flashcardType, "standard");
   assert.equal(job.review, undefined);
   await assert.rejects(different(), { status: 409 });
   assert.deepEqual(await approve(), { saved: 2, skipped: 0, failed: 0 });
