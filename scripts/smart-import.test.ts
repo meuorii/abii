@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import mongoose, { Types } from "mongoose";
-import { isEligible, prepareCard } from "@/lib/quiz/builder";
+import { buildQuestionForCard, isEligible, prepareCard } from "@/lib/quiz/builder";
+import { ENUM_MAX_ITEMS, ENUM_MIN_ITEMS, MAX_ENUM_ANSWER_LENGTH, MAX_ENUM_ITEM_LENGTH } from "@/lib/quiz/config";
 import { getSubjectMastery } from "@/lib/quiz/service";
 import { boundedBytes } from "@/lib/smart-import/bytes";
 import { candidates, DuplicateIndex, submitted } from "@/lib/smart-import/cards";
 import { fingerprint } from "@/lib/smart-import/fingerprint";
 import { generationLimits, providerConfig } from "@/lib/smart-import/config";
+import { generationPolicy } from "@/lib/smart-import/generation-policy";
 import { prepare, omitted, estimate } from "@/lib/smart-import/prepare";
 import { groq, requestBody, Throttled } from "@/lib/smart-import/provider";
 import { Flashcard } from "@/models/Flashcard";
@@ -16,7 +18,7 @@ import { Subject } from "@/models/Subject";
 import { ReviewRecord } from "@/models/ReviewRecord";
 
 const passage = { ref: 1, source: "Page 9", text: "The two colors in the emblem are blue and white." };
-const candidate = { question: "What colors are in the emblem?", ref: 1, answers: ["blue", "white"], excerpt: passage.text };
+const candidate = { question: "What two colors are in the emblem?", ref: 1, answers: ["blue", "white"], excerpt: passage.text };
 function check(...cards: unknown[]) {
   return candidates(JSON.stringify({ cards }), [passage], 100).cards;
 }
@@ -57,6 +59,57 @@ test("strict JSON, exact evidence and safe answer boundaries reject unsupported 
   assert.equal(check(candidate)[0].source, passage.source);
 });
 
+test("file and paste share active recall and Enumeration guidance while keeping separate output formats", () => {
+  const payload = JSON.parse(requestBody([passage], 7));
+  const instructions = payload.messages[0].content;
+  for (const rule of generationPolicy) assert.ok(instructions.includes(rule));
+  assert.match(instructions, /put the description in the question and ask for the term/);
+  assert.match(instructions, /giving away the answer.*reversed duplicates/);
+  assert.match(instructions, /exact expected answer count/);
+  assert.ok(instructions.includes(`${ENUM_MIN_ITEMS}–${ENUM_MAX_ITEMS} unique`));
+  assert.ok(instructions.includes(`${MAX_ENUM_ITEM_LENGTH} characters each`));
+  assert.ok(instructions.includes(`${MAX_ENUM_ANSWER_LENGTH} characters total`));
+  assert.match(instructions, /verbatim phrase.*separate array element/);
+  assert.doesNotMatch(instructions, /\[ENUMERATION\]|literal tab|code block/);
+  const schema = payload.response_format.json_schema.schema.properties.cards.items;
+  assert.deepEqual(schema.required, ["question", "answers", "ref", "excerpt"]);
+  assert.deepEqual(schema.properties.answers, { type: "array", items: { type: "string" } });
+  const paste = readFileSync("components/subjects/import/paste-editor.tsx", "utf8");
+  assert.match(paste, /\.\.\.generationPolicy/);
+  assert.match(paste, /literal tab[\s\S]*\[ENUMERATION\][\s\S]*plain-text code block/);
+});
+
+test("grounded definition-to-term and list drafts use the existing card and quiz types", () => {
+  const definition = {
+    ref: 2, source: "Slide 4",
+    text: "Carbon fixation is the process of incorporating inorganic carbon from carbon dioxide into organic molecules.",
+  };
+  const standard = {
+    question: "What is the process of incorporating inorganic carbon from carbon dioxide into organic molecules called?",
+    answers: ["Carbon fixation"], ref: definition.ref, excerpt: definition.text,
+  };
+  const payload = { cards: [
+    standard, candidate, { ...standard, ref: passage.ref },
+    { ...standard, answers: ["Photosynthesis"] },
+    { ...candidate, answers: ["blue", "gold"] },
+    { ...candidate, answers: "blue;white" },
+    { ...candidate, answers: ["blue\nwhite"] },
+  ] };
+  const result = candidates(JSON.stringify(payload), [passage, definition], 10);
+  assert.equal(result.count, payload.cards.length);
+  assert.deepEqual(result.cards.map(({ flashcardType, answer, source }) => [flashcardType, answer, source]), [
+    ["standard", "Carbon fixation", "Slide 4"], ["items", "blue\nwhite", "Page 9"],
+  ]);
+  assert.equal(result.cards[0].excerpt, definition.text);
+  const prepared = result.cards.map(card => prepareCard({ ...card, _id: card.id, subjectId: "subject" }));
+  assert.equal(buildQuestionForCard(prepared[0], prepared, "identification")?.type, "identification");
+  for (const mode of ["identification", "multiple-choice"] as const) {
+    const quiz = buildQuestionForCard(prepared[1], prepared, mode);
+    assert.equal(quiz?.type, "enumeration-" + mode);
+    assert.deepEqual(quiz.expectedItems, ["blue", "white"]);
+  }
+});
+
 test("exact and potential duplicates are separate across chunks, saved topics and untrusted edits", () => {
   const first = check(candidate)[0];
   const second = check({ ...candidate, answers: ["white", "blue"] })[0];
@@ -65,7 +118,7 @@ test("exact and potential duplicates are separate across chunks, saved topics an
   const index = new DuplicateIndex(cards);
   assert.deepEqual(index.classify(cards).map(card => card.duplicate), [null, "exact", "potential"]);
   const other = new DuplicateIndex(cards);
-  other.add({ ...third, question: "  WHAT colors are in the   emblem? " });
+  other.add({ ...third, question: "  WHAT two colors are in the   emblem? " });
   assert.deepEqual(other.classify([third])[0].duplicate, "exact");
   const edited = submitted(cards, [{ ...third, question: "New?", excerpt: "Forged", source: "Forged", flashcardType: "items" }]);
   assert.equal(edited[0].source, passage.source);

@@ -5,15 +5,15 @@ import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast-provider";
-import { ENUM_MAX_ITEMS, ENUM_MIN_ITEMS, MAX_ENUM_ANSWER_LENGTH, MAX_ENUM_ITEM_LENGTH, MAX_QUIZ_ANSWER_LENGTH } from "@/lib/quiz/config";
+import { generationPolicy } from "@/lib/smart-import/generation-policy";
 import { PASTE_BYTE_LIMIT, parsePaste, type PasteFormat } from "@/lib/smart-import/paste-parser";
 import { actions, checkClass, errorClass, heading, pasteCanvas, utility } from "./layout";
 
 const aiPrompt = [
-  "Read the entire study material and cover every meaningful concept, definition, relationship, fact and important list across all sections. Use the source’s terminology, omit unsupported claims, and remove duplicates, including questions that recall the same fact in different words.",
-  "Use question-first, answer-second active recall. For definitions, put the description in the question and ask for the term. Keep the answer term out of the question. Make each question self-contained by naming the relevant subject or context, and make the expected answer unambiguous.",
-  `For a Standard card, write an unmarked question, one literal tab, and one concise answer. Keep Standard answers at or below ${MAX_QUIZ_ANSWER_LENGTH} characters. Example:\nWhat process converts light energy into chemical energy in plants?\tPhotosynthesis`,
-  `For an Enumeration card, start the question with the exact prefix [ENUMERATION] and a space. Ask for a coherent set from the source and state the exact number of answers expected. After one literal tab, separate the answers with semicolons. Supply ${ENUM_MIN_ITEMS}–${ENUM_MAX_ITEMS} unique items, at most ${MAX_ENUM_ITEM_LENGTH} characters per item and ${MAX_ENUM_ANSWER_LENGTH} characters total once joined with newlines. Count one newline between items. Keep numbering, bullets, commas, semicolons, tabs and line breaks out of individual items. Example:\n[ENUMERATION] What are the three common states of matter?\tSolid;Liquid;Gas`,
+  "Read the entire study material and cover all sections.",
+  ...generationPolicy,
+  "For a Standard card, write an unmarked question, one literal tab, and one concise answer. Example:\nWhat process converts light energy into chemical energy in plants?\tPhotosynthesis",
+  "For an Enumeration card, start the question with the exact prefix [ENUMERATION] and a space. After one literal tab, separate the answers with semicolons. Example:\n[ENUMERATION] What are the three common states of matter?\tSolid;Liquid;Gas",
   "Use one physical line per flashcard, exactly one literal tab between question and answer, and no other tabs. Return only the flashcards in one plain-text code block. Omit headings, blank lines, tables, row numbering, commentary and files.",
 ].join("\n\n");
 const control = "min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-primary-active";

@@ -69,6 +69,12 @@ The server worker has no inherited environment, suppresses library output and re
 
 The provider sees only source text and local numeric references. It gets no tool access, filename, learner identity or destination metadata. The server requires structured output and checks the shape, passage, excerpt, question anchor, exact answer phrases, answer lengths and existing card rules. Enumeration uses newline-separated items. Abii has no separate accepted-variants field. Matching evidence reduces hallucinations but cannot establish truth, completeness or immunity to every embedded instruction. Learners must check questions and answers. False rejections are possible, especially for paraphrases, short terms and non-space-delimited languages.
 
+### Generation alignment V3.1
+
+Smart Import and the Paste & Import clipboard prompt share the generation policy in `lib/smart-import/generation-policy.ts`. Definitions ask learners to recall the term from a self-contained description. Facts and processes use direct questions. The policy asks for concise answers, source terminology, meaningful coverage and avoidance of answer leakage and reversed duplicates.
+
+The file provider keeps its existing JSON contract. A Standard card has one element in `answers`. A meaningful Enumeration asks for the exact answer count and has a separate element per item. The same passage must support the complete list. A definition-to-term excerpt quotes both the description and the term so the existing question anchor and verbatim answer checks still apply. Paste retains its tab-delimited format and explicit marker. Question quality, coverage and whether the wording states the right count are prompt requirements and still need learner review. Token budgets and partial-coverage warnings continue to apply.
+
 At 8,000 TPM a second full reservation usually cannot fit in the same minute. Large documents can yield only the first chunk. The review explicitly names omitted ranges and distinguishes skipped candidates and exact matches. Page and slide ceilings are safety ceilings, never coverage guarantees.
 
 ## Quotas, records and recovery
