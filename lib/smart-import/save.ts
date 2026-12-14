@@ -15,12 +15,20 @@ import { JOB_MS } from "./quota";
 
 const conflict = () => new ImportError("This import has a save in progress or a different approved selection. Retry the original save.", 409);
 
-function approvalKey(input: unknown) {
+// Keep the V1 file digest byte-for-byte. A paste receipt must also bind the
+// selected type even after finish() removes the temporary review.
+function approvalKey(input: unknown, paste = false) {
   if (!Array.isArray(input) || !input.length || input.length > 100) throw conflict();
-  return createHash("sha256").update(JSON.stringify(input.map(card => {
+  const digest = createHash("sha256").update(JSON.stringify(input.map(card => {
     if (typeof card?.id !== "string" || typeof card.question !== "string" || typeof card.answer !== "string") throw conflict();
-    return [card.id, card.question.trim(), card.answer.trim()];
+    const fields = [card.id, card.question.trim(), card.answer.trim()];
+    if (paste) {
+      if (typeof card.flashcardType !== "string") throw conflict();
+      fields.push(card.flashcardType);
+    }
+    return fields;
   }))).digest("hex");
+  return paste ? "paste:" + digest : digest;
 }
 
 function documentFor(key: JobKey, card: DraftCard) {
@@ -119,12 +127,12 @@ export async function save(key: JobKey, input: unknown, evaluate = evaluateAffec
   const job = await readJob(key);
   if (job.state === "complete" && job.result) {
     // No content is retained after success. Never execute another write for this key.
-    if (job.approval !== approvalKey(input)) throw conflict();
+    if (job.approval !== approvalKey(input, job.approval?.startsWith("paste:"))) throw conflict();
     return job.result;
   }
   if (!job.review || !["review", "saving"].includes(job.state)) throw expired();
-  const cards = submitted(job.review.cards, input);
-  const approval = approvalKey(input);
+  const cards = submitted(job.review.cards, input, job.review.paste);
+  const approval = approvalKey(input, job.review.paste);
   const writer = randomUUID();
   const claimed = await SmartImport.findOneAndUpdate({ ...key, expiresAt: { $gt: new Date() },
     $or: [{ state: "review" }, { state: "saving", approval, deadline: { $lte: new Date() } }],

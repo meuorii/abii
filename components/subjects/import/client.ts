@@ -92,11 +92,22 @@ export async function submitCards(url: string, action: "save", cards: DraftCard[
 export async function submitCards(url: string, action: "save" | "check", cards: DraftCard[]) {
   const response = await checked(await fetch(url + "&action=" + action, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ cards: cards.map(({ id, question, answer }) => ({ id, question, answer })) }),
+    body: JSON.stringify({ cards: cards.map(({ id, question, answer, flashcardType }) => ({ id, question, answer, flashcardType })) }),
     signal: AbortSignal.timeout(110_000),
   }));
   const data = await response.json();
   if (action === "check" && Array.isArray(data.cards)) return data.cards;
   if (action === "save" && data.result) return data.result;
   throw new ImportFailure("Abii could not confirm the result. Please retry.");
+}
+
+export async function preparePaste(url: string, text: string, format: import("@/lib/smart-import/paste-parser").PasteFormat,
+  excludeInvalid: boolean, signal: AbortSignal): Promise<Review> {
+  const response = await checked(await fetch(url + "&action=paste", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, format, excludeInvalid }), signal,
+  }));
+  const data = await response.json();
+  if (data.review?.paste) return data.review;
+  throw new ImportFailure("Could not confirm the paste preview. Try again.");
 }

@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-04T04:14:59.704Z",
         "reason": "Approved Quiz Workspace V4.1 specification explicitly requires rounded 12px answer fields with a 2px signature-pink underline and semantic grading underline."
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/wireframes/learner-v3/unified-import-v2/index.html"
+        ],
+        "createdAt": "2026-12-14T11:31:16.454Z",
+        "reason": "Agent reviewed the approved reference viewer. Its inline render() initializes the image from the bundled SVGs and updates it when the selection changes."
       }
     ]
   }

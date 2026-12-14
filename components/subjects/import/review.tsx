@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
@@ -10,8 +9,9 @@ import { PaginatedCollection } from "@/components/ui/paginated-collection";
 import { useToast } from "@/components/ui/toast-provider";
 import type { DraftCard, Review, SaveResult } from "@/lib/smart-import/contract";
 import { FLASHCARDS_PAGE_SIZE } from "@/lib/subjects/workspace";
-import { parseEnumeration } from "@/lib/quiz/normalize";
-import { EditDraft } from "./edit";
+import { FlashcardDetailsContent } from "../flashcard-details-content";
+import { FlashcardStudioRows } from "../flashcard-studio-rows";
+import { DraftSource, EditDraft } from "./edit";
 import { failure, ImportFailure, selectedAfterCheck, submitCards } from "./client";
 import { actions, checkClass, errorClass, heading, readingColumn, surface, warningClass } from "./layout";
 
@@ -21,6 +21,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
 }) {
   const [cards, setCards] = useState(review.cards);
   const [selected, setSelected] = useState(() => selectedAfterCheck(review.cards));
+  const [view, setView] = useState<DraftCard | null>(null);
   const [edit, setEdit] = useState<DraftCard | null>(null);
   const [remove, setRemove] = useState<DraftCard | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,10 +32,20 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   const toolbar = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const eligible = cards.filter(card => card.duplicate !== "exact");
-  const possible = cards.filter(card => card.duplicate === "potential").length;
+  const possible = cards.some(card => card.duplicate === "potential");
   const chosen = eligible.filter(card => selected.has(card.id));
   const all = eligible.length > 0 && chosen.length === eligible.length;
-  const locked = busy || frozen;
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    const remaining = Date.parse(review.expiresAt) - Date.now();
+    if (!Number.isFinite(remaining)) return;
+    const timeout = window.setTimeout(() => setExpired(true), Math.max(0, remaining));
+    return () => window.clearTimeout(timeout);
+  }, [review.expiresAt]);
+
+  const locked = busy || frozen || expired;
+  const removedAll = cards.length === 0 && review.cards.length > 0;
+  const count = cards.length ? `${cards.length} ${cards.length === 1 ? "flashcard" : "flashcards"}` : "No eligible flashcards";
   const focusList = () => requestAnimationFrame(() => {
     toolbar.current?.focus({ preventScroll: true });
     toolbar.current?.scrollIntoView({ block: "start" });
@@ -73,7 +84,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   }
 
   async function save() {
-    if (!chosen.length || savingNow.current) return;
+    if (!chosen.length || savingNow.current || (expired && !frozen)) return;
     savingNow.current = true;
     setBusy(true);
     saving("pending");
@@ -101,89 +112,71 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   }
 
   return <div className={readingColumn}>
-    <StaggerItem className={`${surface} space-y-3`} revealOnFocus>
-      <div className="flex items-start gap-3">
-        <FileText aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
-        <div className="min-w-0">
-          <h2 className={heading}>{review.filename}</h2>
-          <p className="mt-1 text-sm leading-6 text-muted">{review.generated} generated · {eligible.length} eligible
-            {review.duplicates > 0 && ` · ${review.duplicates} exact matches excluded`}
-            {review.skipped > 0 && ` · ${review.skipped} skipped`}
-            {cards.length < review.cards.length && ` · ${review.cards.length - cards.length} removed`}
-          </p>
-        </div>
-      </div>
-      <p className="text-sm leading-6 text-muted">Check each answer before saving. AI can make mistakes. Your changes stay in this tab until you leave or refresh. The draft expires {new Date(review.expiresAt).toLocaleString()}.</p>
-      {review.warnings.length > 0 && <div className={warningClass}>
-        <p className="font-semibold">Partial coverage</p>
-        <ul>{review.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
-      </div>}
-      {possible > 0 && <p className={warningClass}>{possible} possible {possible === 1 ? "duplicate" : "duplicates"}. Check these before selecting. Select all includes possible matches.</p>}
-    </StaggerItem>
     <div ref={toolbar} tabIndex={-1} role="group" aria-label="Flashcard selection"
-      className="flex min-w-0 scroll-mt-4 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg text-sm focus-visible:outline-2 focus-visible:outline-primary-active">
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-        <input type="checkbox" className={checkClass} disabled={locked || !eligible.length} checked={all}
-          ref={input => { if (input) input.indeterminate = !all && chosen.length > 0; }}
-          onChange={() => setSelected(new Set(all ? [] : eligible.map(card => card.id)))} />
-        Select all eligible
-      </label>
-      <span role="status" className="text-muted">{chosen.length} of {eligible.length} selected</span>
+      className="min-w-0 scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-active">
+      <StaggerItem className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1" revealOnFocus>
+        <div>
+          <h2 className={heading}>Flashcards</h2>
+          <p className="mt-1 text-sm text-muted">{count}</p>
+        </div>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" className={checkClass} disabled={locked || !eligible.length} checked={all}
+            aria-describedby={possible ? "possible-matches" : undefined}
+            ref={input => { if (input) input.indeterminate = !all && chosen.length > 0; }}
+            onChange={() => setSelected(new Set(all ? [] : eligible.map(card => card.id)))} />
+          Select all
+        </label>
+        <span className="sr-only" role="status">{chosen.length} of {eligible.length} eligible flashcards selected</span>
+      </StaggerItem>
+      {Boolean(cards.length) && <p className="mt-2 text-sm leading-6 text-muted [overflow-wrap:anywhere]">
+        {!review.paste && <>{review.filename} · Check AI answers against the source. </>}
+        Changes stay in this tab until you refresh or leave. Draft expires <time dateTime={review.expiresAt}>{new Date(review.expiresAt).toLocaleString()}</time>.
+      </p>}
     </div>
-    {!cards.length && <p role="status" className={surface}>All drafts removed. Go back to import another document.</p>}
-    <PaginatedCollection items={cards} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Draft pages"
-      className="space-y-4" editorial onPageNavigate={focusList}>
-      {visible => <ol className="space-y-4">
-        {visible.map((card, index) => {
-          const number = String(review.cards.findIndex(item => item.id === card.id) + 1).padStart(2, "0");
-          return <StaggerItem as="li" key={card.id} index={Math.min(2, index)} className={`${surface} space-y-5`} revealOnFocus preserveShownOnReconfigure>
-            <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-border pb-2">
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                <input type="checkbox" checked={selected.has(card.id)} disabled={locked || card.duplicate === "exact"} className={checkClass}
-                  onChange={() => toggle(card.id)} />Card {number}
-              </label>
-              <div className="flex flex-wrap">
-                <Button disabled={locked} variant="ghost" className="min-w-11 px-2!" aria-label={`Edit card ${number}`}
-                  onClick={() => setEdit(card)}>Edit</Button>
-                <Button disabled={locked} variant="ghost" className="min-w-11 px-2!" aria-label={`Remove card ${number}`}
-                  onClick={() => { setError(""); setRemove(card); }}>Remove</Button>
-              </div>
-            </div>
-            {card.duplicate && <p role="status" className={warningClass}>{card.duplicate === "exact" ?
-              "Exact duplicate. Edit this card to make it distinct or leave it excluded." : "Possible duplicate. Review this card before saving."}</p>}
-            <div>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Question</p>
-              <h3 className="whitespace-pre-wrap text-base font-semibold leading-relaxed sm:text-lg">{card.question}</h3>
-            </div>
-            <div>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Answer</p>
-              {card.flashcardType === "items" ? <ol className="list-decimal space-y-1 pl-5 leading-relaxed">
-                {parseEnumeration(card.answer).map((answer, i) => <li key={i}>{answer}</li>)}
-              </ol> : <p className="whitespace-pre-wrap leading-relaxed">{card.answer}</p>}
-            </div>
-            <p className="text-sm leading-6 text-muted">Source · {card.source}</p>
-          </StaggerItem>;
-        })}
-      </ol>}
-    </PaginatedCollection>
+    {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <div className={warningClass}>
+      {review.warnings.length > 0 && <p className="font-semibold">{review.paste ? "Check the pasted rows" : "Partial coverage"}</p>}
+      {review.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
+      {review.skipped > 0 && <p>{review.skipped} {review.paste ? "pasted" : "generated"} {review.skipped === 1 ? "entry" : "entries"} skipped.</p>}
+      {review.duplicates > 0 && <p>{review.duplicates} exact {review.duplicates === 1 ? "duplicate" : "duplicates"} excluded.</p>}
+      {possible && <p id="possible-matches">Select all includes possible duplicates. Check those cards before saving.</p>}
+    </div>}
+    {!cards.length && <div role="status" className={surface}>
+      <h3 className="font-semibold">{removedAll ? "All drafts removed" : review.duplicates ? "Already in your library" : "No usable flashcards"}</h3>
+      <p className="mt-1 text-sm text-muted">{!removedAll && review.duplicates ? "All usable flashcards matched existing cards." :
+        review.paste ? "Go back to check your pasted text." : "Go back to choose another document."}</p>
+    </div>}
+    {cards.length > 0 && <PaginatedCollection items={cards} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Draft pages"
+      className="space-y-4" onPageNavigate={focusList}>
+      {visible => <FlashcardStudioRows cards={visible} onView={setView} onEdit={setEdit}
+        draft={{ selected, toggle, locked, onRemove: card => { setError(""); setRemove(card); } }} />}
+    </PaginatedCollection>}
+    {expired && !frozen && <p role="alert" className={errorClass}>This draft expired. Go back and start a new import.</p>}
     {error && !remove && <div role="alert" className={errorClass}>
       <p>{error}</p>
       {signIn && <a href="/login" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline">Sign in again in a new tab</a>}
       {frozen && <p>Keep this tab open. Your selection is locked so you can retry safely.</p>}
     </div>}
+    {cards.length > 0 && !expired && !chosen.length && <p role="status" className="text-sm text-muted">
+      {eligible.length ? "Select a flashcard to save." : "All drafts are exact duplicates. Edit a card to make it distinct or go back."}
+    </p>}
     <div className={actions}>
-      <Button disabled={busy || !chosen.length} onClick={save}>
-        <ModalButtonContent loading={busy && !remove} label={frozen ? "Retry save" : `Save ${chosen.length} Flashcards`} loadingLabel="Saving…" />
-      </Button>
-      <Button variant="outline" disabled={busy} onClick={leave}>Back to import</Button>
+      {cards.length > 0 && <Button disabled={busy || !chosen.length || (expired && !frozen)} onClick={save}>
+        <ModalButtonContent loading={busy && !remove} label={frozen ? "Retry Save" : `Save ${chosen.length} Flashcards`} loadingLabel="Saving…" />
+      </Button>}
+      <Button variant={cards.length ? "outline" : "primary"} disabled={busy || frozen} onClick={leave}>Back</Button>
     </div>
-    {edit && <EditDraft card={edit} topicId={topicId} close={() => setEdit(null)}
+    {view && <Modal open presentation="editorial" action="view" title="Flashcard details" onClose={() => setView(null)}
+      footer={<Button variant="outline" onClick={() => setView(null)}>Close</Button>}>
+      <FlashcardDetailsContent card={view} />
+      <DraftSource card={view} />
+    </Modal>}
+    {edit && <EditDraft card={edit} paste={review.paste} topicId={topicId} close={() => setEdit(null)}
       apply={next => revise(cards.map(card => card.id === next.id ? next : card))} />}
-    {remove && <Modal open presentation="editorial" action="delete" alert title="Remove flashcard?"
-      busy={busy} onClose={() => { setError(""); setRemove(null); }} footer={<>
+    {remove && <Modal open presentation="editorial" action="delete" alert title="Remove this draft?"
+      description="This removes only the unsaved draft." busy={busy} onClose={() => { setError(""); setRemove(null); }} footer={<>
         <button type="button" disabled={busy} className={modalCancelClass} onClick={() => { setError(""); setRemove(null); }}>Keep card</button>
         <button type="button" disabled={busy} className={modalDangerClass} onClick={removeCard}>
-          <ModalButtonContent loading={busy} label="Remove" loadingLabel="Removing…" />
+          <ModalButtonContent loading={busy} label="Remove Draft" loadingLabel="Removing…" />
         </button>
       </>}>
       <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{remove.question}</p>

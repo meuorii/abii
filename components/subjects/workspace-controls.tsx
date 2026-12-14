@@ -2,9 +2,10 @@
 "use client";
 
 import { learnerUnderlineState } from "@/components/ui/learner-underline-state";
+import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassNames } from "@/components/ui/button";
 import { useScrollRoot } from "@/components/motion/scroll-root-context";
 import { resetCollectionPage } from "@/lib/subjects/workspace";
 
@@ -125,13 +126,27 @@ export function WorkspaceUnavailable({ reset, pending = false }: { reset: () => 
   </section>;
 }
 
-export function Options({ label, actions, className = "" }: { label: string; actions: { label: string; run: () => void }[]; className?: string }) {
+type Option = { label: string; run: () => void } | { label: string; href: string; unavailable?: boolean };
+const optionClass = "flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm wrap-anywhere text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover";
+
+export function Options({ label, actions, className = "", triggerContent }: {
+  label: string; actions: Option[]; className?: string; triggerContent?: ReactNode;
+}) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const group = useRef<HTMLDivElement>(null);
+  const initialFocus = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
+  function items() {
+    return Array.from(group.current?.querySelectorAll<HTMLElement>("a[href], button:enabled") ?? []);
+  }
   useLayoutEffect(() => {
     if (!open) return;
+    if (initialFocus.current !== null) {
+      items().at(initialFocus.current)?.focus();
+      initialFocus.current = null;
+    }
     const close = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };
@@ -142,13 +157,34 @@ export function Options({ label, actions, className = "" }: { label: string; act
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }} onKeyDown={event => {
     if (open && event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && !(open && (event.key === "Home" || event.key === "End"))) return;
+    event.preventDefault();
+    const backward = event.key === "ArrowUp" || event.key === "End";
+    if (!open) {
+      initialFocus.current = backward ? -1 : 0;
+      setOpen(true);
+      return;
+    }
+    const choices = items();
+    const current = choices.findIndex(item => item === event.target);
+    if (current < 0 || event.key === "Home" || event.key === "End") choices.at(backward ? -1 : 0)?.focus();
+    else choices[(current + (backward ? -1 : 1) + choices.length) % choices.length]?.focus();
   }}>
     <button ref={trigger} type="button" aria-label={label} aria-expanded={open} aria-controls={open ? id : undefined}
-      onClick={() => setOpen(!open)} className="grid size-11 place-items-center rounded-xl border border-border bg-background text-muted hover:bg-surface-hover aria-expanded:bg-secondary-surface aria-expanded:hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">
-      <Ellipsis aria-hidden="true" className="size-5" />
+      onClick={event => {
+        if (!open && event.detail === 0) initialFocus.current = 0;
+        setOpen(!open);
+      }} className={triggerContent ? buttonClassNames({ className: "w-full wrap-anywhere" }) : "grid size-11 place-items-center rounded-xl border border-border bg-background text-muted hover:bg-surface-hover aria-expanded:bg-secondary-surface aria-expanded:hover:bg-secondary-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"}>
+      {triggerContent ?? <Ellipsis aria-hidden="true" className="size-5" />}
     </button>
-    {open && <div id={id} role="group" aria-label={label} className="absolute right-0 top-full z-20 mt-1 w-max max-w-[min(12rem,80vw)] rounded-xl border border-border bg-surface p-1 shadow-sm">
-      {actions.map(action => <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className="block min-h-11 w-full rounded-lg px-3 text-left text-sm text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">{action.label}</button>)}
+    {open && <div ref={group} id={id} role="group" aria-label={label} className={`absolute right-0 top-full z-20 mt-1 rounded-xl border border-border bg-surface p-1 shadow-sm ${triggerContent ? "w-full @[34rem]:w-56" : "w-max max-w-[min(12rem,80vw)]"}`}>
+      {actions.map(action => {
+        if ("run" in action) return <button key={action.label} type="button" onClick={() => { trigger.current?.focus(); setOpen(false); action.run(); }} className={optionClass}>{action.label}</button>;
+        if (action.unavailable) return <button key={action.label} type="button" disabled className="block min-h-11 w-full px-3 py-2 text-left text-sm wrap-anywhere text-muted">
+          {action.label}<span className="block text-xs">Currently unavailable</span>
+        </button>;
+        return <Link key={action.label} href={action.href} prefetch={false} onClick={() => setOpen(false)} className={optionClass}>{action.label}</Link>;
+      })}
     </div>}
   </div>;
 }

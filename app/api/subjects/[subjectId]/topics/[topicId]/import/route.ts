@@ -8,6 +8,7 @@ import { generationLimits } from "@/lib/smart-import/config";
 import { ImportError, publicError } from "@/lib/smart-import/errors";
 import { generate } from "@/lib/smart-import/generate";
 import { begin, cancel, expired, fail, readJob, requireDestination, status } from "@/lib/smart-import/jobs";
+import { preparePaste } from "@/lib/smart-import/paste";
 import { save } from "@/lib/smart-import/save";
 import type { JobKey } from "@/models/SmartImport";
 
@@ -74,7 +75,9 @@ async function handle(request: Request, context: Context) {
     const key = { _id: userId + ":" + job.toLowerCase(), userId, subjectId: subjectId.toLowerCase(), topicId: topicId.toLowerCase() };
     const action = params.get("action");
     const generating = request.method === "POST" && action === "generate";
-    if (!await checkAuthRateLimit(generating ? "import-upload" : "import-draft", userId, generating ? 8 : 90, 60000)) {
+    const pasting = request.method === "POST" && action === "paste";
+    const scope = generating ? "import-upload" : pasting ? "import-paste" : "import-draft";
+    if (!await checkAuthRateLimit(scope, userId, generating || pasting ? 8 : 90, 60000)) {
       throw new ImportError("Too many import requests. Wait one minute and retry.", 429);
     }
     await requireDestination(key);
@@ -84,17 +87,20 @@ async function handle(request: Request, context: Context) {
       return privateJson({ ok: true });
     }
     if (generating) return await upload(request, key, user.settings?.studyTimezone);
-    if ((action !== "check" && action !== "save") || request.headers.get("content-type")?.split(";")[0] !== "application/json") {
+    if ((!pasting && action !== "check" && action !== "save") || request.headers.get("content-type")?.split(";")[0] !== "application/json") {
       throw new ImportError("Invalid draft request.");
     }
     const bytes = await boundedBytes(request, 3_800_000, AbortSignal.timeout(15000));
-    let input: unknown;
-    try { input = JSON.parse(bytes.toString("utf8"))?.cards; }
-    catch { throw new ImportError("Invalid selection. Check your draft and retry."); }
+    let body: unknown;
+    try { body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+    catch { throw new ImportError("Invalid import request. Check your draft and retry."); }
+    finally { bytes.fill(0); }
+    if (pasting) return privateJson({ review: await preparePaste(key, body) });
+    const input = body && typeof body === "object" && "cards" in body ? body.cards : null;
     if (action === "check") {
       const draft = await readJob(key);
       if (draft.state !== "review" || !draft.review) throw expired();
-      return privateJson({ cards: await checkDuplicates(key, submitted(draft.review.cards, input)) });
+      return privateJson({ cards: await checkDuplicates(key, submitted(draft.review.cards, input, draft.review.paste)) });
     }
     const result = await save(key, input);
     if (result.saved) {

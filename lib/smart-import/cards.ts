@@ -2,6 +2,7 @@ import "server-only";
 import { Types, type ClientSession } from "mongoose";
 import { MAX_QUIZ_ANSWER_LENGTH } from "@/lib/quiz/config";
 import { normalizeText } from "@/lib/quiz/normalize";
+import { isFlashcardType } from "@/lib/quiz/types";
 import { validateDraft } from "@/lib/subjects/flashcard-draft";
 import { Flashcard } from "@/models/Flashcard";
 import type { JobKey } from "@/models/SmartImport";
@@ -11,7 +12,7 @@ import { fingerprint, type TextCard } from "./fingerprint";
 import type { Passage } from "./prepare";
 import { invalidResponse } from "./provider";
 
-function validate(card: TextCard) {
+export function validate(card: TextCard) {
   const result = validateDraft({
     type: card.flashcardType, question: card.question, answer: card.answer,
     items: card.answer.split(/\r?\n/), hint: "", topicId: "locked",
@@ -20,8 +21,8 @@ function validate(card: TextCard) {
   return { ...card, question: result.payload.question, answer: result.payload.answer };
 }
 
-/** Never accept replacements for evidence, ids, type or prior eligibility from the browser. */
-export function submitted(original: DraftCard[], input: unknown): DraftCard[] {
+/** Only a server-issued paste review allows changing the card type. */
+export function submitted(original: DraftCard[], input: unknown, paste = false): DraftCard[] {
   if (!Array.isArray(input) || !input.length || input.length > original.length) {
     throw new ImportError("Choose eligible flashcards from this import.");
   }
@@ -33,7 +34,9 @@ export function submitted(original: DraftCard[], input: unknown): DraftCard[] {
       throw new ImportError("A selected card is invalid or repeated.");
     }
     byId.delete(card.id);
-    return { ...card, ...validate({ question: row.question, answer: row.answer, flashcardType: card.flashcardType }) };
+    const flashcardType = paste ? row.flashcardType : card.flashcardType;
+    if (!isFlashcardType(flashcardType)) throw new ImportError("Choose Standard or Enumeration for this flashcard.");
+    return { ...card, ...validate({ question: row.question, answer: row.answer, flashcardType }) };
   });
 }
 

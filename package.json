@@ -13,6 +13,7 @@
     "test:admin-security": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-factor.test.ts scripts/admin-operator.test.ts scripts/admin-session.test.ts scripts/admin-bootstrap.test.ts",
     "test:admin-settings": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-settings.test.ts",
     "test:smart-import": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test --test-concurrency=1 scripts/smart-import-admin.test.ts scripts/smart-import-extraction.test.ts scripts/smart-import-learner.test.ts scripts/smart-import.test.ts scripts/smart-import-storage.test.ts",
+    "test:unified-import": "npm run test:smart-import && node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/paste-import.test.ts scripts/unified-import-entry.test.ts",
     "test:admin-performance": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-performance.test.ts",
     "test:admin-security-logs": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-security-logs.test.ts",
     "test:admin-announcements": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/admin-announcements.test.ts",

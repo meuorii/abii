@@ -8,6 +8,7 @@ export type DraftCard = {
   duplicate: "exact" | "potential" | null;
 };
 export type Review = {
+  paste?: true;
   filename: string;
   cards: DraftCard[];
   generated: number;

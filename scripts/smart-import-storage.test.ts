@@ -175,3 +175,24 @@ test("standalone ambiguity reconciles ids and accepts only the same approved pay
   assert.equal(records.size, 3);
   assert.equal(events.size, 3);
 });
+
+test("paste approval binds explicit Enumeration during partial and completed retries", async t => {
+  const { records, events, job } = fakeStorage(t, true);
+  job.review = { ...review, paste: true };
+  const selection = [{ ...cards[0], flashcardType: "items", answer: "first\nsecond" }, cards[1]];
+  const changed = [{ ...selection[0], flashcardType: "standard" }, cards[1]];
+  const approve = () => save(key, selection, async () => []);
+  const different = () => save(key, changed, async () => []);
+  await assert.rejects(save(key, [{ ...selection[0], answer: "first" }]), { status: 400 });
+  assert.equal(job.state, "review");
+  assert.equal(records.size, 0);
+  assert.deepEqual(await approve(), { saved: 1, skipped: 0, failed: 1 });
+  assert.equal(records.get(cards[0].id)?.flashcardType, "items");
+  await assert.rejects(different(), { status: 409 });
+  assert.deepEqual(await approve(), { saved: 2, skipped: 0, failed: 0 });
+  assert.equal(job.review, undefined);
+  await assert.rejects(different(), { status: 409 });
+  assert.deepEqual(await approve(), { saved: 2, skipped: 0, failed: 0 });
+  assert.equal(records.size, 2);
+  assert.equal(events.size, 2);
+});

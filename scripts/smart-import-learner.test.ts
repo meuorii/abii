@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { abandon, checkFile, generate, ImportFailure, reconnect, selectedAfterCheck, submitCards } from "../components/subjects/import/client";
 import type { DraftCard, Review } from "../lib/smart-import/contract";
 import { FLASHCARDS_PAGE_SIZE } from "../lib/subjects/workspace";
+import { validateDraft } from "../lib/subjects/flashcard-draft";
 import { paginationWindow } from "../components/ui/pagination-window";
 
 const card = (index: number, duplicate: DraftCard["duplicate"] = null): DraftCard => ({
@@ -100,21 +101,74 @@ test("retry sends the same selected IDs and edits without source material, prese
   await abandon(endpoint);
 });
 
+test("only an explicit Enumeration edit submits a validated list and source evidence stays server-owned", async t => {
+  const base = { question: "What are the terms?", answer: "a, b, c", items: ["a", "b", "c"], topicId: "topic", hint: "" };
+  const standard = validateDraft({ ...base, type: "standard" }, ["topic"]);
+  assert.ok("payload" in standard && standard.payload.answer === "a, b, c");
+  const invalid = validateDraft({ ...base, type: "items", items: ["A", "a"] }, ["topic"]);
+  assert.ok("field" in invalid && invalid.field === "items");
+  const result = validateDraft({ ...base, type: "items" }, ["topic"]);
+  assert.ok("payload" in result);
+  const { payload } = result;
+  const edited = { ...card(1), flashcardType: payload.flashcardType, answer: payload.answer, question: payload.question };
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, endpoint + "&action=check");
+    assert.deepEqual(JSON.parse(String(init.body)), { cards: [
+      { id: "1", question: base.question, answer: "a\nb\nc", flashcardType: "items" },
+    ] });
+    return Response.json({ cards: [edited] });
+  });
+  assert.deepEqual(await submitCards(endpoint, "check", [edited]), [edited]);
+});
+
+const read = (name: string) => readFileSync("components/subjects/import/" + name, "utf8");
+
+test("shared review retains the library row and complete details, with separate removal handlers", () => {
+  const review = read("review.tsx");
+  const studio = read("../flashcard-studio-rows.tsx");
+  assert.match(review, /PaginatedCollection items=\{cards\} pageSize=\{FLASHCARDS_PAGE_SIZE\}[\s\S]*FlashcardStudioRows cards=\{visible\}/);
+  assert.match(review, /FlashcardDetailsContent card=\{view\}[\s\S]*DraftSource card=\{view\}/);
+  assert.doesNotMatch(review, /onDelete|\/flashcards\/|FileText|data-answer-panel/);
+  assert.match(studio, /StaggerItem as="li"[^>]*revealOnFocus preserveShownOnReconfigure[^>]*rounded-xl border border-border bg-surface p-4 sm:p-5/);
+  assert.match(studio, /data-card-question.*text-\[15px\] font-semibold leading-6/);
+  assert.match(studio, /data-answer-panel.*rounded-lg bg-secondary-surface p-4/);
+  assert.match(studio, /parseEnumeration\(card.answer\)[\s\S]*answers.slice\(0, 3\)[\s\S]*answers.length - 3/);
+  assert.equal(studio.match(/grid size-11 place-items-center/g)?.length, 3);
+  assert.match(studio, /draft \? draft.onRemove\(card\) : onDelete\(card\)/);
+  assert.match(studio, /disabled=\{draft.locked \|\| duplicate === "exact"\}/);
+  assert.match(studio, /draft && card.flashcardType === "standard" && card.answer.length > MAX_QUIZ_ANSWER_LENGTH/);
+  assert.match(read("../flashcard-details-content.tsx"), /parseEnumeration\(card.answer\).map/);
+  assert.match(read("edit.tsx"), /validateDraft\([\s\S]*presentation="editorial"[\s\S]*paste && <label[\s\S]*aria-invalid[\s\S]*DraftSource/);
+});
+
+test("collection-wide selection exposes indeterminate state, avoids exact matches and locks Back during reconciliation", () => {
+  const review = read("review.tsx");
+  assert.match(review, /eligible = cards.filter\(card => card.duplicate !== "exact"\)/);
+  assert.match(review, /input.indeterminate = !all && chosen.length > 0/);
+  assert.match(review, /new Set\(all \? \[\] : eligible.map\(card => card.id\)\)/);
+  assert.match(review, /if \(!chosen.length \|\| savingNow.current/);
+  assert.match(review, /submitCards\(url, "save", chosen\)[\s\S]*if \(result.failed\)[\s\S]*complete\(result\)/);
+  assert.match(review, /disabled=\{busy \|\| frozen\} onClick=\{leave\}>Back/);
+  assert.match(review, /Select all includes possible duplicates/);
+});
+
 test("learner compositions share the shell, reveal, responsive layout, accessible controls and loading geometry", () => {
-  const read = (name: string) => readFileSync("components/subjects/import/" + name, "utf8");
-  const page = readFileSync("app/(authenticated)/subjects/[subjectId]/topics/[topicId]/import/page.tsx", "utf8");
-  assert.match(page, /WorkspaceFrame eyebrow="SMART IMPORT"[\s\S]*LearnerNavigation[\s\S]*WorkspaceSkeleton/);
+  const workflow = read("smart-import.tsx");
+  const page = read("workspace-page.tsx");
   assert.match(page, /Topic.findOne\(\{ _id: topicId, subjectId, userId: user\._id/);
+  assert.match(page, /paste \? \{ available: true, fileMB: 0 \} : importAvailability\(\)/);
+  assert.match(page, /navigation=\{<LearnerNavigation[\s\S]*skeleton=\{<WorkspaceSkeleton/);
+  assert.match(workflow, /WorkspaceFrame eyebrow=[\s\S]*WorkflowSteps active=/);
+  assert.match(workflow, /beforeunload[\s\S]*popstate[\s\S]*presentation="editorial"/);
+  assert.match(workflow, /case "review":[\s\S]*<ReviewList review=\{screen.review\}/);
+  assert.doesNotMatch(workflow, /case "complete"|Ready for your next review/);
   const layout = read("layout.ts");
-  assert.match(layout, /max-w-\[760px\]/);
-  assert.match(layout, /max-w-\[1000px\]/);
+  assert.doesNotMatch(layout, /max-w-\[(760|1000)px\]/);
+  assert.match(layout, /readingColumn = "w-full/);
   assert.match(layout, /p-4 .*overflow-wrap:anywhere.*sm:p-6/);
   assert.match(layout, /flex-col .*@\[32rem\]:flex-row-reverse/);
   const skeleton = read("skeletons.tsx");
-  for (const token of ["utility", "surface", "dropArea", "readingColumn", "LearnerPaginationSkeleton"]) assert.ok(skeleton.includes(token));
+  for (const token of ["utility", "dropArea", "readingColumn", "LearnerPaginationSkeleton", "FLASHCARDS_PAGE_SIZE", "data-skeleton-flashcard", "rounded-xl border border-border bg-surface p-4 sm:p-5"]) assert.ok(skeleton.includes(token));
   assert.doesNotMatch(skeleton, /<(button|input|select)\b/);
   assert.match(read("upload.tsx"), /type="file"[\s\S]*disabled=\{!file \|\| !consent\}/);
-  assert.match(read("review.tsx"), /PaginatedCollection items=\{cards\} pageSize=\{FLASHCARDS_PAGE_SIZE\}[\s\S]*StaggerItem as="li"[^>]*revealOnFocus/);
-  assert.match(read("edit.tsx"), /validateDraft\([\s\S]*presentation="editorial"[\s\S]*aria-invalid/);
-  assert.match(read("smart-import.tsx"), /beforeunload[\s\S]*popstate[\s\S]*presentation="editorial"/);
 });

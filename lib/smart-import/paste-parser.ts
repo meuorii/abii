@@ -1,0 +1,162 @@
+import { QUESTION_LIMIT, STANDARD_ANSWER_LIMIT } from "@/lib/subjects/flashcard-draft";
+
+export type Separators = { field: string; record: string };
+export type PasteFormat = "auto" | Separators;
+type PastedCard = { row: number; question: string; answer: string };
+type ParseResult = {
+  cards: PastedCard[];
+  issues: { row: number; message: string }[];
+  detected: Separators | null;
+  error: string | null;
+};
+
+// The existing bulk writer accepts 100 cards. Allow every field at its full
+// UTF-16 schema limit in three-byte UTF-8, plus delimiters and formatting.
+export const PASTE_CARD_LIMIT = 100;
+export const PASTE_ROW_LIMIT = PASTE_CARD_LIMIT * 2;
+export const PASTE_BYTE_LIMIT = 2_200_000;
+export const SEPARATOR_LIMIT = 16;
+const ambiguous = "This format is ambiguous. Choose the separators under Import format.";
+const tooManyRows = "Use at most 200 rows. Split this text into smaller batches.";
+const fence = "```";
+
+function fail(error: string): ParseResult {
+  return { cards: [], issues: [], detected: null, error };
+}
+
+function separatorsValid({ field, record }: Separators) {
+  const literal = (value: string) => value.length <= SEPARATOR_LIMIT && !!value.trim() && !/[\p{Cc}\p{Cs}]/u.test(value);
+  return (field === "\t" || literal(field)) && (record === "\n" || literal(record))
+    && !field.includes(record) && !record.includes(field) && !(field === "," && record.includes('"'));
+}
+
+// Quoted CSV is limited to a single physical line. An extra unquoted comma
+// is ambiguous, never a reason to drop the remainder of the answer.
+function commaFields(line: string) {
+  const fields: string[] = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i <= line.length; i++) {
+    if (line[i] === '"') {
+      if (quoted && line[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (i === line.length || (!quoted && line[i] === ",")) {
+      if (quoted || fields.length === 2) return null;
+      const value = line.slice(start, i).trim();
+      if (value.includes('"')) {
+        if (!value.startsWith('"') || !value.endsWith('"')) return null;
+        const inner = value.slice(1, -1);
+        if (inner.replace(/""/g, "").includes('"')) return null;
+        fields.push(inner.replace(/""/g, '"'));
+      } else fields.push(value);
+      start = i + 1;
+    }
+  }
+  return fields;
+}
+
+function records(text: string, { field, record }: Separators) {
+  if (record === "\n" || field !== "," || !text.includes('"')) {
+    return text.split(record, PASTE_ROW_LIMIT + 2);
+  }
+  // Protect a semicolon or custom delimiter inside a quoted CSV field.
+  const rows: string[] = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '"') {
+      if (quoted && text[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (!quoted && text.startsWith(record, i)) {
+      rows.push(text.slice(start, i));
+      if (rows.length > PASTE_ROW_LIMIT + 1) return rows;
+      start = i + record.length;
+      i = start - 1;
+    }
+  }
+  rows.push(text.slice(start));
+  return rows;
+}
+
+function parseRows(text: string, detected: Separators, offset: number): ParseResult {
+  const { field, record } = detected;
+  const rows = records(text, detected);
+  if (rows.at(-1) === "") rows.pop(); // One optional trailing record terminator.
+  if (rows.length > PASTE_ROW_LIMIT) return fail(tooManyRows);
+  const cards: PastedCard[] = [];
+  const issues: ParseResult["issues"] = [];
+  for (const [index, line] of rows.entries()) {
+    const row = index + 1 + (record === "\n" ? offset : 0);
+    const split = line.indexOf(field);
+    const parts = field === "," ? commaFields(line) :
+      split < 0 ? [line] : [line.slice(0, split), line.slice(split + field.length)];
+    const question = parts?.[0]?.trim() ?? "";
+    const answer = parts?.[1]?.trim() ?? "";
+    let message = "";
+    if (!parts || (field === "," && line.trim().includes("\n"))) message = "Malformed CSV. Quote fields containing commas and keep each pair on one line.";
+    else if (!question) message = "Missing question.";
+    else if (parts.length < 2) message = "Missing question and answer separator.";
+    else if (!answer) message = "Missing answer.";
+    else if (question.length > QUESTION_LIMIT) message = "The question exceeds " + QUESTION_LIMIT + " characters.";
+    else if (answer.length > STANDARD_ANSWER_LIMIT) message = "The answer exceeds " + STANDARD_ANSWER_LIMIT + " characters.";
+    if (message) issues.push({ row, message });
+    else cards.push({ row, question, answer });
+  }
+  if (cards.length > PASTE_CARD_LIMIT) return fail("Review at most 100 flashcards at once. Split this batch.");
+  return { cards, issues, detected, error: null };
+}
+
+function detect(text: string, offset: number): ParseResult {
+  // A literal tab is the strongest signal. Later tabs belong to the answer.
+  if (text.includes("\t")) return parseRows(text, { field: "\t", record: "\n" }, offset);
+  const pipe = text.includes("|"), comma = text.includes(",");
+  if (!pipe && !comma) return fail("Format not recognized. Use a tab between fields or choose an import format.");
+  const candidates: ParseResult[] = [];
+  for (const field of ["|", ","]) {
+    if (!text.includes(field)) continue;
+    if (text.includes(";") && !text.trim().includes("\n")) {
+      const separated = parseRows(text, { field, record: ";" }, offset);
+      if (separated.error) return separated;
+      if (separated.cards.length >= 2) {
+        candidates.push(separated);
+        continue;
+      }
+    }
+    const result = parseRows(text, { field, record: "\n" }, offset);
+    if (result.error) return result;
+    if (field === "|" || text.includes('"') || (result.cards.length >= 2 && /,\S/.test(text))) candidates.push(result);
+  }
+  if (candidates.length !== 1) return fail(ambiguous);
+  return candidates[0];
+}
+
+/** Pure and shared by the editor preview and the authoritative POST boundary. */
+export function parsePaste(text: string, format: PasteFormat = "auto"): ParseResult {
+  if (text.length > PASTE_BYTE_LIMIT || new TextEncoder().encode(text).length > PASTE_BYTE_LIMIT) {
+    return fail("This paste exceeds 2.2 MB. Split it into smaller batches.");
+  }
+  if (!text.length) return fail("Paste your flashcards to continue.");
+  if (!text.trim()) return fail("This paste contains only whitespace. Add a question and answer.");
+  if (/(?![\r\n\t])[\p{Cs}\p{Cc}]/u.test(text)) return fail("Remove invalid text characters before importing.");
+  if (format !== "auto" && !separatorsValid(format)) {
+    return fail("Choose two different, non-overlapping separators of 1 to 16 characters.");
+  }
+  const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n", PASTE_ROW_LIMIT + 5);
+  if (lines.length >= PASTE_ROW_LIMIT + 5) return fail(tooManyRows);
+  let offset = 0;
+  const fenced = (line: string) => line.trimStart().startsWith(fence);
+  if (lines.some(fenced)) {
+    while (!lines.at(-1)?.trim()) lines.pop();
+    while (!lines[0].trim()) { lines.shift(); offset++; }
+    const opening = lines[0].trim().toLowerCase();
+    if (![fence, fence + "text", fence + "plaintext", fence + "txt"].includes(opening) ||
+        lines.at(-1)?.trim() !== fence || lines.length < 3 || lines.slice(1, -1).some(fenced)) {
+      return fail("Use just one plain-text code block or remove the code fences.");
+    }
+    lines.shift();
+    lines.pop();
+    offset++;
+  }
+  if (lines.length > PASTE_ROW_LIMIT + Number(lines.at(-1) === "")) return fail(tooManyRows);
+  const content = lines.join("\n");
+  if (!content.trim()) return fail("Paste at least one question and answer.");
+  return format === "auto" ? detect(content, offset) : parseRows(content, format, offset);
+}

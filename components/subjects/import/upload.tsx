@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Check, Circle, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { checkFile, stages, type Stage } from "./client";
-import { checkClass, dropArea, errorClass, heading, utility } from "./layout";
+import { actions, checkClass, dropArea, errorClass, heading, utility } from "./layout";
+import { processingGrid } from "./steps";
 
 function FileInfo({ file }: { file: File }) {
   return <div className="min-w-0">
@@ -13,8 +15,8 @@ function FileInfo({ file }: { file: File }) {
   </div>;
 }
 
-export function Upload({ topicName, fileMB, onGenerate }: {
-  topicName: string; fileMB: number; onGenerate: (file: File) => void;
+export function Upload({ fileMB, onGenerate, cancel, onSelection }: {
+  fileMB: number; onGenerate: (file: File) => void; cancel: () => void; onSelection: (selected: boolean) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
@@ -29,6 +31,7 @@ export function Upload({ topicName, fileMB, onGenerate }: {
     const reason = files && files.length > 1 ? "Choose just one file." : candidate && checkFile(candidate, fileMB);
     setError(reason ?? "");
     setFile(reason ? null : candidate ?? null);
+    onSelection(Boolean(!reason && candidate));
     setConsent(false);
     if (picker.current) picker.current.value = "";
     browse.current?.focus();
@@ -37,7 +40,7 @@ export function Upload({ topicName, fileMB, onGenerate }: {
   return <ScrollReveal className={utility} preset="card" rootMargin="0px" amount={0.01} revealOnFocus>
     <header>
       <h2 className={heading}>Upload your document</h2>
-      <p className="mt-1 text-sm text-muted">Import into {topicName}</p>
+      <p className="mt-1 text-sm text-muted">Choose one PDF, DOCX or PPTX with readable text.</p>
     </header>
     <div className={`${dropArea} ${dragging ? "border-primary bg-secondary-surface" : "border-border bg-background"}`}
       onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDragging(true); }}
@@ -67,7 +70,10 @@ export function Upload({ topicName, fileMB, onGenerate }: {
       <summary className="min-h-11 cursor-pointer rounded-lg py-2.5 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary-active">Document handling</summary>
       <p>Leave out private or sensitive information. Groq may keep safety logs for up to 30 days or longer if legally required, depending on account settings. A generation attempt uses your daily allowance once the provider request starts, even if you cancel.</p>
     </details>
-    <Button disabled={!file || !consent} onClick={() => file && consent && onGenerate(file)} className="w-full">Generate Flashcards</Button>
+    <div className={actions}>
+      <Button disabled={!file || !consent} onClick={() => file && consent && onGenerate(file)}>Generate Flashcards</Button>
+      <Button variant="outline" onClick={cancel}>Cancel</Button>
+    </div>
   </ScrollReveal>;
 }
 
@@ -75,20 +81,26 @@ export function Processing({ file, stage, interruption, retry, cancel }: {
   file: File; stage: Stage; interruption: string; retry: () => void; cancel: () => void;
 }) {
   const active = Object.keys(stages).indexOf(stage);
+  const labels = ["Upload", "Extract", "Generate", "Validate"];
   return <ScrollReveal className={utility} preset="card" rootMargin="0px" revealOnFocus>
-    <h2 className={heading}>Creating your flashcards</h2>
+    <div className="flex items-center gap-3">
+      {!interruption && <LoaderCircle aria-hidden="true" className="size-5 shrink-0 text-primary motion-safe:animate-spin" />}
+      <h2 className={heading}>Creating your flashcards</h2>
+    </div>
     <FileInfo file={file} />
-    <ol className="divide-y divide-border border-y border-border">
-      {Object.entries(stages).map(([name, label], index) => <li key={name} aria-current={index === active ? "step" : undefined}
-        className="flex flex-wrap items-center justify-between gap-2 py-4 text-sm">
+    <ol className={processingGrid}>
+      {labels.map((label, index) => <li key={label} aria-current={index === active ? "step" : undefined}
+        className="grid min-h-24 min-w-0 content-center justify-items-center gap-1 p-2 text-center text-sm">
+        {index < active ? <Check aria-hidden="true" className="size-4 text-success-text" /> : <Circle aria-hidden="true" className="size-4 text-muted" />}
         <span className={index === active ? "font-semibold" : "text-muted"}>{label}</span>
-        {index < active ? <span className="rounded-lg bg-success-bg px-2 py-1 text-success-text">Done</span> :
-          index === active ? <span className="rounded-lg bg-secondary-surface px-2 py-1 font-medium">{interruption ? "Last known step" : "Active"}</span> :
-          <span className="text-muted">Pending</span>}
+        <span className="text-xs text-muted">{index < active ? "Done" : index > active ? "Pending" : interruption ? "Last known step" : "Active"}</span>
       </li>)}
     </ol>
     <span className="sr-only" role="status">{interruption || stages[stage]}</span>
-    {interruption && <><p role="alert" className={errorClass}>{interruption}</p><Button className="w-full" onClick={retry}>Reconnect</Button></>}
-    <Button variant="outline" className="w-full" onClick={cancel}>Cancel import</Button>
+    {interruption && <p role="alert" className={errorClass}>{interruption} Last known step: {labels[active]}.</p>}
+    <div className={actions}>
+      {interruption && <Button onClick={retry}>Reconnect</Button>}
+      <Button variant="outline" onClick={cancel}>Cancel import</Button>
+    </div>
   </ScrollReveal>;
 }
