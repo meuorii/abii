@@ -31,8 +31,8 @@ test("@phase1 learner surfaces use the approved computed palette and type tokens
     frame: "rgb(255, 244, 248)", workspace: "rgb(255, 249, 252)", header: "rgb(255, 249, 252)",
     wordmark: "rgb(248, 118, 156)", activeNav: "rgb(248, 118, 156)", activeNavIcon: "rgb(248, 118, 156)",
     activeNavBackground: "rgb(255, 232, 239)", inactiveNav: "rgb(111, 89, 100)",
-    hero: "rgb(255, 232, 239)", heroBorder: "rgb(232, 221, 225)", heroText: "rgb(48, 38, 43)",
-    secondaryText: "rgb(111, 89, 100)", card: "rgb(255, 255, 255)",
+    hero: "rgb(255, 232, 239)", heroBorder: "rgba(0, 0, 0, 0)", heroText: "rgb(48, 38, 43)",
+    secondaryText: "rgb(248, 118, 156)", card: "rgb(255, 255, 255)",
   });
   expect(styles.heroFont).toContain("Onest");
   await expect(learnerPage.locator("main a[href^='/review/setup']").first()).toBeVisible();
@@ -154,7 +154,7 @@ test("@phase02 authenticated route heroes share their typography and palette", a
   await waitForLearnerRoute(learnerPage, "/dashboard");
   await expect(learnerPage.getByRole("navigation", { name: "Mobile bottom navigation" }).getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
   const mobileHero = await learnerPage.locator(".abii-page-hero").evaluate((element) => ({ height: getComputedStyle(element).minHeight, heading: getComputedStyle(element.querySelector(".abii-hero-heading")!).fontSize, overflow: document.documentElement.scrollWidth <= innerWidth }));
-  expect(mobileHero).toEqual({ height: "180px", heading: "24px", overflow: true });
+  expect(mobileHero).toEqual({ height: "180px", heading: "19.5px", overflow: true });
   await learnerPage.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity).map(animation => animation.finished.catch(() => undefined))));
   await learnerPage.screenshot({ path: "docs/ABII_V2/evidence/phase02-mobile-navigation-390.png", fullPage: true });
 });

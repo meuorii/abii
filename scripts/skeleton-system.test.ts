@@ -4,6 +4,7 @@ import test from "node:test";
 import { compile } from "tailwindcss";
 import { BADGE_CATALOG } from "../lib/badges/catalog";
 import { profileLayout } from "../components/profile/profile-layout";
+import { learnerHeroLayout, learnerHeroMobileArt, mobileMascotMeasurements, mobileMascotOpticalTarget } from "../components/ui/learner-hero-layout";
 
 const root = process.cwd();
 
@@ -40,10 +41,11 @@ test("page and badge loaders share primitives without client-side motion or inde
 });
 
 test("learner hero skeletons share the rendered hero's responsive dimensions and preserve mascot space", async () => {
-  const [hero, main, review] = await Promise.all([
+  const [hero, main, review, workspace] = await Promise.all([
     readFile(`${root}/components/ui/abii-page-hero.tsx`, "utf8"),
     readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
     readFile(`${root}/components/review/review-skeletons.tsx`, "utf8"),
+    readFile(`${root}/components/subjects/workspace-skeleton.tsx`, "utf8"),
   ]);
   assert.match(hero, /export function getLearnerHeroMascotFrame/);
   assert.match(hero, /min-h-\[180px\].*sm:min-h-\[240px\].*lg:min-h-\[280px\]/);
@@ -51,6 +53,99 @@ test("learner hero skeletons share the rendered hero's responsive dimensions and
   assert.match(main, /getLearnerHeroMascotFrame\(src\)/);
   assert.match(main, /frame\.fit === "contain" \? "object-contain object-bottom" : "object-cover object-bottom"/);
   assert.match(review, /min-h-\[180px\].*grid-cols-\[3fr_2fr\].*sm:min-h-\[240px\].*lg:min-h-\[280px\]/);
+  for (const source of [hero, main, review, workspace]) {
+    for (const slot of ["border", "grid", "copy", "art", "frame"]) assert.ok(source.includes("learnerHeroLayout." + slot));
+  }
+  assert.match(hero, /learner \? learnerHeroLayout.border : "border-border"/);
+  assert.match(main, /learner \? learnerHeroLayout.border : "border-border"/);
+});
+
+test("mobile hero frame, type and image offsets compile under the shared 640px breakpoint", async () => {
+  const compiler = await compile('@theme { --breakpoint-sm: 40rem; } @tailwind utilities;');
+  const css = compiler.build(Object.values(learnerHeroLayout).join(" ").split(/\s+/));
+  const globals = await readFile(`${root}/app/globals.css`, "utf8");
+  assert.match(css, /@media \(width < 40rem\)/);
+  assert.match(css, /grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\)/);
+  assert.match(css, /container-type:\s*size/);
+  assert.match(css, /--hero-mobile-frame-width:\s*min\(100cqw,\s*calc\(100cqh\s*\*\s*var\(--hero-mobile-art-ratio\)\),\s*var\(--hero-mobile-optical-width\)\)/);
+  assert.match(css, /margin-left:\s*clamp\(0px,\s*calc\(50cqw - var\(--hero-mobile-frame-width\)\s*\*\s*var\(--hero-mobile-optical-center\)\),\s*calc\(100cqw - var\(--hero-mobile-frame-width\)\)\)/);
+  assert.match(css, /--hero-art-enter-y:\s*-6px/);
+  assert.match(globals, /translateY\(var\(--hero-art-enter-y, 8px\)\)/);
+  assert.match(css, /aspect-ratio:\s*var\(--hero-mobile-art-ratio\)\s*!important/);
+  assert.match(css, /width:\s*var\(--hero-mobile-image-width\)\s*!important/);
+  assert.match(css, /position:\s*static/);
+  for (const token of ["eyebrow", "heading", "description"]) {
+    assert.ok(css.includes(`font-size: var(--hero-mobile-${token})`));
+    assert.ok(globals.includes(`--hero-mobile-${token}: clamp(`));
+  }
+});
+
+test("mobile mascot frames preserve the full alpha bounds for wide and tall poses", () => {
+  const art = (src: string, width: number, height: number) =>
+    learnerHeroMobileArt(`/dashboard-hero/${src}.png`, width, height) as Record<string, string | number>;
+  for (const [name, width, height, left, top, right, bottom] of [
+    ["dashboard", 1402, 1122, 0, 0, 1396, 1122],
+    ["review", 1122, 1402, 0, 0, 1108, 1402],
+    ["settings", 1122, 1241, 81, 0, 1110, 1241],
+    ["notifications", 1122, 1402, 0, 63, 1100, 1402],
+  ] as const) {
+    const bounds = art(name, width, height);
+    const pct = (value: string) => Number.parseFloat(String(bounds["--hero-mobile-image-" + value]));
+    assert.equal(bounds["--hero-mobile-art-ratio"], (right - left) / (bottom - top));
+    for (const [origin, size, start, end, full] of [
+      ["left", "width", left, right, width], ["top", "height", top, bottom, height],
+    ] as const) {
+      assert.ok(Math.abs(pct(origin) + pct(size) * start / full) < 0.00001);
+      assert.ok(Math.abs(pct(origin) + pct(size) * end / full - 100) < 0.00001);
+    }
+  }
+});
+
+test("all nine mobile mascot calibrations preserve strict containment at six widths", async () => {
+  const dimensions = {
+    dashboard: [1402, 1122], "my-subjects": [1122, 1268], review: [1122, 1402],
+    progress: [1122, 1284], badges: [1254, 1254], settings: [1122, 1241],
+    "profile-hero": [1122, 1402], complete: [1254, 1191], notifications: [1122, 1402],
+  };
+  assert.deepEqual(Object.keys(mobileMascotMeasurements).sort(),
+    Object.keys(dimensions).map(name => `/dashboard-hero/${name}.png`).sort());
+  const referenceCaps: number[] = [];
+  for (const [name, expected] of Object.entries(dimensions)) {
+    const src = `/dashboard-hero/${name}.png`;
+    const png = await readFile("public" + src);
+    assert.equal(png.toString("ascii", 12, 16), "IHDR");
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], expected);
+    const { safety: [l, t, r, b], optical: [ol, ot, or, ob], opticalArea } = mobileMascotMeasurements[src];
+    assert.ok(0 <= l && l <= ol && ol < or && or <= r && r <= expected[0]);
+    assert.ok(0 <= t && t <= ot && ot < ob && ob <= b && b <= expected[1]);
+    assert.ok(opticalArea > 0 && opticalArea <= (or - ol) * (ob - ot));
+    const css = learnerHeroMobileArt(src, expected[0], expected[1]) as Record<string, string | number>;
+    const ratio = Number(css["--hero-mobile-art-ratio"]);
+    const center = Number(css["--hero-mobile-optical-center"]);
+    const targetWidth = parseFloat(String(css["--hero-mobile-optical-width"]));
+    assert.equal(ratio, (r - l) / (b - t));
+    assert.equal(center, ((ol + or) / 2 - l) / (r - l));
+    assert.ok(Math.abs(targetWidth / (r - l) * Math.sqrt(opticalArea) - mobileMascotOpticalTarget) < 1e-8);
+    if (name !== "complete") referenceCaps.push(Math.min(164.5 / (r - l), 170 / (b - t)) * Math.sqrt(opticalArea));
+    for (const vp of [320, 375, 390, 393, 430, 639]) {
+      const hero = vp - 32;
+      const cell = (hero - 12 - 6 - 8) / 2;
+      const availableWidth = cell - 3;
+      const width = Math.min(availableWidth, 170 * ratio, targetWidth);
+      const height = width / ratio;
+      const shift = Math.max(0, Math.min(availableWidth / 2 - width * center, availableWidth - width));
+      assert.ok(width > 0 && height > 0 && height <= 170 + 1e-8);
+      assert.ok(shift >= 0 && shift + width <= availableWidth + 1e-8);
+      assert.ok(Math.abs(width / (r - l) - height / (b - t)) < 1e-8);
+      const right = 6 + 3 + availableWidth - shift - width;
+      const topDuringEntry = 180 - 2 - height - 6;
+      for (const y of [2, topDuringEntry]) {
+        assert.ok(Math.hypot(Math.max(0, 16 - right), Math.max(0, 16 - y)) <= 16);
+      }
+      assert.ok(2 + (b - ob) * width / (r - l) === 2);
+    }
+  }
+  assert.ok(Math.abs(Math.max(...referenceCaps) - mobileMascotOpticalTarget) < 1e-8);
 });
 
 function assertSectionOrder(source: string, component: string, sections: string[]) {

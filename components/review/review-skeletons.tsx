@@ -1,4 +1,6 @@
 import { SkeletonBlock } from "@/components/ui/skeleton";
+import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
+import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { reviewMasteryGeometry } from "@/components/progress/mastery-progress-bar";
 import type { QuizType, ReviewScope } from "@/lib/quiz/types";
 import { MASTERY_STREAK } from "@/lib/quiz/config";
@@ -7,11 +9,14 @@ import { attemptRow, completionScore, filterGrid, libraryGrid, libraryTrigger, m
 const bar = (className: string) => <SkeletonBlock className={`rounded-lg ${className}`} />;
 
 function Hero() {
-  return <div data-skeleton-section="hero" className="relative grid min-h-[180px] grid-cols-[3fr_2fr] overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px]">
-    <div className="flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-6 lg:p-8">
-      {bar("h-3 w-28 max-w-full")}{bar("h-8 w-11/12 max-w-md sm:h-10")}{bar("h-3 w-4/5 max-w-sm")}
+  const mascot = "/dashboard-hero/review.png";
+  const frame = getLearnerHeroMascotFrame(mascot);
+  return <div data-skeleton-section="hero" style={learnerHeroMobileArt(mascot, frame.width, frame.height)}
+    className={`relative grid min-h-[180px] sm:grid-cols-[3fr_2fr] overflow-hidden rounded-2xl border bg-secondary-surface sm:min-h-[240px] sm:rounded-[20px] lg:min-h-[280px] ${learnerHeroLayout.border} ${learnerHeroLayout.grid}`}>
+    <div className={`flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-6 lg:p-8 ${learnerHeroLayout.copy}`}>
+      {bar("h-3 w-28 max-w-full " + learnerHeroLayout.eyebrowBar)}{bar("h-8 w-11/12 max-w-md sm:h-10 " + learnerHeroLayout.headingBar)}{bar("h-3 w-4/5 max-w-sm " + learnerHeroLayout.descriptionBar)}
     </div>
-    <div className="pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8">{bar("aspect-[904/1264] h-[88%] w-auto max-w-full rounded-t-full bg-border sm:h-[90%] sm:max-w-none")}</div>
+    <div className={`pointer-events-none absolute inset-y-0 left-[60%] right-3 flex items-end justify-end sm:right-6 lg:right-8 ${learnerHeroLayout.art}`}>{bar("aspect-[904/1264] h-[88%] w-auto max-w-full rounded-t-full bg-border sm:h-[90%] sm:max-w-none " + learnerHeroLayout.frame)}</div>
   </div>;
 }
 

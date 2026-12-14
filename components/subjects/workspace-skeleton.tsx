@@ -1,5 +1,7 @@
 
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
+import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
+import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 import { UploadSkeleton } from "./import/skeletons";
 import { WorkflowSteps } from "./import/steps";
@@ -10,6 +12,8 @@ import { collectionGrid, compactTopicAction, editorCanvasClass, editorSideClass,
 
 type Kind = keyof typeof collectionGrid | "flashcards" | "editor" | "import" | "paste";
 const bar = (className: string) => <SkeletonBlock className={`rounded-lg ${className}`} />;
+const mascot = "/dashboard-hero/my-subjects.png";
+const frame = getLearnerHeroMascotFrame(mascot);
 
 function CollectionCard({ kind }: { kind: Exclude<Kind, "editor" | "import" | "paste"> }) {
   if (kind === "folders") return <FolderCardFrame loading>
@@ -57,9 +61,14 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration }
       {bar("size-11 sm:hidden")}
       {Array.from({ length: crumbs }, (_, index) => <div key={index} className="hidden sm:block">{bar("h-4 w-20")}</div>)}
     </div>}
-    <div data-skeleton-section="hero" className="relative grid min-h-[180px] grid-cols-[7fr_3fr] overflow-hidden rounded-2xl border border-border bg-secondary-surface sm:min-h-[240px] sm:grid-cols-[3fr_2fr] sm:rounded-[20px] lg:min-h-[280px]">
-      <div className="flex flex-col justify-center gap-3 p-4 sm:p-6 lg:p-8">{bar("h-3 w-2/5")}{bar("h-7 w-4/5 sm:h-9")}{bar("h-3 w-4/5")}</div>
-      <div className="flex items-end justify-end pr-3 sm:pr-6 lg:pr-8">{bar("aspect-[926/1184] w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)] rounded-t-full bg-border")}</div>
+    <div data-skeleton-section="hero" style={learnerHeroMobileArt(mascot, frame.width, frame.height)}
+      className={`relative grid min-h-[180px] overflow-hidden rounded-2xl border bg-secondary-surface sm:min-h-[240px] sm:grid-cols-[3fr_2fr] sm:rounded-[20px] lg:min-h-[280px] ${learnerHeroLayout.border} ${learnerHeroLayout.grid}`}>
+      <div className={`flex flex-col justify-center gap-3 p-4 sm:p-6 lg:p-8 ${learnerHeroLayout.copy}`}>
+        {bar("h-3 w-2/5 " + learnerHeroLayout.eyebrowBar)}{bar("h-7 w-4/5 sm:h-9 " + learnerHeroLayout.headingBar)}{bar("h-3 w-4/5 " + learnerHeroLayout.descriptionBar)}
+      </div>
+      <div className={`flex items-end justify-end sm:pr-6 lg:pr-8 ${learnerHeroLayout.art}`}>
+        {bar("aspect-[926/1184] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)] rounded-t-full bg-border " + learnerHeroLayout.frame)}
+      </div>
     </div>
     <div className="@container min-w-0 space-y-5">
       {tabs && <div data-skeleton-section="tabs" className="flex flex-wrap justify-between gap-2 border-b border-border">

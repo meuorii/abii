@@ -6,6 +6,9 @@
   --skeleton-surface: #FFF4F7;
   --skeleton-border: #F0E5E9;
   --skeleton-radius: 0.625rem;
+  --hero-mobile-eyebrow: clamp(0.6875rem, 3vw, 0.75rem);
+  --hero-mobile-heading: clamp(1.125rem, 5vw, 1.375rem);
+  --hero-mobile-description: clamp(0.75rem, 3.3vw, 0.875rem);
 }
 
 /* Authenticated learner palette. Global and admin tokens keep their own scope. */
@@ -414,7 +417,7 @@
 .otp-error-state .otp-digit-slot { border-color: var(--error); background-color: var(--error-bg); }
 
 @keyframes abii-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes abii-enter-art { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes abii-enter-art { from { opacity: 0; transform: translateY(var(--hero-art-enter-y, 8px)); } to { opacity: 1; transform: translateY(0); } }
 @keyframes admin-hero-enter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes admin-hero-mascot-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes auth-entry { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

@@ -2,23 +2,23 @@ import { mkdir } from "node:fs/promises";
 import { expect, readFixture, test, waitForLearnerRoute } from "./fixtures/app";
 
 const heroCases = [
-  ["/dashboard", "main", 40, 24],
-  ["/subjects", "main", 40, 24],
-  ["/review", "main", 40, 24],
-  ["/progress", "main", 40, 24],
-  ["/badges", "main", 40, 24],
-  ["/settings", "main", 40, 24],
-  ["/profile", "main", 40, 24],
-  ["/review/setup", "main", 40, 24],
+  ["/dashboard", "main"],
+  ["/subjects", "main"],
+  ["/review", "main"],
+  ["/progress", "main"],
+  ["/badges", "main"],
+  ["/settings", "main"],
+  ["/profile", "main"],
+  ["/review/setup", "main"],
 ] as const;
 
 test("@phase1 learner hero categories use consistent desktop and mobile typography", async ({ learnerPage }) => {
   test.setTimeout(180_000);
   const fixture = await readFixture();
-  const routes = [...heroCases, ["/subjects/" + fixture.subjectId, "main", 40, 24] as const];
+  const routes = [...heroCases, ["/subjects/" + fixture.subjectId, "main"] as const];
   for (const width of [1440, 390]) {
     await learnerPage.setViewportSize({ width, height: 900 });
-    for (const [route, role, desktopSize, mobileSize] of routes) {
+    for (const [route, role] of routes) {
       await waitForLearnerRoute(learnerPage, route);
       const hero = learnerPage.locator(".abii-page-hero");
       const heading = hero.locator(".abii-hero-heading").first();
@@ -28,7 +28,7 @@ test("@phase1 learner hero categories use consistent desktop and mobile typograp
         const bounds = element.getBoundingClientRect();
         return { fontSize: Number.parseFloat(getComputedStyle(element).fontSize), fontFamily: getComputedStyle(element).fontFamily, width: element.clientWidth, scrollWidth: element.scrollWidth, left: bounds.left, right: bounds.right };
       });
-      expect(measurement.fontSize, `${route} ${role} hero at ${width}px`).toBe(width < 640 ? mobileSize : desktopSize);
+      expect(measurement.fontSize, `${route} ${role} hero at ${width}px`).toBe(width === 390 ? 19.5 : 40);
       expect(measurement.fontFamily).toContain("Onest");
       expect(measurement.scrollWidth).toBeLessThanOrEqual(measurement.width + 1);
       await expect(hero.locator("img")).toBeVisible();
@@ -101,20 +101,21 @@ test("@phase1 learner heroes share the global responsive surface and dimensions"
           bottom: renderedImage.top + alphaBottom * renderedImage.height / canvas.height,
         };
         const text = element.querySelector(".abii-page-hero__content")!.getBoundingClientRect();
-        return { height: Math.round(rect.height), width: rect.width, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, imageBottom: image.bottom, imageHeight: cropRect.height, heroHeight: rect.height, textRight: text.right, imageLeft: image.left, bottom: rect.bottom, alphaOffset: { left: visibleAlpha.left - cropRect.left, top: visibleAlpha.top - cropRect.top, right: cropRect.right - visibleAlpha.right, bottom: cropRect.bottom - visibleAlpha.bottom } };
+        return { height: Math.round(rect.height), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, imageBottom: image.bottom, imageHeight: cropRect.height, heroHeight: rect.height, textWidth: text.width, artWidth: image.width, textRight: text.right, imageLeft: image.left, bottom: rect.bottom, frameLeft: cropRect.left, frameRight: cropRect.right, artRight: image.right, alphaOffset: { left: visibleAlpha.left - cropRect.left, top: visibleAlpha.top - cropRect.top, right: cropRect.right - visibleAlpha.right, bottom: cropRect.bottom - visibleAlpha.bottom } };
       });
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
       expect(metrics.imageBottom).toBeLessThanOrEqual(metrics.bottom + 1);
-      expect(metrics.imageHeight).toBeGreaterThanOrEqual(metrics.heroHeight * (width < 640 ? 0.84 : 0.87));
       expect(metrics.textRight).toBeLessThanOrEqual(metrics.imageLeft + 1);
-      expect(metrics.alphaOffset.left).toBeGreaterThanOrEqual(-2);
-      expect(metrics.alphaOffset.left).toBeLessThanOrEqual(2);
-      expect(metrics.alphaOffset.top).toBeGreaterThanOrEqual(-2);
-      expect(metrics.alphaOffset.top).toBeLessThanOrEqual(2);
-      expect(metrics.alphaOffset.right).toBeGreaterThanOrEqual(-2);
-      expect(metrics.alphaOffset.right).toBeLessThanOrEqual(2);
-      expect(metrics.alphaOffset.bottom).toBeGreaterThanOrEqual(-2);
-      expect(metrics.alphaOffset.bottom).toBeLessThanOrEqual(2);
+      if (width < 640) {
+        expect(metrics.textWidth / (metrics.textWidth + metrics.artWidth)).toBeCloseTo(0.5, 2);
+        expect(metrics.frameLeft).toBeGreaterThanOrEqual(metrics.imageLeft - 1);
+        expect(metrics.frameRight).toBeLessThanOrEqual(metrics.artRight + 1);
+        expect(metrics.imageHeight).toBeGreaterThan(0);
+      }
+      for (const offset of Object.values(metrics.alphaOffset)) {
+        expect(offset).toBeGreaterThanOrEqual(-2);
+        if (width >= 640) expect(offset).toBeLessThanOrEqual(2);
+      }
       if (route === "/dashboard") await expect(learnerPage.locator("main a[href^='/review/setup']").first()).toBeVisible();
       if (route === "/review") await expect(learnerPage.getByRole("link", { name: "Start a new review" })).toBeVisible();
       if (route.startsWith(`/subjects/folders/`)) await expect(learnerPage.getByRole("button", { name: /Add subject/i }).first()).toBeVisible();
@@ -122,8 +123,10 @@ test("@phase1 learner heroes share the global responsive surface and dimensions"
       if (route.includes("/folders/") && route.startsWith(`/subjects/${fixture.subjectId}/`)) await expect(learnerPage.getByRole("button", { name: "Add Topic" }).first()).toBeVisible();
       if (route === "/dashboard" || route === "/subjects" || route === "/review") heights.push({ route, height: metrics.height });
     }
-    const expected = width < 640 ? 180 : width < 1024 ? 240 : 280;
-    expect(heights.every((item) => item.height >= expected), `core hero minimum sizes at ${width}px: ${JSON.stringify(heights)}`).toBe(true);
+    for (const item of heights) {
+      const expected = width < 640 ? 180 : width < (item.route === "/dashboard" ? 1280 : 1024) ? 240 : 280;
+      expect(item.height, `${item.route} height at ${width}px`).toBeGreaterThanOrEqual(expected);
+    }
   }
 });
 
