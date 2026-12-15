@@ -16,6 +16,8 @@ import { createDraft, validateDraft, QUESTION_LIMIT, STANDARD_ANSWER_LIMIT, HINT
 import type { FlashcardItem, FolderOption } from "@/lib/subjects/workspace";
 import { WorkspaceFrame } from "./workspace-frame";
 import { TopicForm } from "./topics-section";
+import { ExplanationTiming } from "./explanation-timing";
+import { FlashcardChoicesFields } from "./flashcard-choices-fields";
 import { controlClass, editorCanvasClass, editorSideClass, writingAreaClass } from "./workspace-layout";
 
 type Crumb = { label: string; href?: string };
@@ -116,7 +118,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
       const response = await fetch(`/api/subjects/${subjectId}/flashcards${initial ? `/${initial.id}` : ""}`, {
         method: initial ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.payload),
+        body: JSON.stringify({ ...result.payload, choiceMode: result.payload.choiceMode ?? "automatic" }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.card) throw new Error(data.error || "Could not save the flashcard.");
@@ -215,6 +217,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
             </>}
           </section>
         </div>
+        {draft.type === "standard" && <FlashcardChoicesFields value={draft} change={patch => change(patch, "choices")} question={draft.question} answer={draft.answer} />}
         <div className="border-b border-border pb-3">
           <Button variant="ghost" aria-expanded={hintOpen} aria-controls="editor-hint-panel" onClick={() => setHintOpen(!hintOpen)}>
             <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${hintOpen ? "rotate-180" : ""}`} />
@@ -226,11 +229,13 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
                 {field === "hint" ? "Hint" : "Explanation"}
                 <span className="text-xs font-normal tabular-nums text-muted">{draft[field]?.length ?? 0}/{HINT_LIMIT}</span>
               </label>
-              <p id={field + "-help"} className="text-sm leading-6 text-muted">{field === "hint" ? "Provide a short clue without revealing the answer." : "Explain the related concept in simple terms without giving away the answer."}</p>
+              <p id={field + "-help"} className="text-sm leading-6 text-muted">{field === "hint" ? "Provide a short clue without revealing the answer." : "Explain the concept or method. Keep the answer out of pre-answer guidance."}</p>
               <textarea id={"editor-" + field} {...invalidProps(field)} aria-describedby={error?.field === field ? "editor-error" : field + "-help"}
                 value={draft[field] ?? ""} onChange={event => change({ [field]: event.target.value }, field)}
                 className={`${writingField} min-h-24 field-sizing-content px-3 py-2`} />
             </div>)}
+            {draft.explanation?.trim() && <ExplanationTiming value={draft.explanationMode}
+              change={explanationMode => change({ explanationMode }, "explanation")} disabled={busy} />}
           </div>
         </div>
       </fieldset>

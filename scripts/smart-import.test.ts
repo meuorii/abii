@@ -40,6 +40,7 @@ test("preparation removes repeating page furniture and bounds every encoded prom
     const body = requestBody(chunk, 100);
     assert.doesNotMatch(body, /university|Confidential/);
     assert.ok(estimate(body) + 2304 + 512 <= 8000);
+    assert.ok(estimate(requestBody(chunk, 100, { hints: true, explanations: true, exam: true })) + 2304 + 512 <= 8000);
   }
   assert.match(omitted(chunks.slice(1)), /through Page 8/);
   assert.throws(() => prepare([]), /No useful text/);
@@ -65,6 +66,9 @@ test("file and paste share active recall and Enumeration guidance while keeping 
   for (const rule of generationPolicy) assert.ok(instructions.includes(rule));
   assert.match(instructions, /put the description in the question and ask for the term/);
   assert.match(instructions, /giving away the answer.*reversed duplicates/);
+  const exam = JSON.parse(requestBody([passage], 7, { hints: true, explanations: true, exam: true })).messages[0].content;
+  assert.match(exam, /preserve every valid in-scope original/);
+  assert.doesNotMatch(exam, /put the description in the question and ask for the term/);
   assert.match(instructions, /exact expected answer count/);
   assert.ok(instructions.includes(`${ENUM_MIN_ITEMS}–${ENUM_MAX_ITEMS} unique`));
   assert.ok(instructions.includes(`${MAX_ENUM_ITEM_LENGTH} characters each`));

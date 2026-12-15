@@ -1,12 +1,13 @@
 import { looksStructured, structuredFields } from "./structured-record";
-import { checkSupport } from "@/lib/subjects/learning-support";
+import { checkCardSupport, choiceTextKey, REVIEW_TYPES, validateChoices, type ChoiceConfig } from "@/lib/subjects/flashcard-choices";
+import { SUPPORT_LIMIT } from "@/lib/subjects/learning-support";
 import { ENUM_MAX_ITEMS } from "@/lib/quiz/config";
 import { QUESTION_LIMIT, STANDARD_ANSWER_LIMIT, validateDraft } from "@/lib/subjects/flashcard-draft";
 import type { DraftCard } from "./contract";
 
 export type Separators = { field: string; record: string; literalTabs?: true };
 export type PasteFormat = "auto" | "enhanced" | "structured" | Separators;
-type PastedCard = Pick<DraftCard, "question" | "answer" | "flashcardType" | "hint" | "explanation" | "supportIssue"> & { row: number };
+type PastedCard = ChoiceConfig & Pick<DraftCard, "question" | "answer" | "flashcardType" | "hint" | "explanation" | "explanationMode" | "supportIssue"> & { row: number };
 type ParseResult = {
   cards: PastedCard[];
   issues: { row: number; message: string; code?: string }[];
@@ -121,6 +122,7 @@ function parseRows(text: string, detected: Separators, offset: number, mode?: "e
     else if (!question) message = "Missing question.";
     else if (parts.length < 2) message = "Missing question and answer separator.";
     else if (!answer) message = "Missing answer.";
+    else if (mode && [parts[2], parts[3]].some(value => value && value.trim().length > SUPPORT_LIMIT)) message = "Hint and Explanation must be 1,000 characters or fewer.";
     else if (question.length > QUESTION_LIMIT) message = "The question exceeds " + QUESTION_LIMIT + " characters.";
     else if (enumeration) {
       if (field !== canonical.field || record !== canonical.record) return fail(enumerationFormat);
@@ -137,13 +139,27 @@ function parseRows(text: string, detected: Separators, offset: number, mode?: "e
     else cards.push({ row, question, answer, flashcardType: "standard" });
     if (mode && !message && parts) {
       const card = cards[cards.length - 1];
-      const { safe, issue } = checkSupport({ hint: parts[2], explanation: parts[3] }, card);
-      if (issue && mode === "structured") {
-        Object.assign(card, { hint: parts[2], explanation: parts[3], supportIssue: issue });
-      } else if (issue) {
+      const options = structured?.options;
+      const matches = options?.filter(option => choiceTextKey(option) === choiceTextKey(card.answer));
+      const tokens = structured?.review?.split(",").map(token => token.trim());
+      const supportedReviewTypes = tokens?.map(token => REVIEW_TYPES[["MC", "ID", "TF"].indexOf(token)]);
+      const choice = validateChoices({
+        choiceMode: options ? "custom" : undefined,
+        customDistractors: options?.filter(option => choiceTextKey(option) !== choiceTextKey(card.answer)),
+        supportedReviewTypes,
+      }, card);
+      if ((matches && matches.length !== 1) || choice.error !== undefined) {
         cards.pop();
-        message = issue.error;
-      } else Object.assign(card, safe);
+        issues.push({ row, code: "invalid-choices", message: matches && matches.length !== 1
+          ? "The Answer must match exactly one of the four choices, including capitalization and punctuation."
+          : choice.error! });
+        continue;
+      }
+      Object.assign(card, choice.config);
+      const support = { hint: parts[2]?.trim(), explanation: parts[3]?.trim(), explanationMode: "guided" as const };
+      const { safe, issue } = checkCardSupport(support, card);
+      if (issue) Object.assign(card, { ...support, supportIssue: issue });
+      else Object.assign(card, safe);
     }
     if (message) issues.push({ row, message, ...(mode === "structured" && {
       code: !question ? "empty-question" : !answer ? "empty-answer" : enumeration ? "invalid-enumeration" : "field-limit",

@@ -8,24 +8,30 @@ import {
 
 /** Shared by the browser clipboard prompt and the server provider prompt. */
 export const generationPolicy = [
-  "Read the entire supplied study material and cover every meaningful section. Determine the number of cards from distinct learning objectives in the source. Stop when they are covered. Avoid predetermined quantities, artificial type ratios, trivial details and unnecessary fragmentation. Preserve the source language and terminology.",
-  "Use question-first, answer-second active recall. For definitions and terminology, put the description in the question and ask for the term.",
-  "Ask direct questions about facts, functions, processes, locations, classifications, relationships, comparisons, formulas and supported applications. Name the subject or context so each question stands on its own.",
-  "Give concise, specific and independently gradable answers. Avoid giving away the answer in the question, ambiguous wording, redundant cards and reversed duplicates.",
+  "Read the entire source and cover its meaningful sections. Determine card count from distinct learning objectives when no total is requested. Avoid imposed type ratios, trivia and fragmentation. Preserve source language and terminology.",
+  "Make questions clear and independently understandable within the requested topic.",
+  "Give concise, specific and independently gradable answers. When writing new cards, avoid giving away the answer in the question, ambiguous wording, redundant cards and reversed duplicates.",
   `Keep Standard answers at or below ${MAX_QUIZ_ANSWER_LENGTH} characters.`,
-  "Use Enumeration for meaningful source-supported sets such as components, categories, classifications, stages, characteristics and requirements. State the exact expected answer count in the question. Keep each set complete and coherent, without unrelated, invented or arbitrarily omitted items. Let the source determine the mix of card types.",
+  "Use Enumeration for meaningful, complete source-supported sets. State the exact expected answer count. Avoid unrelated, invented or arbitrarily omitted items.",
   `Supply ${ENUM_MIN_ITEMS}–${ENUM_MAX_ITEMS} unique, independently gradable items, at most ${MAX_ENUM_ITEM_LENGTH} characters each and ${MAX_ENUM_ANSWER_LENGTH} characters total when joined with one newline between items. Leave numbering, bullets, commas, semicolons, tabs and line breaks out of individual items.`,
 ] as const;
 
+export type GenerationPreferences = { hints: boolean; explanations: boolean; exam?: boolean };
+export const activeRecallPolicy = "Use question-first, answer-second active recall. For definitions and terminology, put the description in the question and ask for the term. Cover facts, functions, processes, classifications, comparisons, formulas and applications. Use automatic choices and complete Enumeration where appropriate.";
+
+export const examPolicy = "For Exam-Style Practice, favor applied reasoning, scenarios, problems, interpretation, completion or error detection suited to the observed subject and format. Use direct recall only where warranted. Avoid generic definitions as the default. Use one correct choice and three plausible distinct distractors without giveaways. Include MC for custom choices, ID only if independently gradable and TF only if unambiguous. Keep choice-dependent records MC only.";
+
+export const reviewerPolicy = "First distinguish lessons, assessments, keys, worked solutions and figures. Unless the learner explicitly requests style-reference-only use, preserve every valid in-scope original before writing new questions. Keep original sequence, wording, instructions, scenarios, names, numbers, spelling, punctuation, capitalization, intentional errors and choice order. Join printed wraps only. Check keys. Flag unresolved or shuffle-incompatible items without repairing or guessing. Internally analyze stems, instructions, length, context, reasoning, skill, difficulty, choices, distractors and terminology. Match these patterns in new applications that fill gaps. Avoid superficial variants and official claims. Without a reviewer, follow the subject and exam context. Omit analysis.";
+
+export function constructionPolicy(exam?: boolean) {
+  return exam ? examPolicy + " " + reviewerPolicy : activeRecallPolicy;
+}
+
 export const defaultSupport = { hints: true, explanations: true };
-export function supportPolicy({ hints, explanations } = defaultSupport) {
+export function supportPolicy({ hints, explanations } : GenerationPreferences = defaultSupport) {
   return [
-    hints ? "Write one short, specific mental cue. Use a familiar association, simple analogy or concrete clue. Vary openings and skip generic prompts like ‘Consider the terminology’ or ‘Recall the classification’." : "Leave Hint empty.",
-    explanations ? [
-      "Write like a friendly tutor speaking to a beginner. Aim for a Grade 6–8 reading level where practical. Use one or two short sentences, roughly 15–35 words when sufficient. Clarity matters more than length.",
-      "Explain one idea at a time with everyday words and active, natural sentences. Keep necessary technical terms. Use concrete relationships, practical situations or familiar analogies supported by the source. Avoid jargon, abstract filler and restating the question.",
-      "Style examples only. Use your own wording for the source: ‘Longer paths mean more steps to find a value. This can make searching slower.’ ‘Adding or removing values can make a tree uneven.’",
-    ].join(" ") : "Leave Explanation empty.",
-    "Use only source-supported material in the original language. Keep support safe before answering, including both fields together. Never give the correct answer, decisive tested fact, obvious synonyms, acronym expansion, list items, solution, numeric result, truth judgment or elimination clues. Omit unsupported or unsafe content by leaving the field empty. Avoid placeholders. Maximum 1000 characters per optional field.",
+    hints ? "Hint: Give one short, useful cue about context or reasoning. Ordinary words from the question and choices are fine. Keep the answer, choice, letter, final judgment and solution out of the cue." : "Leave Hint empty.",
+    explanations ? "Explanation: Before-answer concept guidance. In one or two simple sentences teach a rule, principle or method the learner can apply independently. Useful inference is welcome. Do not name the correct answer, corrected sentence, final calculation or choice." : "Leave Explanation empty.",
+    "Use the original language and evidence permitted by the selected coverage. When enabled, provide meaningful support wherever possible. Leave it empty only if useful, safe content is unavailable. Never use placeholders. Maximum 1000 characters per optional field.",
   ].join(" ");
 }

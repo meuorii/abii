@@ -1,8 +1,13 @@
-export type DraftCard = {
+import type { ExplanationMode } from "@/lib/subjects/learning-support";
+import type { ChoiceConfig } from "@/lib/subjects/flashcard-choices";
+
+export type DraftCard = ChoiceConfig & {
   id: string;
-  supportIssue?: { field: "hint" | "explanation"; error: string };
+  unverifiedSupport?: ("hint" | "explanation")[];
+  supportIssue?: { field: "hint" | "explanation"; error: string; grounding?: true };
   hint?: string;
   explanation?: string;
+  explanationMode?: ExplanationMode;
   question: string;
   answer: string;
   flashcardType: "standard" | "items";

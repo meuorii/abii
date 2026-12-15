@@ -24,6 +24,10 @@ function approvalKey(input: unknown, paste = false) {
     const fields = [card.id, card.question.trim(), card.answer.trim()];
     if ([card.hint, card.explanation].some(value => value != null && typeof value !== "string")) throw conflict();
     if (card.hint != null || card.explanation != null) fields.push(card.hint?.trim() ?? "", card.explanation?.trim() ?? "");
+    if (card.choiceMode !== undefined || card.customDistractors !== undefined || card.supportedReviewTypes !== undefined) {
+      fields.push(JSON.stringify([card.choiceMode, card.customDistractors, card.supportedReviewTypes]));
+    }
+    if (card.explanationMode !== undefined) fields.push("explanation:" + card.explanationMode);
     if (paste) {
       if (typeof card.flashcardType !== "string") throw conflict();
       fields.push(card.flashcardType);
@@ -36,7 +40,8 @@ function approvalKey(input: unknown, paste = false) {
 function documentFor(key: JobKey, card: DraftCard) {
   return {
     ...scope(key), _id: card.id, question: card.question, answer: card.answer,
-    hint: card.hint, explanation: card.explanation,
+    hint: card.hint, explanation: card.explanation, explanationMode: card.explanationMode,
+    choiceMode: card.choiceMode, customDistractors: card.customDistractors, supportedReviewTypes: card.supportedReviewTypes,
     flashcardType: card.flashcardType, importFingerprint: fingerprint(card),
   };
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { SmartImport, type JobKey } from "@/models/SmartImport";
-import { defaultSupport } from "./generation-policy";
+import { defaultSupport, type GenerationPreferences } from "./generation-policy";
 import { candidates, checkDuplicates } from "./cards";
 import { generationLimits, providerLimits } from "./config";
 import type { DraftCard, Review, Stage } from "./contract";
@@ -13,7 +13,7 @@ import { groq, invalidResponse, RESERVATION, Throttled, type Provider } from "./
 import { learnerKey, pauseProvider, release, reserveCall } from "./quota";
 
 async function generateChunk(provider: Provider, passages: Passage[], remaining: number, signal: AbortSignal,
-  limits: Limits, learner: string | null, preferences: typeof defaultSupport) {
+  limits: Limits, learner: string | null, preferences: GenerationPreferences) {
   const settle = await reserveCall(limits, RESERVATION, learner);
   let usage: number | null = null;
   try {
@@ -29,7 +29,7 @@ async function generateChunk(provider: Provider, passages: Passage[], remaining:
 }
 
 export async function generate(key: JobKey, bytes: Buffer, filename: string, mime: string, limits: Limits,
-  timezone: string | undefined, signal: AbortSignal, announce: (stage: Stage) => void, provider = groq(), preferences = defaultSupport) {
+  timezone: string | undefined, signal: AbortSignal, announce: (stage: Stage) => void, provider = groq(), preferences: GenerationPreferences = defaultSupport) {
   async function stage(state: Stage) {
     if (signal.aborted) throw interrupted();
     const updated = await SmartImport.updateOne({ ...key, state: { $in: active }, deadline: { $gt: new Date() } }, { $set: { state } });
@@ -58,6 +58,7 @@ export async function generate(key: JobKey, bytes: Buffer, filename: string, mim
       if ((preferences.hints || preferences.explanations) && remaining > 10 && batch.count >= 10) {
         warnings.push("Check coverage against the source. Learning support limits this batch to ten cards for " + chunks[i][0].source + ".");
       }
+      if (batch.invalidChoices) warnings.push(batch.invalidChoices + " generated cards had invalid choices or review formats in " + chunks[i][0].source + ".");
       generated += batch.count;
       drafts.push(...batch.cards);
       if (batch.count > remaining) warnings.push("The card limit was reached within " + chunks[i][0].source + ".");

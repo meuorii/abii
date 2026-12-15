@@ -22,6 +22,7 @@ import { attemptRow, completionScore, performanceGrid, reviewAction, reviewAttem
 
 function AnswerDetails({ attempt }: { attempt: Attempt }) {
   const { result, question } = attempt;
+  const explanation = result.gradedExplanation;
   const { submitted, correct, statement } = questionReviewAnswers(question, result);
   return <div className={`${reviewSpacing.stack} pb-4 pt-2 text-sm leading-6`}>
     <div className={`grid min-w-0 ${reviewSpacing.groups} @[35rem]:grid-cols-2`}>
@@ -42,9 +43,9 @@ function AnswerDetails({ attempt }: { attempt: Attempt }) {
     {result.missingItems?.length ? <p className="text-error-text [overflow-wrap:anywhere]"><strong>Missing or not matched:</strong> {result.missingItems.join(", ")}</p> : null}
     {statement && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><strong>Statement:</strong> {statement}</p>}
     {result.explanation && <p className="text-muted [overflow-wrap:anywhere]">{result.explanation}</p>}
-    {question.explanation && <div className="space-y-2 border-t border-border pt-4">
+    {explanation && <div className="space-y-2 border-t border-border pt-4">
       <h3 className="font-semibold">Explanation</h3>
-      <p className="whitespace-pre-wrap leading-7 text-muted [overflow-wrap:anywhere]">{question.explanation}</p>
+      <p className="whitespace-pre-wrap leading-7 text-muted [overflow-wrap:anywhere]">{explanation}</p>
     </div>}
   </div>;
 }

@@ -74,6 +74,7 @@ export type QuestionResult = {
   correct: boolean;
   correctAnswer: string;
   explanation: string;
+  gradedExplanation?: string;
   selectedIndex?: number;
   correctIndex?: number;
   userAnswer?: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import type { GenerationPreferences } from "@/lib/smart-import/generation-policy";
 import { useRef, useState } from "react";
 import { Check, Circle, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,10 @@ function FileInfo({ file }: { file: File }) {
 }
 
 export function Upload({ fileMB, onGenerate, cancel, onSelection }: {
-  fileMB: number; onGenerate: (file: File, preferences: { hints: boolean; explanations: boolean }) => void; cancel: () => void; onSelection: (selected: boolean) => void;
+  fileMB: number; onGenerate: (file: File, preferences: GenerationPreferences) => void; cancel: () => void; onSelection: (selected: boolean) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
+  const [exam, setExam] = useState(false);
   const [hints, setHints] = useState(true);
   const [explanations, setExplanations] = useState(true);
   const [consent, setConsent] = useState(false);
@@ -67,6 +69,7 @@ export function Upload({ fileMB, onGenerate, cancel, onSelection }: {
       <summary className="min-h-11 cursor-pointer rounded-lg py-2 font-semibold focus-visible:outline-2 focus-visible:outline-primary-active">
         Generation preferences <span className="ml-1 font-normal text-muted">{hints && explanations ? "Hints and explanations enabled" : hints ? "Hints only" : explanations ? "Explanations only" : "Questions and answers only"}</span>
       </summary>
+      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={exam} onChange={event => setExam(event.target.checked)} />Exam-Style Practice from this document</label>
       <div className="flex flex-wrap gap-x-6">
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={hints} onChange={event => setHints(event.target.checked)} />Include hints</label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={explanations} onChange={event => setExplanations(event.target.checked)} />Include explanations</label>
@@ -82,7 +85,7 @@ export function Upload({ fileMB, onGenerate, cancel, onSelection }: {
       <p>Leave out private or sensitive information. Groq may keep safety logs for up to 30 days or longer if legally required, depending on account settings. A generation attempt uses your daily allowance once the provider request starts, even if you cancel.</p>
     </details>
     <div className={actions}>
-      <Button disabled={!file || !consent} onClick={() => file && consent && onGenerate(file, { hints, explanations })}>Generate Flashcards</Button>
+      <Button disabled={!file || !consent} onClick={() => file && consent && onGenerate(file, { hints, explanations, exam })}>Generate Flashcards</Button>
       <Button variant="outline" onClick={cancel}>Cancel</Button>
     </div>
   </ScrollReveal>;

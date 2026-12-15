@@ -114,7 +114,7 @@ test("one header status, renderer label, graded feedback, split controls and per
   assert.match(feedback, /correct \? "bg-success-bg" : "bg-error-bg"/);
   assert.match(feedback, /quiz-answer-feedback-enter/);
   assert.match(readFileSync("app/globals.css", "utf8"), /prefers-reduced-motion: reduce[\s\S]*?\.quiz-answer-feedback-enter[^\n]*animation: none/);
-  assert.match(session, /checked=\{autoSubmit\}[\s\S]*?checked=\{autoNext\}[\s\S]*?Show Hint[\s\S]*?<Button ref=\{primaryRef\}/);
+  assert.match(session, /checked=\{autoSubmit\}[\s\S]*?checked=\{autoNext\}[\s\S]*?<Button ref=\{primaryRef\}/);
   for (const label of ["Check Answer", "Submit Answer", "Checking…", "Retry Answer", "Next Question", "Finish Round"]) assert.ok(session.includes(label));
   const skeleton = readFileSync("components/review/review-skeletons.tsx", "utf8");
   for (const part of ["quizMetadata", "quizProgressTrack", "reviewSpacing.automatic", "reviewSpacing.sessionPrimary", "reviewSpacing.sessionActions"]) {

@@ -196,7 +196,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
     toast({ kind: "error", title: "Import interrupted", message });
   }
 
-  async function start(file: File, preferences: { hints: boolean; explanations: boolean }) {
+  async function start(file: File, preferences: { hints: boolean; explanations: boolean; exam?: boolean }) {
     if (work.current) return;
     const controller = new AbortController();
     work.current = controller;

@@ -44,6 +44,7 @@ async function upload(request: Request, key: JobKey, timezone?: string) {
       };
       try {
         const review = await generate(key, bytes, filename, mime, limits, timezone, signal, stage => send({ stage }), undefined, {
+          exam: request.headers.get("x-generation-mode") === "exam",
           hints: request.headers.get("x-include-hints") !== "false",
           explanations: request.headers.get("x-include-explanations") !== "false",
         });

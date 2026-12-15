@@ -78,12 +78,12 @@ test("all preference combinations retain four labels with compatible examples an
     const prompt = structuredPrompt({ hints, explanations });
     const examples = prompt.split("\n").filter(line => line.startsWith("[Question]")).join("\n");
     const parsed = parse(examples);
-    assert.equal(parsed.cards.length, 3);
+    assert.equal(parsed.cards.length, 2);
     assert.deepEqual(parsed.issues, []);
     assert.ok(parsed.cards.every(card => !card.supportIssue));
     assert.equal(Boolean(parsed.cards[0].hint), hints);
     assert.equal(Boolean(parsed.cards[0].explanation), explanations);
-    assert.match(prompt, /Determine the number of cards from distinct learning objectives/);
+    assert.match(prompt, /Determine card count from distinct learning objectives/);
     assert.match(prompt, /For importing, each batch can contain up to 100 cards/);
   }
 });

@@ -23,7 +23,7 @@ export async function GET() {
     Topic.find({ userId: user._id }).select("subjectId folderId name description position createdAt updatedAt").sort({ subjectId: 1, position: 1, _id: 1 }).lean(),
     Folder.find({ userId: user._id }).select("subjectId name description position createdAt updatedAt").sort({ subjectId: 1, position: 1, _id: 1 }).lean(),
     SubjectFolder.find({ userId: user._id }).select("name description position createdAt updatedAt").sort({ position: 1, _id: 1 }).lean(),
-    Flashcard.find({ userId: user._id }).select("subjectId topicId flashcardType question answer hint explanation createdAt updatedAt").lean(),
+    Flashcard.find({ userId: user._id }).select("subjectId topicId flashcardType question answer hint explanation explanationMode choiceMode customDistractors supportedReviewTypes createdAt updatedAt").lean(),
     ReviewRecord.find({ userId: user._id }).select("flashcardId result questionType reviewedAt nextReviewAt createdAt").lean(),
     QuizSession.find({ userId: user._id, status: "completed", ...(visibleAfter ? { createdAt: { $gt: visibleAfter } } : {}) }).select("subjectId subjectName scope topicId topicName type status questions completedAt expiresAt createdAt updatedAt").lean(),
     AchievementEvent.find({ userId: user._id, kind: "quiz-completed", ...(visibleAfter ? { sessionStartedAt: { $gt: visibleAfter } } : {}) }).select("idempotencyKey sessionId sessionStartedAt occurredAt dayKey subjectId subjectName quizType answeredCount correctCount originalQuestionCount firstAttemptCorrectCount scorePercent").sort({ occurredAt: -1, _id: 1 }).lean(),

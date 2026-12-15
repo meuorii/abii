@@ -83,7 +83,7 @@ export function useQuizHint(sessionId: string, question: PublicQuestion | undefi
     }
   }
 
-  return { hint, balance, offline, refresh, reveal, pending: pending !== undefined,
+  return { hint, balance, offline, refresh, reveal, isRevealing: () => inFlight.current, pending: pending !== undefined,
     uncertain: failure?.index === question?.index && failure?.uncertain,
     error: !hint && failure?.index === question?.index ? failure?.message : undefined };
 }

@@ -12,6 +12,7 @@ import { normalizeText, sanitizeTyped } from "./normalize";
 import { computeNextReviewAt, isReviewDue } from "./schedule";
 import { loadLatestReviewSchedules } from "./review-schedules";
 import { publicSupport } from "./hint-policy";
+import { checkExplanation, type ExplanationMode } from "@/lib/subjects/learning-support";
 import { learningStatus } from "./learning-status";
 import { currentRoundProgress } from "./resume-state";
 import { priorMistakeState, prioritizePending } from "./round-priority";
@@ -44,6 +45,8 @@ type StoredQuestionDoc = {
   flashcardId: Types.ObjectId;
   prompt: string;
   hint?: string | null;
+  gradedExplanation?: string | null;
+  explanationMode?: ExplanationMode | null;
   explanation?: string | null;
   hintRevealed?: boolean;
   options?: string[];
@@ -151,7 +154,7 @@ const fail = (status: number, message: string): ServiceError => ({ ok: false, st
 
 /** All of a user's usable cards, prepared for quiz generation. Always scoped to the owner. */
 export async function loadUsableCards(userId: Types.ObjectId | string): Promise<PreparedCard[]> {
-  const cards = await measureServerOperation("quiz flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint explanation").lean(), { database: true });
+  const cards = await measureServerOperation("quiz flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint explanation explanationMode choiceMode customDistractors supportedReviewTypes").lean(), { database: true });
   return measureSyncServerOperation("quiz card preparation", () => cards.map(prepareCard).filter(isUsableCard));
 }
 
@@ -248,7 +251,7 @@ export async function startSession(userId: Types.ObjectId | string, input: { sco
 
 /** Counts of eligible questions per subject (and for "all") and quiz type, using the same rules as the builder. */
 export async function getEligibilityCounts(userId: Types.ObjectId | string, options: { filter?: "all" | "due"; now?: Date } = {}) {
-  const rawCards = await measureServerOperation("review eligibility flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint").lean(), { database: true });
+  const rawCards = await measureServerOperation("review eligibility flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint choiceMode customDistractors supportedReviewTypes").lean(), { database: true });
   const cards = measureSyncServerOperation("review eligibility card preparation", () => rawCards.map(prepareCard));
   const usable = cards.filter(isUsableCard);
   const dueCards = await getDueCards(userId, cards, options.now);
@@ -298,7 +301,10 @@ function explanationFor(q: StoredQuestionDoc, type: QuizType): string {
 function resultFor(q: StoredQuestionDoc, session: SessionDoc): QuestionResult {
   const type = questionType(q, session);
   const correct = Boolean(q.correct);
-  const base: QuestionResult = { correct, correctAnswer: q.expectedAnswer, explanation: explanationFor(q, type) };
+  // Older attempts stored their authored explanation in the private explanation field.
+  const gradedExplanation = checkExplanation(q.gradedExplanation ?? q.explanation).value;
+  const base: QuestionResult = { correct, correctAnswer: q.expectedAnswer, explanation: explanationFor(q, type),
+    ...(gradedExplanation && { gradedExplanation }) };
   if (type === "multiple-choice" || type === "enumeration-multiple-choice") {
     return { ...base, selectedIndex: q.selectedIndex ?? undefined, correctIndex: q.correctIndex ?? undefined };
   }
@@ -350,7 +356,7 @@ async function computeSubjectMastery(userId: Types.ObjectId | string, subjectIds
   await connectToDatabase();
   const scopedSubjectFilter = subjectIds ? { $in: subjectIds } : undefined;
   const [rawCards, subjects, topics] = await Promise.all([
-    measureServerOperation("mastery flashcard query", () => Flashcard.find({ userId, ...(scopedSubjectFilter ? { subjectId: scopedSubjectFilter } : {}) }).select("_id subjectId topicId flashcardType question answer hint").lean(), { database: true }),
+    measureServerOperation("mastery flashcard query", () => Flashcard.find({ userId, ...(scopedSubjectFilter ? { subjectId: scopedSubjectFilter } : {}) }).select("_id subjectId topicId flashcardType question answer hint choiceMode customDistractors supportedReviewTypes").lean(), { database: true }),
     measureServerOperation("mastery subject query", () => Subject.find({ userId, ...(scopedSubjectFilter ? { _id: scopedSubjectFilter } : {}) }).select(options.includeCatalog ? "_id name" : "_id").lean(), { database: true }),
     measureServerOperation("mastery topic query", () => Topic.find({ userId, ...(scopedSubjectFilter ? { subjectId: scopedSubjectFilter } : {}) }).select(options.includeCatalog ? "_id subjectId name" : "_id subjectId").sort(options.includeCatalog ? { subjectId: 1, name: 1 } : {}).lean(), { database: true }),
   ]);
@@ -554,6 +560,7 @@ function publicMastery(session: SessionDoc, streaks?: Map<string, number>) {
 
 /** Browser-safe view of a session. Answer keys appear only for questions already submitted. */
 export function toPublicSession(session: SessionDoc, streaks?: Map<string, number>): PublicSession {
+  const current = session.questions.findIndex(q => !q.answered);
   const questions: PublicQuestion[] = session.questions.map((q, index) => ({
     index,
     type: questionType(q, session),
@@ -562,7 +569,7 @@ export function toPublicSession(session: SessionDoc, streaks?: Map<string, numbe
     ...priorMistakeState(q, session.questions),
     ...(q.learningStatus && { learningStatus: q.learningStatus }),
     prompt: q.prompt,
-    ...publicSupport(q),
+    ...publicSupport(q, index === current),
     ...(["multiple-choice", "enumeration-multiple-choice"].includes(questionType(q, session)) ? { options: q.options ?? [] } : {}),
     ...(questionType(q, session) === "true-false" ? { statement: q.statement ?? "" } : {}),
     ...(questionType(q, session) === "enumeration-identification" ? { itemCount: q.expectedItems?.length ?? 0 } : {}),
@@ -665,6 +672,10 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
 
   // Repeated request for an answered question: return the saved result, record nothing.
   if (q.answered) return { ok: true as const, duplicate: true, result: resultFor(q, session), progress: summarize(session), mastery: publicMastery(session, await measureServerOperation("mastery calculation", () => sessionMastery(userId, session))) };
+
+  if (session.questions.findIndex(attempt => !attempt.answered) !== index) {
+    return fail(409, "Answer the current question first.");
+  }
 
   let correct: boolean;
   const set: Record<string, unknown> = {};

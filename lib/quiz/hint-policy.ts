@@ -1,5 +1,5 @@
 import { getStudyDayWindow, normalizeStudyTimezone, studyDayKey } from "@/lib/badges/study-day";
-import { checkSupport } from "@/lib/subjects/learning-support";
+import { checkExplanation, checkSupport, type ExplanationMode } from "@/lib/subjects/learning-support";
 
 export const HINT_LIMIT = 10;
 export type HintPeriod = { day: string; timezone: string; resetAt: Date; used: number };
@@ -24,24 +24,33 @@ export function hintBalance(period: HintPeriod, now: Date): HintBalance {
 
 export type HintAttempt = {
   prompt: string; expectedAnswer: string; expectedItems?: string[] | null;
-  hint?: string | null; explanation?: string | null; hintRevealed?: boolean | null;
+  hint?: string | null; gradedExplanation?: string | null; explanation?: string | null; explanationMode?: ExplanationMode | null; hintRevealed?: boolean | null;
   statement?: string | null; options?: string[]; answered?: boolean | null;
 };
 
 export function safeAttemptSupport(q: HintAttempt) {
-  return checkSupport(q, {
+  const explanation = checkExplanation(q.gradedExplanation ?? q.explanation).value;
+  const { safe } = checkSupport({
+    hint: q.hint, explanation, explanationMode: q.explanationMode ?? undefined,
+  }, {
     question: q.prompt, answer: q.expectedItems?.length ? q.expectedItems.join("\n") : q.expectedAnswer,
-    flashcardType: q.expectedItems?.length ? "items" : "standard", statement: q.statement, options: q.options,
-  }).safe;
+    flashcardType: q.expectedItems?.length ? "items" : "standard", statement: q.statement,
+  });
+  return { hint: safe.hint, explanation, explanationMode: safe.explanationMode ?? (explanation ? "after-answer" as const : undefined) };
 }
 
-export function publicSupport(q: HintAttempt) {
-  const { hint, explanation } = safeAttemptSupport(q);
-  return { hasHint: Boolean(hint), hint: q.hintRevealed ? hint ?? null : null, ...(explanation && { explanation }) };
+export function publicSupport(q: HintAttempt, current: boolean) {
+  const { hint, explanation, explanationMode } = safeAttemptSupport(q);
+  const unlocked = !q.answered;
+  return {
+    hasHint: unlocked && Boolean(hint),
+    hint: unlocked && current && q.hintRevealed ? hint ?? null : null,
+    ...(unlocked && explanationMode === "guided" && explanation && { explanation }),
+  };
 }
 
 export function hintDecision(q: HintAttempt | undefined, current: boolean, period: HintPeriod) {
-  if (!q || (!q.hintRevealed && (!current || q.answered))) {
+  if (!q || !current || q.answered) {
     return { error: "Only the current unanswered question can use a hint.", status: 409 } as const;
   }
   const hint = safeAttemptSupport(q).hint;

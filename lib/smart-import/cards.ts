@@ -1,10 +1,11 @@
 import "server-only";
-import { checkSupport } from "@/lib/subjects/learning-support";
-import { defaultSupport } from "./generation-policy";
+import { checkCardSupport, validateChoices, type ChoiceConfig } from "@/lib/subjects/flashcard-choices";
+import { defaultSupport, type GenerationPreferences } from "./generation-policy";
 import { Types, type ClientSession } from "mongoose";
 import { MAX_QUIZ_ANSWER_LENGTH } from "@/lib/quiz/config";
 import { normalizeText } from "@/lib/quiz/normalize";
 import { isFlashcardType } from "@/lib/quiz/types";
+import { SUPPORT_LIMIT } from "@/lib/subjects/learning-support";
 import { validateDraft } from "@/lib/subjects/flashcard-draft";
 import { Flashcard } from "@/models/Flashcard";
 import type { JobKey } from "@/models/SmartImport";
@@ -14,14 +15,16 @@ import { fingerprint, type TextCard } from "./fingerprint";
 import type { Passage } from "./prepare";
 import { invalidResponse } from "./provider";
 
-export function validate(card: TextCard & Pick<DraftCard, "hint" | "explanation">) {
+export function validate(card: TextCard & ChoiceConfig & Pick<DraftCard, "hint" | "explanation" | "explanationMode">) {
   const result = validateDraft({
+    choiceMode: card.choiceMode, customDistractors: card.customDistractors, supportedReviewTypes: card.supportedReviewTypes,
     type: card.flashcardType, question: card.question, answer: card.answer,
-    items: card.answer.split(/\r?\n/), hint: card.hint ?? "", explanation: card.explanation, topicId: "locked",
+    items: card.answer.split(/\r?\n/), hint: card.hint ?? "", explanation: card.explanation, explanationMode: card.explanationMode, topicId: "locked",
   }, ["locked"]);
   if ("error" in result) throw new ImportError(result.error);
-  const { question, answer, hint, explanation } = result.payload;
-  return { flashcardType: card.flashcardType, question, answer, ...(hint && { hint }), ...(explanation && { explanation }) };
+  const { topicId: _topic, hint, explanation, ...fields } = result.payload;
+  void _topic;
+  return { ...fields, ...(hint && { hint }), ...(explanation && { explanation }) };
 }
 
 /** Only a server-issued paste review allows changing the card type. */
@@ -42,11 +45,24 @@ export function submitted(original: DraftCard[], input: unknown, paste = false, 
     const hint = "hint" in row ? row.hint ?? "" : card.hint;
     const explanation = "explanation" in row ? row.explanation ?? "" : card.explanation;
     if ([hint, explanation].some(value => value !== undefined && typeof value !== "string")) throw new ImportError("Invalid learning support.");
-    if (allowUnchangedSupportIssue && card.supportIssue && row.question === card.question && row.answer === card.answer &&
-        flashcardType === card.flashcardType && hint === card.hint && explanation === card.explanation) return card;
-    const { supportIssue: previousIssue, ...original } = card;
-    void previousIssue;
-    return { ...original, hint: "", explanation: "", ...validate({ question: row.question, answer: row.answer, flashcardType, hint, explanation }) };
+    const replace = "choiceMode" in row || "customDistractors" in row || "supportedReviewTypes" in row;
+    const { config, error } = validateChoices(replace ? row : card, { question: row.question.trim(), answer: row.answer.trim(), flashcardType });
+    if (error !== undefined) throw new ImportError(error);
+    const explanationMode = "explanationMode" in row ? row.explanationMode : card.explanationMode;
+    if (explanationMode !== undefined && explanationMode !== "guided" && explanationMode !== "after-answer") throw new ImportError("Choose when the explanation is shown.");
+    const text = validate({ question: row.question, answer: row.answer, flashcardType, ...config });
+    const support = { hint, explanation, explanationMode };
+    if ([hint, explanation].some(value => value && value.trim().length > SUPPORT_LIMIT)) throw new ImportError("Hint and Explanation must be 1,000 characters or fewer.");
+    const unverifiedSupport = card.unverifiedSupport?.filter(field => support[field]?.trim() === card[field]?.trim());
+    const { safe, issue } = checkCardSupport(support, text);
+    if (allowUnchangedSupportIssue && card.supportIssue && text.question === card.question && text.answer === card.answer &&
+        text.flashcardType === card.flashcardType && JSON.stringify(config) === JSON.stringify(validateChoices(card, card).config) &&
+        hint === card.hint && explanation === card.explanation && explanationMode === card.explanationMode) return card;
+    const field = unverifiedSupport?.[0];
+    const supportIssue = issue ?? (field ? { field, error: "Revise or clear this text. Its source evidence could not be verified.", grounding: true as const } : undefined);
+    if (supportIssue && !allowUnchangedSupportIssue) throw new ImportError(supportIssue.error);
+    return { ...card, hint: "", explanation: "", explanationMode: undefined, choiceMode: undefined, customDistractors: undefined,
+      supportedReviewTypes: undefined, ...text, ...(supportIssue ? support : safe), supportIssue, unverifiedSupport };
   });
 }
 
@@ -66,14 +82,15 @@ function hasAnchor(question: string, excerpt: string) {
   return words.some(word => !generic.test(word) && (word.length > 2 || /\d/.test(word)) && evidence.includes(word));
 }
 
-export function candidates(content: string, passages: Passage[], remaining: number, preferences = defaultSupport) {
+export function candidates(content: string, passages: Passage[], remaining: number, preferences: GenerationPreferences = defaultSupport) {
   let parsed;
   try { parsed = JSON.parse(content); } catch { throw invalidResponse(); }
   if (!Array.isArray(parsed?.cards) || Object.keys(parsed).length !== 1 || parsed.cards.length > 200) throw invalidResponse();
   const cards: DraftCard[] = [];
+  let invalidChoices = 0;
   for (const row of parsed.cards) {
     if (cards.length === remaining) break;
-    if (!row || Object.keys(row).some(key => !["answers", "excerpt", "question", "ref", "hint", "explanation"].includes(key)) ||
+    if (!row || Object.keys(row).some(key => !["answers", "excerpt", "question", "ref", "hint", "explanation", ...(preferences.exam ? ["customDistractors", "supportedReviewTypes"] : [])].includes(key)) ||
         typeof row.question !== "string" || typeof row.excerpt !== "string" ||
         !Array.isArray(row.answers) || !row.answers.length || row.answers.length > 10) continue;
     const passage = passages.find(item => item.ref === row.ref);
@@ -89,16 +106,39 @@ export function candidates(content: string, passages: Passage[], remaining: numb
     if (answers.some(answer => /[\r\n]/.test(answer)) || normalizeText(question) === normalizeText(answers.join(" "))) continue;
     const flashcardType = answers.length > 1 ? "items" : "standard";
     try {
-      const text = validate({ question, answer: answers.join("\n"), flashcardType });
-      const grounded = (value: unknown) => typeof value === "string" && !instruction.test(value) && hasAnchor(value, passage.text) ? value : "";
-      const { safe } = checkSupport({
-        hint: preferences.hints ? grounded(row.hint) : "",
-        explanation: preferences.explanations ? grounded(row.explanation) : "",
-      }, text);
-      cards.push({ ...text, ...safe, id: new Types.ObjectId().toHexString(), source: passage.source, excerpt, duplicate: null });
+      const hasDistractors = Array.isArray(row.customDistractors) && row.customDistractors.length > 0;
+      if ((row.customDistractors !== undefined && (!Array.isArray(row.customDistractors) ||
+          row.customDistractors.some((option: unknown) => typeof option !== "string" || instruction.test(option)))) ||
+          (row.supportedReviewTypes !== undefined && !Array.isArray(row.supportedReviewTypes))) {
+        invalidChoices++;
+        continue;
+      }
+      const content: TextCard = { question, answer: answers.join("\n"), flashcardType };
+      const { config, error } = validateChoices({
+        choiceMode: hasDistractors ? "custom" : undefined, customDistractors: row.customDistractors,
+        supportedReviewTypes: row.supportedReviewTypes?.length ? row.supportedReviewTypes : undefined,
+      }, content);
+      if (error !== undefined) {
+        invalidChoices++;
+        continue;
+      }
+      const text = validate({ ...content, ...config });
+      const hint = preferences.hints && typeof row.hint === "string" ? row.hint.trim() : "";
+      const explanation = preferences.explanations && typeof row.explanation === "string" ? row.explanation.trim() : "";
+      if (hint.length > SUPPORT_LIMIT || explanation.length > SUPPORT_LIMIT) continue;
+      const support = { hint: hint || undefined, explanation: explanation || undefined, explanationMode: "guided" as const };
+      const unverifiedSupport = (["hint", "explanation"] as const).filter(field => {
+        const value = support[field];
+        return value && (instruction.test(value) || !hasAnchor(value, passage.text));
+      });
+      const { safe, issue } = checkCardSupport(support, text);
+      const field = unverifiedSupport[0];
+      const supportIssue = issue ?? (field ? { field, error: "Revise or clear this text. Its source evidence could not be verified.", grounding: true as const } : undefined);
+      cards.push({ ...text, ...(supportIssue ? support : safe), ...(supportIssue && { supportIssue, unverifiedSupport }),
+        id: new Types.ObjectId().toHexString(), source: passage.source, excerpt, duplicate: null });
     } catch (error) { if (!(error instanceof ImportError)) throw error; }
   }
-  return { cards, count: parsed.cards.length };
+  return { cards, count: parsed.cards.length, invalidChoices };
 }
 
 /** Only keys that could match one of the <=100 drafts need to be retained. */

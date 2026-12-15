@@ -30,12 +30,12 @@ export async function listWorkspaceSubjects(userId: Types.ObjectId, folderId?: T
 
 export async function listWorkspaceCards(userId: Types.ObjectId, subjectId: Types.ObjectId, topicId?: Types.ObjectId) {
   return Flashcard.find({ userId, subjectId, ...(topicId ? { topicId } : {}) })
-    .select("_id topicId flashcardType question answer hint explanation createdAt").sort({ createdAt: -1, _id: -1 }).lean();
+    .select("_id topicId flashcardType question answer hint explanation explanationMode choiceMode customDistractors supportedReviewTypes createdAt").sort({ createdAt: -1, _id: -1 }).lean();
 }
 
 export function workspaceCard(card: Awaited<ReturnType<typeof listWorkspaceCards>>[number], topicNames: Map<string, string>): FlashcardItem {
   const topicId = card.topicId ? String(card.topicId) : null;
-  return { id: String(card._id), topicId, topicName: topicId ? topicNames.get(topicId) ?? null : null, flashcardType: card.flashcardType === "items" ? "items" : "standard", question: card.question, answer: card.answer, hint: card.hint ?? "", explanation: card.explanation ?? "" };
+  return { id: String(card._id), topicId, topicName: topicId ? topicNames.get(topicId) ?? null : null, flashcardType: card.flashcardType === "items" ? "items" : "standard", question: card.question, answer: card.answer, hint: card.hint ?? "", explanation: card.explanation ?? "", explanationMode: card.explanationMode ?? undefined, choiceMode: card.choiceMode ?? undefined, customDistractors: card.customDistractors ?? undefined, supportedReviewTypes: card.supportedReviewTypes ?? undefined };
 }
 
 export function subjectWorkspaceNavigation(subject: { _id: unknown; name: string }, folder?: { _id: unknown; name: string } | null) {

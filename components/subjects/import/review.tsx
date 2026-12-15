@@ -11,6 +11,7 @@ import type { DraftCard, Review, SaveResult } from "@/lib/smart-import/contract"
 import { FLASHCARDS_PAGE_SIZE } from "@/lib/subjects/workspace";
 import { FlashcardDetailsContent } from "../flashcard-details-content";
 import { FlashcardStudioRows } from "../flashcard-studio-rows";
+import { SupportRepairDialog } from "./support-repair-dialog";
 import { DraftSource, EditDraft } from "./edit";
 import { failure, ImportFailure, selectedAfterCheck, submitCards } from "./client";
 import { actions, checkClass, errorClass, heading, readingColumn, surface, warningClass } from "./layout";
@@ -23,6 +24,8 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   const [selected, setSelected] = useState(() => selectedAfterCheck(review.cards));
   const [view, setView] = useState<DraftCard | null>(null);
   const [edit, setEdit] = useState<DraftCard | null>(null);
+  const [supportEdit, setSupportEdit] = useState<DraftCard | null>(null);
+  const [repairOpen, setRepairOpen] = useState(false);
   const [remove, setRemove] = useState<DraftCard | null>(null);
   const [busy, setBusy] = useState(false);
   const [frozen, setFrozen] = useState(false);
@@ -32,6 +35,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   const toolbar = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const eligible = cards.filter(card => card.duplicate !== "exact" && !card.supportIssue);
+  const repairs = cards.filter(card => card.duplicate !== "exact" && card.supportIssue);
   const possible = cards.some(card => card.duplicate === "potential");
   const chosen = eligible.filter(card => selected.has(card.id));
   const all = eligible.length > 0 && chosen.length === eligible.length;
@@ -119,6 +123,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
         <div>
           <h2 className={heading}>Flashcards</h2>
           <p className="mt-1 text-sm text-muted">{count}</p>
+          {cards.length > 0 && <p className="mt-1 text-sm text-muted">{eligible.length} ready · {repairs.length} need support review</p>}
         </div>
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
           <input type="checkbox" className={checkClass} disabled={locked || !eligible.length} checked={all}
@@ -134,10 +139,23 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
         Changes stay in this tab until you refresh or leave. Draft expires <time dateTime={review.expiresAt}>{new Date(review.expiresAt).toLocaleString()}</time>.
       </p>}
     </div>
-    {cards.some(card => card.supportIssue) && <div className={warningClass}>
-      <p className="font-semibold">Fix or exclude flashcards with invalid learning support</p>
-      <ul className="list-disc pl-5">{cards.map(card => card.supportIssue && <li key={card.id}>{card.source} · {card.supportIssue.error}</li>)}</ul>
-      <p>Open Edit on the affected card to change or clear the field before selecting it.</p>
+    {repairs.length > 0 && <div className={warningClass}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold">Learning support needs review</p>
+        <Button variant="outline" onClick={() => setRepairOpen(true)} disabled={locked}>Repair with copied prompt</Button>
+      </div>
+      <ul className="space-y-4">
+        {repairs.map(card => {
+          const issue = card.supportIssue!;
+          const label = issue.field === "hint" ? "Hint" : "Explanation";
+          return <li key={card.id} className="min-w-0 border-t border-border pt-3 [overflow-wrap:anywhere]">
+            <p className="font-semibold">{card.source || card.id} · {label}</p>
+            <p>{issue.error}</p>
+            <p className="whitespace-pre-wrap text-muted">{card[issue.field] || "Empty"}</p>
+            <Button variant="outline" size="sm" onClick={() => setSupportEdit(card)} disabled={locked}>Edit {label}</Button>
+          </li>;
+        })}
+      </ul>
     </div>}
     {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <div className={warningClass}>
       {review.warnings.length > 0 && <p className="font-semibold">{review.paste ? "Check the pasted rows" : "Partial coverage"}</p>}
@@ -171,6 +189,9 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
       </Button>}
       <Button variant={cards.length ? "outline" : "primary"} disabled={busy || frozen} onClick={leave}>Back</Button>
     </div>
+    {repairOpen && <SupportRepairDialog cards={cards} apply={revise} close={() => setRepairOpen(false)} />}
+    {supportEdit && <EditDraft supportOnly card={supportEdit} topicId={topicId} close={() => setSupportEdit(null)}
+      apply={next => revise(cards.map(card => card.id === next.id ? next : card))} />}
     {view && <Modal open presentation="editorial" action="view" title="Flashcard details" onClose={() => setView(null)}
       footer={<Button variant="outline" onClick={() => setView(null)}>Close</Button>}>
       <FlashcardDetailsContent card={view} />

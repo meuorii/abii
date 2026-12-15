@@ -1,5 +1,6 @@
 
-import { checkSupport, SUPPORT_LIMIT } from "./learning-support";
+import { checkCardSupport, validateChoices, type ChoiceConfig } from "./flashcard-choices";
+import { SUPPORT_LIMIT, type ExplanationMode } from "./learning-support";
 import { ENUM_MAX_ITEMS, ENUM_MIN_ITEMS, MAX_ENUM_ANSWER_LENGTH, MAX_ENUM_ITEM_LENGTH } from "@/lib/quiz/config";
 import { parseEnumeration } from "@/lib/quiz/normalize";
 import type { FlashcardItem } from "./workspace";
@@ -7,8 +8,8 @@ import type { FlashcardItem } from "./workspace";
 export const QUESTION_LIMIT = 2000;
 export const STANDARD_ANSWER_LIMIT = 5000;
 export const HINT_LIMIT = SUPPORT_LIMIT;
-export type Draft = { type: FlashcardItem["flashcardType"]; question: string; answer: string; items: string[]; hint: string; explanation?: string; topicId: string };
-export type DraftField = "topic" | "question" | "answer" | "items" | "hint" | "explanation";
+export type Draft = ChoiceConfig & { type: FlashcardItem["flashcardType"]; question: string; answer: string; items: string[]; hint: string; explanation?: string; explanationMode?: ExplanationMode; topicId: string };
+export type DraftField = "topic" | "question" | "answer" | "items" | "hint" | "explanation" | "choices";
 
 export function createDraft(initial?: FlashcardItem, lockedTopic?: string): Draft {
   const items = initial?.flashcardType === "items" ? parseEnumeration(initial.answer) : [];
@@ -18,7 +19,11 @@ export function createDraft(initial?: FlashcardItem, lockedTopic?: string): Draf
     answer: initial?.flashcardType === "standard" ? initial.answer : "",
     items: items.length >= ENUM_MIN_ITEMS ? items : [...items, ...Array<string>(ENUM_MIN_ITEMS - items.length).fill("")],
     explanation: initial?.explanation ?? "",
+    explanationMode: initial ? initial.explanationMode : "guided",
     hint: initial?.hint ?? "",
+    ...(initial?.choiceMode && { choiceMode: initial.choiceMode }),
+    ...(initial?.customDistractors && { customDistractors: initial.customDistractors }),
+    ...(initial?.supportedReviewTypes && { supportedReviewTypes: initial.supportedReviewTypes }),
     topicId: lockedTopic ?? initial?.topicId ?? "",
   };
 }
@@ -47,7 +52,15 @@ export function validateDraft(draft: Draft, validTopics: readonly string[], init
     return failure("answer", `Enter an answer with up to ${STANDARD_ANSWER_LIMIT} characters.`);
   }
   const explanation = draft.explanation?.trim() ?? "";
-  const { issue } = checkSupport({ hint, explanation }, { question, answer, flashcardType: draft.type });
+  const content = { question, answer, flashcardType: draft.type };
+  const custom = draft.type === "standard" && draft.choiceMode === "custom";
+  const { config, error } = validateChoices({
+    choiceMode: custom ? "custom" : undefined,
+    customDistractors: custom ? draft.customDistractors : undefined,
+    supportedReviewTypes: draft.type === "standard" ? draft.supportedReviewTypes : undefined,
+  }, content);
+  if (error !== undefined) return failure("choices", error);
+  const { safe, issue } = checkCardSupport({ hint, explanation, explanationMode: draft.explanationMode }, content);
   if (issue) return failure(issue.field, issue.error);
-  return { payload: { topicId: draft.topicId, flashcardType: draft.type, question, answer, hint, explanation } } as const;
+  return { payload: { topicId: draft.topicId, flashcardType: draft.type, question, answer, hint, explanation, ...(safe.explanationMode && { explanationMode: safe.explanationMode }), ...config } } as const;
 }

@@ -27,14 +27,14 @@ async function handle(request: Request, context: Context) {
         { $match: { ...scope, expiresAt: { $gt: now } } },
         { $project: {
           questions: 1,
-          index: { $indexOfArray: [{ $map: { input: "$questions", as: "q", in: { $ifNull: ["$q.answered", false] } } }, false] },
+          index: { $indexOfArray: [{ $map: { input: "$questions", as: "q", in: { $ifNull: ["$$q.answered", false] } } }, false] },
         } },
         { $project: { index: 1, question: { $arrayElemAt: ["$questions", "$index"] } } },
       ]);
       if (!quiz) return missing();
       const owner = await User.findById(userId).select("hintPeriod settings.studyTimezone").lean();
       if (!owner) return missing();
-      const hint = quiz.index >= 0 && quiz.question?.hintRevealed ? publicSupport(quiz.question).hint : null;
+      const hint = quiz.index >= 0 && quiz.question?.hintRevealed ? publicSupport(quiz.question, true).hint : null;
       return privateJson({ index: quiz.index, hint, balance: hintBalance(hintPeriod(owner.hintPeriod, owner.settings?.studyTimezone, now), now) });
     }
     if (!await checkAuthRateLimit("quiz-hint", String(userId), 60, 60000)) {
@@ -52,7 +52,7 @@ async function handle(request: Request, context: Context) {
         { $match: active },
         { $project: {
           question: { $arrayElemAt: ["$questions", index] },
-          first: { $indexOfArray: [{ $map: { input: "$questions", as: "q", in: { $ifNull: ["$q.answered", false] } } }, false] },
+          first: { $indexOfArray: [{ $map: { input: "$questions", as: "q", in: { $ifNull: ["$$q.answered", false] } } }, false] },
         } },
       ]).session(session);
       if (!quiz?.question) return missing();

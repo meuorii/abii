@@ -26,7 +26,9 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
   const [hints, setHints] = useState(true);
   const [explanations, setExplanations] = useState(true);
   const mode = draft.mode ?? (draft.enhanced ? "enhanced" : "classic");
-  const aiPrompt = structuredPrompt({ hints, explanations });
+  const [exam, setExam] = useState(false);
+  const [comprehensive, setComprehensive] = useState(false);
+  const aiPrompt = structuredPrompt({ hints, explanations, exam, comprehensive });
   const [showPrompt, setShowPrompt] = useState(false);
   const { toast } = useToast();
   useEffect(() => {
@@ -88,7 +90,7 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
             <option value="structured">Strict Structured</option><option value="enhanced">Enhanced TSV</option><option value="classic">Classic</option>
           </select>
         </label>
-        {mode === "structured" ? <p className="text-muted">One physical line with [Question], [Answer], [Hint] and [Explanation]. Keep all four labels.</p> : mode === "enhanced" ? <p className="text-muted">Separate Question, Answer, Hint and Explanation with tabs. Keep empty columns.</p> : <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={draft.auto} onChange={event => update({ auto: event.target.checked })} />Detect separators automatically</label>}
+        {mode === "structured" ? <p className="text-muted">One physical line with [Question], [Answer], [Hint] and [Explanation]. Keep all four labels. Custom Choices add [A] through [D] before [Answer] and may add [Review] after it.</p> : mode === "enhanced" ? <p className="text-muted">Separate Question, Answer, Hint and Explanation with tabs. Keep empty columns.</p> : <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={draft.auto} onChange={event => update({ auto: event.target.checked })} />Detect separators automatically</label>}
         {mode === "classic" && !draft.auto && <div className="grid gap-3 @[32rem]:grid-cols-2">
           <label className="grid gap-1">Between question and answer
             <select className={control} value={draft.field} onChange={event => update({ field: event.target.value })}>
@@ -142,6 +144,23 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
     <Modal open={configure} onClose={() => setConfigure(false)} presentation="editorial" action="information" title="Customize your prompt"
       footer={<><button type="button" className={modalCancelClass} onClick={() => setConfigure(false)}>Cancel</button><Button onClick={copyPrompt}>{mode !== "structured" && draft.text.trim() ? "Switch Format and Copy" : "Copy AI Prompt"}</Button></>}>
       <div className="space-y-3 text-sm leading-6">
+        {([
+          { name: "generation", label: "Generation mode", value: exam, change: setExam, options: [
+            ["Standard Active Recall", "Build knowledge through recall of concepts, facts, rules and processes."],
+            ["Exam-Style Practice", "Apply what you know with question-specific choices and compatible review formats."],
+          ] },
+          { name: "coverage", label: "Content coverage", value: comprehensive, change: setComprehensive, options: [
+            ["Study Materials Only", "Use the supplied learning materials."],
+            ["Comprehensive Topic Coverage", "Cover core concepts, rules, exceptions, common mistakes and applications."],
+          ] },
+        ] as const).map(group => <fieldset key={group.name} className="min-w-0 space-y-2">
+          <legend className="font-semibold">{group.label}</legend>
+          {group.options.map(([label, description], index) => <label key={label} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-background p-3">
+            <input type="radio" name={group.name} checked={group.value === Boolean(index)} onChange={() => group.change(Boolean(index))}
+              className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary-hover" />
+            <span className="min-w-0 font-semibold">{label}<span className="block font-normal text-muted">{description}</span></span>
+          </label>)}
+        </fieldset>)}
         <p className="font-semibold">Questions and answers · Required</p>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={hints} onChange={event => setHints(event.target.checked)} />Hints · Short recall clues</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={explanations} onChange={event => setExplanations(event.target.checked)} />Explanations · Simple background for understanding the concept</label>

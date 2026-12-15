@@ -1,4 +1,5 @@
 import "server-only";
+import { REVIEW_TYPES } from "@/lib/subjects/flashcard-choices";
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
 
 const flashcardSchema = new Schema(
@@ -30,6 +31,10 @@ const flashcardSchema = new Schema(
       minlength: [1, "Answer cannot be empty"],
       maxlength: [5000, "Answer must be 5000 characters or fewer"],
     },
+    choiceMode: { type: String, enum: ["automatic", "custom"] as const },
+    customDistractors: { type: [String], default: undefined },
+    supportedReviewTypes: { type: [String], enum: REVIEW_TYPES, default: undefined },
+    explanationMode: { type: String, enum: ["guided", "after-answer"] as const },
     explanation: { type: String, trim: true, maxlength: 1000 },
     hint: {
       type: String,
@@ -59,7 +64,7 @@ flashcardSchema.pre("save", function () {
 });
 
 // Replace stale development schemas without touching stored documents.
-if (mongoose.models.Flashcard && (!mongoose.models.Flashcard.schema.path("explanation") || !mongoose.models.Flashcard.schema.path("importFingerprint"))) mongoose.deleteModel("Flashcard");
+if (mongoose.models.Flashcard && (!mongoose.models.Flashcard.schema.path("explanationMode") || !mongoose.models.Flashcard.schema.path("choiceMode") || !mongoose.models.Flashcard.schema.path("explanation") || !mongoose.models.Flashcard.schema.path("importFingerprint"))) mongoose.deleteModel("Flashcard");
 
 export type FlashcardDocument = InferSchemaType<typeof flashcardSchema>;
 export const Flashcard: Model<FlashcardDocument> =

@@ -11,6 +11,8 @@ const quizQuestionSchema = new Schema(
     learningStatus: { type: String, enum: ["new", "scheduled", "practice", "learning", "mastered"] },
     flashcardId: { type: Schema.Types.ObjectId, ref: "Flashcard", required: true },
     prompt: { type: String, required: true },
+    explanationMode: { type: String, enum: ["guided", "after-answer"] as const },
+    gradedExplanation: { type: String, maxlength: 1000 },
     explanation: { type: String, maxlength: 1000 },
     hintRevealed: { type: Boolean, default: false },
     hint: { type: String, default: undefined },
@@ -70,7 +72,7 @@ quizSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "quiz_s
 {
   const cached = mongoose.models.QuizSession;
   const questionSchema = (cached?.schema.path("questions") as unknown as { schema?: { path: (p: string) => unknown } } | undefined)?.schema;
-  if (cached && (!questionSchema?.path("hintRevealed") || !questionSchema.path("expectedItems") || !questionSchema.path("reviewRecordPending") || !questionSchema.path("achievementDayKey") || !cached.schema.path("scope") || !cached.schema.path("reviewFilter") || !cached.schema.path("lastActivityAt") || !cached.schema.path("resumedAt"))) delete mongoose.models.QuizSession;
+  if (cached && (!questionSchema?.path("explanationMode") || !questionSchema.path("gradedExplanation") || !questionSchema.path("hintRevealed") || !questionSchema.path("expectedItems") || !questionSchema.path("reviewRecordPending") || !questionSchema.path("achievementDayKey") || !cached.schema.path("scope") || !cached.schema.path("reviewFilter") || !cached.schema.path("lastActivityAt") || !cached.schema.path("resumedAt"))) delete mongoose.models.QuizSession;
 }
 
 export type QuizSessionDocument = InferSchemaType<typeof quizSessionSchema>;

@@ -1,3 +1,5 @@
+import type { ExplanationMode } from "./learning-support";
+import type { ChoiceConfig } from "./flashcard-choices";
 
 export const MATERIALS_PAGE_SIZE = 8;
 export const FLASHCARDS_PAGE_SIZE = 10;
@@ -16,7 +18,7 @@ export type SubjectItem = {
 
 export type FolderOption = { id: string; name: string };
 export type FolderItem = FolderOption & { description: string; updatedAt: string; subjectCount: number };
-export type FlashcardItem = {
+export type FlashcardItem = ChoiceConfig & {
   id: string;
   topicId: string | null;
   topicName: string | null;
@@ -25,6 +27,7 @@ export type FlashcardItem = {
   answer: string;
   hint: string;
   explanation?: string;
+  explanationMode?: ExplanationMode;
 };
 
 export function byName<T extends { id: string; name: string }>(a: T, b: T) {

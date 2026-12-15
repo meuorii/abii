@@ -18,7 +18,7 @@ import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { QUIZ_TYPE_LABELS, type PublicSession, type QuestionResult, type QuizSummary, type QuizType } from "@/lib/quiz/types";
 import { answerPayload, choiceShortcut, plainKey, readAutoSubmit } from "@/lib/quiz/answer-interaction";
 import { useQuizHint } from "./use-quiz-hint";
-import { BookOpen, CalendarClock, Circle, CircleCheck, CircleDashed, LoaderCircle, Check, X, ChevronDown, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
+import { BookOpen, Lightbulb, CalendarClock, Circle, CircleCheck, CircleDashed, LoaderCircle, Check, X, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { QuizAnswerFeedback } from "@/components/review/quiz-answer-feedback";
 import { getQuizAnswerFeedbackContent } from "@/lib/quiz/answer-feedback";
 import { QuizCompletion } from "@/components/review/quiz-completion";
@@ -71,9 +71,9 @@ function questionTypeLabel(type: QuizType): string {
   }
 }
 
+function BulbIcon() { return <Lightbulb className="h-4 w-4" aria-hidden="true" />; }
 function CheckIcon() { return <Check className="h-5 w-5" aria-hidden="true" />; }
 function CrossIcon() { return <X className="h-5 w-5" aria-hidden="true" />; }
-function BulbIcon() { return <Lightbulb className="h-4 w-4" aria-hidden="true" />; }
 
 function SelectionMark({ reduceMotion }: { reduceMotion: boolean }) {
   return <AnimatePresence initial={false}>
@@ -126,8 +126,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const [selectedTruth, setSelectedTruth] = useState<boolean | null>(null);
   const [text, setText] = useState("");
   const [itemAnswers, setItemAnswers] = useState<string[]>([]);
+  const [openHintFor, setOpenHintFor] = useState<string | null>(null);
   const [reading, setReading] = useState<{ attempt: string; graded: boolean; open: boolean }>();
-  const [hintOpen, setHintOpen] = useState(false);
   const [answerExpanded, setAnswerExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -170,13 +170,16 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   const attempt = `${initial.id}:${question?.index}:${currentRound}`;
   const hints = useQuizHint(initial.id, question, currentSession.status === "active" && Boolean(question));
-  const explanationOpen = Boolean(question?.explanation) &&
-    (reading?.attempt === attempt && reading.graded === hasResult ? reading.open : hasResult);
+  const hintOpen = openHintFor === attempt && !hasResult;
+  const setHintOpen = (open: boolean) => setOpenHintFor(open ? attempt : null);
   const exhausted = hints.balance?.remaining === 0 && !hints.hint && !hints.offline && !hints.uncertain;
+  const explanation = result?.gradedExplanation ?? question?.explanation;
+  const explanationOpen = Boolean(explanation) &&
+    (reading?.attempt === attempt && reading.graded === hasResult ? reading.open : hasResult);
   const status = question?.incorrectLastRound ? "practice" : question?.learningStatus;
   const [StatusIcon, statusLabel, statusClass, description] = status && Object.hasOwn(statusStyles, status)
     ? statusStyles[status] : [];
-  const locked = busy || Boolean(result) || Boolean(retryBody);
+  const locked = busy || hints.pending || Boolean(result) || Boolean(retryBody);
 
   useLayoutEffect(() => {
     activeAttempt.current = attempt;
@@ -311,14 +314,14 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const hasSelection = !result && (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice" ? selOption !== null : question.type === "true-false" ? selTruth !== null : false);
   const reactionSeed = question.index * 17 + currentRound * 7 + (selOption ?? (selTruth === true ? 1 : selTruth === false ? 2 : 0));
   const requestExit = (destination: string) => {
-    if (busyRef.current) return;
+    if (busyRef.current || hints.isRevealing()) return;
     if (hasDraft || hasSelection) { setExitDestination(destination); setExitConfirm(true); }
     else router.push(destination);
   };
   const reaction = resolveQuizReaction({ gradedResult: result ? { correct: result.correct } : null, hasSelection, hasDraft, seed: reactionSeed });
   const radioIndex = (autoSubmit ? radioFocus : null) ?? selOption ?? (selTruth === false ? 1 : 0);
   const draft = answerPayload(question, selectedTruth ?? selectedOption, text, itemAnswers);
-  const canSubmit = !busy && !result && Boolean(retryBody || draft);
+  const canSubmit = !busy && !hints.pending && !result && Boolean(retryBody || draft);
 
   async function restart() {
     if (restartPending.current) return;
@@ -348,7 +351,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   async function submit(choice?: boolean | number) {
-    if (busyRef.current || result || !question || exitConfirm || modalOpen() || activeAttempt.current !== attempt) return;
+    if (busyRef.current || hints.isRevealing() || result || !question || exitConfirm || modalOpen() || activeAttempt.current !== attempt) return;
     const payload = choice === undefined ? draft : answerPayload(question, choice, text, itemAnswers);
     if (!payload && !retryBody) return;
     const body = retryBody ?? JSON.stringify({ questionIndex: question.index, ...payload });
@@ -386,7 +389,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   async function next() {
-    if (busyRef.current || exitConfirm || !result || modalOpen() || activeAttempt.current !== attempt) return;
+    if (busyRef.current || hints.isRevealing() || exitConfirm || !result || modalOpen() || activeAttempt.current !== attempt) return;
     busyRef.current = true;
     setCountdown(null);
     setRadioFocus(null);
@@ -397,7 +400,6 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       setSelectedTruth(null);
       setText("");
       setItemAnswers([]);
-      setHintOpen(false);
       setAnswerExpanded(false);
       return;
     }
@@ -431,7 +433,6 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         setSelectedTruth(null);
         setText("");
         setItemAnswers([]);
-        setHintOpen(false);
         setAnswerExpanded(false);
         setRoundNotice(`${hasIncorrectToReview ? `Round ${round} — Let's review your mistakes first. Questions you missed in the previous round will appear first, followed by cards that still need more practice.` : `Round ${round} — Keep building your mastery. You're making progress! A few more correct answers will help you complete these cards.`} These cards need ${target} consecutive correct answers in ${QUIZ_TYPE_LABELS[initial.type]}; a wrong answer resets this quiz type's streak.`);
         toast({ kind: "info", title: `Round ${round} started`, message: hasIncorrectToReview ? "Questions you missed will appear first." : "Keep going — these cards need a little more practice." });
@@ -465,7 +466,6 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         setSelectedTruth(null);
         setText("");
         setItemAnswers([]);
-        setHintOpen(false);
         setAnswerExpanded(false);
         setCurrentSession(recoveredSession);
         setQuestions(recoveredSession.questions);
@@ -518,13 +518,13 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   }
 
   function chooseOption(next: number) {
-    if (locked || busyRef.current || activeAttempt.current !== attempt) return;
+    if (locked || busyRef.current || hints.isRevealing() || activeAttempt.current !== attempt) return;
     setSelectedOption(next);
     if (autoSubmit) void submit(next);
     if (error) setError("");
   }
   function chooseTruth(next: boolean) {
-    if (locked || busyRef.current || activeAttempt.current !== attempt) return;
+    if (locked || busyRef.current || hints.isRevealing() || activeAttempt.current !== attempt) return;
     setSelectedTruth(next);
     if (autoSubmit) void submit(next);
     if (error) setError("");
@@ -566,7 +566,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const navigation = <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]}
     back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" disabled={busy} onClick={() => requestExit("/review")}>Exit Quiz</Button>} />;
 
-  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint quizHasFeedback={gradedAnswer !== undefined} quizExplanation={Boolean(question.explanation)} />}
+  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint quizHasFeedback={gradedAnswer !== undefined} quizExplanation={Boolean(explanation)} />}
     onReady={() => setReady(true)}>
       <ScrollReveal preset="card" revealOnFocus><section aria-labelledby="question-heading" className={reviewCard}>
           <div className={quizMetadata}>
@@ -616,7 +616,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
             />
           )}
-          {question.explanation && <div className={`${reviewSpacing.heading} rounded-xl bg-background ${reviewSpacing.panel}`}>
+          {explanation && <div className={`${reviewSpacing.heading} rounded-xl bg-background ${reviewSpacing.panel}`}>
             <button type="button" className={`flex min-h-11 w-full items-center gap-3 rounded-lg text-left ${reviewFocus}`}
               aria-expanded={explanationOpen} aria-controls="concept-copy"
               onClick={() => setReading({ attempt, graded: hasResult, open: !explanationOpen })}>
@@ -625,7 +625,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               <ChevronDown aria-hidden="true" className={`size-4 shrink-0 motion-safe:transition-transform ${explanationOpen ? "rotate-180" : ""}`} />
             </button>
             <div id="concept-copy" hidden={!explanationOpen} className="mt-4 space-y-3">
-              <p className="whitespace-pre-wrap text-base leading-7 [overflow-wrap:anywhere]">{question.explanation}</p>
+              <p className="whitespace-pre-wrap text-base leading-7 [overflow-wrap:anywhere]">{explanation}</p>
               {result && autoNext && <p role="status" className="text-sm text-muted">Auto-next paused for reading.</p>}
             </div>
           </div>}
@@ -774,10 +774,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             <div className={reviewSpacing.sessionActions}>
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <Button type="button" variant="outline" size="md" aria-expanded={hintOpen && Boolean(hints.hint)}
-                  disabled={hints.pending || (!hints.hint && (busy || !!retryBody || !!result || !question.hasHint || exhausted))}
+                  disabled={hints.pending || busy || !!retryBody || !!result || (!hints.hint && (!question.hasHint || exhausted))}
                   onClick={async () => {
                     if (hints.hint) return setHintOpen(!hintOpen);
-                    if (busyRef.current) return;
+                    if (busyRef.current || result || activeAttempt.current !== attempt) return;
                     const index = await hints.reveal();
                     if (index === question.index && activeAttempt.current === attempt) setHintOpen(true);
                   }} className="min-h-11 w-full flex-wrap rounded-full text-xs sm:w-auto">

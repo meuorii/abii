@@ -1,4 +1,5 @@
-import { checkSupport } from "@/lib/subjects/learning-support";
+import { checkCardSupport, validateChoices } from "@/lib/subjects/flashcard-choices";
+import type { FlashcardDocument } from "@/models/Flashcard";
 import { NextResponse } from "next/server";
 import mongoose, { isValidObjectId } from "mongoose";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -30,24 +31,36 @@ export async function GET(_request: Request, { params }: Context) {
   const card = await ownedCard(subjectId, flashcardId, String(user._id));
   if (!card) return NextResponse.json({ error: "This flashcard could not be found." }, { status: 404 });
   const topic = card.topicId ? await Topic.findOne({ _id: card.topicId, userId: user._id, subjectId }).select("name").lean() : null;
-  return NextResponse.json({ card: { id: String(card._id), topicId: card.topicId ? String(card.topicId) : null, topicName: topic?.name ?? null, flashcardType: card.flashcardType, question: card.question, answer: card.answer, hint: card.hint ?? "", explanation: card.explanation ?? "" } });
+  return NextResponse.json({ card: { id: String(card._id), topicId: card.topicId ? String(card.topicId) : null, topicName: topic?.name ?? null, flashcardType: card.flashcardType, question: card.question, answer: card.answer, hint: card.hint ?? "", explanation: card.explanation ?? "", explanationMode: card.explanationMode, choiceMode: card.choiceMode, customDistractors: card.customDistractors, supportedReviewTypes: card.supportedReviewTypes } });
 }
 
 export async function PATCH(request: Request, { params }: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please log in to update this flashcard." }, { status: 401 });
   const { subjectId, flashcardId } = await params;
-  let body: { question?: unknown; answer?: unknown; hint?: unknown; explanation?: unknown; flashcardType?: unknown; topicId?: unknown };
+  let body: { question?: unknown; answer?: unknown; hint?: unknown; choiceMode?: unknown; customDistractors?: unknown; supportedReviewTypes?: unknown; explanation?: unknown; explanationMode?: unknown; flashcardType?: unknown; topicId?: unknown };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 });
   const type = body.flashcardType;
   if (!isFlashcardType(type)) return NextResponse.json({ error: "Choose Standard or Enumeration." }, { status: 400 });
   const question = typeof body.question === "string" ? body.question.trim() : "";
   const answer = typeof body.answer === "string" ? body.answer.trim() : "";
-  const support = (card: { hint?: string | null; explanation?: string | null }) => checkSupport({
-    hint: "hint" in body ? body.hint : card.hint,
-    explanation: "explanation" in body ? body.explanation : card.explanation,
-  }, { question, answer, flashcardType: type });
+  const content = { question, answer, flashcardType: type };
+  function updatedContent(card: FlashcardDocument) {
+    const replacing = "choiceMode" in body || "customDistractors" in body || "supportedReviewTypes" in body;
+    const { config, error } = validateChoices(replacing ? body : {
+      choiceMode: card.choiceMode, customDistractors: card.customDistractors, supportedReviewTypes: card.supportedReviewTypes,
+    }, content);
+    if (error !== undefined) return { error } as const;
+    const { safe, issue } = checkCardSupport({
+      hint: "hint" in body ? body.hint : card.hint,
+      explanation: "explanation" in body ? body.explanation : card.explanation,
+      explanationMode: "explanationMode" in body ? body.explanationMode : card.explanationMode ?? undefined,
+    }, content);
+    if (issue) return { error: issue.error } as const;
+    return { fields: { ...content, hint: safe.hint, explanation: safe.explanation, explanationMode: safe.explanationMode, choiceMode: config.choiceMode,
+      customDistractors: config.customDistractors, supportedReviewTypes: config.supportedReviewTypes } } as const;
+  }
   if (!question || question.length > 2000) return NextResponse.json({ error: "Question is required and must be 2000 characters or fewer." }, { status: 400 });
   if (!answer || answer.length > (type === "items" ? MAX_ENUM_ANSWER_LENGTH : 5000)) return NextResponse.json({ error: "Answer is required or exceeds its character limit." }, { status: 400 });
   if (type === "items") {
@@ -75,10 +88,10 @@ export async function PATCH(request: Request, { params }: Context) {
         const topic = await Topic.findOne({ _id: body.topicId, userId: user._id, subjectId: subject._id }).select("_id name").session(session);
         if (!topic) throw new Error("TOPIC_NOT_FOUND");
         materialChanged = normalizeText(current.question) !== normalizeText(question) || normalizeText(current.answer) !== normalizeText(answer) || current.flashcardType !== type;
-        const { safe: { hint, explanation }, issue } = support(current);
-        if (issue) throw new Error("SUPPORT:" + issue.error);
-        contentChanged = current.question !== question || current.answer !== answer || current.hint !== hint || current.explanation !== explanation || current.flashcardType !== type;
-        current.set({ question, answer, hint, explanation, flashcardType: type, topicId: topic._id });
+        const update = updatedContent(current);
+        if (update.error !== undefined) throw new Error("SUPPORT:" + update.error);
+        contentChanged = Object.entries(update.fields).some(([field, value]) => JSON.stringify(current.get(field)) !== JSON.stringify(value));
+        current.set({ ...update.fields, topicId: topic._id });
         await current.save({ session, timestamps: contentChanged });
         card = current;
         topicName = topic.name;
@@ -97,21 +110,21 @@ export async function PATCH(request: Request, { params }: Context) {
       await ReviewRecord.deleteMany({ userId: user._id, flashcardId: savedCard._id });
       await QuizSession.deleteMany({ userId: user._id, status: "active", "questions.flashcardId": savedCard._id });
     }
-    return NextResponse.json({ card: { id: String(savedCard._id), topicId: String(savedCard.topicId), topicName, flashcardType: savedCard.flashcardType, question: savedCard.question, answer: savedCard.answer, hint: savedCard.hint ?? "", explanation: savedCard.explanation ?? "" }, masteryReset: materialChanged });
+    return NextResponse.json({ card: { id: String(savedCard._id), topicId: String(savedCard.topicId), topicName, flashcardType: savedCard.flashcardType, question: savedCard.question, answer: savedCard.answer, hint: savedCard.hint ?? "", explanation: savedCard.explanation ?? "", explanationMode: savedCard.explanationMode, choiceMode: savedCard.choiceMode, customDistractors: savedCard.customDistractors, supportedReviewTypes: savedCard.supportedReviewTypes }, masteryReset: materialChanged });
   }
   const current = await Flashcard.findOne({ _id: flashcardId, subjectId: subject._id, userId: user._id });
   if (!current) return NextResponse.json({ error: "This flashcard could not be found." }, { status: 404 });
-  const { safe: { hint, explanation }, issue } = support(current);
-  if (issue) return NextResponse.json({ error: issue.error }, { status: 400 });
+  const update = updatedContent(current);
+  if (update.error !== undefined) return NextResponse.json({ error: update.error }, { status: 400 });
   const materialChanged = normalizeText(current.question) !== normalizeText(question) || normalizeText(current.answer) !== normalizeText(answer) || current.flashcardType !== type;
-  current.set({ question, answer, hint, explanation, flashcardType: type });
+  current.set(update.fields);
   await current.save();
   if (materialChanged) {
     await ReviewRecord.deleteMany({ userId: user._id, flashcardId: current._id });
     await QuizSession.deleteMany({ userId: user._id, status: "active", "questions.flashcardId": current._id });
   }
   const topic = current.topicId ? await Topic.findOne({ _id: current.topicId, userId: user._id, subjectId: subject._id }).select("name").lean() : null;
-  return NextResponse.json({ card: { id: String(current._id), topicId: current.topicId ? String(current.topicId) : null, topicName: topic?.name ?? null, flashcardType: current.flashcardType, question: current.question, answer: current.answer, hint: current.hint ?? "", explanation: current.explanation ?? "" }, masteryReset: materialChanged });
+  return NextResponse.json({ card: { id: String(current._id), topicId: current.topicId ? String(current.topicId) : null, topicName: topic?.name ?? null, flashcardType: current.flashcardType, question: current.question, answer: current.answer, hint: current.hint ?? "", explanation: current.explanation ?? "", explanationMode: current.explanationMode, choiceMode: current.choiceMode, customDistractors: current.customDistractors, supportedReviewTypes: current.supportedReviewTypes }, masteryReset: materialChanged });
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
