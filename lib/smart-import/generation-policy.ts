@@ -20,8 +20,12 @@ export const generationPolicy = [
 export const defaultSupport = { hints: true, explanations: true };
 export function supportPolicy({ hints, explanations } = defaultSupport) {
   return [
-    hints ? "Write one short, specific recall clue using a relevant association, characteristic, relationship or analogy. Avoid generic reminders such as “Recall the terminology” or “Think about the concept”." : "Leave Hint empty.",
-    explanations ? "Teach relevant background or relationships in one to three short beginner-friendly sentences. Use supported examples where helpful. Avoid jargon, filler and repeating the question." : "Leave Explanation empty.",
-    "Use only source-supported material in the original language. Keep support safe before answering, including both fields together. Never give the decisive fact, synonyms, acronym expansion, list items, solution, numeric result, truth judgment or elimination clues. Omit unsupported or unsafe content by leaving the field empty. Avoid placeholders. Maximum 1000 characters per optional field.",
+    hints ? "Write one short, specific mental cue. Use a familiar association, simple analogy or concrete clue. Vary openings and skip generic prompts like ‘Consider the terminology’ or ‘Recall the classification’." : "Leave Hint empty.",
+    explanations ? [
+      "Write like a friendly tutor speaking to a beginner. Aim for a Grade 6–8 reading level where practical. Use one or two short sentences, roughly 15–35 words when sufficient. Clarity matters more than length.",
+      "Explain one idea at a time with everyday words and active, natural sentences. Keep necessary technical terms. Use concrete relationships, practical situations or familiar analogies supported by the source. Avoid jargon, abstract filler and restating the question.",
+      "Style examples only. Use your own wording for the source: ‘Longer paths mean more steps to find a value. This can make searching slower.’ ‘Adding or removing values can make a tree uneven.’",
+    ].join(" ") : "Leave Explanation empty.",
+    "Use only source-supported material in the original language. Keep support safe before answering, including both fields together. Never give the correct answer, decisive tested fact, obvious synonyms, acronym expansion, list items, solution, numeric result, truth judgment or elimination clues. Omit unsupported or unsafe content by leaving the field empty. Avoid placeholders. Maximum 1000 characters per optional field.",
   ].join(" ");
 }

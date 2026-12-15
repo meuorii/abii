@@ -5,6 +5,7 @@ import { checkSupport } from "@/lib/subjects/learning-support";
 import { createDraft, validateDraft } from "@/lib/subjects/flashcard-draft";
 import { parsePaste } from "@/lib/smart-import/paste-parser";
 import { candidates, submitted } from "@/lib/smart-import/cards";
+import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
 import { requestBody, RESERVATION } from "@/lib/smart-import/provider";
 import { estimate } from "@/lib/smart-import/prepare";
 import { fingerprint } from "@/lib/smart-import/fingerprint";
@@ -68,6 +69,18 @@ test("provider preferences gate optional text independently and retain grounded 
   for (const hints of [false, true]) for (const explanations of [false, true]) {
     const prefs = { hints, explanations };
     const body = requestBody([passage], 20, prefs);
+    const providerPrompt = JSON.parse(body).messages.find((message: { role: string }) => message.role === "system").content;
+    for (const prompt of [structuredPrompt(prefs), providerPrompt]) {
+      assert.equal(prompt.includes("one short, specific mental cue"), hints);
+      assert.equal(prompt.includes("Leave Hint empty."), !hints);
+      assert.equal(prompt.includes("Grade 6–8 reading level where practical"), explanations);
+      assert.equal(prompt.includes("roughly 15–35 words when sufficient"), explanations);
+      assert.equal(prompt.includes("Longer paths mean more steps to find a value."), explanations);
+      assert.equal(prompt.includes("Adding or removing values can make a tree uneven."), explanations);
+      assert.equal(prompt.includes("Leave Explanation empty."), !explanations);
+      assert.match(prompt, /Never give the correct answer, decisive tested fact, obvious synonyms/);
+      assert.match(prompt, /Maximum 1000 characters per optional field/);
+    }
     assert.ok(estimate(body) + JSON.parse(body).max_completion_tokens + 512 <= RESERVATION);
     const draft = candidates(content({}), [passage], 20, prefs).cards[0];
     assert.equal(draft.hint, hints ? hint : undefined);
