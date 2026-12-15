@@ -10,7 +10,7 @@ import { generate } from "@/lib/smart-import/generate";
 import { begin, cancel, expired, fail, readJob, requireDestination, status } from "@/lib/smart-import/jobs";
 import { preparePaste } from "@/lib/smart-import/paste";
 import { save } from "@/lib/smart-import/save";
-import type { JobKey } from "@/models/SmartImport";
+import { SmartImport, type JobKey } from "@/models/SmartImport";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -43,7 +43,10 @@ async function upload(request: Request, key: JobKey, timezone?: string) {
         if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
       };
       try {
-        const review = await generate(key, bytes, filename, mime, limits, timezone, signal, stage => send({ stage }));
+        const review = await generate(key, bytes, filename, mime, limits, timezone, signal, stage => send({ stage }), undefined, {
+          hints: request.headers.get("x-include-hints") !== "false",
+          explanations: request.headers.get("x-include-explanations") !== "false",
+        });
         send({ review });
       } catch (cause) {
         await fail(key, cause).catch(() => undefined);
@@ -100,7 +103,11 @@ async function handle(request: Request, context: Context) {
     if (action === "check") {
       const draft = await readJob(key);
       if (draft.state !== "review" || !draft.review) throw expired();
-      return privateJson({ cards: await checkDuplicates(key, submitted(draft.review.cards, input, draft.review.paste)) });
+      const cards = await checkDuplicates(key, submitted(draft.review.cards, input, draft.review.paste, true));
+      const updated = await SmartImport.updateOne({ ...key, state: "review", expiresAt: { $gt: new Date() } },
+        { $set: { "review.cards": cards } });
+      if (!updated.matchedCount) throw expired();
+      return privateJson({ cards });
     }
     const result = await save(key, input);
     if (result.saved) {

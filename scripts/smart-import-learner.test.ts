@@ -135,7 +135,7 @@ test("shared review retains the library row and complete details, with separate 
   assert.match(studio, /parseEnumeration\(card.answer\)[\s\S]*answers.slice\(0, 3\)[\s\S]*answers.length - 3/);
   assert.equal(studio.match(/grid size-11 place-items-center/g)?.length, 3);
   assert.match(studio, /draft \? draft.onRemove\(card\) : onDelete\(card\)/);
-  assert.match(studio, /disabled=\{draft.locked \|\| duplicate === "exact"\}/);
+  assert.match(studio, /disabled=\{draft.locked \|\| duplicate === "exact" \|\| draft.canSelect\?\.\(card\) === false\}/);
   assert.match(studio, /draft && card.flashcardType === "standard" && card.answer.length > MAX_QUIZ_ANSWER_LENGTH/);
   assert.match(read("../flashcard-details-content.tsx"), /parseEnumeration\(card.answer\).map/);
   assert.match(read("edit.tsx"), /validateDraft\([\s\S]*presentation="editorial"[\s\S]*paste && <label[\s\S]*aria-invalid[\s\S]*DraftSource/);
@@ -143,7 +143,7 @@ test("shared review retains the library row and complete details, with separate 
 
 test("collection-wide selection exposes indeterminate state, avoids exact matches and locks Back during reconciliation", () => {
   const review = read("review.tsx");
-  assert.match(review, /eligible = cards.filter\(card => card.duplicate !== "exact"\)/);
+  assert.match(review, /eligible = cards.filter\(card => card.duplicate !== "exact" && !card.supportIssue\)/);
   assert.match(review, /input.indeterminate = !all && chosen.length > 0/);
   assert.match(review, /new Set\(all \? \[\] : eligible.map\(card => card.id\)\)/);
   assert.match(review, /if \(!chosen.length \|\| savingNow.current/);

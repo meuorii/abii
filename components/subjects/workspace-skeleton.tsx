@@ -90,7 +90,7 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration }
         <div data-writing-canvas-skeleton className={editorCanvasClass}>
           {[0, 1].map(side => <div key={side} className={editorSideClass}>{bar("h-3 w-12")}{bar("h-5 w-24")}<div className={`${writingAreaClass} space-y-4`}>{bar("h-4 w-3/4")}{side === 1 && enumeration && <>{bar("h-4 w-2/3")}{bar("h-5 w-24")}</>}</div></div>)}
         </div>
-        {bar("h-11 w-28")}
+        <div className="space-y-2 py-2">{bar("h-4 w-36")}{bar("h-3 w-48 max-w-full")}</div>
         <div className="grid grid-cols-[2fr_3fr] gap-2 @[36rem]:flex @[36rem]:justify-end">{bar("h-11 @[36rem]:w-24")}{bar("h-11 @[36rem]:w-36")}</div>
       </> : <>
         {!tabs && bar("h-6 w-24")}

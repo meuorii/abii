@@ -1,5 +1,8 @@
 export type DraftCard = {
   id: string;
+  supportIssue?: { field: "hint" | "explanation"; error: string };
+  hint?: string;
+  explanation?: string;
   question: string;
   answer: string;
   flashcardType: "standard" | "items";

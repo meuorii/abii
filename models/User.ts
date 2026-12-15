@@ -40,6 +40,10 @@ const userSchema = new Schema({
   announcementDeliveryVersion: { type: Number, select: false },
   sessionVersion: { type: Number, default: 0, min: 0 },
   studyHistoryClearedAt: { type: Date, default: null, select: false },
+  hintPeriod: { type: new Schema({
+    day: { type: String, required: true }, timezone: { type: String, required: true },
+    resetAt: { type: Date, required: true }, used: { type: Number, required: true, min: 0, max: 10 },
+  }, { _id: false }), default: undefined },
   settings: { type: userSettingsSchema, default: () => ({}) },
   profileImage: { type: String, default: undefined, maxlength: 2048 },
   profileImagePublicId: { type: String, default: undefined, maxlength: 255 },
@@ -53,7 +57,7 @@ userSchema.index({ emailVerifiedAt: 1, _id: 1 }, { name: "verified_users_cursor"
   const cached = mongoose.models.User;
   if (
     cached &&
-    (!cached.schema.path("role") || cached.schema.path("adminMutationVersion") || !cached.schema.path("settings") ||
+    (!cached.schema.path("hintPeriod") || !cached.schema.path("role") || cached.schema.path("adminMutationVersion") || !cached.schema.path("settings") ||
       !cached.schema.path("profileImage") ||
       !cached.schema.path("profileImagePublicId") ||
       !cached.schema.path("emailVerifiedAt") ||

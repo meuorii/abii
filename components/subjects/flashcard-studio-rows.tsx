@@ -21,7 +21,7 @@ type StudioRowsProps<T extends StudioCard> = {
   onEdit: (card: T) => void;
 } & (
   | { draft?: never; onDelete: (card: T) => void; showTopicName?: boolean }
-  | { draft: { selected: ReadonlySet<string>; toggle: (id: string) => void; locked: boolean; onRemove: (card: T) => void };
+  | { draft: { selected: ReadonlySet<string>; toggle: (id: string) => void; locked: boolean; canSelect?: (card: T) => boolean; onRemove: (card: T) => void };
       onDelete?: never; showTopicName?: never }
 );
 
@@ -37,7 +37,7 @@ export function FlashcardStudioRows<T extends StudioCard>({ cards, onView, onEdi
           <div data-card-header className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             {draft ? <label data-card-type className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 [overflow-wrap:anywhere] text-xs font-medium leading-[18px] text-muted">
               <input type="checkbox" className={`${checkboxClassName} size-4 shrink-0`}
-                checked={duplicate !== "exact" && draft.selected.has(card.id)} disabled={draft.locked || duplicate === "exact"}
+                checked={duplicate !== "exact" && draft.selected.has(card.id)} disabled={draft.locked || duplicate === "exact" || draft.canSelect?.(card) === false}
                 aria-label={`Select ${typeLabel} flashcard: ${card.question}`} aria-describedby={duplicate ? `duplicate-${card.id}` : undefined}
                 onChange={() => draft.toggle(card.id)} />
               {typeLabel}

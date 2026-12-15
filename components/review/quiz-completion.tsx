@@ -42,6 +42,10 @@ function AnswerDetails({ attempt }: { attempt: Attempt }) {
     {result.missingItems?.length ? <p className="text-error-text [overflow-wrap:anywhere]"><strong>Missing or not matched:</strong> {result.missingItems.join(", ")}</p> : null}
     {statement && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><strong>Statement:</strong> {statement}</p>}
     {result.explanation && <p className="text-muted [overflow-wrap:anywhere]">{result.explanation}</p>}
+    {question.explanation && <div className="space-y-2 border-t border-border pt-4">
+      <h3 className="font-semibold">Explanation</h3>
+      <p className="whitespace-pre-wrap leading-7 text-muted [overflow-wrap:anywhere]">{question.explanation}</p>
+    </div>}
   </div>;
 }
 

@@ -17,7 +17,8 @@ import { Mascot } from "@/components/ui/mascot";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { QUIZ_TYPE_LABELS, type PublicSession, type QuestionResult, type QuizSummary, type QuizType } from "@/lib/quiz/types";
 import { answerPayload, choiceShortcut, plainKey, readAutoSubmit } from "@/lib/quiz/answer-interaction";
-import { CalendarClock, Circle, CircleCheck, CircleDashed, LoaderCircle, Check, X, ChevronDown, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
+import { useQuizHint } from "./use-quiz-hint";
+import { BookOpen, CalendarClock, Circle, CircleCheck, CircleDashed, LoaderCircle, Check, X, ChevronDown, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import { QuizAnswerFeedback } from "@/components/review/quiz-answer-feedback";
 import { getQuizAnswerFeedbackContent } from "@/lib/quiz/answer-feedback";
 import { QuizCompletion } from "@/components/review/quiz-completion";
@@ -125,6 +126,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const [selectedTruth, setSelectedTruth] = useState<boolean | null>(null);
   const [text, setText] = useState("");
   const [itemAnswers, setItemAnswers] = useState<string[]>([]);
+  const [reading, setReading] = useState<{ attempt: string; graded: boolean; open: boolean }>();
   const [hintOpen, setHintOpen] = useState(false);
   const [answerExpanded, setAnswerExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -167,6 +169,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const questionType = question?.type;
 
   const attempt = `${initial.id}:${question?.index}:${currentRound}`;
+  const hints = useQuizHint(initial.id, question, currentSession.status === "active" && Boolean(question));
+  const explanationOpen = Boolean(question?.explanation) &&
+    (reading?.attempt === attempt && reading.graded === hasResult ? reading.open : hasResult);
+  const exhausted = hints.balance?.remaining === 0 && !hints.hint && !hints.offline && !hints.uncertain;
   const status = question?.incorrectLastRound ? "practice" : question?.learningStatus;
   const [StatusIcon, statusLabel, statusClass, description] = status && Object.hasOwn(statusStyles, status)
     ? statusStyles[status] : [];
@@ -234,7 +240,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   // Auto-next: after an answer is shown, advance on its own. Wrong answers get twice as long to read.
   useLayoutEffect(() => {
-    if (!ready || !autoNext || !hasResult || summary || exitConfirm || busy || error || currentSession.status !== "active") {
+    if (!ready || !autoNext || !hasResult || summary || exitConfirm || busy || error || explanationOpen || currentSession.status !== "active") {
       setCountdown(null);
       return;
     }
@@ -252,7 +258,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [ready, autoNext, hasResult, attempt, autoDelay, summary, exitConfirm, busy, error, currentSession.status]);
+  }, [ready, autoNext, hasResult, attempt, autoDelay, summary, exitConfirm, busy, error, explanationOpen, currentSession.status]);
 
   useEffect(() => {
     if (!ready || busy || modalOpen() || (document.activeElement !== document.body && document.activeElement !== primaryRef.current)) return;
@@ -560,7 +566,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const navigation = <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]}
     back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" disabled={busy} onClick={() => requestExit("/review")}>Exit Quiz</Button>} />;
 
-  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint={Boolean(question.hint && !result)} />}
+  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint quizExplanation={Boolean(question.explanation)} />}
     onReady={() => setReady(true)}>
       <ScrollReveal preset="card" revealOnFocus><section aria-labelledby="question-heading" className={reviewCard}>
           <div className={quizMetadata}>
@@ -611,6 +617,19 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
             />
           ) : <QuizAnswerFeedback autoSubmit={autoSubmit} type={question.type} itemCount={question.itemCount} />}
+          {question.explanation && <div className={`${reviewSpacing.heading} rounded-xl bg-background ${reviewSpacing.panel}`}>
+            <button type="button" className={`flex min-h-11 w-full items-center gap-3 rounded-lg text-left ${reviewFocus}`}
+              aria-expanded={explanationOpen} aria-controls="concept-copy"
+              onClick={() => setReading({ attempt, graded: hasResult, open: !explanationOpen })}>
+              <BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1 text-sm font-semibold">Explanation<span className="block font-normal text-muted">Understand the concept</span></span>
+              <ChevronDown aria-hidden="true" className={`size-4 shrink-0 motion-safe:transition-transform ${explanationOpen ? "rotate-180" : ""}`} />
+            </button>
+            <div id="concept-copy" hidden={!explanationOpen} className="mt-4 space-y-3">
+              <p className="whitespace-pre-wrap text-base leading-7 [overflow-wrap:anywhere]">{question.explanation}</p>
+              {result && autoNext && <p role="status" className="text-sm text-muted">Auto-next paused for reading.</p>}
+            </div>
+          </div>}
           {question.type === "true-false" && (
             <div className={proposedAnswerPanel}>
               <p className="text-sm font-medium text-muted">Proposed answer</p>
@@ -717,10 +736,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
             </m.div>
 
-            {hintOpen && question.hint && !result && (
+            {hintOpen && hints.hint && (
               <div className={`flex gap-3 rounded-xl border border-border bg-background ${reviewSpacing.panel}`}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary-surface text-primary"><BulbIcon /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-foreground">Hint</p><p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted">{question.hint}</p><button type="button" onClick={() => setHintOpen(false)} className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Got it</button></div>
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold text-foreground">Hint</p><p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted">{hints.hint}</p><button type="button" onClick={() => setHintOpen(false)} className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Got it</button></div>
               </div>
             )}
 
@@ -754,10 +773,25 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             {error && <p id="quiz-answer-error" role="alert" className="rounded-xl border border-border bg-error-bg px-3.5 py-3 text-sm text-error-text">{error}</p>}
 
             <div className={reviewSpacing.sessionActions}>
-              <div>
-                {question.hint && !result && !hintOpen && (
-                  <Button type="button" variant="outline" size="md" onClick={() => setHintOpen(true)} className="w-full rounded-full text-xs sm:w-auto"><BulbIcon />Show Hint</Button>
-                )}
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <Button type="button" variant="outline" size="md" aria-expanded={hintOpen && Boolean(hints.hint)}
+                  disabled={hints.pending || (!hints.hint && (busy || !!retryBody || !!result || !question.hasHint || exhausted))}
+                  onClick={async () => {
+                    if (hints.hint) return setHintOpen(!hintOpen);
+                    if (busyRef.current) return;
+                    const index = await hints.reveal();
+                    if (index === question.index && activeAttempt.current === attempt) setHintOpen(true);
+                  }} className="min-h-11 w-full flex-wrap rounded-full text-xs sm:w-auto">
+                  <BulbIcon />{hints.pending ? "Revealing…" : hints.hint && hintOpen ? "Hide Hint" : exhausted && question.hasHint ? "No Hints" : "Show Hint"}
+                  <span aria-live="polite" aria-atomic="true" className="rounded-full bg-secondary-surface px-2 py-1 tabular-nums text-foreground">
+                    {hints.balance ? `${hints.balance.remaining}/${hints.balance.limit}` : "—/10"}<span className="sr-only"> daily hints remaining</span>
+                  </span>
+                </Button>
+                {!question.hasHint ? <p className="mt-2 text-xs text-muted">No hint available for this question.</p>
+                  : exhausted && hints.balance ? <p className="mt-2 text-xs text-muted">Resets {new Date(hints.balance.resetAt).toLocaleString(undefined, { timeZone: hints.balance.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ({hints.balance.timezone}).</p>
+                  : result && !hints.hint ? <p className="mt-2 text-xs text-muted">Hints are available before answering.</p> : null}
+                {hints.offline && <button type="button" onClick={hints.refresh} className={`block min-h-11 text-xs text-muted ${reviewFocus}`}>Refresh hint balance</button>}
+                {hints.error && <p role="alert" className="mt-2 max-w-sm text-sm text-error-text">{hints.error}</p>}
               </div>
               <Button ref={primaryRef} type={result ? "button" : "submit"} onClick={result ? next : undefined}
                 disabled={result ? busy : !canSubmit}

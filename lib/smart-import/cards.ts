@@ -1,4 +1,6 @@
 import "server-only";
+import { checkSupport } from "@/lib/subjects/learning-support";
+import { defaultSupport } from "./generation-policy";
 import { Types, type ClientSession } from "mongoose";
 import { MAX_QUIZ_ANSWER_LENGTH } from "@/lib/quiz/config";
 import { normalizeText } from "@/lib/quiz/normalize";
@@ -12,17 +14,18 @@ import { fingerprint, type TextCard } from "./fingerprint";
 import type { Passage } from "./prepare";
 import { invalidResponse } from "./provider";
 
-export function validate(card: TextCard) {
+export function validate(card: TextCard & Pick<DraftCard, "hint" | "explanation">) {
   const result = validateDraft({
     type: card.flashcardType, question: card.question, answer: card.answer,
-    items: card.answer.split(/\r?\n/), hint: "", topicId: "locked",
+    items: card.answer.split(/\r?\n/), hint: card.hint ?? "", explanation: card.explanation, topicId: "locked",
   }, ["locked"]);
   if ("error" in result) throw new ImportError(result.error);
-  return { ...card, question: result.payload.question, answer: result.payload.answer };
+  const { question, answer, hint, explanation } = result.payload;
+  return { flashcardType: card.flashcardType, question, answer, ...(hint && { hint }), ...(explanation && { explanation }) };
 }
 
 /** Only a server-issued paste review allows changing the card type. */
-export function submitted(original: DraftCard[], input: unknown, paste = false): DraftCard[] {
+export function submitted(original: DraftCard[], input: unknown, paste = false, allowUnchangedSupportIssue = false): DraftCard[] {
   if (!Array.isArray(input) || !input.length || input.length > original.length) {
     throw new ImportError("Choose eligible flashcards from this import.");
   }
@@ -36,7 +39,14 @@ export function submitted(original: DraftCard[], input: unknown, paste = false):
     byId.delete(card.id);
     const flashcardType = paste ? row.flashcardType : card.flashcardType;
     if (!isFlashcardType(flashcardType)) throw new ImportError("Choose Standard or Enumeration for this flashcard.");
-    return { ...card, ...validate({ question: row.question, answer: row.answer, flashcardType }) };
+    const hint = "hint" in row ? row.hint ?? "" : card.hint;
+    const explanation = "explanation" in row ? row.explanation ?? "" : card.explanation;
+    if ([hint, explanation].some(value => value !== undefined && typeof value !== "string")) throw new ImportError("Invalid learning support.");
+    if (allowUnchangedSupportIssue && card.supportIssue && row.question === card.question && row.answer === card.answer &&
+        flashcardType === card.flashcardType && hint === card.hint && explanation === card.explanation) return card;
+    const { supportIssue: previousIssue, ...original } = card;
+    void previousIssue;
+    return { ...original, hint: "", explanation: "", ...validate({ question: row.question, answer: row.answer, flashcardType, hint, explanation }) };
   });
 }
 
@@ -56,14 +66,14 @@ function hasAnchor(question: string, excerpt: string) {
   return words.some(word => !generic.test(word) && (word.length > 2 || /\d/.test(word)) && evidence.includes(word));
 }
 
-export function candidates(content: string, passages: Passage[], remaining: number) {
+export function candidates(content: string, passages: Passage[], remaining: number, preferences = defaultSupport) {
   let parsed;
   try { parsed = JSON.parse(content); } catch { throw invalidResponse(); }
   if (!Array.isArray(parsed?.cards) || Object.keys(parsed).length !== 1 || parsed.cards.length > 200) throw invalidResponse();
   const cards: DraftCard[] = [];
   for (const row of parsed.cards) {
     if (cards.length === remaining) break;
-    if (!row || Object.keys(row).sort().join(",") !== "answers,excerpt,question,ref" ||
+    if (!row || Object.keys(row).some(key => !["answers", "excerpt", "question", "ref", "hint", "explanation"].includes(key)) ||
         typeof row.question !== "string" || typeof row.excerpt !== "string" ||
         !Array.isArray(row.answers) || !row.answers.length || row.answers.length > 10) continue;
     const passage = passages.find(item => item.ref === row.ref);
@@ -80,7 +90,12 @@ export function candidates(content: string, passages: Passage[], remaining: numb
     const flashcardType = answers.length > 1 ? "items" : "standard";
     try {
       const text = validate({ question, answer: answers.join("\n"), flashcardType });
-      cards.push({ ...text, id: new Types.ObjectId().toHexString(), source: passage.source, excerpt, duplicate: null });
+      const grounded = (value: unknown) => typeof value === "string" && !instruction.test(value) && hasAnchor(value, passage.text) ? value : "";
+      const { safe } = checkSupport({
+        hint: preferences.hints ? grounded(row.hint) : "",
+        explanation: preferences.explanations ? grounded(row.explanation) : "",
+      }, text);
+      cards.push({ ...text, ...safe, id: new Types.ObjectId().toHexString(), source: passage.source, excerpt, duplicate: null });
     } catch (error) { if (!(error instanceof ImportError)) throw error; }
   }
   return { cards, count: parsed.cards.length };

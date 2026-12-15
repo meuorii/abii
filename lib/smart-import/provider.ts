@@ -2,7 +2,7 @@ import "server-only";
 import { boundedBytes } from "./bytes";
 import { MODEL } from "./config";
 import { ImportError } from "./errors";
-import { generationPolicy } from "./generation-policy";
+import { defaultSupport, generationPolicy, supportPolicy } from "./generation-policy";
 import { estimate, type Passage } from "./prepare";
 
 const instructions = [
@@ -16,8 +16,9 @@ const instructions = [
 const schema = {
   type: "object", additionalProperties: false, required: ["cards"],
   properties: { cards: { type: "array", items: {
-    type: "object", additionalProperties: false, required: ["question", "answers", "ref", "excerpt"],
+    type: "object", additionalProperties: false, required: ["question", "answers", "ref", "excerpt", "hint", "explanation"],
     properties: {
+      hint: { type: "string" }, explanation: { type: "string" },
       question: { type: "string" }, answers: { type: "array", items: { type: "string" } },
       ref: { type: "integer" }, excerpt: { type: "string" },
     },
@@ -26,7 +27,7 @@ const schema = {
 
 export type CandidateResponse = { content: string; tokens: number | null };
 export interface Provider {
-  generate(passages: Passage[], remaining: number, signal: AbortSignal): Promise<CandidateResponse>;
+  generate(passages: Passage[], remaining: number, signal: AbortSignal, preferences?: typeof defaultSupport): Promise<CandidateResponse>;
 }
 
 export class Throttled extends ImportError {
@@ -39,11 +40,11 @@ export const invalidResponse = () => new ImportError("The provider returned unus
 export const RESERVATION = 8000;
 const completion = 2304;
 
-export function requestBody(passages: Passage[], remaining: number) {
+export function requestBody(passages: Passage[], remaining: number, preferences = defaultSupport) {
   const body = JSON.stringify({
     model: MODEL, reasoning_effort: "low", max_completion_tokens: completion,
     messages: [
-      { role: "system", content: instructions + " Ceiling: " + remaining + "." },
+      { role: "system", content: instructions + " " + supportPolicy(preferences) + " The technical maximum for this request is " + Math.min(remaining, preferences.explanations || preferences.hints ? 10 : remaining) + "." },
       { role: "user", content: JSON.stringify(passages.map(({ text, ref }) => ({ ref, text }))) },
     ],
     response_format: { type: "json_schema", json_schema: { name: "study_cards", strict: true, schema } },
@@ -57,12 +58,12 @@ export function requestBody(passages: Passage[], remaining: number) {
 
 export function groq(send = fetch): Provider {
   return {
-    async generate(passages, remaining, signal) {
+    async generate(passages, remaining, signal, preferences) {
       const deadline = AbortSignal.any([signal, AbortSignal.timeout(20000)]);
       try {
         const response = await send("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST", headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY, "Content-Type": "application/json" },
-          body: requestBody(passages, remaining), signal: deadline, redirect: "error", cache: "no-store",
+          body: requestBody(passages, remaining, preferences), signal: deadline, redirect: "error", cache: "no-store",
         });
         if (response.status === 429) {
           const retry = response.headers.get("retry-after");

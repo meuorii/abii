@@ -119,6 +119,30 @@ const payload = { text: "Q\tone,two;three\nBad entry\nQ\tother\nQ\tother\nAlread
   "[ENUMERATION] What are the two phases?\tSolid;Gas\n[ENUMERATION] What are the two phases?\tGas;Solid\n[ENUMERATION] Broken\tone;;two",
   format: "auto", excludeInvalid: true };
 
+test("server uses Structured preview data and retains optional-field repairs in the owned review", async t => {
+  t.mock.method(globalThis, "fetch", () => assert.fail("No provider request"));
+  t.mock.method(Flashcard, "find", () => ({
+    select() { return this; }, maxTimeMS() { return this; }, lean() { return { cursor: () => [] }; },
+  }));
+  t.mock.method(Topic, "exists", () => true);
+  t.mock.method(Subject, "exists", () => true);
+  const write = t.mock.method(SmartImport, "create", () => ({}));
+  const text = "[Question] What data structure uses FIFO? [Answer] Queue [Hint] Queue [Explanation] Structures follow access rules.";
+  const preview = parsePaste(text, "structured").cards[0];
+  const review = await preparePaste(key, { text, format: "structured", excludeInvalid: false });
+  assert.equal(write.mock.callCount(), 1);
+  const [card] = review.cards;
+  for (const field of ["question", "answer", "hint", "explanation", "supportIssue"] as const) {
+    assert.deepEqual(card[field], preview[field]);
+  }
+  assert.throws(() => submitted(review.cards, [card], true));
+  assert.deepEqual(submitted(review.cards, [card], true, true), [card]);
+  const [fixed] = submitted(review.cards, [{ ...card, hint: "" }], true);
+  assert.equal(fixed.supportIssue, undefined);
+  assert.equal(fixed.hint, "");
+  assert.equal(fixed.explanation, card.explanation);
+});
+
 test("paste validation ignores no malformed entry and refuses forged fields or policies", async () => {
   for (const patch of [{ excludeInvalid: false }, { excludeInvalid: "yes" }, { format: { field: 1, record: "\n" } },
     { format: { field: "", record: ";" } }, { cards: [] }, { userId: "victim" }, { text: "Q\t" + "x".repeat(5001) },

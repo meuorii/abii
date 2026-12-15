@@ -22,6 +22,8 @@ function approvalKey(input: unknown, paste = false) {
   const digest = createHash("sha256").update(JSON.stringify(input.map(card => {
     if (typeof card?.id !== "string" || typeof card.question !== "string" || typeof card.answer !== "string") throw conflict();
     const fields = [card.id, card.question.trim(), card.answer.trim()];
+    if ([card.hint, card.explanation].some(value => value != null && typeof value !== "string")) throw conflict();
+    if (card.hint != null || card.explanation != null) fields.push(card.hint?.trim() ?? "", card.explanation?.trim() ?? "");
     if (paste) {
       if (typeof card.flashcardType !== "string") throw conflict();
       fields.push(card.flashcardType);
@@ -34,6 +36,7 @@ function approvalKey(input: unknown, paste = false) {
 function documentFor(key: JobKey, card: DraftCard) {
   return {
     ...scope(key), _id: card.id, question: card.question, answer: card.answer,
+    hint: card.hint, explanation: card.explanation,
     flashcardType: card.flashcardType, importFingerprint: fingerprint(card),
   };
 }

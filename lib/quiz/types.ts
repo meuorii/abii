@@ -60,6 +60,8 @@ export type PublicQuestion = {
   type: QuizType;
   prompt: string;
   hint: string | null;
+  hasHint?: boolean;
+  explanation?: string;
   options?: string[];
   statement?: string;
   itemCount?: number;

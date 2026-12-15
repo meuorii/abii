@@ -1,13 +1,14 @@
 
+import { checkSupport, SUPPORT_LIMIT } from "./learning-support";
 import { ENUM_MAX_ITEMS, ENUM_MIN_ITEMS, MAX_ENUM_ANSWER_LENGTH, MAX_ENUM_ITEM_LENGTH } from "@/lib/quiz/config";
 import { parseEnumeration } from "@/lib/quiz/normalize";
 import type { FlashcardItem } from "./workspace";
 
 export const QUESTION_LIMIT = 2000;
 export const STANDARD_ANSWER_LIMIT = 5000;
-export const HINT_LIMIT = 1000;
-export type Draft = { type: FlashcardItem["flashcardType"]; question: string; answer: string; items: string[]; hint: string; topicId: string };
-export type DraftField = "topic" | "question" | "answer" | "items" | "hint";
+export const HINT_LIMIT = SUPPORT_LIMIT;
+export type Draft = { type: FlashcardItem["flashcardType"]; question: string; answer: string; items: string[]; hint: string; explanation?: string; topicId: string };
+export type DraftField = "topic" | "question" | "answer" | "items" | "hint" | "explanation";
 
 export function createDraft(initial?: FlashcardItem, lockedTopic?: string): Draft {
   const items = initial?.flashcardType === "items" ? parseEnumeration(initial.answer) : [];
@@ -16,6 +17,7 @@ export function createDraft(initial?: FlashcardItem, lockedTopic?: string): Draf
     question: initial?.question ?? "",
     answer: initial?.flashcardType === "standard" ? initial.answer : "",
     items: items.length >= ENUM_MIN_ITEMS ? items : [...items, ...Array<string>(ENUM_MIN_ITEMS - items.length).fill("")],
+    explanation: initial?.explanation ?? "",
     hint: initial?.hint ?? "",
     topicId: lockedTopic ?? initial?.topicId ?? "",
   };
@@ -44,5 +46,8 @@ export function validateDraft(draft: Draft, validTopics: readonly string[], init
   } else if (!answer || answer.length > STANDARD_ANSWER_LIMIT) {
     return failure("answer", `Enter an answer with up to ${STANDARD_ANSWER_LIMIT} characters.`);
   }
-  return { payload: { topicId: draft.topicId, flashcardType: draft.type, question, answer, hint } } as const;
+  const explanation = draft.explanation?.trim() ?? "";
+  const { issue } = checkSupport({ hint, explanation }, { question, answer, flashcardType: draft.type });
+  if (issue) return failure(issue.field, issue.error);
+  return { payload: { topicId: draft.topicId, flashcardType: draft.type, question, answer, hint, explanation } } as const;
 }

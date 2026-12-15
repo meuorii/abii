@@ -1,13 +1,16 @@
+import { looksStructured, structuredFields } from "./structured-record";
+import { checkSupport } from "@/lib/subjects/learning-support";
 import { ENUM_MAX_ITEMS } from "@/lib/quiz/config";
 import { QUESTION_LIMIT, STANDARD_ANSWER_LIMIT, validateDraft } from "@/lib/subjects/flashcard-draft";
 import type { DraftCard } from "./contract";
 
-export type Separators = { field: string; record: string };
-export type PasteFormat = "auto" | Separators;
-type PastedCard = Pick<DraftCard, "question" | "answer" | "flashcardType"> & { row: number };
+export type Separators = { field: string; record: string; literalTabs?: true };
+export type PasteFormat = "auto" | "enhanced" | "structured" | Separators;
+type PastedCard = Pick<DraftCard, "question" | "answer" | "flashcardType" | "hint" | "explanation" | "supportIssue"> & { row: number };
 type ParseResult = {
   cards: PastedCard[];
-  issues: { row: number; message: string }[];
+  issues: { row: number; message: string; code?: string }[];
+  suggestedFormat?: "structured" | "enhanced" | "classic";
   detected: Separators | null;
   error: string | null;
 };
@@ -85,7 +88,7 @@ function records(text: string, { field, record }: Separators) {
   return rows;
 }
 
-function parseRows(text: string, detected: Separators, offset: number): ParseResult {
+function parseRows(text: string, detected: Separators, offset: number, mode?: "enhanced" | "structured"): ParseResult {
   const { field, record } = detected;
   const rows = records(text, detected);
   if (rows.at(-1) === "") rows.pop(); // One optional trailing record terminator.
@@ -99,15 +102,22 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
   const issues: ParseResult["issues"] = [];
   for (const [index, line] of rows.entries()) {
     const row = index + 1 + (record === "\n" ? offset : 0);
+    if (mode === "structured" && !line.trim()) continue;
+    const structured = mode === "structured" ? structuredFields(line.replace(/^ +/, "")) : undefined;
+    if (structured && "message" in structured) {
+      issues.push({ row, code: structured.code, message: structured.message });
+      continue;
+    }
     const split = line.indexOf(field);
-    const parts = field === "," ? commaFields(line) :
-      split < 0 ? [line] : [line.slice(0, split), line.slice(split + field.length)];
+    const parts = structured?.fields ?? (mode === "enhanced" ? line.split("\t", 5) : field === "," ? commaFields(line) :
+      split < 0 ? [line] : [line.slice(0, split), line.slice(split + field.length)]);
     const rawQuestion = parts?.[0]?.trim() ?? "";
     const enumeration = marked(rawQuestion);
     const question = enumeration ? rawQuestion.slice(enumerationMarker.length).trim() : rawQuestion;
     const answer = parts?.[1]?.trim() ?? "";
     let message = "";
-    if (!parts || (field === "," && line.trim().includes("\n"))) message = "Malformed CSV. Quote fields containing commas and keep each pair on one line.";
+    if (mode === "enhanced" && parts?.length !== 4) message = "Enhanced rows need exactly four tab-separated fields, including empty columns.";
+    else if (!parts || (field === "," && line.trim().includes("\n"))) message = "Malformed CSV. Quote fields containing commas and keep each pair on one line.";
     else if (!question) message = "Missing question.";
     else if (parts.length < 2) message = "Missing question and answer separator.";
     else if (!answer) message = "Missing answer.";
@@ -117,7 +127,7 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
       // Keep empty parts and detect excess items. Never filter invalid items out.
       const items = answer.split(";", ENUM_MAX_ITEMS + 1).map(item => item.trim());
       if (parts[1].includes("\t") || items.some(item => /^(?:[\p{Nd}]+\.(?=\s|$)|\(?[\p{Nd}]+\)|[-*•–]\s)/u.test(item))) {
-        message = "Use a single tab between fields and leave numbering and bullets out of the answers.";
+        message = mode === "structured" ? "Separate items with semicolons and leave out numbering and bullets." : "Use a single tab between fields and leave numbering and bullets out of the answers.";
       } else {
         const validated = validateDraft({ type: "items", question, answer: "", items, hint: "", topicId: "paste" }, ["paste"]);
         if ("error" in validated) message = validated.error;
@@ -125,7 +135,19 @@ function parseRows(text: string, detected: Separators, offset: number): ParseRes
       }
     } else if (answer.length > STANDARD_ANSWER_LIMIT) message = "The answer exceeds " + STANDARD_ANSWER_LIMIT + " characters.";
     else cards.push({ row, question, answer, flashcardType: "standard" });
-    if (message) issues.push({ row, message });
+    if (mode && !message && parts) {
+      const card = cards[cards.length - 1];
+      const { safe, issue } = checkSupport({ hint: parts[2], explanation: parts[3] }, card);
+      if (issue && mode === "structured") {
+        Object.assign(card, { hint: parts[2], explanation: parts[3], supportIssue: issue });
+      } else if (issue) {
+        cards.pop();
+        message = issue.error;
+      } else Object.assign(card, safe);
+    }
+    if (message) issues.push({ row, message, ...(mode === "structured" && {
+      code: !question ? "empty-question" : !answer ? "empty-answer" : enumeration ? "invalid-enumeration" : "field-limit",
+    }) });
   }
   if (cards.length > PASTE_CARD_LIMIT) return fail("Review at most 100 flashcards at once. Split this batch.");
   return { cards, issues, detected, error: null };
@@ -163,8 +185,11 @@ export function parsePaste(text: string, format: PasteFormat = "auto"): ParseRes
   if (!text.length) return fail("Paste your flashcards to continue.");
   if (!text.trim()) return fail("This paste contains only whitespace. Add a question and answer.");
   if (/(?![\r\n\t])[\p{Cs}\p{Cc}]/u.test(text)) return fail("Remove invalid text characters before importing.");
-  if (format !== "auto" && !separatorsValid(format)) {
+  if (format !== "auto" && format !== "enhanced" && format !== "structured" && !separatorsValid(format)) {
     return fail("Choose two different, non-overlapping separators of 1 to 16 characters.");
+  }
+  if (format === "structured" && /\r(?!\n)|[\u2028\u2029]/u.test(text)) {
+    return fail("Use LF or CRLF line endings for Strict Structured records.");
   }
   const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n", PASTE_ROW_LIMIT + 5);
   if (lines.length >= PASTE_ROW_LIMIT + 5) return fail(tooManyRows);
@@ -185,5 +210,21 @@ export function parsePaste(text: string, format: PasteFormat = "auto"): ParseRes
   if (lines.length > PASTE_ROW_LIMIT + Number(lines.at(-1) === "")) return fail(tooManyRows);
   const content = lines.join("\n");
   if (!content.trim()) return fail("Paste at least one question and answer.");
+  const structured = lines.some(looksStructured);
+  const tsv = lines.some(line => {
+    const columns = line.split("\t", 5);
+    return columns.length === 4 && !!columns[0].trim() && !!columns[1].trim() && !looksStructured(line);
+  });
+  if (structured && tsv) return fail("This paste mixes Strict Structured and Enhanced TSV. Separate the formats into different batches.");
+  if (structured && format !== "structured") return { ...fail("Structured format detected. Switch to Strict Structured to validate these lines."), suggestedFormat: "structured" };
+  if (tsv && (format === "structured" || format === "auto" || (typeof format === "object" && format.field === "\t" && format.record === "\n" && !format.literalTabs))) {
+    return { ...fail("Four-column TSV detected. Switch to Enhanced TSV to keep answers and support separate."), suggestedFormat: "enhanced" };
+  }
+  const nonblank = lines.filter(line => line.trim());
+  if (!structured && (format === "structured" || format === "enhanced") && nonblank.every(line => {
+    const columns = line.split("\t", 3);
+    return columns.length === 2 && columns.every(column => column.trim());
+  })) return { ...fail("Two-column TSV detected. Switch to Classic to import these questions and answers."), suggestedFormat: "classic" };
+  if (format === "structured" || format === "enhanced") return parseRows(content, canonical, offset, format);
   return format === "auto" ? detect(content, offset) : parseRows(content, format, offset);
 }

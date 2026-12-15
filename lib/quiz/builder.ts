@@ -1,4 +1,5 @@
 import "server-only";
+import { safeAttemptSupport } from "./hint-policy";
 import { randomInt } from "node:crypto";
 import {
   ALLOW_CROSS_SUBJECT_DISTRACTORS,
@@ -22,6 +23,7 @@ export type PreparedCard = {
   question: string;
   answer: string;
   hint?: string;
+  explanation?: string;
   /** normalized question / answer */
   qn: string;
   an: string;
@@ -35,6 +37,7 @@ export type StoredQuestion = {
   flashcardId: string;
   prompt: string;
   hint?: string;
+  explanation?: string;
   options: string[];
   correctIndex: number;
   statement?: string;
@@ -44,7 +47,7 @@ export type StoredQuestion = {
   expectedAnswer: string;
 };
 
-export function prepareCard(raw: { _id: unknown; subjectId: unknown; topicId?: unknown; question: string; answer: string; hint?: string | null; flashcardType?: string | null }): PreparedCard {
+export function prepareCard(raw: { _id: unknown; subjectId: unknown; topicId?: unknown; question: string; answer: string; hint?: string | null; explanation?: string | null; flashcardType?: string | null }): PreparedCard {
   const question = (raw.question ?? "").trim();
   const answer = (raw.answer ?? "").trim();
   const flashcardType: FlashcardType = raw.flashcardType === "items" ? "items" : "standard";
@@ -57,6 +60,7 @@ export function prepareCard(raw: { _id: unknown; subjectId: unknown; topicId?: u
     flashcardType,
     question,
     answer,
+    explanation: raw.explanation?.trim() || undefined,
     hint: raw.hint?.trim() || undefined,
     qn: normalizeText(question),
     an: normalizeText(answer),
@@ -171,11 +175,6 @@ export function shuffle<T>(items: readonly T[]): T[] {
   return result;
 }
 
-/** A hint that gives the answer away is not offered. */
-function safeHint(card: PreparedCard): string | undefined {
-  if (!card.hint) return undefined;
-  return normalizeText(card.hint).includes(card.an) ? undefined : card.hint;
-}
 
 function buildMultipleChoice(card: PreparedCard, usable: PreparedCard[]): StoredQuestion | null {
   const same = foreignItems(card, usable.filter((candidate) => candidate.subjectId === card.subjectId));
@@ -191,7 +190,7 @@ function buildMultipleChoice(card: PreparedCard, usable: PreparedCard[]): Stored
     type: "multiple-choice",
     flashcardId: card.id,
     prompt: card.question,
-    hint: safeHint(card),
+    hint: card.hint, explanation: card.explanation,
     options: entries.map((e) => e.text),
     correctIndex: entries.findIndex((e) => e.correct),
     expectedAnswer: card.answer,
@@ -203,7 +202,7 @@ function buildIdentification(card: PreparedCard): StoredQuestion {
     type: "identification",
     flashcardId: card.id,
     prompt: card.question,
-    hint: safeHint(card),
+    hint: card.hint, explanation: card.explanation,
     options: [],
     correctIndex: -1,
     expectedAnswer: card.answer,
@@ -215,7 +214,7 @@ function buildTrueFalse(card: PreparedCard, usable: PreparedCard[]): StoredQuest
     const falseLists = enumerationWrongLists(card, usable, 1);
     const makeFalse = falseLists.length > 0 && randomInt(1000) < TF_FALSE_PROBABILITY * 1000;
     const statement = (makeFalse ? falseLists[0] : shuffle(card.items)).join("\n");
-    return { type: "true-false", flashcardId: card.id, prompt: card.question, hint: safeHint(card), options: [], correctIndex: -1, statement, truth: !makeFalse, expectedItems: card.items, expectedAnswer: card.items.join(", ") };
+    return { type: "true-false", flashcardId: card.id, prompt: card.question, hint: card.hint, explanation: card.explanation, options: [], correctIndex: -1, statement, truth: !makeFalse, expectedItems: card.items, expectedAnswer: card.items.join(", ") };
   }
   const same = foreignItems(card, usable.filter((candidate) => candidate.subjectId === card.subjectId));
   const cross = foreignItems(card, usable.filter((candidate) => candidate.subjectId !== card.subjectId));
@@ -226,7 +225,7 @@ function buildTrueFalse(card: PreparedCard, usable: PreparedCard[]): StoredQuest
     type: "true-false",
     flashcardId: card.id,
     prompt: card.question,
-    hint: safeHint(card),
+    hint: card.hint, explanation: card.explanation,
     options: [],
     correctIndex: -1,
     statement,
@@ -240,7 +239,7 @@ function buildEnumerationIdentification(card: PreparedCard): StoredQuestion {
     type: "enumeration-identification",
     flashcardId: card.id,
     prompt: card.question,
-    hint: safeHint(card),
+    hint: card.hint, explanation: card.explanation,
     options: [],
     correctIndex: -1,
     expectedItems: card.items,
@@ -267,7 +266,7 @@ function buildEnumerationMultipleChoice(card: PreparedCard, usable: PreparedCard
     type: "enumeration-multiple-choice",
     flashcardId: card.id,
     prompt: card.question,
-    hint: safeHint(card),
+    hint: card.hint, explanation: card.explanation,
     // Items are shuffled inside each option so list order never gives the answer away.
     options: entries.map((e) => e.items.join("\n")),
     correctIndex: entries.findIndex((e) => e.correct),
@@ -298,6 +297,13 @@ function buildOfType(card: PreparedCard, usable: PreparedCard[], type: QuizType)
  * In Mixed / Random mode a random type that fits the card is chosen.
  */
 export function buildQuestionForCard(card: PreparedCard, usable: PreparedCard[], mode: QuizMode): StoredQuestion | null {
+  const built = buildAttempt(card, usable, mode);
+  if (!built) return null;
+  const { hint, explanation } = safeAttemptSupport(built);
+  return { ...built, hint, explanation };
+}
+
+function buildAttempt(card: PreparedCard, usable: PreparedCard[], mode: QuizMode): StoredQuestion | null {
   const internalType: QuizType = card.flashcardType === "items"
     ? mode === "multiple-choice" ? "enumeration-multiple-choice"
       : mode === "identification" ? "enumeration-identification" : "true-false"

@@ -11,6 +11,7 @@ import { ACTIVE_SESSION_INACTIVITY_DAYS, ENUM_MAX_ITEMS, ENUM_ORDER_MATTERS, MAS
 import { normalizeText, sanitizeTyped } from "./normalize";
 import { computeNextReviewAt, isReviewDue } from "./schedule";
 import { loadLatestReviewSchedules } from "./review-schedules";
+import { publicSupport } from "./hint-policy";
 import { learningStatus } from "./learning-status";
 import { currentRoundProgress } from "./resume-state";
 import { priorMistakeState, prioritizePending } from "./round-priority";
@@ -43,6 +44,8 @@ type StoredQuestionDoc = {
   flashcardId: Types.ObjectId;
   prompt: string;
   hint?: string | null;
+  explanation?: string | null;
+  hintRevealed?: boolean;
   options?: string[];
   correctIndex?: number;
   statement?: string | null;
@@ -148,7 +151,7 @@ const fail = (status: number, message: string): ServiceError => ({ ok: false, st
 
 /** All of a user's usable cards, prepared for quiz generation. Always scoped to the owner. */
 export async function loadUsableCards(userId: Types.ObjectId | string): Promise<PreparedCard[]> {
-  const cards = await measureServerOperation("quiz flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint").lean(), { database: true });
+  const cards = await measureServerOperation("quiz flashcard retrieval", () => Flashcard.find({ userId }).select("_id subjectId topicId flashcardType question answer hint explanation").lean(), { database: true });
   return measureSyncServerOperation("quiz card preparation", () => cards.map(prepareCard).filter(isUsableCard));
 }
 
@@ -541,6 +544,14 @@ function latestByCard(session: SessionDoc): Map<number, StoredQuestionDoc> {
   return map;
 }
 
+function publicMastery(session: SessionDoc, streaks?: Map<string, number>) {
+  const mastery: Record<number, number> = {};
+  session.questions.forEach((q, i) => {
+    mastery[q.origin ?? i] = streaks?.get(String(q.flashcardId)) ?? 0;
+  });
+  return mastery;
+}
+
 /** Browser-safe view of a session. Answer keys appear only for questions already submitted. */
 export function toPublicSession(session: SessionDoc, streaks?: Map<string, number>): PublicSession {
   const questions: PublicQuestion[] = session.questions.map((q, index) => ({
@@ -551,7 +562,7 @@ export function toPublicSession(session: SessionDoc, streaks?: Map<string, numbe
     ...priorMistakeState(q, session.questions),
     ...(q.learningStatus && { learningStatus: q.learningStatus }),
     prompt: q.prompt,
-    hint: q.hint ?? null,
+    ...publicSupport(q),
     ...(["multiple-choice", "enumeration-multiple-choice"].includes(questionType(q, session)) ? { options: q.options ?? [] } : {}),
     ...(questionType(q, session) === "true-false" ? { statement: q.statement ?? "" } : {}),
     ...(questionType(q, session) === "enumeration-identification" ? { itemCount: q.expectedItems?.length ?? 0 } : {}),
@@ -567,10 +578,7 @@ export function toPublicSession(session: SessionDoc, streaks?: Map<string, numbe
     }
     results[index] = result;
   });
-  const mastery: Record<number, number> = {};
-  session.questions.forEach((q, i) => {
-    mastery[q.origin ?? i] = streaks?.get(String(q.flashcardId)) ?? 0;
-  });
+  const mastery = publicMastery(session, streaks);
   return {
     id: String(session._id),
     subjectId: session.subjectId ? String(session.subjectId) : null,
@@ -656,7 +664,7 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
   const q = session.questions[index];
 
   // Repeated request for an answered question: return the saved result, record nothing.
-  if (q.answered) return { ok: true as const, duplicate: true, result: resultFor(q, session), progress: summarize(session), mastery: toPublicSession(session, await measureServerOperation("mastery calculation", () => sessionMastery(userId, session))).mastery };
+  if (q.answered) return { ok: true as const, duplicate: true, result: resultFor(q, session), progress: summarize(session), mastery: publicMastery(session, await measureServerOperation("mastery calculation", () => sessionMastery(userId, session))) };
 
   let correct: boolean;
   const set: Record<string, unknown> = {};
@@ -710,7 +718,7 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
   if (!claimed) {
     const fresh = await measureServerOperation("duplicate answer recovery lookup", () => loadSession(userId, sessionId));
     if (fresh?.questions[index]?.answered) {
-      return { ok: true as const, duplicate: true, result: resultFor(fresh.questions[index], fresh), progress: summarize(fresh), mastery: toPublicSession(fresh, await measureServerOperation("mastery calculation", () => sessionMastery(userId, fresh))).mastery };
+      return { ok: true as const, duplicate: true, result: resultFor(fresh.questions[index], fresh), progress: summarize(fresh), mastery: publicMastery(fresh, await measureServerOperation("mastery calculation", () => sessionMastery(userId, fresh))) };
     }
     return fail(409, "This answer could not be saved. Please try again.");
   }
@@ -759,7 +767,7 @@ export async function submitAnswer(userId: Types.ObjectId | string, sessionId: s
 
   const savedSession = claimed as unknown as SessionDoc;
   const streaks = await measureServerOperation("mastery calculation", () => sessionMastery(userId, savedSession));
-  return { ok: true as const, duplicate: false, result: resultFor(savedSession.questions[index], savedSession), progress: summarize(savedSession), mastery: toPublicSession(savedSession, streaks).mastery };
+  return { ok: true as const, duplicate: false, result: resultFor(savedSession.questions[index], savedSession), progress: summarize(savedSession), mastery: publicMastery(savedSession, streaks) };
 }
 
 export async function finishSession(userId: Types.ObjectId | string, sessionId: string, studyTimezone?: string) {

@@ -196,7 +196,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
     toast({ kind: "error", title: "Import interrupted", message });
   }
 
-  async function start(file: File) {
+  async function start(file: File, preferences: { hints: boolean; explanations: boolean }) {
     if (work.current) return;
     const controller = new AbortController();
     work.current = controller;
@@ -209,7 +209,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
     active("uploading");
     try {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(115_000)]);
-      const review = await generate(job, file, signal, active);
+      const review = await generate(job, file, signal, active, preferences);
       if (!controller.signal.aborted) setScreen({ kind: "review", review });
     } catch (cause) {
       if (controller.signal.aborted) return;

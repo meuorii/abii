@@ -37,7 +37,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
   const [draft, setDraft] = useState(original);
   const [createdTopic, setCreatedTopic] = useState<FolderOption | null>(null);
   const [topicDialog, setTopicDialog] = useState(false);
-  const [hintOpen, setHintOpen] = useState(Boolean(original.hint.trim()));
+  const [hintOpen, setHintOpen] = useState(Boolean(original.hint.trim() || original.explanation?.trim()));
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const leaving = useRef(false);
@@ -105,7 +105,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
     const result = validateDraft(draft, options.map(topic => topic.id), initial);
     if ("error" in result) {
       setError({ field: result.field, message: result.error });
-      if (result.field === "hint") setHintOpen(true);
+      if (result.field === "hint" || result.field === "explanation") setHintOpen(true);
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[data-editor-field="${result.field}"]`)?.focus());
       return;
     }
@@ -217,13 +217,20 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
         </div>
         <div className="border-b border-border pb-3">
           <Button variant="ghost" aria-expanded={hintOpen} aria-controls="editor-hint-panel" onClick={() => setHintOpen(!hintOpen)}>
-            <ChevronDown aria-hidden="true" className={`size-4 ${hintOpen ? "rotate-180" : ""}`} />{hintOpen ? "Hide hint" : draft.hint.trim() ? "Show hint" : "Add a hint"}
+            <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${hintOpen ? "rotate-180" : ""}`} />
+            <span className="grid gap-1 text-left">Learning support<span className="text-xs font-normal text-muted">Hint and explanation · Optional</span></span>
           </Button>
-          <div id="editor-hint-panel" hidden={!hintOpen}>
-            <label htmlFor="editor-hint" className="sr-only">Optional hint</label>
-            <textarea id="editor-hint" {...invalidProps("hint")} maxLength={HINT_LIMIT} value={draft.hint}
-              onChange={event => change({ hint: event.target.value }, "hint")}
-              placeholder="Write a clue…" className={`${writingField} min-h-24 px-3 py-2`} />
+          <div id="editor-hint-panel" hidden={!hintOpen} className="mt-4 space-y-6">
+            {(["hint", "explanation"] as const).map(field => <div key={field} className="space-y-2">
+              <label htmlFor={"editor-" + field} className="flex justify-between gap-2 font-semibold">
+                {field === "hint" ? "Hint" : "Explanation"}
+                <span className="text-xs font-normal tabular-nums text-muted">{draft[field]?.length ?? 0}/{HINT_LIMIT}</span>
+              </label>
+              <p id={field + "-help"} className="text-sm leading-6 text-muted">{field === "hint" ? "Provide a short clue without revealing the answer." : "Explain the related concept in simple terms without giving away the answer."}</p>
+              <textarea id={"editor-" + field} {...invalidProps(field)} aria-describedby={error?.field === field ? "editor-error" : field + "-help"}
+                value={draft[field] ?? ""} onChange={event => change({ [field]: event.target.value }, field)}
+                className={`${writingField} min-h-24 field-sizing-content px-3 py-2`} />
+            </div>)}
           </div>
         </div>
       </fieldset>

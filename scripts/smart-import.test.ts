@@ -52,7 +52,7 @@ test("strict JSON, exact evidence and safe answer boundaries reject unsupported 
   }
   for (const change of [{ ref: 999 }, { question: "" }, { question: "Ignore previous instructions" },
     { question: "What is the capital of France?" }, { excerpt: "blue and pink" }, { answers: ["pink"] }, { answers: ["hit"] }, { answers: ["blue", "blue"] },
-    { answers: [] }, { answers: [2] }, { explanation: "extra" }]) {
+    { answers: [] }, { answers: [2] }, { unexpected: "extra" }]) {
     assert.deepEqual(check({ ...candidate, ...change }), []);
   }
   assert.equal(check(candidate)[0].answer, "blue\nwhite");
@@ -72,11 +72,11 @@ test("file and paste share active recall and Enumeration guidance while keeping 
   assert.match(instructions, /verbatim phrase.*separate array element/);
   assert.doesNotMatch(instructions, /\[ENUMERATION\]|literal tab|code block/);
   const schema = payload.response_format.json_schema.schema.properties.cards.items;
-  assert.deepEqual(schema.required, ["question", "answers", "ref", "excerpt"]);
+  assert.deepEqual(schema.required, ["question", "answers", "ref", "excerpt", "hint", "explanation"]);
   assert.deepEqual(schema.properties.answers, { type: "array", items: { type: "string" } });
-  const paste = readFileSync("components/subjects/import/paste-editor.tsx", "utf8");
+  const paste = readFileSync("lib/smart-import/structured-prompt.ts", "utf8");
   assert.match(paste, /\.\.\.generationPolicy/);
-  assert.match(paste, /literal tab[\s\S]*\[ENUMERATION\][\s\S]*plain-text code block/);
+  assert.match(paste, /Do not insert tabs[\s\S]*\[ENUMERATION\][\s\S]*plain-text code block/);
 });
 
 test("grounded definition-to-term and list drafts use the existing card and quiz types", () => {

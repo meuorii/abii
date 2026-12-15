@@ -18,7 +18,7 @@ export function checkFile(file: File, fileMB: number) {
 
 export function selectedAfterCheck(cards: DraftCard[], previous?: { cards: DraftCard[]; selected: Set<string> }) {
   const before = new Map(previous?.cards.map(card => [card.id, card.duplicate]));
-  return new Set(cards.filter(card => card.duplicate !== "exact" &&
+  return new Set(cards.filter(card => !card.supportIssue && card.duplicate !== "exact" &&
     (card.duplicate !== "potential" || before.get(card.id) === "potential") &&
     (!previous || previous.selected.has(card.id))).map(card => card.id));
 }
@@ -49,10 +49,10 @@ async function checked(response: Response) {
   return response;
 }
 
-export async function generate(url: string, file: File, signal: AbortSignal, report: (stage: Stage) => void): Promise<Review> {
+export async function generate(url: string, file: File, signal: AbortSignal, report: (stage: Stage) => void, preferences = { hints: true, explanations: true }): Promise<Review> {
   const response = await checked(await fetch(url + "&action=generate", {
     method: "POST", body: file, signal,
-    headers: { "Content-Type": file.type || "application/octet-stream", "X-File-Name": encodeURIComponent(file.name), "X-Import-Consent": "yes" },
+    headers: { "Content-Type": file.type || "application/octet-stream", "X-File-Name": encodeURIComponent(file.name), "X-Import-Consent": "yes", "X-Include-Hints": String(preferences.hints), "X-Include-Explanations": String(preferences.explanations) },
   }));
   if (!response.body) throw new ImportFailure("No response arrived. Reconnect to check the import.");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -92,7 +92,7 @@ export async function submitCards(url: string, action: "save", cards: DraftCard[
 export async function submitCards(url: string, action: "save" | "check", cards: DraftCard[]) {
   const response = await checked(await fetch(url + "&action=" + action, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ cards: cards.map(({ id, question, answer, flashcardType }) => ({ id, question, answer, flashcardType })) }),
+    body: JSON.stringify({ cards: cards.map(({ id, question, answer, flashcardType, hint, explanation }) => ({ id, question, answer, flashcardType, hint, explanation })) }),
     signal: AbortSignal.timeout(110_000),
   }));
   const data = await response.json();

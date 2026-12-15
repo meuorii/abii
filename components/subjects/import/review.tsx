@@ -31,7 +31,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   const savingNow = useRef(false);
   const toolbar = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
-  const eligible = cards.filter(card => card.duplicate !== "exact");
+  const eligible = cards.filter(card => card.duplicate !== "exact" && !card.supportIssue);
   const possible = cards.some(card => card.duplicate === "potential");
   const chosen = eligible.filter(card => selected.has(card.id));
   const all = eligible.length > 0 && chosen.length === eligible.length;
@@ -52,6 +52,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
   });
 
   function toggle(id: string) {
+    if (!eligible.some(card => card.id === id)) return;
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
@@ -133,6 +134,11 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
         Changes stay in this tab until you refresh or leave. Draft expires <time dateTime={review.expiresAt}>{new Date(review.expiresAt).toLocaleString()}</time>.
       </p>}
     </div>
+    {cards.some(card => card.supportIssue) && <div className={warningClass}>
+      <p className="font-semibold">Fix or exclude flashcards with invalid learning support</p>
+      <ul className="list-disc pl-5">{cards.map(card => card.supportIssue && <li key={card.id}>{card.source} · {card.supportIssue.error}</li>)}</ul>
+      <p>Open Edit on the affected card to change or clear the field before selecting it.</p>
+    </div>}
     {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <div className={warningClass}>
       {review.warnings.length > 0 && <p className="font-semibold">{review.paste ? "Check the pasted rows" : "Partial coverage"}</p>}
       {review.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
@@ -148,7 +154,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
     {cards.length > 0 && <PaginatedCollection items={cards} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Draft pages"
       className="space-y-4" onPageNavigate={focusList}>
       {visible => <FlashcardStudioRows cards={visible} onView={setView} onEdit={setEdit}
-        draft={{ selected, toggle, locked, onRemove: card => { setError(""); setRemove(card); } }} />}
+        draft={{ selected, toggle, locked, canSelect: card => !card.supportIssue, onRemove: card => { setError(""); setRemove(card); } }} />}
     </PaginatedCollection>}
     {expired && !frozen && <p role="alert" className={errorClass}>This draft expired. Go back and start a new import.</p>}
     {error && !remove && <div role="alert" className={errorClass}>
@@ -157,7 +163,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
       {frozen && <p>Keep this tab open. Your selection is locked so you can retry safely.</p>}
     </div>}
     {cards.length > 0 && !expired && !chosen.length && <p role="status" className="text-sm text-muted">
-      {eligible.length ? "Select a flashcard to save." : "All drafts are exact duplicates. Edit a card to make it distinct or go back."}
+      {eligible.length ? "Select a flashcard to save." : "Edit an affected card before selecting it, or go back to review your paste."}
     </p>}
     <div className={actions}>
       {cards.length > 0 && <Button disabled={busy || !chosen.length || (expired && !frozen)} onClick={save}>

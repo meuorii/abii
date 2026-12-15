@@ -30,6 +30,7 @@ const flashcardSchema = new Schema(
       minlength: [1, "Answer cannot be empty"],
       maxlength: [5000, "Answer must be 5000 characters or fewer"],
     },
+    explanation: { type: String, trim: true, maxlength: 1000 },
     hint: {
       type: String,
       trim: true,
@@ -58,7 +59,7 @@ flashcardSchema.pre("save", function () {
 });
 
 // Replace stale development schemas without touching stored documents.
-if (mongoose.models.Flashcard && !mongoose.models.Flashcard.schema.path("importFingerprint")) mongoose.deleteModel("Flashcard");
+if (mongoose.models.Flashcard && (!mongoose.models.Flashcard.schema.path("explanation") || !mongoose.models.Flashcard.schema.path("importFingerprint"))) mongoose.deleteModel("Flashcard");
 
 export type FlashcardDocument = InferSchemaType<typeof flashcardSchema>;
 export const Flashcard: Model<FlashcardDocument> =

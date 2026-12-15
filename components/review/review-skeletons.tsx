@@ -127,7 +127,7 @@ export function ReviewSetupSkeleton({ scope, unavailable = false }: { scope?: Re
   </div>;
 }
 
-export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint, unavailable }: { renderer?: QuizType; itemCount?: number; optionCount?: number; hasHint?: boolean; unavailable?: boolean }) {
+export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint, explanation, unavailable }: { renderer?: QuizType; itemCount?: number; optionCount?: number; hasHint?: boolean; explanation?: boolean; unavailable?: boolean }) {
   return <div className={`@container/review ${reviewWorkspace}`}>
     <Crumb exit={!unavailable} /><Hero />
     {unavailable ? <div className={`${reviewCard} space-y-3`}>{bar("h-6 w-56 max-w-full")}{bar("h-4 w-44")}{bar("h-12 w-32")}</div> : <>
@@ -149,6 +149,7 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
         <div className="flex items-end justify-center">{bar("h-28 w-2/3 max-w-28 rounded-t-full md:h-40")}</div>
         <div className={`min-w-0 space-y-2 self-center ${reviewSpacing.panel}`}>{bar("h-3 w-24 max-w-full")}{bar("h-6 w-5/6")}{bar("h-3 w-2/3")}</div>
       </div>
+      {explanation && bar(`${reviewSpacing.heading} h-20 w-full rounded-xl`)}
       {renderer === "true-false" && <div className={proposedAnswerPanel}>{bar("h-4 w-28")}{bar("h-6 w-2/3 @[39rem]:h-8")}</div>}
       <div className={`${reviewSpacing.heading} ${reviewSpacing.stack}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -171,7 +172,7 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
         </div>)}
       </div>
       <div className={reviewSpacing.sessionActions}>
-        <div>{hasHint && bar("h-11 w-full sm:w-28")}</div>{bar(`h-12 rounded-full ${reviewSpacing.sessionPrimary}`)}
+        <div>{hasHint && bar("h-11 w-full sm:w-44")}</div>{bar(`h-12 rounded-full ${reviewSpacing.sessionPrimary}`)}
       </div>
       </div>
     </section>

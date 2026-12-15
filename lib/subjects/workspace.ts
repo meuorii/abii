@@ -24,6 +24,7 @@ export type FlashcardItem = {
   question: string;
   answer: string;
   hint: string;
+  explanation?: string;
 };
 
 export function byName<T extends { id: string; name: string }>(a: T, b: T) {

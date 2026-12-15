@@ -13,7 +13,8 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 function formatValid(format: unknown): format is PasteFormat {
-  return format === "auto" || (object(format) && Object.keys(format).length === 2 &&
+  return format === "structured" || format === "enhanced" || format === "auto" || (object(format) && Object.keys(format).every(key => ["field", "record", "literalTabs"].includes(key)) &&
+    (format.literalTabs === undefined || (format.literalTabs === true && format.field === "\t" && format.record === "\n")) &&
     typeof format.field === "string" && typeof format.record === "string");
 }
 
@@ -31,8 +32,8 @@ export async function preparePaste(key: JobKey, input: unknown): Promise<Review>
     throw new ImportError("Correct the invalid entries or explicitly exclude them before review.");
   }
 
-  const drafts = parsed.cards.map(({ row, question, answer, flashcardType }): DraftCard => ({
-    ...validate({ question, answer, flashcardType }),
+  const drafts = parsed.cards.map(({ row, ...card }): DraftCard => ({
+    ...(card.supportIssue ? card : validate(card)),
     id: new Types.ObjectId().toHexString(), source: "Pasted row " + row, excerpt: "", duplicate: null,
   }));
   const checked = await checkDuplicates(key, drafts);

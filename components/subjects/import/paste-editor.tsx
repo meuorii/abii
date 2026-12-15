@@ -5,20 +5,13 @@ import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast-provider";
-import { generationPolicy } from "@/lib/smart-import/generation-policy";
+import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
 import { PASTE_BYTE_LIMIT, parsePaste, type PasteFormat } from "@/lib/smart-import/paste-parser";
 import { actions, checkClass, errorClass, heading, pasteCanvas, utility } from "./layout";
 
-const aiPrompt = [
-  "Read the entire study material and cover all sections.",
-  ...generationPolicy,
-  "For a Standard card, write an unmarked question, one literal tab, and one concise answer. Example:\nWhat process converts light energy into chemical energy in plants?\tPhotosynthesis",
-  "For an Enumeration card, start the question with the exact prefix [ENUMERATION] and a space. After one literal tab, separate the answers with semicolons. Example:\n[ENUMERATION] What are the three common states of matter?\tSolid;Liquid;Gas",
-  "Use one physical line per flashcard, exactly one literal tab between question and answer, and no other tabs. Return only the flashcards in one plain-text code block. Omit headings, blank lines, tables, row numbering, commentary and files.",
-].join("\n\n");
 const control = "min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-primary-active";
-export type PasteDraft = { text: string; auto: boolean; field: string; record: string; customField: string; customRecord: string; excludeInvalid: boolean; expanded: boolean };
-export const initialPaste: PasteDraft = { text: "", auto: true, field: "\t", record: "\n", customField: "", customRecord: "", excludeInvalid: false, expanded: false };
+export type PasteDraft = { mode?: "structured" | "enhanced" | "classic"; enhanced?: boolean; literalTabs?: true; text: string; auto: boolean; field: string; record: string; customField: string; customRecord: string; excludeInvalid: boolean; expanded: boolean };
+export const initialPaste: PasteDraft = { mode: "structured", text: "", auto: true, field: "\t", record: "\n", customField: "", customRecord: "", excludeInvalid: false, expanded: false };
 
 export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
   draft: PasteDraft;
@@ -29,6 +22,11 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
 }) {
   const [preview, setPreview] = useState(draft.text);
   const [confirm, setConfirm] = useState(false);
+  const [configure, setConfigure] = useState(false);
+  const [hints, setHints] = useState(true);
+  const [explanations, setExplanations] = useState(true);
+  const mode = draft.mode ?? (draft.enhanced ? "enhanced" : "classic");
+  const aiPrompt = structuredPrompt({ hints, explanations });
   const [showPrompt, setShowPrompt] = useState(false);
   const { toast } = useToast();
   useEffect(() => {
@@ -38,21 +36,24 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
 
   const field = draft.field === "custom" ? draft.customField : draft.field;
   const record = draft.record === "custom" ? draft.customRecord : draft.record;
-  const format = useMemo<PasteFormat>(() => draft.auto ? "auto" : { field, record }, [draft.auto, field, record]);
+  const format = useMemo<PasteFormat>(() => mode !== "classic" ? mode : draft.auto ? "auto" : { field, record, ...(draft.literalTabs && field === "\t" && record === "\n" && { literalTabs: true }) }, [mode, draft.auto, field, record, draft.literalTabs]);
   const parsed = useMemo(() => parsePaste(preview, format), [preview, format]);
   const current = preview === draft.text;
   const detected = parsed.detected;
   const separatorName = (value: string) => ({ "\t": "Tab", "\n": "New line", ",": "Comma", "|": "Vertical bar", ";": "Semicolon" }[value] ?? "Custom");
   const count = parsed.cards.length;
+  const repairs = parsed.cards.filter(card => card.supportIssue);
   const blocked = !current || !count || Boolean(parsed.error) || Boolean(parsed.issues.length && !draft.excludeInvalid);
 
   function update(patch: Partial<PasteDraft>) {
-    change({ ...draft, excludeInvalid: false, ...patch });
+    change({ ...draft, excludeInvalid: false, literalTabs: undefined, ...patch });
   }
 
   async function copyPrompt() {
+    if (mode !== "structured") update({ mode: "structured" });
     try {
       await navigator.clipboard.writeText(aiPrompt);
+      setConfigure(false);
       toast({ kind: "success", title: "Prompt copied" });
     } catch {
       toast({ kind: "error", title: "Clipboard unavailable", message: "Select and copy the prompt manually." });
@@ -63,27 +64,32 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
   return <ScrollReveal className={utility} preset="card" rootMargin="0px" amount={0.01} revealOnFocus>
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className={heading}>Paste your flashcards</h2>
-      <Button variant="outline" onClick={copyPrompt}>Copy AI Prompt</Button>
+      <Button variant="outline" onClick={() => { setShowPrompt(false); setConfigure(true); }}>Copy AI Prompt</Button>
     </header>
     <label htmlFor="paste-flashcards" className="block text-sm text-muted">Paste prepared questions and answers from your notes or AI assistant.</label>
     <textarea id="paste-flashcards" value={draft.text} onChange={event => update({ text: event.currentTarget.value })}
-      className={pasteCanvas} placeholder="Paste your flashcards here…" spellCheck={false}
+      className={pasteCanvas} wrap="soft" placeholder="Paste your flashcards here…" spellCheck={false}
       aria-invalid={current && Boolean(draft.text && (parsed.error || parsed.issues.length))}
       aria-describedby={`paste-detected${current && draft.text && parsed.error ? " paste-error" : ""}${current && parsed.issues.length ? " paste-issues" : ""}`} />
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p id="paste-detected" role="status" className="text-sm text-muted">{current ? `${count} ${count === 1 ? "flashcard" : "flashcards"} detected` : "Checking format…"}</p>
+      <p id="paste-detected" role="status" className="text-sm text-muted">{current ? `${count - repairs.length} valid · ${parsed.issues.length} invalid${repairs.length ? ` · ${repairs.length} need support edits` : ""}` : "Checking format…"}</p>
       <Button variant="ghost" disabled={!draft.text} onClick={() => draft.text.trim() ? setConfirm(true) : update({ text: "" })}>Clear</Button>
     </div>
     <details open={draft.expanded} onToggle={event => {
       if (event.currentTarget.open !== draft.expanded) change({ ...draft, expanded: event.currentTarget.open });
     }} className="border-t border-border text-sm">
       <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-semibold focus-visible:outline-2 focus-visible:outline-primary-active">
-        Import format <span className="ml-2 font-normal text-muted">{current && detected
-          ? `${separatorName(detected.field)} + ${separatorName(detected.record)}` : draft.auto ? "Automatic" : "Manual"}</span>
+        Import format <span className="ml-2 font-normal text-muted">{mode === "structured" ? "Strict Structured · One line per flashcard" : mode === "enhanced" ? "Enhanced TSV · Four columns" : current && detected
+          ? `Classic · ${separatorName(detected.field)} + ${separatorName(detected.record)}` : draft.auto ? "Classic · Automatic" : "Classic · Manual"}</span>
       </summary>
       <div className="grid gap-3 pb-2">
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={draft.auto} onChange={event => update({ auto: event.target.checked })} />Detect separators automatically</label>
-        {!draft.auto && <div className="grid gap-3 @[32rem]:grid-cols-2">
+        <label className="grid gap-1">Format
+          <select className={control} value={mode} onChange={event => update({ mode: event.target.value as PasteDraft["mode"] })}>
+            <option value="structured">Strict Structured</option><option value="enhanced">Enhanced TSV</option><option value="classic">Classic</option>
+          </select>
+        </label>
+        {mode === "structured" ? <p className="text-muted">One physical line with [Question], [Answer], [Hint] and [Explanation]. Keep all four labels.</p> : mode === "enhanced" ? <p className="text-muted">Separate Question, Answer, Hint and Explanation with tabs. Keep empty columns.</p> : <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className={checkClass} checked={draft.auto} onChange={event => update({ auto: event.target.checked })} />Detect separators automatically</label>}
+        {mode === "classic" && !draft.auto && <div className="grid gap-3 @[32rem]:grid-cols-2">
           <label className="grid gap-1">Between question and answer
             <select className={control} value={draft.field} onChange={event => update({ field: event.target.value })}>
               <option value={"\t"}>Tab</option><option value=",">Comma</option><option value="|">Vertical bar</option><option value="custom">Custom</option>
@@ -99,13 +105,22 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
               onChange={event => update({ customRecord: event.target.value })} />}
           </label>
         </div>}
-        <p className="text-muted">Separate questions and answers with tabs and start each card on a new line. For a list card, start the question with <code>[ENUMERATION]</code> and separate its answers with semicolons. Paste up to {(PASTE_BYTE_LIMIT / 1_000_000).toLocaleString()} MB.</p>
+        <p className="text-muted">For a list card, start the question content with <code>[ENUMERATION]</code> and separate its answers with semicolons. Paste up to {(PASTE_BYTE_LIMIT / 1_000_000).toLocaleString()} MB.</p>
       </div>
     </details>
     {current && draft.text && parsed.error && <p id="paste-error" role="alert" className={errorClass}>{parsed.error}</p>}
+    {current && parsed.suggestedFormat && <Button variant="outline" onClick={() => update({ mode: parsed.suggestedFormat })}>
+      Switch to {parsed.suggestedFormat === "structured" ? "Strict Structured" : parsed.suggestedFormat === "enhanced" ? "Enhanced TSV" : "Classic"}
+    </Button>}
+    {current && mode === "classic" && parsed.suggestedFormat === "enhanced" && <Button variant="outline"
+      onClick={() => update({ auto: false, field: "\t", record: "\n", literalTabs: true })}>Keep extra tabs in Classic answers</Button>}
+    {current && repairs.length > 0 && <div className={errorClass}>
+      <p>Edit or clear invalid learning support before saving these flashcards.</p>
+      <ul className="list-disc pl-5">{repairs.map(card => <li key={card.row}>Line {card.row}. {card.supportIssue?.error}</li>)}</ul>
+    </div>}
     {current && parsed.issues.length > 0 && <div id="paste-issues" className={errorClass}>
       <details><summary className="min-h-11 cursor-pointer py-2 font-semibold">{parsed.issues.length} {parsed.issues.length === 1 ? "entry needs" : "entries need"} attention</summary>
-        <ul className="list-disc pl-5">{parsed.issues.map(issue => <li key={issue.row}>Row {issue.row} · {issue.message}</li>)}</ul>
+        <ul className="list-disc pl-5">{parsed.issues.map(issue => <li key={issue.row}>Line {issue.row}. {issue.message}</li>)}</ul>
       </details>
       {!!count && !parsed.error && <label className="flex min-h-11 items-center gap-2">
         <input type="checkbox" className={checkClass} checked={draft.excludeInvalid} onChange={event => change({ ...draft, excludeInvalid: event.target.checked })} />Exclude these rows and review the valid cards
@@ -124,9 +139,16 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
         <button type="button" className={modalDangerClass} onClick={() => { update({ text: "" }); setConfirm(false); }}>Clear text</button></>}>
       <p className="text-sm text-muted">This removes the text from this editor.</p>
     </Modal>
-    <Modal open={showPrompt} onClose={() => setShowPrompt(false)} presentation="editorial" action="information" title="Copy the prompt"
-      footer={<button type="button" className={modalCancelClass} onClick={() => setShowPrompt(false)}>Done</button>}>
-      <textarea readOnly aria-label="AI prompt" value={aiPrompt} className="min-h-56 w-full rounded-xl border border-border p-3 text-sm leading-6" onFocus={event => event.target.select()} />
+    <Modal open={configure} onClose={() => setConfigure(false)} presentation="editorial" action="information" title="Customize your prompt"
+      footer={<><button type="button" className={modalCancelClass} onClick={() => setConfigure(false)}>Cancel</button><Button onClick={copyPrompt}>{mode !== "structured" && draft.text.trim() ? "Switch Format and Copy" : "Copy AI Prompt"}</Button></>}>
+      <div className="space-y-3 text-sm leading-6">
+        <p className="font-semibold">Questions and answers · Required</p>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={hints} onChange={event => setHints(event.target.checked)} />Hints · Short recall clues</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={explanations} onChange={event => setExplanations(event.target.checked)} />Explanations · Simple background for understanding the concept</label>
+        <p className="text-muted">Strict Structured · One line per flashcard. All four field labels are included even when optional content is empty.</p>
+        {mode !== "structured" && draft.text.trim() && <p className="text-muted">Copying switches this draft to Strict Structured and keeps all pasted text.</p>}
+        {showPrompt && <textarea readOnly aria-label="AI prompt" value={aiPrompt} className="min-h-56 w-full rounded-xl border border-border p-3 text-sm leading-6" onFocus={event => event.target.select()} />}
+      </div>
     </Modal>
   </ScrollReveal>;
 }

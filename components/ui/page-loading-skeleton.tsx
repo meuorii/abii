@@ -32,10 +32,11 @@ type LoadingProps = {
   quizItemCount?: number;
   quizOptionCount?: number;
   quizHasHint?: boolean;
+  quizExplanation?: boolean;
   reviewUnavailable?: boolean;
 };
 
-function Content({ variant, knownQuestionCount, queueRows, setupScope, quizRenderer, quizItemCount, quizOptionCount, quizHasHint, reviewUnavailable }: LoadingProps) {
+function Content({ variant, knownQuestionCount, queueRows, setupScope, quizRenderer, quizItemCount, quizOptionCount, quizHasHint, quizExplanation, reviewUnavailable }: LoadingProps) {
   switch (variant) {
     case "dashboard": return <DashboardSkeleton />;
     case "subjects": return <SubjectsSkeleton />;
@@ -44,7 +45,7 @@ function Content({ variant, knownQuestionCount, queueRows, setupScope, quizRende
     case "topic-detail": return <TopicDetailSkeleton />;
     case "review": return <ReviewSkeleton queueRows={queueRows} />;
     case "quiz-setup": return <ReviewSetupSkeleton scope={setupScope} unavailable={reviewUnavailable} />;
-    case "quiz": return <QuizSessionSkeleton renderer={quizRenderer} itemCount={quizItemCount} optionCount={quizOptionCount} hasHint={quizHasHint} unavailable={reviewUnavailable} />;
+    case "quiz": return <QuizSessionSkeleton renderer={quizRenderer} itemCount={quizItemCount} optionCount={quizOptionCount} hasHint={quizHasHint} explanation={quizExplanation} unavailable={reviewUnavailable} />;
     case "finish": return <QuizCompletionSkeleton knownQuestionCount={knownQuestionCount} unavailable={reviewUnavailable} />;
     case "progress": return <ProgressSkeleton />;
     case "settings": return <SettingsSkeleton />;

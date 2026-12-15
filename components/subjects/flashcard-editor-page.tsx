@@ -27,7 +27,7 @@ export async function FlashcardEditorPage({ params, searchParams }: {
   const scope = { userId: user._id, subjectId: subject._id };
   const [topics, card, folder] = await Promise.all([
     Topic.find(scope).select("_id name").sort({ position: 1, _id: 1 }).lean(),
-    flashcardId ? Flashcard.findOne({ ...scope, _id: flashcardId }).select("_id topicId flashcardType question answer hint").lean() : null,
+    flashcardId ? Flashcard.findOne({ ...scope, _id: flashcardId }).select("_id topicId flashcardType question answer hint explanation").lean() : null,
     subject.subjectFolderId ? SubjectFolder.findOne({ _id: subject.subjectFolderId, userId: user._id }).select("_id name").lean() : null,
   ]);
   const options = topics.map(topic => ({ id: String(topic._id), name: topic.name }));

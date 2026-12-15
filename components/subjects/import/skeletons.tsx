@@ -13,7 +13,7 @@ export function UploadSkeleton() {
     <div className={`${dropArea} justify-items-center border-border bg-background`}>
       {bar("h-5 w-42")}{bar("h-8 w-32")}{bar("h-11 w-28")}
     </div>
-    {bar("h-36 w-full sm:h-16")}{bar("h-11 w-3/5")}
+    {bar("h-11 w-4/5")}{bar("h-36 w-full sm:h-16")}{bar("h-11 w-3/5")}
     <div className={actions}>{bar("h-11 @[32rem]:w-44")}{bar("h-11 @[32rem]:w-24")}</div>
   </div>;
 }

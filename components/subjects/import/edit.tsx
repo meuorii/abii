@@ -22,22 +22,24 @@ export function EditDraft({ card, paste, topicId, close, apply }: {
   apply: (next: DraftCard) => Promise<void>;
 }) {
   const [question, setQuestion] = useState(card.question);
+  const [hint, setHint] = useState(card.hint ?? "");
+  const [explanation, setExplanation] = useState(card.explanation ?? "");
   const [answer, setAnswer] = useState(card.answer);
-  const [error, setError] = useState<{ field?: string; message: string }>();
+  const [error, setError] = useState<{ field?: string; message: string } | undefined>(card.supportIssue && { field: card.supportIssue.field, message: card.supportIssue.error });
   const [discard, setDiscard] = useState(false);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const [type, setType] = useState(card.flashcardType);
   const items = type === "items";
-  const dirty = type !== card.flashcardType || question !== card.question || answer !== card.answer;
+  const dirty = type !== card.flashcardType || question !== card.question || answer !== card.answer || hint !== (card.hint ?? "") || explanation !== (card.explanation ?? "");
   const cancel = () => dirty ? setDiscard(true) : close();
 
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const result = validateDraft({ question, answer, items: answer.trim().split(/\r?\n/), type, hint: "", topicId }, [topicId]);
+    const result = validateDraft({ question, answer, items: answer.trim().split(/\r?\n/), type, hint, explanation, topicId }, [topicId]);
     if ("error" in result) {
-      const field = result.field === "question" ? "question" : "answer";
+      const field = result.field === "items" ? "answer" : result.field;
       setError({ field, message: result.error });
       form.current?.querySelector<HTMLTextAreaElement>(`[name="${field}"]`)?.focus();
       return;
@@ -45,7 +47,7 @@ export function EditDraft({ card, paste, topicId, close, apply }: {
     setError(undefined);
     setBusy(true);
     try {
-      await apply({ ...card, flashcardType: result.payload.flashcardType, question: result.payload.question, answer: result.payload.answer });
+      await apply({ ...card, flashcardType: result.payload.flashcardType, question: result.payload.question, answer: result.payload.answer, hint: result.payload.hint, explanation: result.payload.explanation });
       close();
     } catch (cause) {
       setError({ message: cause instanceof Error ? cause.message : "Could not check your changes. Try again." });
@@ -92,6 +94,15 @@ export function EditDraft({ card, paste, topicId, close, apply }: {
       {!items && answer.trim().length > MAX_QUIZ_ANSWER_LENGTH && <p role="status" className="text-sm text-warning-text">
         Keep the answer within {MAX_QUIZ_ANSWER_LENGTH} characters to use it in short-answer quiz modes.
       </p>}
+      {(["hint", "explanation"] as const).map(field => <label key={field} className="block text-sm font-semibold">
+        {field === "hint" ? "Hint" : "Explanation"} · Optional
+        <span className="mt-1 block font-normal text-muted">{field === "hint" ? "Give a short clue without the answer." : "Explain the concept without giving away the answer."}</span>
+        <textarea name={field} value={field === "hint" ? hint : explanation} disabled={busy}
+          aria-invalid={error?.field === field} aria-describedby={error?.field === field ? "edit-error" : undefined}
+          onChange={event => { (field === "hint" ? setHint : setExplanation)(event.target.value); setError(undefined); }}
+          className={`${controlClass} mt-2 block min-h-24 w-full resize-y field-sizing-content py-3 font-normal`} />
+        <span className="block text-right text-xs font-normal text-muted">{(field === "hint" ? hint : explanation).length}/1000</span>
+      </label>)}
       {error && <p id="edit-error" role="alert" className={errorClass}>{error.message}</p>}
       <DraftSource card={card} />
     </form>

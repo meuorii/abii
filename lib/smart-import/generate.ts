@@ -1,5 +1,6 @@
 import "server-only";
 import { SmartImport, type JobKey } from "@/models/SmartImport";
+import { defaultSupport } from "./generation-policy";
 import { candidates, checkDuplicates } from "./cards";
 import { generationLimits, providerLimits } from "./config";
 import type { DraftCard, Review, Stage } from "./contract";
@@ -12,13 +13,13 @@ import { groq, invalidResponse, RESERVATION, Throttled, type Provider } from "./
 import { learnerKey, pauseProvider, release, reserveCall } from "./quota";
 
 async function generateChunk(provider: Provider, passages: Passage[], remaining: number, signal: AbortSignal,
-  limits: Limits, learner: string | null) {
+  limits: Limits, learner: string | null, preferences: typeof defaultSupport) {
   const settle = await reserveCall(limits, RESERVATION, learner);
   let usage: number | null = null;
   try {
-    const response = await provider.generate(passages, remaining, signal);
+    const response = await provider.generate(passages, remaining, signal, preferences);
     usage = response.tokens;
-    return candidates(response.content, passages, remaining);
+    return candidates(response.content, passages, remaining, preferences);
   } catch (error) {
     if (error instanceof Throttled) await pauseProvider(error.seconds);
     throw error;
@@ -28,7 +29,7 @@ async function generateChunk(provider: Provider, passages: Passage[], remaining:
 }
 
 export async function generate(key: JobKey, bytes: Buffer, filename: string, mime: string, limits: Limits,
-  timezone: string | undefined, signal: AbortSignal, announce: (stage: Stage) => void, provider = groq()) {
+  timezone: string | undefined, signal: AbortSignal, announce: (stage: Stage) => void, provider = groq(), preferences = defaultSupport) {
   async function stage(state: Stage) {
     if (signal.aborted) throw interrupted();
     const updated = await SmartImport.updateOne({ ...key, state: { $in: active }, deadline: { $gt: new Date() } }, { $set: { state } });
@@ -53,7 +54,10 @@ export async function generate(key: JobKey, bytes: Buffer, filename: string, mim
     try {
       const current = await generationLimits();
       const batch = await generateChunk(provider, chunks[i], remaining, signal, current,
-        i === 0 ? learnerKey(key.userId, new Date(), timezone) : null);
+        i === 0 ? learnerKey(key.userId, new Date(), timezone) : null, preferences);
+      if ((preferences.hints || preferences.explanations) && remaining > 10 && batch.count >= 10) {
+        warnings.push("Check coverage against the source. Learning support limits this batch to ten cards for " + chunks[i][0].source + ".");
+      }
       generated += batch.count;
       drafts.push(...batch.cards);
       if (batch.count > remaining) warnings.push("The card limit was reached within " + chunks[i][0].source + ".");
