@@ -8,6 +8,7 @@ const quizQuestionSchema = new Schema(
   {
     // The individual question type (in Mixed / Random mode it varies per question).
     type: { type: String, enum: TYPES, default: undefined },
+    learningStatus: { type: String, enum: ["new", "scheduled", "practice", "learning", "mastered"] },
     flashcardId: { type: Schema.Types.ObjectId, ref: "Flashcard", required: true },
     prompt: { type: String, required: true },
     hint: { type: String, default: undefined },
@@ -74,4 +75,3 @@ export type QuizSessionDocument = InferSchemaType<typeof quizSessionSchema>;
 export const QuizSession: Model<QuizSessionDocument> =
   (mongoose.models.QuizSession as Model<QuizSessionDocument> | undefined) ??
   mongoose.model<QuizSessionDocument>("QuizSession", quizSessionSchema);
-

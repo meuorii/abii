@@ -12,7 +12,8 @@ export const reviewSpacing = {
   buttons: "gap-3",
   primary: "min-h-12!",
   sessionActions: "flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between",
-  automatic: "flex flex-wrap items-center gap-3 rounded-xl bg-background px-4 py-3",
+  sessionPrimary: "w-full sm:w-52",
+  automatic: "grid min-w-0 gap-4 @[39rem]:grid-cols-2 @[39rem]:gap-6 rounded-xl bg-background px-4 py-3",
   nextLinks: "grid gap-3 border-t border-border @[35rem]:grid-cols-3",
 };
 export const reviewHeading = "text-lg font-semibold tracking-tight text-foreground sm:text-xl";

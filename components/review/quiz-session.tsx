@@ -3,7 +3,7 @@
 import { LearnerNavigation } from "@/components/ui/learner-navigation";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m, useAnimationControls, useReducedMotion, type Variants } from "motion/react";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
@@ -16,7 +16,8 @@ import { TypeIcon } from "@/components/review/review-setup";
 import { Mascot } from "@/components/ui/mascot";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { QUIZ_TYPE_LABELS, type PublicSession, type QuestionResult, type QuizSummary, type QuizType } from "@/lib/quiz/types";
-import { Check, X, ChevronDown, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
+import { answerPayload, choiceShortcut, plainKey, readAutoSubmit } from "@/lib/quiz/answer-interaction";
+import { CalendarClock, Circle, CircleCheck, CircleDashed, LoaderCircle, Check, X, ChevronDown, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import { QuizAnswerFeedback } from "@/components/review/quiz-answer-feedback";
 import { getQuizAnswerFeedbackContent } from "@/lib/quiz/answer-feedback";
 import { QuizCompletion } from "@/components/review/quiz-completion";
@@ -34,6 +35,18 @@ import { displayEnumerationOption } from "@/lib/quiz/option-display";
 import { proposedAnswer, truthJudgment, truthSegmentTone } from "@/lib/quiz/true-false-presentation";
 import { ReviewFrame } from "./review-frame";
 import { proposedAnswerPanel, quizMetadata, quizMetadataGroup, quizProgressTrack, reviewAction, reviewCard, reviewSpacing, reviewFocus, truthSegment, truthTrack } from "./review-layout";
+
+const statusStyles = {
+  new: [Circle, "New Card", "bg-secondary-surface text-foreground", "No previous review."],
+  scheduled: [CalendarClock, "Scheduled Review", "bg-secondary-surface text-muted", "Due after a correct answer."],
+  practice: [RotateCcw, "Needs Practice", "bg-warning-bg text-warning-text", "Reviewing a previous mistake."],
+  learning: [CircleDashed, "Learning", "bg-background text-muted", "Building mastery in this mode."],
+  mastered: [CircleCheck, "Mastered", "bg-success-bg text-success-text", "Mastery reached in this mode."],
+} as const;
+
+function modalOpen() {
+  return Boolean(document.querySelector('[aria-modal="true"], dialog[open]'));
+}
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const answerCardVariants: Variants = {
@@ -96,6 +109,10 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const total = questions.length;
   const [roundNotice, setRoundNotice] = useState("");
   const [mastery, setMastery] = useState<Record<number, number>>(initial.mastery);
+  const [ready, setReady] = useState(false);
+  const [autoSubmit, setAutoSubmit] = useState(true);
+  const [radioFocus, setRadioFocus] = useState<number | null>(null);
+  const [retryBody, setRetryBody] = useState<string | null>(null);
   const [autoNext, setAutoNext] = useState(false);
   const [autoSeconds, setAutoSeconds] = useState(3);
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -117,6 +134,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const [exitConfirm, setExitConfirm] = useState(false);
   const [exitDestination, setExitDestination] = useState("/review");
   const [celebrationSessionId, setCelebrationSessionId] = useState<string | null>(null);
+  const activeAttempt = useRef("");
+  const primaryRef = useRef<HTMLButtonElement>(null);
   const busyRef = useRef(false);
   const restartPending = useRef(false);
   const completionSoundSessionsRef = useRef(new Set<string>());
@@ -147,6 +166,22 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const hasResult = Boolean(result);
   const questionType = question?.type;
 
+  const attempt = `${initial.id}:${question?.index}:${currentRound}`;
+  const status = question?.incorrectLastRound ? "practice" : question?.learningStatus;
+  const [StatusIcon, statusLabel, statusClass, description] = status && Object.hasOwn(statusStyles, status)
+    ? statusStyles[status] : [];
+  const locked = busy || Boolean(result) || Boolean(retryBody);
+
+  useLayoutEffect(() => {
+    activeAttempt.current = attempt;
+    busyRef.current = false;
+    return () => { activeAttempt.current = ""; };
+  }, [attempt]);
+
+  useLayoutEffect(() => {
+    if (!busy) busyRef.current = false;
+  }, [busy, result, error, retryBody]);
+
   const feedbackContent = result && question ? getQuizAnswerFeedbackContent(question, result, selectedTruth) : undefined;
   const gradedAnswer = feedbackContent?.answer;
   const answerText = Array.isArray(gradedAnswer) ? gradedAnswer.join(", ") : gradedAnswer ?? "";
@@ -163,6 +198,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   useEffect(() => {
     try {
+      setAutoSubmit(readAutoSubmit(window.localStorage.getItem("abii-auto-submit")));
       const saved = window.localStorage.getItem("abii-auto-next");
       if (saved) {
         const parsed = JSON.parse(saved) as { on?: boolean; seconds?: number };
@@ -174,6 +210,14 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     }
   }, []);
 
+  function saveSubmit(on: boolean) {
+    setRadioFocus(null);
+    setAutoSubmit(on);
+    try {
+      window.localStorage.setItem("abii-auto-submit", String(on));
+    } catch { /* Keep the in-memory preference. */ }
+  }
+
   function saveAuto(on: boolean, seconds: number) {
     setAutoNext(on);
     setAutoSeconds(seconds);
@@ -184,19 +228,20 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     nextRef.current = next;
   });
 
   // Auto-next: after an answer is shown, advance on its own. Wrong answers get twice as long to read.
-  useEffect(() => {
-    if (!autoNext || !hasResult || summary || exitConfirm) {
+  useLayoutEffect(() => {
+    if (!ready || !autoNext || !hasResult || summary || exitConfirm || busy || error || currentSession.status !== "active") {
       setCountdown(null);
       return;
     }
     let remaining = autoDelay;
     setCountdown(remaining);
     const timer = setInterval(() => {
+      if (modalOpen() || activeAttempt.current !== attempt) return;
       remaining -= 1;
       if (remaining <= 0) {
         clearInterval(timer);
@@ -207,12 +252,41 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [autoNext, hasResult, index, autoDelay, summary, exitConfirm]);
+  }, [ready, autoNext, hasResult, attempt, autoDelay, summary, exitConfirm, busy, error, currentSession.status]);
 
   useEffect(() => {
-    if (questionType === "identification" && !hasResult) inputRef.current?.focus();
-    if (questionType === "enumeration-identification" && !hasResult) itemRefs.current[0]?.focus();
-  }, [index, questionType, hasResult]);
+    if (!ready || busy || modalOpen() || (document.activeElement !== document.body && document.activeElement !== primaryRef.current)) return;
+    if (hasResult || retryBody) {
+      primaryRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const field = questionType === "identification" ? inputRef.current :
+      questionType === "enumeration-identification" ? itemRefs.current[0] : null;
+    if (field && !field.disabled) field.focus({ preventScroll: true });
+  }, [ready, attempt, questionType, hasResult, retryBody, busy]);
+
+  useLayoutEffect(() => {
+    if (!ready || !question || summary || currentSession.status !== "active" || busy || exitConfirm) return;
+    function shortcut(event: KeyboardEvent) {
+      if (!plainKey(event) || modalOpen() || busyRef.current || activeAttempt.current !== attempt) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input,textarea,select,[role=textbox]"))) return;
+      if (result && event.key === "Enter") {
+        if (target instanceof Element && target.closest("button,a,summary,[role=button]")) return;
+        event.preventDefault();
+        nextRef.current();
+      } else if (!locked) {
+        const choice = choiceShortcut(question, event.key);
+        if (choice === null) return;
+        event.preventDefault();
+        if (typeof choice === "boolean") chooseTruth(choice);
+        else chooseOption(choice);
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  });
 
   if (summary || currentSession.status === "completed") {
     return (
@@ -236,7 +310,9 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     else router.push(destination);
   };
   const reaction = resolveQuizReaction({ gradedResult: result ? { correct: result.correct } : null, hasSelection, hasDraft, seed: reactionSeed });
-  const canSubmit = !busy && !result && (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice" ? selectedOption !== null : question.type === "identification" ? text.trim().length > 0 : question.type === "enumeration-identification" ? itemAnswers.some((a) => a.trim().length > 0) : selectedTruth !== null);
+  const radioIndex = (autoSubmit ? radioFocus : null) ?? selOption ?? (selTruth === false ? 1 : 0);
+  const draft = answerPayload(question, selectedTruth ?? selectedOption, text, itemAnswers);
+  const canSubmit = !busy && !result && Boolean(retryBody || draft);
 
   async function restart() {
     if (restartPending.current) return;
@@ -265,35 +341,27 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     }
   }
 
-  async function submit() {
-    if (busyRef.current || result || !question) return;
-    let payload: Record<string, unknown>;
-    if (question.type === "multiple-choice" || question.type === "enumeration-multiple-choice") {
-      if (selectedOption === null) return;
-      payload = { selectedIndex: selectedOption };
-    } else if (question.type === "identification") {
-      if (!text.trim()) return;
-      payload = { answer: text };
-    } else if (question.type === "enumeration-identification") {
-      const answers = Array.from({ length: question.itemCount ?? 0 }, (_, i) => (itemAnswers[i] ?? "").trim()).filter(Boolean);
-      if (answers.length === 0) return;
-      payload = { answers };
-    } else {
-      if (selectedTruth === null) return;
-      payload = { truth: selectedTruth };
-    }
+  async function submit(choice?: boolean | number) {
+    if (busyRef.current || result || !question || exitConfirm || modalOpen() || activeAttempt.current !== attempt) return;
+    const payload = choice === undefined ? draft : answerPayload(question, choice, text, itemAnswers);
+    if (!payload && !retryBody) return;
+    const body = retryBody ?? JSON.stringify({ questionIndex: question.index, ...payload });
     busyRef.current = true;
     setBusy(true);
     setError("");
     unlockAbiiAudio();
     try {
-      const response = await fetch(`/api/quiz/${initial.id}/answer`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ questionIndex: question.index, ...payload }) });
+      const response = await fetch(`/api/quiz/${initial.id}/answer`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
       const data = (await response.json().catch(() => ({}))) as { result?: QuestionResult; mastery?: Record<number, number>; duplicate?: boolean; error?: string };
-      if (!response.ok || !data.result) {
-        setError(data.error || "We couldn’t save that answer. Please try again.");
-        toast({ kind: "error", title: "Answer not saved", message: data.error || "Please try submitting your answer again." });
+      if (activeAttempt.current !== attempt) return;
+      if (!response.ok || typeof data?.result?.correct !== "boolean") {
+        setRetryBody(body);
+        if ([401, 404, 409].includes(response.status)) router.refresh();
+        setError(data?.error || "We couldn’t save that answer. Please try again.");
+        toast({ kind: "error", title: "Answer not confirmed", message: data?.error || "Please try submitting your answer again." });
         return;
       }
+      setRetryBody(null);
       const saved = data.result;
       if (!data.duplicate) notifyAchievementActivity();
       const answerSound = getAnswerSound(saved, data.duplicate);
@@ -302,16 +370,20 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       if (data.mastery) setMastery(data.mastery);
       setCurrentSession((current) => ({ ...current, results: { ...current.results, [question.index]: saved }, mastery: data.mastery ?? current.mastery }));
     } catch {
+      if (activeAttempt.current !== attempt) return;
+      setRetryBody(body);
       setError("You seem to be offline. Check your connection and try again.");
       toast({ kind: "error", title: "Connection hiccup", message: "Your answer could not be saved. Check your connection and retry." });
     } finally {
-      busyRef.current = false;
-      setBusy(false);
+      if (activeAttempt.current === attempt) setBusy(false);
     }
   }
 
   async function next() {
-    if (busyRef.current || exitConfirm || !result) return;
+    if (busyRef.current || exitConfirm || !result || modalOpen() || activeAttempt.current !== attempt) return;
+    busyRef.current = true;
+    setCountdown(null);
+    setRadioFocus(null);
     setError("");
     if (!isLast) {
       setIndex(index + 1);
@@ -323,12 +395,12 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       setAnswerExpanded(false);
       return;
     }
-    busyRef.current = true;
     setBusy(true);
     unlockAbiiAudio();
     try {
       const response = await fetch(`/api/quiz/${initial.id}/finish`, { method: "POST" });
       const data = (await response.json().catch(() => null)) as { summary?: QuizSummary; retry?: boolean; transitioned?: boolean; session?: unknown; error?: string } | null;
+      if (activeAttempt.current !== attempt) return;
       if (!response.ok) {
         const message = data?.error || "We could not finish this review. Please try again.";
         setError(message);
@@ -374,6 +446,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       // Recover an inconsistent successful response from the authenticated user's saved session.
       const recoveredResponse = await fetch(`/api/quiz/${initial.id}/finish`, { method: "GET", cache: "no-store" });
       const recoveredData = (await recoveredResponse.json().catch(() => null)) as { session?: unknown } | null;
+      if (activeAttempt.current !== attempt) return;
       const recoveredSession = isPublicSessionForId(recoveredData?.session, initial.id) ? recoveredData.session : null;
       if (recoveredSession?.status === "completed" && isQuizSummary(recoveredSession.summary)) {
         notifyAchievementActivity();
@@ -382,6 +455,12 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
         return;
       }
       if (recoveredSession?.status === "active") {
+        setSelectedOption(null);
+        setSelectedTruth(null);
+        setText("");
+        setItemAnswers([]);
+        setHintOpen(false);
+        setAnswerExpanded(false);
         setCurrentSession(recoveredSession);
         setQuestions(recoveredSession.questions);
         setResults(recoveredSession.results);
@@ -393,12 +472,12 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       setError(message);
       toast({ kind: "error", title: "Couldn’t load completed review", message });
     } catch {
+      if (activeAttempt.current !== attempt) return;
       const message = "You seem to be offline. Check your connection and try again.";
       setError(message);
       toast({ kind: "error", title: "Connection hiccup", message });
     } finally {
-      busyRef.current = false;
-      setBusy(false);
+      if (activeAttempt.current === attempt) setBusy(false);
     }
   }
 
@@ -423,20 +502,34 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const progressPct = roundTotal ? Math.round((roundAnswered / roundTotal) * 100) : 0;
   const upcoming = question ? activeRoundQuestions.filter((candidate) => candidate.index > question.index && !results[candidate.index]) : [];
 
+  function typedEnter(event: ReactKeyboardEvent<HTMLInputElement>, field?: number) {
+    if (event.key !== "Enter") return;
+    const allowed = plainKey(event.nativeEvent);
+    event.preventDefault();
+    if (!allowed || locked || modalOpen()) return;
+    if (field !== undefined && field < itemCount - 1) itemRefs.current[field + 1]?.focus();
+    else event.currentTarget.form?.requestSubmit();
+  }
+
   function chooseOption(next: number) {
+    if (locked || busyRef.current || activeAttempt.current !== attempt) return;
     setSelectedOption(next);
+    if (autoSubmit) void submit(next);
     if (error) setError("");
   }
   function chooseTruth(next: boolean) {
+    if (locked || busyRef.current || activeAttempt.current !== attempt) return;
     setSelectedTruth(next);
+    if (autoSubmit) void submit(next);
     if (error) setError("");
   }
   function moveRadioSelection(event: ReactKeyboardEvent<HTMLButtonElement>, index: number, count: number, select: (next: number) => void, refs: Array<HTMLButtonElement | null>) {
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) || count < 1) return;
+    if (locked || !plainKey(event.nativeEvent) || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) || count < 1) return;
     event.preventDefault();
     const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
     const next = (index + direction + count) % count;
-    select(next);
+    if (autoSubmit) setRadioFocus(next);
+    else select(next);
     refs[next]?.focus();
   }
 
@@ -468,11 +561,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" disabled={busy} onClick={() => requestExit("/review")}>Exit Quiz</Button>} />;
 
   return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint={Boolean(question.hint && !result)} />}
-    onReady={() => {
-      if (result) return;
-      if (question.type === "identification") inputRef.current?.focus({ preventScroll: true });
-      if (question.type === "enumeration-identification") itemRefs.current[0]?.focus({ preventScroll: true });
-    }}>
+    onReady={() => setReady(true)}>
       <ScrollReveal preset="card" revealOnFocus><section aria-labelledby="question-heading" className={reviewCard}>
           <div className={quizMetadata}>
             <div className={quizMetadataGroup} aria-label="Quiz progress" role="group">
@@ -494,15 +583,20 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
                 <span className="mr-1 text-muted">Mastery</span>
                 {Array.from({ length: target }, (_, i) => <span key={i} aria-hidden="true" className={`size-2 rounded-full ${i < currentStreak ? "bg-primary" : "bg-border"}`} />)}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 font-medium text-primary"><TypeIcon type={question.type} className="size-3.5 shrink-0" />{currentRound > 1 ? `Retry · ${questionTypeLabel(question.type)}` : questionTypeLabel(question.type)}</span>
+              {StatusIcon && <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${statusClass}`}>
+                <StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />{statusLabel}
+                <span className="sr-only">{description}</span>
+              </span>}
             </div>
           </div>
-          {question.previouslyIncorrect === true && <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary"><RotateCcw className="size-3.5" aria-hidden="true" />Previously Incorrect</p>}
           {roundNotice && currentRound > 1 && <p role="status" className="mt-3 rounded-xl border border-border bg-background px-3.5 py-3 text-sm text-muted">{roundNotice}</p>}
 
           {isLast && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm text-muted">
             {busy && result ? "Finishing this round and checking saved answers…" : !result ? "This is the final question in this round." : pendingMasteryCards.length ? "The next round depends on the saved mastery results." : "Mastery target reached. Finish the round to confirm your results."}
           </p>}
+          <p className="mt-4 flex items-center gap-2 text-xs font-medium text-muted">
+            <TypeIcon type={question.type} className="size-4 shrink-0 text-primary" />{questionTypeLabel(question.type)}
+          </p>
           <h2 id="question-heading" className={`${reviewSpacing.heading} whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl`}><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.prompt}</span></h2>
           {result && feedbackContent && gradedAnswer !== undefined ? (
             <QuizAnswerFeedback
@@ -516,7 +610,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               expanded={answerExpanded}
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
             />
-          ) : <QuizAnswerFeedback type={question.type} itemCount={question.itemCount} />}
+          ) : <QuizAnswerFeedback autoSubmit={autoSubmit} type={question.type} itemCount={question.itemCount} />}
           {question.type === "true-false" && (
             <div className={proposedAnswerPanel}>
               <p className="text-sm font-medium text-muted">Proposed answer</p>
@@ -524,13 +618,18 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             </div>
           )}
 
-          <form onSubmit={onFormSubmit} className={`${reviewSpacing.heading} ${reviewSpacing.groups} flex min-w-0 flex-1 flex-col`}>
-            <p className="text-[15px] font-semibold text-foreground md:text-base">{question.type === "true-false" || question.type.includes("multiple-choice") ? "Choose your answer" : question.type === "enumeration-identification" ? "Your answers" : "Your answer"}</p>
+          <form onSubmit={onFormSubmit} onKeyDownCapture={event => {
+            if (event.target instanceof HTMLButtonElement && ["Enter", " "].includes(event.key) && !plainKey(event.nativeEvent)) event.preventDefault();
+          }} className={`${reviewSpacing.heading} ${reviewSpacing.groups} flex min-w-0 flex-1 flex-col`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[15px] font-semibold text-foreground md:text-base">{question.type === "true-false" || question.type.includes("multiple-choice") ? "Choose your answer" : question.type === "enumeration-identification" ? "Your answers" : "Your answer"}</p>
+              {question.type === "enumeration-identification" && <span className="text-xs tabular-nums text-muted">{enumTyped.filter(item => item.trim()).length} of {itemCount} filled</span>}
+            </div>
             <m.div className={`min-w-0 ${reviewSpacing.answers}`} initial={false} animate={answerShakeControls}>
             {(question.type === "multiple-choice" || question.type === "enumeration-multiple-choice") && (
               <div role="radiogroup" aria-labelledby="question-heading" aria-describedby={error ? "quiz-answer-error" : undefined} className={reviewSpacing.answers}>
                 {(question.options ?? []).map((option, i) => (
-                  <m.button key={i} ref={(element) => { optionRefs.current[i] = element; }} type="button" role="radio" aria-checked={selOption === i} tabIndex={selOption === null ? (i === 0 ? 0 : -1) : (selOption === i ? 0 : -1)} disabled={Boolean(result) || busy} onClick={() => chooseOption(i)} onKeyDown={(event) => moveRadioSelection(event, i, question.options?.length ?? 0, chooseOption, optionRefs.current)} className={optionClass(i)} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selOption === i ? "selected" : "idle"}>
+                  <m.button key={i} ref={(element) => { optionRefs.current[i] = element; }} type="button" role="radio" aria-keyshortcuts={i < 4 ? String(i + 1) : undefined} aria-checked={selOption === i} tabIndex={radioIndex === i ? 0 : -1} disabled={locked} onClick={() => chooseOption(i)} onKeyDown={(event) => moveRadioSelection(event, i, question.options?.length ?? 0, chooseOption, optionRefs.current)} className={optionClass(i)} variants={answerCardVariants} initial={false} animate={reduceMotion ? "idle" : selOption === i ? "selected" : "idle"}>
                     <m.span className={letterClass(i)} animate={reduceMotion ? { scale: 1 } : selOption === i ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}>{LETTERS[i] ?? i + 1}</m.span>
                     <span className="min-w-0 flex-1 break-words leading-5">
                       {question.type === "enumeration-multiple-choice" ? displayEnumerationOption(option) : option}
@@ -546,7 +645,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             )}
 
             {question.type === "enumeration-identification" && (
-              <fieldset className={reviewSpacing.answers} disabled={Boolean(result) || busy}>
+              <fieldset className={reviewSpacing.answers} disabled={locked}>
                 <legend className="sr-only">Type all {itemCount} items. Any order is accepted.</legend>
                 <p className="mb-3 text-xs text-muted">{enumTyped.filter((answer) => answer.trim()).length} of {itemCount} completed</p>
                 {Array.from({ length: result ? enumTyped.length : itemCount }, (_, i) => {
@@ -560,7 +659,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
                         aria-describedby={error ? "quiz-answer-error" : undefined}
                         value={enumTyped[i] ?? ""}
                         onChange={(e) => { setItemAnswers((cur) => { const copy = Array.from({ length: itemCount }, (_, k) => cur[k] ?? ""); copy[i] = e.target.value; return copy; }); if (error) setError(""); }}
-                        onKeyDown={(e) => { if (e.key === "Enter" && i < itemCount - 1) { e.preventDefault(); itemRefs.current[i + 1]?.focus(); } }}
+                        onKeyDown={event => typedEnter(event, i)}
                         whileFocus={reduceMotion ? undefined : { scale: 1.006 }}
                         transition={{ type: "spring", duration: 0.24, bounce: 0.08 }}
                         maxLength={120}
@@ -592,8 +691,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
                   }[tone];
                   return (
                     <button key={String(value)} ref={element => { truthRefs.current[i] = element; }} type="button" role="radio"
-                      aria-checked={selTruth === value} tabIndex={selTruth === null ? (i === 0 ? 0 : -1) : (selTruth === value ? 0 : -1)}
-                      disabled={Boolean(result) || busy} onClick={() => chooseTruth(value)}
+                      aria-keyshortcuts={value ? "T" : "F"} aria-checked={selTruth === value} tabIndex={radioIndex === i ? 0 : -1}
+                      disabled={locked} onClick={() => chooseTruth(value)}
                       onKeyDown={event => moveRadioSelection(event, i, 2, next => chooseTruth(next === 0), truthRefs.current)}
                       className={`${truthSegment} ${surface} ${reviewFocus} focus-visible:z-10 transition-colors duration-200 ease-out
                         motion-safe:transition-[background-color,color,scale] motion-safe:enabled:active:scale-[.975]`}>
@@ -608,7 +707,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             {question.type === "identification" && (
               <div>
                 <label htmlFor="identification-answer" className="sr-only">Your answer</label>
-                <m.input ref={inputRef} id="identification-answer" aria-describedby={error ? "quiz-answer-error" : undefined} value={typed} onChange={(e) => { setText(e.target.value); if (error) setError(""); }} whileFocus={reduceMotion ? undefined : { scale: 1.006 }} transition={{ type: "spring", duration: 0.24, bounce: 0.08 }} disabled={Boolean(result) || busy} maxLength={500} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Recall and type your answer…" className={`h-12 w-full rounded-xl border-0 border-b-2 px-4 text-sm outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${result ? (result.correct ? "border-b-success bg-success-bg" : "border-b-error bg-error-bg") : "border-b-primary bg-background"}`} />
+                <m.input ref={inputRef} onKeyDown={event => typedEnter(event)} id="identification-answer" aria-describedby={error ? "quiz-answer-error" : undefined} value={typed} onChange={(e) => { setText(e.target.value); if (error) setError(""); }} whileFocus={reduceMotion ? undefined : { scale: 1.006 }} transition={{ type: "spring", duration: 0.24, bounce: 0.08 }} disabled={locked} maxLength={500} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Recall and type your answer…" className={`h-12 w-full rounded-xl border-0 border-b-2 px-4 text-sm outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary-hover/20 disabled:cursor-not-allowed ${result ? (result.correct ? "border-b-success bg-success-bg" : "border-b-error bg-error-bg") : "border-b-primary bg-background"}`} />
               </div>
             )}
 
@@ -626,19 +725,30 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             )}
 
             <div className={`mt-auto border border-border text-xs text-muted ${reviewSpacing.automatic}`}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-                <input type="checkbox" checked={autoNext} onChange={(e) => saveAuto(e.target.checked, autoSeconds)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
-                Auto-next
-              </label>
-              <label className="flex items-center gap-2">
-                <span className="text-muted">after</span>
-                <select value={autoSeconds} onChange={(e) => saveAuto(autoNext, Number(e.target.value))} disabled={!autoNext} className="min-h-11 rounded-lg border border-border bg-surface px-2 py-1 text-xs disabled:opacity-50">
-                  <option value={2}>2s</option>
-                  <option value={3}>3s</option>
-                  <option value={5}>5s</option>
-                </select>
-              </label>
-              <span className="text-muted">{autoNext ? "Wrong answers wait twice as long. Turn off to pause." : "Or press Next Question yourself."}</span>
+              <div className="min-w-0 space-y-1">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-foreground">
+                  <input type="checkbox" checked={autoSubmit} aria-describedby="submit-help" onChange={e => saveSubmit(e.target.checked)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
+                  Auto-submit
+                </label>
+                <p id="submit-help" className="leading-5">Check selections immediately. Typed answers always wait for you to submit.</p>
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-3">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-foreground">
+                    <input type="checkbox" checked={autoNext} aria-describedby="next-help" onChange={e => saveAuto(e.target.checked, autoSeconds)} className={`${checkboxClassName} h-4 w-4 shrink-0`} />
+                    Auto-next
+                  </label>
+                  <label className="flex items-center gap-2">
+                    after
+                    <select aria-label="Auto-next delay" value={autoSeconds} onChange={e => saveAuto(autoNext, Number(e.target.value))} disabled={!autoNext} className="min-h-11 rounded-lg border border-border bg-surface px-2 py-1 text-xs disabled:opacity-50">
+                      <option value={2}>2s</option>
+                      <option value={3}>3s</option>
+                      <option value={5}>5s</option>
+                    </select>
+                  </label>
+                </div>
+                <p id="next-help" className="leading-5">Move on after feedback. Wrong answers wait twice as long.</p>
+              </div>
             </div>
 
             {error && <p id="quiz-answer-error" role="alert" className="rounded-xl border border-border bg-error-bg px-3.5 py-3 text-sm text-error-text">{error}</p>}
@@ -649,11 +759,14 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
                   <Button type="button" variant="outline" size="md" onClick={() => setHintOpen(true)} className="w-full rounded-full text-xs sm:w-auto"><BulbIcon />Show Hint</Button>
                 )}
               </div>
-              {result ? (
-                <Button type="button" onClick={next} disabled={busy} className={`${reviewAction} ${reviewSpacing.primary} rounded-full px-7 disabled:cursor-wait`}>{busy ? "Finishing…" : `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`}{!busy && <span aria-hidden="true">→</span>}</Button>
-              ) : (
-                <Button type="submit" disabled={!canSubmit} className={`${reviewAction} ${reviewSpacing.primary} rounded-full px-7`}>{busy ? <span role="status">Saving Your Answer…</span> : question.type === "identification" || question.type === "enumeration-identification" ? "Submit Answer" : "Check Answer"}{!busy && <span aria-hidden="true">→</span>}</Button>
-              )}
+              <Button ref={primaryRef} type={result ? "button" : "submit"} onClick={result ? next : undefined}
+                disabled={result ? busy : !canSubmit}
+                className={`${reviewAction} ${reviewSpacing.primary} ${reviewSpacing.sessionPrimary} rounded-full`}>
+                {busy ? <span role="status" className="inline-flex items-center gap-2"><LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />{result ? "Finishing…" : "Checking…"}</span>
+                  : result ? `${isLast ? "Finish Round" : "Next Question"}${countdown !== null ? ` (${countdown})` : ""}`
+                  : retryBody ? "Retry Answer" : question.type.includes("identification") ? "Submit Answer" : "Check Answer"}
+                {!busy && <span aria-hidden="true">→</span>}
+              </Button>
             </div>
           </form>
           </section></ScrollReveal>

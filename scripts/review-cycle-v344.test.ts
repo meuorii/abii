@@ -45,9 +45,10 @@ test("the answering card keeps the real prompt, feedback and candidate in order"
   assert.match(session, /id="question-heading"[\s\S]*?\{question\.prompt\}[\s\S]*?<QuizAnswerFeedback[\s\S]*?Proposed answer[\s\S]*?proposedAnswer\(question\.statement\)[\s\S]*?Choose your answer/);
   assert.doesNotMatch(session, /Is this the correct answer to the question below/);
   assert.match(session, /displayEnumerationOption\(option\)/);
-  assert.match(session, /payload = \{ truth: selectedTruth \}/);
-  assert.match(session, /if \(busyRef\.current \|\| result \|\| !question\) return/);
-  assert.match(session, /finally \{\s*busyRef\.current = false;\s*setBusy\(false\)/);
+  assert.match(await readFile("lib/quiz/answer-interaction.ts", "utf8"), /typeof choice === "boolean" \? \{ truth: choice \}/);
+  assert.match(session, /if \(busyRef\.current \|\| result \|\| !question .*?\) return/);
+  assert.match(session, /finally \{\s*if \(activeAttempt.current === attempt\) setBusy\(false\)/);
+  assert.match(session, /if \(!busy\) busyRef.current = false/);
 });
 
 test("True and False use one leading icon and remain locked during saving and after grading", async () => {
@@ -56,7 +57,8 @@ test("True and False use one leading icon and remain locked during saving and af
   assert.match(segments, /const Icon = value \? Check : X/);
   assert.equal((segments.match(/<Icon\b/g) ?? []).length, 1);
   assert.doesNotMatch(segments, /SelectionMark|GradedMark|<m\.button/);
-  assert.match(segments, /disabled=\{Boolean\(result\) \|\| busy\}/);
+  assert.match(segments, /disabled=\{locked\}/);
+  assert.match(session, /const locked = busy \|\| Boolean\(result\) \|\| Boolean\(retryBody\)/);
   assert.match(segments, /moveRadioSelection/);
 });
 
@@ -71,5 +73,5 @@ test("loading uses the same airy selection geometry and reserves the candidate o
   assert.match(skeleton, /SetupChoiceSkeleton[\s\S]*?setupChoiceGeometry\[layout\]/);
   assert.match(skeleton, /renderer === "true-false" && <div className=\{proposedAnswerPanel\}/);
   assert.match(skeleton, /renderer === "true-false" \? <div className=\{truthTrack\}/);
-  assert.match(feedback, /\["Is the proposed answer correct\?", "Choose True if it is correct, or False if it is not\."\]/);
+  assert.match(feedback, /\["Is the proposed answer correct\?", autoSubmit \? "Choose True or False to check your answer automatically\." : "Choose True or False, then check your answer\."\]/);
 });

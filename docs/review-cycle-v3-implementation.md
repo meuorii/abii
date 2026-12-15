@@ -156,3 +156,55 @@ S4.1 is the latest approved Review Setup summary specification. It supersedes S3
 - Check keyboard focus, live eligibility, readable mastery counts, and reduced motion. Submit once, try a second activation while pending, then simulate failed start and retry. Check action and error announcements while the selection stays visible.
 
 Browser layout, assistive technology and request interactions require manual acceptance. The approved white button label on primary pink has approximately 2.60:1 contrast at rest. The pink progress fill against its neutral track has approximately 1.97:1 contrast. The progress percentage and mastery completion counts remain available in text.
+
+## V3.5.1 — Smart Answering and Airy Zen Study Mode
+
+QH2.1 groups round, position, answered count, track, mastery and one optional CS1 status above the divider. The renderer label precedes the prompt. KH3 uses the mascot guidance area for instructions. AC2.1 stacks the two preferences until the container reaches 39rem. AF1 keeps a full-width mobile action and a shared desktop width. The skeleton reserves the same header, renderer label, counter for numbered inputs, preferences and action. Unknown renderers retain neutral placeholders.
+
+### Answering and recovery
+
+MC2.1 and EN1.1 submit the displayed option index. TF1.1 sends a Boolean including false. Click, tap, Space, Enter, keys 1–4 for available choices and T/F for judgments use the same explicit selection path. With Auto-submit on, arrows only move focus. With it off, selection remains editable until Check Answer. Global shortcuts skip editable controls, dialogs, handled, modified, composing and repeated keys. Native activation takes priority on focused buttons.
+
+ID2.1 focuses a ready input without scrolling when focus is free and the pointer is fine. EN2.1 counts trimmed nonempty fields. Enter advances to the next field or submits from the last. Either typed renderer allows Submit Answer regardless of preferences. One filled item still suffices. Typing and preference restoration never submit.
+
+Local storage uses `abii-auto-submit` with explicit false opting out. Missing, invalid or unavailable storage defaults to on. The independent `abii-auto-next` setting retains 2, 3 (default) and 5 seconds, doubled after a wrong answer. The countdown requires a confirmed grade and pauses for dialogs. Manual continuation and timers use the same guarded next or finish action.
+
+The persistent action starts disabled until an answer is available, shows Checking… while locked, then Next Question or Finish Round. Retry Answer keeps the original serialized body and locks editing until reconciliation. The existing endpoint returns saved results for duplicate question indices. Only confirmed results update feedback and mastery. Duplicate confirmations suppress new audio and achievement notifications. Session, question index and round guard late responses. Authentication, missing-session and conflict responses also refresh the route. Unsaved retry data is in memory only.
+
+### Server snapshot
+
+The optional quiz question field `learningStatus` is stored at round generation and projected to PublicQuestion. This prevents a saved answer from changing its own pre-answer label on resume. No migration or answer-key fields are required. The snapshot describes the round at creation, so a schedule becoming due while the round stays open is reflected on a later snapshot.
+
+Start batches owner-scoped latest schedules, reuses them for due filtering and reads selected-mode streaks for reviewed cards outside the due window. Adaptive rounds reuse session mastery and priorMistakeState by origin. A last-round mistake takes priority, followed by confirmed absence (New Card), due wrong (Needs Practice), due correct (Scheduled Review), then Mastered at MASTERY_STREAK or Learning below it. Missing retry history, invalid schedules and unavailable evidence omit the pill. Due-only starts still require a successful schedule read. Legacy questions can show a confirmed previous-round mistake without a snapshot. No client status lookup or grading change is required.
+
+### Acceptance matrix
+
+All rows are implemented. Evidence is limited to source inspection, type checking and isolated checks. Each final column is pending.
+
+| Requirements | Implementation and isolated evidence | Manual verification |
+| --- | --- | --- |
+| 01–06 | Zen workspace, spacing, palette, mascots, controls and responsive classes retained | Visual layout, wrapping and contrast |
+| 07–09 | Standard choice, Boolean and list index payloads tested | Explicit activation and request count |
+| 10–12 | Typed Enter, field navigation and absence of inactivity submission inspected | IME, touch keyboard and focus |
+| 13–15 | Manual selection, persistent action, hint and continuation branches checked | Hit targets and label transitions |
+| 16–18 | Five statuses, history, zero streak and unknown fixtures tested | Owner-scoped records |
+| 19–22 | Single pill, retry precedence, separate mastery dots and stored snapshot checked | Save, resume and later rounds |
+| 23–25 | Separate storage, delay choices, doubled timing and false restoration checked | All preference combinations and blocked storage |
+| 26–28 | Key guards, focus-only arrows and readiness logic checked | Keyboard and assistive technology |
+| 29–31 | Synchronous lock, server grade guard and disabled controls checked | Rapid mixed input under latency |
+| 32–34 | Retained body, duplicate handling, stale response and timer guards checked | Lost response, expired session and timer race |
+| 35–37 | Sound gates, finish, priority, feedback and partial payload tests | Durable history, achievements and grading |
+| 38–40 | Renderer placeholders, shared geometry, motion classes and scoped diff inspected | Loading transition and reduced motion |
+
+### Manual acceptance pending
+
+Repeat at 1440, 1024, 768, 390 and 320px with synthetic sessions. Inspect loading and loaded states for wrapping, scroll ownership, focus visibility, readable status, mascot, long content, controls and stable footer placement. Repeat with reduced motion and a screen reader.
+
+1. MC2.1 — Navigate with arrows, activate with 1–4 and try a missing option. Repeat with Auto-submit off, change choices and use Check Answer.
+2. TF1.1 — Try T and F and both segments. Confirm the proposed answer remains neutral until grading and both judgments appear afterward.
+3. ID2.1 — Check focus after readiness, empty input, IME and held Enter. Pause typing, then submit with Enter and with the button.
+4. EN1.1 — Select long wrapped lists and verify the submitted index and saved feedback.
+5. EN2.1 — Check the counter with whitespace, Tab, Shift+Tab, intermediate Enter and a partial final submission. Filling every field alone must do nothing.
+6. Cross-check both settings on/on, on/off, off/on and off/off. Reload, block storage, open a dialog, use Show Hint, race manual continuation against each delay and test the final round. Simulate latency, lost replies and expired sessions. Verify one durable answer, no duplicate effects, unchanged status after grading and refreshed status on adaptive retry.
+
+Static validation used TypeScript, focused ESLint, git diff checks and 53 isolated tests across Review Cycle V3 through V3.5.1, feedback, reactions, round priority, resume, finish responses and audio. Browser, live API, database, build and deployment checks were excluded. Existing brand contrast limitations above remain.

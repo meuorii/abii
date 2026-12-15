@@ -7,6 +7,7 @@ import { ChevronDown, CircleCheck, CircleX } from "lucide-react";
 import type { QuizType } from "@/lib/quiz/types";
 
 type QuizAnswerFeedbackProps = {
+  autoSubmit?: boolean;
   type: QuizType;
   itemCount?: number;
   correct?: boolean;
@@ -19,12 +20,16 @@ type QuizAnswerFeedbackProps = {
   onToggleExpanded?: () => void;
 };
 
-const guidance: Record<QuizType, (count?: number) => [string, string]> = {
-  "multiple-choice": () => ["Choose the best answer.", "Select one option below, then check your answer."],
-  identification: () => ["Recall the correct answer.", "Type your answer in the field below."],
-  "true-false": () => ["Is the proposed answer correct?", "Choose True if it is correct, or False if it is not."],
-  "enumeration-multiple-choice": () => ["Choose the complete correct list.", "Review every item before selecting an option."],
-  "enumeration-identification": (count) => [count ? `Recall all ${["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ?? count} ${count === 1 ? "item" : "items"}.` : "Recall all the required items.", "Enter one answer per field, in any order."],
+function selectionHint(autoSubmit: boolean) {
+  return autoSubmit ? "Select an option to check your answer automatically." : "Select an option, then check your answer.";
+}
+
+const guidance: Record<QuizType, (autoSubmit: boolean, count?: number) => [string, string]> = {
+  "multiple-choice": autoSubmit => ["Choose the best answer.", selectionHint(autoSubmit)],
+  identification: () => ["Recall the correct answer.", "Type your answer, then press Enter or Submit Answer."],
+  "true-false": autoSubmit => ["Is the proposed answer correct?", autoSubmit ? "Choose True or False to check your answer automatically." : "Choose True or False, then check your answer."],
+  "enumeration-multiple-choice": autoSubmit => ["Choose the complete correct list.", selectionHint(autoSubmit)],
+  "enumeration-identification": (_, count) => [count ? `Recall all ${["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ?? count} ${count === 1 ? "item" : "items"}.` : "Recall all the required items.", "Press Enter to move between fields. Press Enter in the final field to submit."],
 };
 
 const mascotWidth = 1122;
@@ -36,7 +41,7 @@ const mascots = {
   wrong: { src: "/mascot/answer-feedback/wrong.png", bounds: [102, 102, 1006, 1402] },
 } as const;
 
-export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerText = "", responseText, answerLabel, longAnswer = false, expanded = false, onToggleExpanded }: QuizAnswerFeedbackProps) {
+export function QuizAnswerFeedback({ autoSubmit = true, type, itemCount, correct, answer, answerText = "", responseText, answerLabel, longAnswer = false, expanded = false, onToggleExpanded }: QuizAnswerFeedbackProps) {
   const isGuidance = correct === undefined;
   const { src, bounds: [left, top, right, bottom] } = mascots[isGuidance ? "guidance" : correct ? "correct" : "wrong"];
   const visibleWidth = right - left;
@@ -48,7 +53,7 @@ export function QuizAnswerFeedback({ type, itemCount, correct, answer, answerTex
   const preview = answerText.length > 140 ? `${answerText.slice(0, 137).trimEnd()}...` : answerText;
   const items = answerItems ?? [];
   const previewItems = longAnswer && !expanded ? items.slice(0, answerText.length > 140 ? 1 : 3) : items;
-  const [instruction, support] = guidance[type](itemCount);
+  const [instruction, support] = guidance[type](autoSubmit, itemCount);
   const feedbackLabel = items.length > 1 ? "Correct answers" : "Correct answer";
   const compactAnswer = items.length > 0 || longAnswer || answerText.length > 40 || /[\r\n]/.test(answerText);
 

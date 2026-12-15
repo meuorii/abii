@@ -54,7 +54,8 @@ test("session keeps progress inside the answering card and preserves indexed enu
   const session = await readFile("components/review/quiz-session.tsx", "utf8");
   const skeleton = await readFile("components/review/review-skeletons.tsx", "utf8");
   assert.match(session, /<section aria-labelledby="question-heading"[\s\S]*?quizProgressTrack[\s\S]*?<h2 id="question-heading"/);
-  assert.match(session, /payload = \{ selectedIndex: selectedOption \}/);
+  assert.match(session, /answerPayload\(question, selectedTruth \?\? selectedOption/);
+  assert.match(await readFile("lib/quiz/answer-interaction.ts", "utf8"), /\{ selectedIndex: choice \}/);
   assert.ok(session.includes('aria-label={`Item ${i + 1}`}'));
   assert.match(skeleton, /data-skeleton-section="question"[\s\S]*?quizProgressTrack/);
   assert.match(quizProgressTrack, /w-16.*w-20.*w-24.*w-32/);

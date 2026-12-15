@@ -11,6 +11,7 @@ import { ACTIVE_SESSION_INACTIVITY_DAYS, ENUM_MAX_ITEMS, ENUM_ORDER_MATTERS, MAS
 import { normalizeText, sanitizeTyped } from "./normalize";
 import { computeNextReviewAt, isReviewDue } from "./schedule";
 import { loadLatestReviewSchedules } from "./review-schedules";
+import { learningStatus } from "./learning-status";
 import { currentRoundProgress } from "./resume-state";
 import { priorMistakeState, prioritizePending } from "./round-priority";
 import { recordAchievementEvent } from "@/lib/badges/repository";
@@ -35,6 +36,7 @@ import {
 } from "./types";
 
 type StoredQuestionDoc = {
+  learningStatus?: PublicQuestion["learningStatus"];
   type?: QuizType | null;
   expectedItems?: string[] | null;
   userAnswers?: string[] | null;
@@ -203,12 +205,25 @@ export async function startSession(userId: Types.ObjectId | string, input: { sco
     : scope === "subject"
       ? usable.filter((card) => card.subjectId === String(subjectId))
       : usable;
-  const dueCards = reviewFilter === "due" ? await getDueCards(userId, scopeCards, now) : scopeCards;
+  const schedules = await loadLatestReviewSchedules(userId, scopeCards.map(card => new Types.ObjectId(card.id)))
+    .catch(error => {
+      if (reviewFilter === "due") throw error;
+      return undefined;
+    });
+  const dueCards = reviewFilter === "due"
+    ? scopeCards.filter(card => isReviewDue(schedules?.get(card.id)?.nextReviewAt, now))
+    : scopeCards;
   const questions = measureSyncServerOperation("quiz question generation", () => buildQuestions(dueCards, usable, type));
   if (questions.length === 0) {
     return fail(422, reviewFilter === "due" ? "There are no due flashcards eligible for this quiz type and scope. Refresh your review options or choose another mode." : `There are no eligible flashcards for this ${scope} and quiz type.`);
   }
 
+  // Due cards already have a higher-priority classification.
+  const reviewed = questions.map(q => String(q.flashcardId)).filter(id => {
+    const record = schedules?.get(id);
+    return record && !isReviewDue(record.nextReviewAt, now);
+  });
+  const streaks = reviewed.length ? await computeStreaks(userId, reviewed, type).catch(() => undefined) : undefined;
   const session = await measureServerOperation("quiz session insertion", () => QuizSession.create({
     userId,
     subjectId,
@@ -218,7 +233,10 @@ export async function startSession(userId: Types.ObjectId | string, input: { sco
     ...(topicId ? { topicId, topicName } : {}),
     type,
     status: "active",
-    questions: questions.map((q, i) => ({ ...q, flashcardId: new Types.ObjectId(q.flashcardId), round: 1, origin: i, answered: false })),
+    questions: questions.map((q, i) => ({
+      ...q, flashcardId: new Types.ObjectId(q.flashcardId), round: 1, origin: i, answered: false,
+      learningStatus: learningStatus(String(q.flashcardId), schedules, streaks, now),
+    })),
     lastActivityAt: new Date(),
     expiresAt: activeExpiry(),
   }), { database: true });
@@ -531,6 +549,7 @@ export function toPublicSession(session: SessionDoc, streaks?: Map<string, numbe
     round: q.round ?? 1,
     cardIndex: q.origin ?? index,
     ...priorMistakeState(q, session.questions),
+    ...(q.learningStatus && { learningStatus: q.learningStatus }),
     prompt: q.prompt,
     hint: q.hint ?? null,
     ...(["multiple-choice", "enumeration-multiple-choice"].includes(questionType(q, session)) ? { options: q.options ?? [] } : {}),
@@ -760,10 +779,15 @@ export async function finishSession(userId: Types.ObjectId | string, sessionId: 
       const byId = new Map(usable.map((c) => [c.id, c]));
       const round = session.questions.reduce((max, q) => Math.max(max, q.round ?? 1), 1) + 1;
       const prioritized = prioritizePending(pending.map(([origin, question]) => ({ origin, question, correct: question.correct })), shuffle);
+      const now = new Date();
+      const schedules = await loadLatestReviewSchedules(userId, pending.filter(([, q]) => q.correct !== false).map(([, q]) => q.flashcardId)).catch(() => undefined);
       const next = prioritized.flatMap(({ origin, question: q }) => {
         const card = byId.get(String(q.flashcardId));
         const built = card ? buildQuestionForCard(card, usable, session.type) : null;
-        return built ? [{ ...built, flashcardId: new Types.ObjectId(built.flashcardId), round, origin, answered: false }] : [];
+        if (!built) return [];
+        const attempt = { ...built, flashcardId: new Types.ObjectId(built.flashcardId), round, origin, answered: false };
+        const prior = priorMistakeState<StoredQuestionDoc>(attempt, session.questions);
+        return [{ ...attempt, learningStatus: learningStatus(String(q.flashcardId), schedules, streaks, now, prior) }];
       });
       if (next.length > 0) {
         const n = session.questions.length;

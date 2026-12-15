@@ -140,9 +140,10 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
         </div>
         <div className={quizMetadataGroup}>
           {bar("h-3 w-12")}<div className="flex items-center gap-1">{Array.from({ length: MASTERY_STREAK }, (_, index) => <div key={index}>{bar("size-2 rounded-full")}</div>)}</div>
-          {bar("h-6 w-24 rounded-full")}
+          {bar("h-6 w-32 rounded-full")}
         </div>
       </div>
+      {bar("mt-4 h-4 w-36 max-w-full")}
       {bar(`${reviewSpacing.heading} h-7 w-4/5`)}
       <div className={`${reviewSpacing.heading} ${quizFeedbackLayout} bg-secondary-surface`}>
         <div className="flex items-end justify-center">{bar("h-28 w-2/3 max-w-28 rounded-t-full md:h-40")}</div>
@@ -150,7 +151,9 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
       </div>
       {renderer === "true-false" && <div className={proposedAnswerPanel}>{bar("h-4 w-28")}{bar("h-6 w-2/3 @[39rem]:h-8")}</div>}
       <div className={`${reviewSpacing.heading} ${reviewSpacing.stack}`}>
-        {bar("h-4 w-32")}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {bar("h-4 w-32")}{renderer === "enumeration-identification" && bar("h-4 w-20")}
+        </div>
         <div className={reviewSpacing.answers}>
       {renderer === "true-false" ? <div className={truthTrack}>
         {[0, 1].map(index => <div key={index} className={truthSegment}>{bar("size-4 shrink-0")}{bar("h-4 w-10")}</div>)}
@@ -162,10 +165,13 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
           <div className="min-h-[34px]" />
         </div>
       <div className={`${reviewSpacing.automatic} border border-border`}>
-        {bar("h-11 w-20")}{bar("h-11 w-16")}{bar("h-3 w-40 max-w-full")}
+        {[0, 1].map(index => <div key={index} className="min-w-0 space-y-1">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-3">{bar("h-4 w-24")}{index === 1 && bar("h-11 w-20")}</div>
+          {bar("h-5 w-full")}{bar("h-4 w-1/2")}
+        </div>)}
       </div>
       <div className={reviewSpacing.sessionActions}>
-        <div>{hasHint && bar("h-11 w-full sm:w-28")}</div>{bar("h-12 w-full sm:w-36")}
+        <div>{hasHint && bar("h-11 w-full sm:w-28")}</div>{bar(`h-12 rounded-full ${reviewSpacing.sessionPrimary}`)}
       </div>
       </div>
     </section>

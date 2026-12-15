@@ -53,7 +53,9 @@ export function isQuizType(value: unknown): value is QuizType {
 export function isQuizMode(value: unknown): value is QuizMode {
   return typeof value === "string" && (QUIZ_MODES as readonly string[]).includes(value);
 }
+export type LearningStatus = "new" | "scheduled" | "practice" | "learning" | "mastered";
 export type PublicQuestion = {
+  learningStatus?: LearningStatus;
   index: number;
   type: QuizType;
   prompt: string;
