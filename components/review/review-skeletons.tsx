@@ -127,7 +127,7 @@ export function ReviewSetupSkeleton({ scope, unavailable = false }: { scope?: Re
   </div>;
 }
 
-export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint, explanation, unavailable }: { renderer?: QuizType; itemCount?: number; optionCount?: number; hasHint?: boolean; explanation?: boolean; unavailable?: boolean }) {
+export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint, hasFeedback, explanation, unavailable }: { renderer?: QuizType; itemCount?: number; optionCount?: number; hasHint?: boolean; hasFeedback?: boolean; explanation?: boolean; unavailable?: boolean }) {
   return <div className={`@container/review ${reviewWorkspace}`}>
     <Crumb exit={!unavailable} /><Hero />
     {unavailable ? <div className={`${reviewCard} space-y-3`}>{bar("h-6 w-56 max-w-full")}{bar("h-4 w-44")}{bar("h-12 w-32")}</div> : <>
@@ -145,10 +145,10 @@ export function QuizSessionSkeleton({ renderer, itemCount, optionCount, hasHint,
       </div>
       {bar("mt-4 h-4 w-36 max-w-full")}
       {bar(`${reviewSpacing.heading} h-7 w-4/5`)}
-      <div className={`${reviewSpacing.heading} ${quizFeedbackLayout} bg-secondary-surface`}>
+      {hasFeedback && <div data-skeleton-section="graded-feedback" className={`${reviewSpacing.heading} ${quizFeedbackLayout} bg-background`}>
         <div className="flex items-end justify-center">{bar("h-28 w-2/3 max-w-28 rounded-t-full md:h-40")}</div>
         <div className={`min-w-0 space-y-2 self-center ${reviewSpacing.panel}`}>{bar("h-3 w-24 max-w-full")}{bar("h-6 w-5/6")}{bar("h-3 w-2/3")}</div>
-      </div>
+      </div>}
       {explanation && bar(`${reviewSpacing.heading} h-20 w-full rounded-xl`)}
       {renderer === "true-false" && <div className={proposedAnswerPanel}>{bar("h-4 w-28")}{bar("h-6 w-2/3 @[39rem]:h-8")}</div>}
       <div className={`${reviewSpacing.heading} ${reviewSpacing.stack}`}>

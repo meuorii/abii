@@ -101,12 +101,19 @@ test("attempt snapshots distinguish unknown, new, due, retry and selected-mode m
   assert.doesNotMatch(projection, /expectedAnswer:|correctIndex:|truth:|expectedItems:|loadLatestReviewSchedules/);
 });
 
-test("one header status, renderer label, contextual guidance, split controls and persistent action", () => {
+test("one header status, renderer label, graded feedback, split controls and persistent action", () => {
   assert.equal(session.match(/<StatusIcon /g)?.length, 1);
   assert.match(session, /quizProgressTrack[\s\S]*?<StatusIcon[\s\S]*?questionTypeLabel\(question.type\)[\s\S]*?id="question-heading"/);
   const feedback = readFileSync("components/review/quiz-answer-feedback.tsx", "utf8");
-  assert.match(feedback, /press Enter or Submit Answer/);
-  assert.match(feedback, /Enter in the final field/);
+  assert.match(feedback, /role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(session, /result && feedbackContent && gradedAnswer !== undefined && \(\s*<QuizAnswerFeedback/);
+  assert.equal((session.match(/<QuizAnswerFeedback\b/g) ?? []).length, 1);
+  assert.doesNotMatch(feedback, /How to answer|guidance\.png/);
+  assert.match(session, /useState<Record<number, QuestionResult>>\(initial.results\)/);
+  assert.match(session, /typeof data\?\.result\?\.correct !== "boolean"[\s\S]*?return;[\s\S]*?setResults/);
+  assert.match(feedback, /correct \? "bg-success-bg" : "bg-error-bg"/);
+  assert.match(feedback, /quiz-answer-feedback-enter/);
+  assert.match(readFileSync("app/globals.css", "utf8"), /prefers-reduced-motion: reduce[\s\S]*?\.quiz-answer-feedback-enter[^\n]*animation: none/);
   assert.match(session, /checked=\{autoSubmit\}[\s\S]*?checked=\{autoNext\}[\s\S]*?Show Hint[\s\S]*?<Button ref=\{primaryRef\}/);
   for (const label of ["Check Answer", "Submit Answer", "Checking…", "Retry Answer", "Next Question", "Finish Round"]) assert.ok(session.includes(label));
   const skeleton = readFileSync("components/review/review-skeletons.tsx", "utf8");

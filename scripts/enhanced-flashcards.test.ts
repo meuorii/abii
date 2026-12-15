@@ -154,7 +154,7 @@ test("invalid attempts cannot consume and source binds both writes to one authen
 
 test("one disclosure pauses the original timer and completion reads separate authored content", () => {
   const ui = read("components/review/quiz-session.tsx");
-  assert.match(ui, /QuizAnswerFeedback autoSubmit[\s\S]*?Understand the concept[\s\S]*?Proposed answer[\s\S]*?Choose your answer/);
+  assert.match(ui, /<QuizAnswerFeedback\b[\s\S]*?Understand the concept[\s\S]*?Proposed answer[\s\S]*?Choose your answer/);
   assert.match(ui, /reading\.graded === hasResult \? reading\.open : hasResult/);
   assert.equal(ui.match(/setInterval\(/g)?.length, 1);
   assert.match(ui, /!autoNext .* explanationOpen/);

@@ -357,7 +357,7 @@ test("Review route loaders follow the four approved compositions", async () => {
   assertSectionOrder(source, "ReviewSetupSkeleton", ["breadcrumb", "hero", "review-filter", "scope", "quiz-modes", "summary", "scope-mastery"]);
   assertSectionOrder(source, "QuizSessionSkeleton", ["breadcrumb", "hero", "question", "session-details"]);
   assertSectionOrder(source, "QuizCompletionSkeleton", ["breadcrumb", "hero", "results", "performance", "question-review", "next-actions"]);
-  assert.match(source, /className=\{[^\n]*\$\{quizFeedbackLayout\}/);
+  assert.match(source, /hasFeedback && <div data-skeleton-section="graded-feedback" className=\{[^\n]*\$\{quizFeedbackLayout\}/);
   assert.match(layout, /quizFeedbackLayout = "[^"]*min-h-36[^"]*grid-cols-\[40%_60%\][^"]*md:min-h-48/);
   assert.match(source, /renderer === "enumeration-identification" \? itemCount/);
   assert.match(source, /knownQuestionCount === 0/);

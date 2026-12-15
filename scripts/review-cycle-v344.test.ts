@@ -73,5 +73,6 @@ test("loading uses the same airy selection geometry and reserves the candidate o
   assert.match(skeleton, /SetupChoiceSkeleton[\s\S]*?setupChoiceGeometry\[layout\]/);
   assert.match(skeleton, /renderer === "true-false" && <div className=\{proposedAnswerPanel\}/);
   assert.match(skeleton, /renderer === "true-false" \? <div className=\{truthTrack\}/);
-  assert.match(feedback, /\["Is the proposed answer correct\?", autoSubmit \? "Choose True or False to check your answer automatically\." : "Choose True or False, then check your answer\."\]/);
+  assert.match(feedback, /correct \? "Correct!" : "Not quite!"/);
+  assert.doesNotMatch(feedback, /How to answer|guidance\.png/);
 });

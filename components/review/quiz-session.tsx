@@ -188,7 +188,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
     if (!busy) busyRef.current = false;
   }, [busy, result, error, retryBody]);
 
-  const feedbackContent = result && question ? getQuizAnswerFeedbackContent(question, result, selectedTruth) : undefined;
+  const feedbackContent = result && typeof result.correct === "boolean" && question ? getQuizAnswerFeedbackContent(question, result, selectedTruth) : undefined;
   const gradedAnswer = feedbackContent?.answer;
   const answerText = Array.isArray(gradedAnswer) ? gradedAnswer.join(", ") : gradedAnswer ?? "";
   const longAnswer = answerText.length > 140 || (Array.isArray(gradedAnswer) && gradedAnswer.length > 4);
@@ -566,7 +566,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
   const navigation = <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]}
     back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" disabled={busy} onClick={() => requestExit("/review")}>Exit Quiz</Button>} />;
 
-  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint quizExplanation={Boolean(question.explanation)} />}
+  return <ReviewFrame hero={hero} navigation={navigation} skeleton={<PageLoadingSkeleton variant="quiz" quizRenderer={question.type} quizItemCount={question.itemCount} quizOptionCount={question.options?.length} quizHasHint quizHasFeedback={gradedAnswer !== undefined} quizExplanation={Boolean(question.explanation)} />}
     onReady={() => setReady(true)}>
       <ScrollReveal preset="card" revealOnFocus><section aria-labelledby="question-heading" className={reviewCard}>
           <div className={quizMetadata}>
@@ -604,9 +604,8 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             <TypeIcon type={question.type} className="size-4 shrink-0 text-primary" />{questionTypeLabel(question.type)}
           </p>
           <h2 id="question-heading" className={`${reviewSpacing.heading} whitespace-pre-wrap break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground sm:text-xl`}><span key={`${question.index}-${currentRound}`} className="abii-question-enter">{question.prompt}</span></h2>
-          {result && feedbackContent && gradedAnswer !== undefined ? (
+          {result && feedbackContent && gradedAnswer !== undefined && (
             <QuizAnswerFeedback
-              type={question.type}
               correct={result.correct}
               answer={gradedAnswer}
               answerText={answerText}
@@ -616,7 +615,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
               expanded={answerExpanded}
               onToggleExpanded={() => setAnswerExpanded((open) => !open)}
             />
-          ) : <QuizAnswerFeedback autoSubmit={autoSubmit} type={question.type} itemCount={question.itemCount} />}
+          )}
           {question.explanation && <div className={`${reviewSpacing.heading} rounded-xl bg-background ${reviewSpacing.panel}`}>
             <button type="button" className={`flex min-h-11 w-full items-center gap-3 rounded-lg text-left ${reviewFocus}`}
               aria-expanded={explanationOpen} aria-controls="concept-copy"
