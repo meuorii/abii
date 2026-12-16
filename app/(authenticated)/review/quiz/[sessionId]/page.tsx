@@ -37,7 +37,7 @@ export default async function QuizSessionPage({ params }: { params: Promise<{ se
     navigation={<LearnerNavigation items={[{ label: "Review", href: "/review" }, { label: "Quiz session" }]} back={{ label: "Review", href: "/review" }} />}
     hero={<AbiiPageHero variant="quiz-session" headingId="quiz-load-hero" eyebrow={<p>One question at a time</p>}
       title={<h1 className="abii-hero-heading">Let’s put your knowledge to the <span className="abii-hero-emphasis">test!</span></h1>}
-      description={<p>Take your time and trust what you’ve learned.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />}>
+      description={<p>Take your time and trust what you’ve learned.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority />}>
     <section role="alert" className={reviewCard}>
       <h2 className={reviewHeading}>{failed ? "This review session could not be loaded." : "This review session has expired or couldn’t be found."}</h2>
       <p className="mt-2 text-sm text-muted">Submitted answers remain in your study history.</p>

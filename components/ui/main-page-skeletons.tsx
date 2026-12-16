@@ -9,8 +9,7 @@ import { DashboardReviewCalendarSkeleton } from "@/components/dashboard/dashboar
 import { SkeletonBlock, SkeletonCircle } from "@/components/ui/skeleton";
 import { progressEditorial as editorial, progressLayout, progressWorkspace } from "@/components/progress/progress-layout";
 import Image from "next/image";
-import { dashboardHeroHeightClass, getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
-import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
+import { dashboardHeroHeightClass, getLearnerHeroMascotFrame, learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 import { studyDayKey } from "@/lib/badges/study-day";
 import { studyCalendarPlaceholderRange } from "@/lib/progress/study-calendar";

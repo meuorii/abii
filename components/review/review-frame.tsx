@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
-import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { useRouter } from "next/navigation";
+import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { Button } from "@/components/ui/button";
 import { reviewSpacing, reviewWorkspace } from "./review-layout";
 
@@ -19,7 +19,6 @@ export function ReviewFrame({ hero, navigation, skeleton, onReady, children }: {
   const readyCallback = useRef(onReady);
   readyCallback.current = onReady;
   const [ready, setReady] = useState(false);
-
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1800);
     const cleanup = watchDashboardArtwork(artwork.current?.querySelector("img") ?? null, () => {
@@ -34,8 +33,8 @@ export function ReviewFrame({ hero, navigation, skeleton, onReady, children }: {
   return <div className="relative min-w-0" aria-busy={!ready}>
     {!ready && skeleton}
     <div className={`@container/review ${reviewWorkspace} ${ready ? "" : "invisible absolute inset-x-0 top-0"}`} inert={!ready} aria-hidden={!ready || undefined}>
-      {navigation}
-      <div ref={artwork}><ScrollReveal preset="card" enabled={ready} revealOnFocus>{hero}</ScrollReveal></div>
+      <EntranceReady ready={ready}>{navigation}</EntranceReady>
+      <div ref={artwork}><EntranceReady ready={ready}>{hero}</EntranceReady></div>
       {ready && children}
     </div>
   </div>;

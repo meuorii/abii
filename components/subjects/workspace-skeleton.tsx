@@ -1,7 +1,6 @@
 
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
-import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
-import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
+import { getLearnerHeroMascotFrame, learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 
 import { WorkflowSteps } from "./import/steps";

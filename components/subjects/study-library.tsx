@@ -1,6 +1,8 @@
 
 "use client";
 
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +43,7 @@ export function SubjectCollection({ subjects, folders, folderId, ownerScope }: {
   const shown = searchSubjects(subjects, state.query, inFolder ? "all" : selectedFolder, state.sort === "desc");
   return <section className="space-y-4" aria-label="Subjects">
     {inFolder && <h2 className="text-xl font-bold text-foreground">Subjects</h2>}
+    <ScrollReveal preset="text" revealOnFocus>
     <div ref={toolbar} className={toolbarClass}>
       <CollectionSearch label="Search subjects" value={state.query} onChange={query => change({ query })} />
       {!inFolder && <CollectionSelect label="Filter subjects by folder" value={selectedFolder} onChange={filter => change({ filter })}>
@@ -50,6 +53,7 @@ export function SubjectCollection({ subjects, folders, folderId, ownerScope }: {
       <CollectionSelect label="Sort subjects" value={state.sort} onChange={sort => change({ sort })}><option value="">Name A–Z</option><option value="desc">Name Z–A</option></CollectionSelect>
       <Button onClick={() => setCreate(true)}><Plus aria-hidden="true" className="size-4" />New Subject</Button>
     </div>
+    </ScrollReveal>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="subjects" navigationLabel="Subjects pagination">
         {items => !items.length ? <CollectionEmpty label="subjects" filtered={Boolean(state.query.trim()) || (!inFolder && selectedFolder !== "all")} onClear={clear} /> : <div className={collectionGrid.subjects}>{items.map((subject, index) => <MaterialCardItem key={subject.id} index={index}>
           <SubjectCard subject={subject} folderName={folders.find(folder => folder.id === subject.subjectFolderId)?.name ?? "No folder"}

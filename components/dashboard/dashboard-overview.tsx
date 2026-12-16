@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { MainPageHeroSkeleton } from "@/components/ui/main-page-skeletons";
 import { DashboardGreeting } from "./dashboard-greeting";
@@ -19,13 +20,13 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
   initialReview: DashboardReviewSummary | null;
   initialStudyCalendar: StudyCalendarInitialResult;
 }) {
-  // The route supplies both settled results, including independent data failures.
   const [calendarReady, setCalendarReady] = useState(initialStudyCalendar.status === "error");
+  const markCalendarReady = useCallback(() => setCalendarReady(true), []);
+  // The route supplies both settled results, including independent data failures.
   const [artwork, setArtwork] = useState<"pending" | "ready" | "failed">("pending");
   const [paired, setPaired] = useState<boolean | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
-  const markCalendarReady = useCallback(() => setCalendarReady(true), []);
 
   useLayoutEffect(() => watchDashboardArtwork(hero.current?.querySelector<HTMLImageElement>(".abii-page-hero__mascot img") ?? null, setArtwork), []);
   useLayoutEffect(() => {
@@ -50,8 +51,6 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
     "aria-hidden": !ready || undefined,
     className: "col-start-1 row-start-1 min-w-0" + (ready ? "" : " invisible"),
     preset: "card" as const,
-    sharedTriggerRef: workspace,
-    sharedTriggerActive: paired === true,
     amount: 0.01,
     rootMargin: "0px",
     revealOnFocus: true,
@@ -65,7 +64,8 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
       {!ready && <span className="sr-only">Loading dashboard page</span>}
       <div ref={workspace} className={dashboardGridClass}>
         <div ref={hero} className={dashboardHeroSlotClass + " grid"}>
-          <ScrollReveal {...reveal}>
+          <div className={reveal.className} inert={!ready} aria-hidden={!ready || undefined}>
+            <EntranceReady ready={ready}>
             <AbiiPageHero
               variant="dashboard"
               headingId="dashboard-hero-title"
@@ -75,10 +75,10 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
               mascotSrc="/dashboard-hero/dashboard.png"
               mascotAlt="Abii the pink otter waving hello"
               priority
-              animateEntrance={false}
               className={artwork === "failed" ? "h-full [&_.abii-page-hero__mascot]:hidden" : "h-full"}
             />
-          </ScrollReveal>
+            </EntranceReady>
+          </div>
           {!ready && <MainPageHeroSkeleton variant="dashboard" className="col-start-1 row-start-1" />}
         </div>
         <div className={dashboardReviewColumnClass + " grid"}>

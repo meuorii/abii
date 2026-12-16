@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ScrollRootProvider } from "@/components/motion/scroll-root-context";
+import { useLearnerScrollRestoration } from "@/components/motion/use-learner-scroll-restoration";
 import { LayoutDashboard, BookOpen, RotateCcw, ChartNoAxesColumn, Settings, ChevronDown, Award } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { NotificationProvider } from "@/components/notifications/notification-context";
@@ -71,6 +72,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 export function AppShell({ children, userId, userName: initialUserName, profileImage: initialProfileImage, studyTimezone }: AppShellProps) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
+  useLearnerScrollRestoration(mainRef, pathname);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [userName, setUserName] = useState(initialUserName);
   const [profileImage, setProfileImage] = useState(initialProfileImage);
@@ -94,7 +96,6 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
 
   useEffect(() => {
     setProfileMenuOpen(false);
-    mainRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
   useEffect(() => {
     if (!profileMenuOpen) return;
@@ -222,7 +223,7 @@ export function AppShell({ children, userId, userName: initialUserName, profileI
             className={`min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-background pb-20 lg:pb-0 ${pathname === "/dashboard" || pathname === "/profile" ? "[scrollbar-gutter:stable]" : ""}`}
           >
             <ScrollRootProvider rootRef={mainRef}>
-              <PageTransition>{children}</PageTransition>
+              <PageTransition learner>{children}</PageTransition>
             </ScrollRootProvider>
           </main>
 

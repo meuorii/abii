@@ -155,7 +155,6 @@ export default async function ProgressPage() {
           mascotSrc="/dashboard-hero/progress.png"
           mascotAlt="Abii cheering you on"
           priority
-          animateEntrance={false}
         />
     } />
   );

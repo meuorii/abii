@@ -2,9 +2,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AbiiPageHero } from "@/components/ui/abii-page-hero";
-import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { AbiiPageHero } from "@/components/ui/abii-page-hero";
+import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { workspaceClass } from "./workspace-layout";
 
 export function WorkspaceFrame({ eyebrow, lead, accent, suffix = "", description, navigation, skeleton, children }: {
@@ -35,14 +35,14 @@ export function WorkspaceFrame({ eyebrow, lead, accent, suffix = "", description
   return <div className="relative min-w-0" aria-busy={!ready}>
     {!ready && skeleton}
     <div inert={!ready} aria-hidden={!ready || undefined} className={`${workspaceClass} ${ready ? "" : "invisible absolute inset-x-0 top-0"}`}>
-      {navigation}
+      <EntranceReady ready={ready}>{navigation}</EntranceReady>
       <div ref={hero}>
-        <ScrollReveal enabled={ready} amount={0.01} rootMargin="0px" preset="card" revealOnFocus>
+        <EntranceReady ready={ready}>
           <AbiiPageHero variant="subjects" contextualSubjects headingId="subjects-workspace-hero" eyebrow={<p>{eyebrow}</p>}
             title={<h1 className="abii-hero-heading">{lead}<span className="abii-hero-emphasis">{accent}</span>{suffix}</h1>}
-            description={<p>{description}</p>} mascotSrc="/dashboard-hero/my-subjects.png" mascotAlt="" priority animateEntrance={false}
+            description={<p>{description}</p>} mascotSrc="/dashboard-hero/my-subjects.png" mascotAlt="" priority
             className={artwork === "failed" ? "[&_.abii-page-hero__mascot]:invisible" : ""} />
-        </ScrollReveal>
+        </EntranceReady>
       </div>
       {ready && <div className="@container min-w-0 space-y-5">{children}</div>}
     </div>

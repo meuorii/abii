@@ -1,6 +1,9 @@
 
 "use client";
 
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { EntranceReady } from "@/components/motion/learner-motion-context";
+
 import { learnerUnderlineState } from "@/components/ui/learner-underline-state";
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -108,14 +111,14 @@ export function WorkspaceTabs<T extends string>({ tabs, active, onChange, action
 }
 
 export function CollectionPanel({ id, active, children }: { id: string; active: boolean; children: ReactNode }) {
-  return <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={!active}>{children}</div>;
+  return <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={!active}><EntranceReady ready={active}>{children}</EntranceReady></div>;
 }
 
 export function CollectionEmpty({ label, filtered, onClear }: { label: string; filtered: boolean; onClear: () => void }) {
-  return <div className="rounded-2xl border border-dashed border-border bg-surface p-6 text-center sm:p-10">
+  return <ScrollReveal preset="card" revealOnFocus className="rounded-2xl border border-dashed border-border bg-surface p-6 text-center sm:p-10">
     <p className="font-semibold text-foreground">{filtered ? `No matching ${label}` : `No ${label} yet`}</p>
     {filtered && <Button variant="outline" className="mt-3" onClick={onClear}>Clear filters</Button>}
-  </div>;
+  </ScrollReveal>;
 }
 
 export function WorkspaceUnavailable({ reset, pending = false }: { reset: () => void; pending?: boolean }) {

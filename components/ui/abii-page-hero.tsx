@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
-import { learnerHeroLayout, learnerHeroMobileArt } from "./learner-hero-layout";
+import { useContext, useRef, useState, type ReactNode } from "react";
+import { LearnerRouteContext } from "@/components/motion/learner-motion-context";
+import { useLearnerEntrance } from "@/components/motion/learner-hero-entrance";
+import { dashboardHeroHeightClass, getLearnerHeroMascotFrame, learnerHeroLayout, learnerHeroMobileArt } from "./learner-hero-layout";
 
 export type AbiiHeroVariant =
   | "dashboard" | "admin" | "admin-overview" | "subjects" | "review"
@@ -14,48 +18,6 @@ const headingSizeByVariant: Record<AbiiHeroVariant, "main" | "admin"> = {
   "subject-detail": "main", "subject-folder": "main", "topic-folder": "main",
   "topic-detail": "main", completion: "main", "review-setup": "main", "quiz-session": "main", notifications: "main",
 };
-
-// Alpha bounds are measured from the approved PNGs; crop only their transparent margins.
-const mascotFrames: Record<string, { width: number; height: number; alpha: readonly [number, number, number, number]; fit?: "contain" | "cover" }> = {
-  "/dashboard-hero/dashboard.png": { width: 1402, height: 1122, alpha: [155, 97, 1187, 1122], fit: "contain" },
-  "/dashboard-hero/my-subjects.png": { width: 1122, height: 1268, alpha: [130, 84, 1056, 1268] },
-  "/dashboard-hero/review.png": { width: 1122, height: 1402, alpha: [130, 138, 1034, 1402] },
-  "/dashboard-hero/progress.png": { width: 1122, height: 1284, alpha: [43, 83, 1061, 1284] },
-  "/dashboard-hero/badges.png": { width: 1254, height: 1254, alpha: [101, 128, 1132, 1254] },
-  "/dashboard-hero/settings.png": { width: 1122, height: 1241, alpha: [125, 93, 1094, 1241] },
-  "/dashboard-hero/profile-hero.png": { width: 1122, height: 1402, alpha: [30, 104, 1089, 1402] },
-  "/dashboard-hero/complete.png": { width: 1254, height: 1191, alpha: [79, 105, 1125, 1191] },
-  "/dashboard-hero/notifications.png": { width: 1122, height: 1402, alpha: [0, 63, 1100, 1402] },
-  "/dashboard-hero/admin/admin-overview.png": { width: 1254, height: 1229, alpha: [0, 0, 1242, 1229] },
-  "/dashboard-hero/admin/admin-users.png": { width: 1254, height: 1254, alpha: [0, 17, 1246, 1254] },
-  "/dashboard-hero/admin/admin-analytics.png": { width: 1254, height: 1254, alpha: [37, 12, 1222, 1254] },
-  "/dashboard-hero/admin/admin-performance.png": { width: 1254, height: 1254, alpha: [0, 0, 1234, 1254] },
-  "/dashboard-hero/admin/admin-security.png": { width: 1254, height: 1217, alpha: [0, 0, 1244, 1217] },
-  "/dashboard-hero/admin/admin-announcements.png": { width: 1254, height: 1254, alpha: [0, 0, 1240, 1254] },
-  "/dashboard-hero/admin/admin-support.png": { width: 1254, height: 1254, alpha: [0, 0, 1222, 1254] },
-  "/dashboard-hero/admin/admin-settings.png": { width: 1254, height: 1254, alpha: [0, 0, 1234, 1254] },
-};
-
-export function getLearnerHeroMascotFrame(src: string) {
-  const frame = mascotFrames[src] ?? { width: 1, height: 1, alpha: [0, 0, 1, 1] as const };
-  const [left, top, right, bottom] = frame.alpha;
-  const cropWidth = right - left;
-  const cropHeight = bottom - top;
-  return {
-    width: frame.width,
-    height: frame.height,
-    aspectRatio: `${cropWidth} / ${cropHeight}`,
-    fit: frame.fit ?? "cover",
-    imageStyle: {
-      width: `${frame.width / cropWidth * 100}%`,
-      height: `${frame.height / cropHeight * 100}%`,
-      left: `${-left / cropWidth * 100}%`,
-      top: `${-top / cropHeight * 100}%`,
-    } satisfies CSSProperties,
-  };
-}
-
-export const dashboardHeroHeightClass = "min-h-[180px] md:min-h-[240px] xl:min-h-[280px]";
 
 export type AbiiPageHeroProps = {
   variant: AbiiHeroVariant;
@@ -83,11 +45,17 @@ export function AbiiPageHero({
   const frame = getLearnerHeroMascotFrame(mascotSrc);
   const heroHeight = variant === "dashboard" ? dashboardHeroHeightClass : "min-h-[180px] sm:min-h-[240px] lg:min-h-[280px]";
   const layoutHeight = variant === "dashboard" ? "min-h-[178px] md:min-h-[238px] xl:min-h-[278px]" : "min-h-[178px] sm:min-h-[238px] lg:min-h-[278px]";
-  const enter = animateEntrance ? "abii-enter" : "";
   const learner = !adminVariant;
+  const route = useContext(LearnerRouteContext);
+  const heroRef = useRef<HTMLElement>(null);
+  const [failedMascot, setFailedMascot] = useState<string | null>(null);
+  useLearnerEntrance(heroRef, headingId ?? variant, learner && animateEntrance);
+  const coordinated = learner && route !== null;
+  const legacyEntrance = animateEntrance && !coordinated;
+  const enter = legacyEntrance ? "abii-enter" : "";
 
   return (
-    <section
+    <section ref={heroRef}
       data-variant={variant}
       data-heading-size={headingSizeByVariant[variant]}
       aria-labelledby={headingId}
@@ -100,11 +68,11 @@ export function AbiiPageHero({
           {preTitle != null && <div className={`abii-page-hero__pre-title ${hasPreTitle ? "abii-enter-1" : "abii-enter-3"} min-w-0 break-words text-sm leading-[1.55] text-foreground`}>{preTitle}</div>}
           <div id={headingId} className={`abii-page-hero__title ${enter} ${hasPreTitle ? "abii-enter-2" : "abii-enter-1"} flex min-w-0 flex-col gap-1.5 break-words sm:block text-foreground [&>*]:my-0 [&_.abii-hero-heading]:text-balance [&_.abii-hero-heading]:text-2xl [&_.abii-hero-heading]:font-bold [&_.abii-hero-heading]:leading-[1.2] [&_.abii-hero-heading]:tracking-[-0.02em] [&_.abii-hero-heading]:text-foreground [&_.abii-hero-emphasis]:text-primary [&_.abii-hero-subheading]:text-sm [&_.abii-hero-subheading]:font-medium [&_.abii-hero-subheading]:leading-[1.4] [&_.abii-hero-subheading]:text-muted sm:[&_.abii-hero-heading]:text-[2rem] sm:[&_.abii-hero-heading]:leading-[1.15] sm:[&_.abii-hero-heading]:tracking-[-0.025em] lg:[&_.abii-hero-heading]:text-[2.5rem] lg:[&_.abii-hero-heading]:tracking-[-0.03em] ${contextualSubjects ? "[overflow-wrap:anywhere]" : ""} ${learner ? learnerHeroLayout.heading : ""}`}>{title}</div>
           {description != null && <div className={`abii-page-hero__description ${enter} ${hasPreTitle ? "abii-enter-3" : "abii-enter-2"} min-w-0 break-words text-[13px] font-normal leading-[1.5] text-muted sm:text-sm lg:text-base ${learner ? learnerHeroLayout.description : ""} [&>*]:my-0 [&>*]:text-muted`}>{description}</div>}
-          {metadata != null && <div className="abii-page-hero__metadata abii-enter abii-enter-3 min-w-0 break-words text-xs font-medium leading-[1.4] text-muted [&>*]:text-muted">{metadata}</div>}
+          {metadata != null && <div className={`abii-page-hero__metadata ${enter} abii-enter-3 min-w-0 break-words text-xs font-medium leading-[1.4] text-muted [&>*]:text-muted`}>{metadata}</div>}
         </div>
-        <div className={`abii-page-hero__mascot pointer-events-none absolute inset-y-0 ${contextualSubjects ? "left-[70%] sm:left-[60%]" : "left-[60%]"} right-3 flex items-end justify-end sm:right-6 lg:right-8 ${learner ? learnerHeroLayout.art : ""}`}>
-          <div className={`abii-page-hero__mascot-motion ${animateEntrance ? "abii-enter-art" : ""} relative overflow-hidden ${contextualSubjects ? "h-auto w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)]" : "h-[88%] w-auto max-w-full sm:h-[90%] sm:max-w-none"} ${learner ? learnerHeroLayout.frame + " " + learnerHeroLayout.entrance : "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]"}`} style={{ aspectRatio: frame.aspectRatio }}>
-            <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 40vw, 420px" className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain" : "object-cover"} object-bottom ${learner ? learnerHeroLayout.image : ""}`} style={frame.imageStyle} />
+        <div className={`abii-page-hero__mascot pointer-events-none absolute inset-y-0 ${contextualSubjects ? "left-[70%] sm:left-[60%]" : "left-[60%]"} right-3 flex items-end justify-end sm:right-6 lg:right-8 ${learner ? learnerHeroLayout.art : ""} ${learner && failedMascot === mascotSrc ? "invisible" : ""}`}>
+          <div className={`abii-page-hero__mascot-motion ${legacyEntrance ? "abii-enter-art" : ""} relative overflow-hidden ${contextualSubjects ? "h-auto w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)]" : "h-[88%] w-auto max-w-full sm:h-[90%] sm:max-w-none"} ${learner ? learnerHeroLayout.frame + " " + learnerHeroLayout.entrance : "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]"}`} style={{ aspectRatio: frame.aspectRatio }}>
+            <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 40vw, 420px" onError={learner ? () => setFailedMascot(mascotSrc) : undefined} className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain" : "object-cover"} object-bottom ${learner ? learnerHeroLayout.image : ""}`} style={frame.imageStyle} />
           </div>
         </div>
       </div>

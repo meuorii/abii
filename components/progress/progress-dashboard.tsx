@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
-import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
+import { StaggerItem } from "@/components/motion/scroll-reveal";
+import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { OverallMastery, StudyActivity } from "./progress-analytics";
 import { LearningBreakdown, StudyInsights } from "./progress-collections";
 import { progressEditorial, progressLayout as layout, progressWorkspace } from "./progress-layout";
@@ -26,7 +27,6 @@ function SectionHeading({ title, subtitle, id }: { title: string; subtitle: stri
 export function ProgressDashboard({ data, hero, skeleton }: { data: ProgressPayload; hero: ReactNode; skeleton: ReactNode }) {
   const artwork = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1800);
     const cleanup = watchDashboardArtwork(artwork.current?.querySelector("img") ?? null, () => {
@@ -40,7 +40,7 @@ export function ProgressDashboard({ data, hero, skeleton }: { data: ProgressPayl
     {!ready && skeleton}
     <div className={"@container/progress " + (!ready ? "invisible absolute inset-x-0 top-0" : "")} inert={!ready} aria-hidden={!ready || undefined}>
       <div className={progressWorkspace}>
-        <div ref={artwork}><ScrollReveal preset="card" enabled={ready} revealOnFocus>{hero}</ScrollReveal></div>
+        <div ref={artwork}><EntranceReady ready={ready}>{hero}</EntranceReady></div>
         {ready && <>
           <div className={layout.band}>
             <Panel id="learning-overview" index={0} className={layout.overview}>

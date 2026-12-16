@@ -55,3 +55,45 @@ export function learnerHeroMobileArt(src: string, width: number, height: number)
     "--hero-mobile-image-height": `${height / artHeight * 100}%`,
   } as CSSProperties;
 }
+
+// Alpha bounds are measured from the approved PNGs; crop only their transparent margins.
+const mascotFrames: Record<string, { width: number; height: number; alpha: readonly [number, number, number, number]; fit?: "contain" | "cover" }> = {
+  "/dashboard-hero/dashboard.png": { width: 1402, height: 1122, alpha: [155, 97, 1187, 1122], fit: "contain" },
+  "/dashboard-hero/my-subjects.png": { width: 1122, height: 1268, alpha: [130, 84, 1056, 1268] },
+  "/dashboard-hero/review.png": { width: 1122, height: 1402, alpha: [130, 138, 1034, 1402] },
+  "/dashboard-hero/progress.png": { width: 1122, height: 1284, alpha: [43, 83, 1061, 1284] },
+  "/dashboard-hero/badges.png": { width: 1254, height: 1254, alpha: [101, 128, 1132, 1254] },
+  "/dashboard-hero/settings.png": { width: 1122, height: 1241, alpha: [125, 93, 1094, 1241] },
+  "/dashboard-hero/profile-hero.png": { width: 1122, height: 1402, alpha: [30, 104, 1089, 1402] },
+  "/dashboard-hero/complete.png": { width: 1254, height: 1191, alpha: [79, 105, 1125, 1191] },
+  "/dashboard-hero/notifications.png": { width: 1122, height: 1402, alpha: [0, 63, 1100, 1402] },
+  "/dashboard-hero/admin/admin-overview.png": { width: 1254, height: 1229, alpha: [0, 0, 1242, 1229] },
+  "/dashboard-hero/admin/admin-users.png": { width: 1254, height: 1254, alpha: [0, 17, 1246, 1254] },
+  "/dashboard-hero/admin/admin-analytics.png": { width: 1254, height: 1254, alpha: [37, 12, 1222, 1254] },
+  "/dashboard-hero/admin/admin-performance.png": { width: 1254, height: 1254, alpha: [0, 0, 1234, 1254] },
+  "/dashboard-hero/admin/admin-security.png": { width: 1254, height: 1217, alpha: [0, 0, 1244, 1217] },
+  "/dashboard-hero/admin/admin-announcements.png": { width: 1254, height: 1254, alpha: [0, 0, 1240, 1254] },
+  "/dashboard-hero/admin/admin-support.png": { width: 1254, height: 1254, alpha: [0, 0, 1222, 1254] },
+  "/dashboard-hero/admin/admin-settings.png": { width: 1254, height: 1254, alpha: [0, 0, 1234, 1254] },
+};
+
+export function getLearnerHeroMascotFrame(src: string) {
+  const frame = mascotFrames[src] ?? { width: 1, height: 1, alpha: [0, 0, 1, 1] as const };
+  const [left, top, right, bottom] = frame.alpha;
+  const cropWidth = right - left;
+  const cropHeight = bottom - top;
+  return {
+    width: frame.width,
+    height: frame.height,
+    aspectRatio: `${cropWidth} / ${cropHeight}`,
+    fit: frame.fit ?? "cover",
+    imageStyle: {
+      width: `${frame.width / cropWidth * 100}%`,
+      height: `${frame.height / cropHeight * 100}%`,
+      left: `${-left / cropWidth * 100}%`,
+      top: `${-top / cropHeight * 100}%`,
+    } satisfies CSSProperties,
+  };
+}
+
+export const dashboardHeroHeightClass = "min-h-[180px] md:min-h-[240px] xl:min-h-[280px]";

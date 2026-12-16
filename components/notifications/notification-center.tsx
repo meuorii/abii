@@ -188,7 +188,7 @@ export function NotificationCenter() {
       title={<h1 className="abii-hero-heading">A little update, <span className="abii-hero-emphasis">just for you!</span></h1>}
       description={<p>Stay up to date with reminders and achievements.</p>} mascotSrc="/dashboard-hero/notifications.png"
       mascotAlt="Abii sharing learning updates" priority />
-    <ScrollReveal className="min-w-0" revealOnFocus>
+    <ScrollReveal ownership="layout" className="min-w-0" revealOnFocus>
       <section aria-labelledby="notification-inbox-title" className={layout.inbox}>
         <header className={layout.header}>
           <div className="min-w-0">

@@ -177,7 +177,7 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible, 
 
   const hero = <AbiiPageHero variant="review-setup" headingId="setup-hero-title" eyebrow={<p>{firstName && firstName !== "there" ? `Ready, ${firstName}?` : "Ready?"}</p>}
     title={<h1 className="abii-hero-heading">Let’s <span className="abii-hero-emphasis">review!</span></h1>}
-    description={<p>Choose your flashcards and preferred review mode.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />;
+    description={<p>Choose your flashcards and preferred review mode.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority />;
   const navigation = <LearnerNavigation items={[{ label: "Review", href: "/review" }, { label: "New quiz" }]} back={{ label: "Review", href: "/review" }} />;
   const filterName = reviewFilter === "due" ? "Due Review" : "All available cards";
   const modeName = type ? QUIZ_TYPE_LABELS[type] : "Choose a quiz mode";
@@ -242,7 +242,7 @@ export function ReviewSetup({ firstName, subjects, allEligible, allDueEligible, 
           </section>
         </ScrollReveal>
       </div>
-      <ScrollReveal preset="card" revealOnFocus><section className={reviewSetupCard}>
+      <ScrollReveal ownership="layout" preset="card" revealOnFocus><section className={reviewSetupCard}>
         <fieldset className="min-w-0">
           <legend className={reviewHeading}>Quiz Mode</legend>
           <div className={`mt-3 ${modeGrid}`}>

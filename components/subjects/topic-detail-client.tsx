@@ -1,6 +1,8 @@
 
 "use client";
 
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -80,6 +82,7 @@ export function FlashcardPanel({ controls }: { controls: ReturnType<typeof useFl
 
   return <section aria-label="Flashcards" className="space-y-4">
     {topicId && <h2 className="text-xl font-bold text-foreground">Flashcards</h2>}
+    <ScrollReveal preset="text" revealOnFocus>
     <div ref={toolbar} className={toolbarClass}>
       <CollectionSearch label="Search flashcards" value={state.query} onChange={query => change({ query })} />
       {!topicId && <CollectionSelect label="Filter by topic" value={topicFilter} onChange={filter => change({ filter })}>
@@ -103,6 +106,7 @@ export function FlashcardPanel({ controls }: { controls: ReturnType<typeof useFl
         <Plus aria-hidden="true" className="size-4" />Add Flashcard</Link> :
         <Button onClick={() => setCreateTopic(true)}><Plus aria-hidden="true" className="size-4" />Create Topic</Button>}
     </div>
+    </ScrollReveal>
     {!topics.length && <p className="text-sm text-muted">Create a topic before adding a flashcard.</p>}
     <PaginatedCollection {...pagination} items={shown} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Flashcards pagination">
         {items => !items.length ? <CollectionEmpty label="flashcards" filtered={filtered} onClear={clear} /> : <FlashcardStudioRows cards={items} showTopicName={!topicId} onView={setView}

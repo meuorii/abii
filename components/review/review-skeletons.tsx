@@ -1,6 +1,5 @@
 import { SkeletonBlock } from "@/components/ui/skeleton";
-import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
-import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
+import { getLearnerHeroMascotFrame, learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { reviewMasteryGeometry } from "@/components/progress/mastery-progress-bar";
 import type { QuizType, ReviewScope } from "@/lib/quiz/types";
 import { MASTERY_STREAK } from "@/lib/quiz/config";

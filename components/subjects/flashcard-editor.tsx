@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, LockKeyhole, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LearnerNavigation } from "@/components/ui/learner-navigation";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
 import { useToast } from "@/components/ui/toast-provider";
@@ -148,6 +149,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
   return <WorkspaceFrame eyebrow="Your flashcard workspace" lead={initial ? "Refine what you " : "Make learning "}
     accent={initial ? "remember." : "stick."} description={initial ? "Keep your flashcards accurate, clear, and ready for your next review." : "Turn what you learn into something you remember."}
     navigation={<LearnerNavigation items={[...ancestry, parent, { label: heading }]} back={{ ...parent, disabled: busy }} />} skeleton={skeleton}>
+    <ScrollReveal preset="card" revealOnFocus>
     <form ref={form} onSubmit={submit} noValidate aria-busy={busy} className="space-y-5">
       <header>
         <h2 className="text-xl font-bold text-foreground sm:text-2xl">{heading}</h2>
@@ -245,6 +247,7 @@ export function FlashcardEditor({ subjectId, subjectName, initial, topicOptions,
         <Button type="submit" disabled={busy || !options.length}><ModalButtonContent loading={busy} label={submitLabel} loadingLabel="Saving…" /></Button>
       </div>
     </form>
+    </ScrollReveal>
     {topicDialog && <TopicForm subjectId={subjectId} editor={{ mode: "create" }} onClose={() => setTopicDialog(false)} onSaved={topic => {
       setCreatedTopic(topic);
       change({ topicId: topic.id }, "topic");

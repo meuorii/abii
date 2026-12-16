@@ -26,7 +26,7 @@ export function ReviewOverview({ firstName, practice, sessions }: { firstName: s
   const tabs = [{ id: "queue", label: "Due Review Queue" }, { id: "sessions", label: count === null ? "Continue Learning" : `Continue Learning (${count})` }] as const;
   const hero = <AbiiPageHero variant="review" headingId="review-hero-title" eyebrow={<p>{firstName === "there" ? "Keep going!" : `Keep going, ${firstName}!`}</p>}
     title={<h1 className="abii-hero-heading">A little practice, <span className="abii-hero-emphasis">a little progress.</span></h1>}
-    description={<p>Strengthen what you know, one review at a time.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />;
+    description={<p>Strengthen what you know, one review at a time.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority />;
   const queueRows = practice ? new Set(practice.queue.map(card => `${card.subjectId}:${card.topicId ?? ""}`)).size : undefined;
   return <ReviewFrame hero={hero} skeleton={<PageLoadingSkeleton variant="review" queueRows={queueRows} />}>
     <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="practice-title">
@@ -50,9 +50,11 @@ export function ReviewOverview({ firstName, practice, sessions }: { firstName: s
         </div>
       </div>
     </section></ScrollReveal>
-    <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="review-workspace-title">
+    <ScrollReveal ownership="layout" preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="review-workspace-title">
+      <ScrollReveal preset="text" revealOnFocus>
       <h2 id="review-workspace-title" className={reviewHeading}>Your review workspace</h2>
       <div className={reviewSpacing.heading}><WorkspaceTabs tabs={tabs} active={tab} onChange={setTab} /></div>
+      </ScrollReveal>
       <CollectionPanel id="queue" active={tab === "queue"}>
         <DueReviewQueue cards={practice?.queue ?? []} totalCards={practice?.totalCards ?? 0} scheduleIssueCount={practice?.scheduleIssueCount ?? 0} loadFailed={!practice} />
       </CollectionPanel>

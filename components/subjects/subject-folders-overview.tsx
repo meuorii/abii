@@ -1,5 +1,7 @@
 "use client";
 
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -69,11 +71,13 @@ export function SubjectFoldersOverview({ folders, ownerScope }: { folders: Folde
   const term = state.query.trim().toLowerCase();
   const shown = folders.filter(folder => folder.name.toLowerCase().includes(term)).sort((a, b) => state.sort === "desc" ? byName(b, a) : byName(a, b));
   return <section className="space-y-4" aria-label="Subject folders">
+    <ScrollReveal preset="text" revealOnFocus>
     <div ref={toolbar} className={toolbarClass}>
       <CollectionSearch label="Search folders" value={state.query} onChange={query => change({ query })} />
       <CollectionSelect label="Sort folders" value={state.sort} onChange={sort => change({ sort })}><option value="">Name A–Z</option><option value="desc">Name Z–A</option></CollectionSelect>
       <Button onClick={() => setAddingFolder(true)}><Plus aria-hidden="true" className="size-4"/>New Folder</Button>
     </div>
+    </ScrollReveal>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="folders" navigationLabel="Folders pagination">
         {items => !items.length ? <CollectionEmpty label="folders" filtered={Boolean(term)} onClear={clear} /> : <div className={collectionGrid.folders}>{items.map((folder, index) => <MaterialCardItem key={folder.id} index={index}>
           <FolderCard folder={folder} actions={[{ label: "Edit Folder", run: () => edit(folder) }, { label: "Delete Folder", run: () => setDeleting(folder) }]} />

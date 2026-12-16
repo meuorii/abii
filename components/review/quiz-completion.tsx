@@ -161,7 +161,7 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
 
   const hero = <AbiiPageHero variant="completion" headingId="completion-hero-title" eyebrow={<p>{firstName?.trim() && firstName !== "there" ? `Great effort, ${firstName}!` : "Great effort!"}</p>}
     title={<h1 className="abii-hero-heading">Another step forward. <span className="abii-hero-emphasis">You did it!</span></h1>} description={<p>Every review brings you closer to mastery.</p>}
-    mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />;
+    mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority />;
 
   return <ReviewFrame hero={hero} navigation={<LearnerNavigation items={[{ label: "Back to Review", href: "/review" }]} back={{ label: "Review", href: "/review" }} single />}
     skeleton={<PageLoadingSkeleton variant="finish" knownQuestionCount={attempts.length} reviewUnavailable={session.status !== "completed" || !summary} />}>
@@ -193,7 +193,7 @@ export function QuizCompletion({ session, firstName, onAgain, againBusy, againEr
           </dl>
         </section>
       </ScrollReveal>
-      <ScrollReveal preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="performance-title">
+      <ScrollReveal ownership="layout" preset="card" revealOnFocus><section className={reviewCard} aria-labelledby="performance-title">
         <h2 id="performance-title" className={reviewHeading}>Performance by Question Type</h2>
         <p className="mt-2 text-sm text-muted">Select a question type to filter your answer review.</p>
         <div className={`${reviewSpacing.heading} ${performanceGrid}`}>{performance.map((row, index) => <StaggerItem key={row.category} index={index} revealOnFocus preserveShownOnReconfigure>

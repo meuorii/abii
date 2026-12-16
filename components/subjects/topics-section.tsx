@@ -1,5 +1,7 @@
 "use client";
 
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -101,11 +103,13 @@ export function TopicsSection({ subjectId, topics }: { subjectId: string; topics
   const shown = topics.filter(topic => topic.name.toLowerCase().includes(term)).sort((a, b) =>
     state.sort === "name" ? byName(a, b) : a.position - b.position || a.id.localeCompare(b.id));
   return <section aria-label="Topics" className="space-y-4">
+    <ScrollReveal preset="text" revealOnFocus>
     <div ref={toolbar} className={toolbarClass}>
       <CollectionSearch label="Search topics" value={state.query} onChange={query => change({ query })} />
       <CollectionSelect label="Sort topics" value={state.sort} onChange={sort => change({ sort })}><option value="">Lesson order</option><option value="name">Name A–Z</option></CollectionSelect>
       <Button onClick={() => setEditor({ mode: "create" })}><Plus aria-hidden="true" className="size-4"/>New Topic</Button>
     </div>
+    </ScrollReveal>
     <PaginatedCollection {...pagination} items={shown} pageSize={MATERIALS_PAGE_SIZE} itemLabel="topics" navigationLabel="Topics pagination">
         {items => !items.length ? <CollectionEmpty label="topics" filtered={Boolean(term)} onClear={clear}/> : <div className={collectionGrid.topics}>{items.map((topic, index) => <MaterialCardItem key={topic.id} index={index}>
           <TopicCard topic={topic} subjectId={subjectId} actions={[{ label: "Edit Topic", run: () => setEditor({ mode: "edit", topic }) }, { label: "Delete Topic", run: () => setDeleting(topic) }]} />

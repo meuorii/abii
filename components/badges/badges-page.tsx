@@ -36,11 +36,11 @@ export function BadgesPage({ initialData, initialError = false }: {
   const [selectedBadgeId, setSelectedBadgeId] = useState<BadgePageItem["id"] | null>(null);
   const [artwork, setArtwork] = useState<"pending" | "ready" | "failed">("pending");
   const [chartReady, setChartReady] = useState(!initialData || initialError);
+  const markChartReady = useCallback(() => setChartReady(true), []);
   const heroRef = useRef<HTMLDivElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const statusControls = useRef<HTMLDivElement>(null);
   const filterId = useId();
-  const markChartReady = useCallback(() => setChartReady(true), []);
   const unavailable = error || !data;
   const ready = artwork !== "pending" && (chartReady || unavailable);
 
@@ -116,7 +116,7 @@ export function BadgesPage({ initialData, initialError = false }: {
           </div>
 
           {ready && <section aria-labelledby="badge-collection-title" className={layout.surface + " @container/gallery"}>
-            <ScrollReveal delay={0.24} revealOnFocus>
+            <ScrollReveal ownership="layout" delay={0.24} revealOnFocus>
               <div className={layout.galleryHeader}>
                 <h2 id="badge-collection-title" className={layout.heading}>Achievement Badges</h2>
                 <p role="status" className="text-sm text-muted">Showing {visibleBadges.length} of {badges.length} badges</p>

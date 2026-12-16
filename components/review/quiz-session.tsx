@@ -562,7 +562,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   const hero = <AbiiPageHero variant="quiz-session" headingId="quiz-hero-title" eyebrow={<p>One question at a time</p>}
     title={<h1 className="abii-hero-heading">Let&apos;s put your knowledge to the <span className="abii-hero-emphasis">test!</span></h1>}
-    description={<p>Take your time and trust what you&apos;ve learned.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority animateEntrance={false} />;
+    description={<p>Take your time and trust what you&apos;ve learned.</p>} mascotSrc="/dashboard-hero/review.png" mascotAlt="" priority />;
   const navigation = <LearnerNavigation items={[{ label: "Review", onClick: () => requestExit("/review") }, { label: initial.subjectName, ...(initial.subjectId ? { onClick: () => requestExit(`/subjects/${initial.subjectId}`) } : {}) }, { label: typeLabel }]}
     back={{ label: "Review", onClick: () => requestExit("/review"), disabled: busy }} action={<Button type="button" variant="outline" disabled={busy} onClick={() => requestExit("/review")}>Exit Quiz</Button>} />;
 

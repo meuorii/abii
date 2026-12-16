@@ -41,13 +41,15 @@ test("page and badge loaders share primitives without client-side motion or inde
 });
 
 test("learner hero skeletons share the rendered hero's responsive dimensions and preserve mascot space", async () => {
-  const [hero, main, review, workspace] = await Promise.all([
+  const [hero, main, review, workspace, geometry] = await Promise.all([
     readFile(`${root}/components/ui/abii-page-hero.tsx`, "utf8"),
     readFile(`${root}/components/ui/main-page-skeletons.tsx`, "utf8"),
     readFile(`${root}/components/review/review-skeletons.tsx`, "utf8"),
     readFile(`${root}/components/subjects/workspace-skeleton.tsx`, "utf8"),
+    readFile(`${root}/components/ui/learner-hero-layout.ts`, "utf8"),
   ]);
-  assert.match(hero, /export function getLearnerHeroMascotFrame/);
+  assert.match(geometry, /export function getLearnerHeroMascotFrame/);
+  assert.match(hero, /getLearnerHeroMascotFrame\(mascotSrc\)/);
   assert.match(hero, /min-h-\[180px\].*sm:min-h-\[240px\].*lg:min-h-\[280px\]/);
   assert.match(hero, /left-\[60%\].*right-3.*sm:right-6.*lg:right-8/);
   assert.match(main, /getLearnerHeroMascotFrame\(src\)/);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { StaggerItem } from "@/components/motion/scroll-reveal";
+import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { ModalButtonContent } from "@/components/ui/modal-button-content";
@@ -138,7 +138,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
         Changes stay in this tab until you refresh or leave. Draft expires <time dateTime={review.expiresAt}>{new Date(review.expiresAt).toLocaleString()}</time>.
       </p>}
     </div>
-    {repairs.length > 0 && <div className={warningClass}>
+    {repairs.length > 0 && <ScrollReveal preset="card" revealOnFocus className={warningClass}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">Learning support needs review</p>
         <Button variant="outline" onClick={() => setRepairOpen(true)} disabled={locked}>Repair with copied prompt</Button>
@@ -155,19 +155,19 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
           </li>;
         })}
       </ul>
-    </div>}
-    {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <div className={warningClass}>
+    </ScrollReveal>}
+    {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <ScrollReveal preset="card" revealOnFocus className={warningClass}>
       {review.warnings.length > 0 && <p className="font-semibold">Check the pasted rows</p>}
       {review.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
       {review.skipped > 0 && <p>{review.skipped} pasted {review.skipped === 1 ? "entry" : "entries"} skipped.</p>}
       {review.duplicates > 0 && <p>{review.duplicates} exact {review.duplicates === 1 ? "duplicate" : "duplicates"} excluded.</p>}
       {possible && <p id="possible-matches">Select all includes possible duplicates. Check those cards before saving.</p>}
-    </div>}
-    {!cards.length && <div role="status" className={surface}>
+    </ScrollReveal>}
+    {!cards.length && <ScrollReveal preset="card" role="status" className={surface}>
       <h3 className="font-semibold">{removedAll ? "All drafts removed" : review.duplicates ? "Already in your library" : "No usable flashcards"}</h3>
       <p className="mt-1 text-sm text-muted">{!removedAll && review.duplicates ? "All usable flashcards matched existing cards." :
         "Go back to check your pasted text."}</p>
-    </div>}
+    </ScrollReveal>}
     {cards.length > 0 && <PaginatedCollection items={cards} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Draft pages"
       className="space-y-4" onPageNavigate={focusList}>
       {visible => <FlashcardStudioRows cards={visible} onView={setView} onEdit={setEdit}

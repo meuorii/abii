@@ -174,7 +174,7 @@ test("draft keeps both answer types and validates topic, required fields and enu
   const draft = { ...base, question: " List these ", answer: "A standard draft", hint: "Keep the clue", items: ["Alpha", "Beta"] };
   assert.equal(validateDraft(draft, [topicId]).payload.answer, "A standard draft");
   assert.deepEqual(validateDraft({ ...draft, type: "items" }, [topicId]).payload,
-    { flashcardType: "items", question: "List these", answer: "Alpha\nBeta", topicId, hint: "Keep the clue" });
+    { flashcardType: "items", question: "List these", answer: "Alpha\nBeta", topicId, hint: "Keep the clue", explanation: "" });
   assert.equal(draft.answer, "A standard draft");
   for (const items of [["One"], ["Alpha", " alpha "], ["One", "Two, Three"], ["", "Beta"], ["A".repeat(MAX_ENUM_ITEM_LENGTH + 1), "Beta"],
     Array.from({ length: ENUM_MAX_ITEMS + 1 }, (_, i) => `item ${i}`), Array.from({ length: 4 }, (_, i) => `${i}${"a".repeat(100)}`)]) {

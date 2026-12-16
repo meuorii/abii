@@ -7,7 +7,7 @@ import { badgeLayout as layout, badgeRarities } from "./badges-layout";
 import { badgeCollectionCounts, buildBadgeCollectionRing } from "./collection-presentation";
 import type { BadgePageItem } from "./types";
 
-export function CollectionProgress({ badges, onChartReady }: { badges: BadgePageItem[]; onChartReady: () => void }) {
+export function CollectionProgress({ badges, onChartReady }: { badges: BadgePageItem[]; onChartReady?: () => void }) {
   const ring = useRef<HTMLDivElement>(null);
   const diameter = useDashboardWidth(ring);
   const { earned, total, remaining, percent } = badgeCollectionCounts(badges);

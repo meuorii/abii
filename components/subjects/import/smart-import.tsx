@@ -227,7 +227,7 @@ export function SmartImport({ topicId, topicName, destination, navigation, skele
     description={reviewing ? "Make sure everything looks right before saving." : "Turn prepared study materials into flashcards."}
     navigation={navigation} skeleton={skeleton}>
     <div className={importGrid}>
-      <WorkflowSteps active={active} paste />
+      <ScrollReveal preset="text"><WorkflowSteps active={active} paste /></ScrollReveal>
       <div ref={region} tabIndex={-1} role="region" aria-label="Paste & Import" className="min-w-0 scroll-mt-4 outline-none">{content()}</div>
     </div>
     {leave !== null && <Modal open presentation="editorial" action="confirmation" alert busy={discarding}
