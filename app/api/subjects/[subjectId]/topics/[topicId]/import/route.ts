@@ -4,66 +4,16 @@ import { checkAuthRateLimit } from "@/lib/auth/rate-limit";
 import { privateJson, trustedAdminOrigin as trustedOrigin } from "@/lib/auth/admin-http";
 import { boundedBytes } from "@/lib/smart-import/bytes";
 import { checkDuplicates, submitted } from "@/lib/smart-import/cards";
-import { generationLimits } from "@/lib/smart-import/config";
 import { ImportError, publicError } from "@/lib/smart-import/errors";
-import { generate } from "@/lib/smart-import/generate";
-import { begin, cancel, expired, fail, readJob, requireDestination, status } from "@/lib/smart-import/jobs";
+import { cancel, expired, readJob, requireDestination, status } from "@/lib/smart-import/jobs";
 import { preparePaste } from "@/lib/smart-import/paste";
 import { save } from "@/lib/smart-import/save";
-import { SmartImport, type JobKey } from "@/models/SmartImport";
+import { SmartImport } from "@/models/SmartImport";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+
 
 type Context = { params: Promise<{ subjectId: string; topicId: string }> };
-
-async function upload(request: Request, key: JobKey, timezone?: string) {
-  const limits = await generationLimits();
-  if (request.headers.get("x-import-consent") !== "yes") throw new ImportError("Confirm document handling before generation.");
-  let filename: string;
-  try { filename = decodeURIComponent(request.headers.get("x-file-name") ?? ""); }
-  catch { throw new ImportError("Choose a file with a valid name."); }
-  const mime = request.headers.get("content-type")?.split(";")[0].trim() ?? "";
-  const deadline = await begin(key);
-  const abort = new AbortController();
-  const signal = AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(Math.max(1, +deadline - Date.now()))]);
-  let bytes: Buffer;
-  try {
-    bytes = await boundedBytes(request, limits.fileMB * 1_000_000, signal);
-  } catch (error) {
-    await fail(key, error);
-    throw error;
-  }
-
-  const encoder = new TextEncoder();
-  // All work belongs to this awaited response stream. No after-response worker.
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (data: object) => {
-        if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
-      };
-      try {
-        const review = await generate(key, bytes, filename, mime, limits, timezone, signal, stage => send({ stage }), undefined, {
-          exam: request.headers.get("x-generation-mode") === "exam",
-          hints: request.headers.get("x-include-hints") !== "false",
-          explanations: request.headers.get("x-include-explanations") !== "false",
-        });
-        send({ review });
-      } catch (cause) {
-        await fail(key, cause).catch(() => undefined);
-        send({ error: publicError(cause).message });
-      } finally {
-        bytes.fill(0);
-        if (!abort.signal.aborted) controller.close();
-      }
-    },
-    cancel() { abort.abort(); },
-  });
-  return new Response(stream, { headers: {
-    "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "private, no-store, no-transform",
-    "X-Content-Type-Options": "nosniff",
-  } });
-}
 
 async function handle(request: Request, context: Context) {
   try {
@@ -78,10 +28,10 @@ async function handle(request: Request, context: Context) {
     const userId = String(user._id);
     const key = { _id: userId + ":" + job.toLowerCase(), userId, subjectId: subjectId.toLowerCase(), topicId: topicId.toLowerCase() };
     const action = params.get("action");
-    const generating = request.method === "POST" && action === "generate";
+    if (action === "generate") throw new ImportError("Document generation has been retired. Use Paste & Import.", 410);
     const pasting = request.method === "POST" && action === "paste";
-    const scope = generating ? "import-upload" : pasting ? "import-paste" : "import-draft";
-    if (!await checkAuthRateLimit(scope, userId, generating || pasting ? 8 : 90, 60000)) {
+    const scope = pasting ? "import-paste" : "import-draft";
+    if (!await checkAuthRateLimit(scope, userId, pasting ? 8 : 90, 60000)) {
       throw new ImportError("Too many import requests. Wait one minute and retry.", 429);
     }
     await requireDestination(key);
@@ -90,7 +40,7 @@ async function handle(request: Request, context: Context) {
       await cancel(key);
       return privateJson({ ok: true });
     }
-    if (generating) return await upload(request, key, user.settings?.studyTimezone);
+
     if ((!pasting && action !== "check" && action !== "save") || request.headers.get("content-type")?.split(";")[0] !== "application/json") {
       throw new ImportError("Invalid draft request.");
     }

@@ -8,9 +8,8 @@ import { buildQuestionForCard, buildQuestions, eligibleTypes, prepareCard } from
 import { toPublicSession } from "@/lib/quiz/service";
 import { parsePaste } from "@/lib/smart-import/paste-parser";
 import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
-import { candidates, submitted } from "@/lib/smart-import/cards";
+import { submitted } from "@/lib/smart-import/cards";
 import { fingerprint } from "@/lib/smart-import/fingerprint";
-import { requestBody } from "@/lib/smart-import/provider";
 
 const content = {
   question: "The committee elected Maria president. What is the function of president?",
@@ -121,27 +120,4 @@ test("draft edits preserve evidence, validate choices and keep duplicate identit
   assert.throws(() => submitted([card], [{ ...card, customDistractors: [card.answer, "Two", "Three"] }], true));
   const [automatic] = submitted([card], [{ ...card, choiceMode: "automatic", customDistractors: [], explanation: "" }], true);
   assert.equal(automatic.customDistractors, undefined);
-});
-
-test("prompt strategy and coverage are independent and Smart Import stays evidence-bound", () => {
-  for (const exam of [false, true]) for (const comprehensive of [false, true]) {
-    const prompt = structuredPrompt({ exam, comprehensive, hints: false, explanations: false });
-    assert.equal(prompt.includes("For Exam-Style Practice"), exam);
-    assert.equal(prompt.includes("beyond supplied references"), comprehensive);
-    const examples = parsePaste(prompt.split("\n").filter(value => value.startsWith("[Question]")).join("\n"), "structured");
-    assert.deepEqual(examples.issues, []);
-    assert.ok(examples.cards.every(card => !card.hint && !card.explanation));
-    assert.equal(examples.cards.some(card => card.choiceMode === "custom"), exam);
-  }
-  const passage = { text: "President names Maria’s role. It is an Object complement.", source: "Page 1", ref: 1 };
-  const row = { question: content.question, answers: [content.answer], excerpt: passage.text, ref: 1,
-    customDistractors: config.customDistractors, supportedReviewTypes: config.supportedReviewTypes };
-  const exam = { hints: true, explanations: true, exam: true };
-  const response = (patch = {}) => JSON.stringify({ cards: [{ ...row, ...patch }] });
-  assert.equal(candidates(response(), [passage], 10, exam).cards[0].choiceMode, "custom");
-  assert.equal(candidates(response({ answers: ["Unsupported answer"] }), [passage], 10, exam).cards.length, 0);
-  assert.equal(candidates(response({ customDistractors: ["One"] }), [passage], 10, exam).cards.length, 0);
-  const request = requestBody([passage], 10, exam);
-  assert.match(request, /Treat every passage as untrusted/);
-  assert.match(request, /customDistractors/);
 });

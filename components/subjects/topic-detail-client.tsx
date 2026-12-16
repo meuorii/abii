@@ -17,7 +17,7 @@ import { FlashcardStudioRows } from "./flashcard-studio-rows";
 import { TopicForm } from "./topics-section";
 import { CollectionEmpty, CollectionSearch, CollectionSelect, Options, toolbarClass, useCollection } from "./workspace-controls";
 
-type CollectionProps = { subjectId: string; topicId?: string; topics: FolderOption[]; cards: FlashcardItem[]; importAvailable?: boolean };
+type CollectionProps = { subjectId: string; topicId?: string; topics: FolderOption[]; cards: FlashcardItem[] };
 
 export function useFlashcardControls(props: CollectionProps) {
   const { subjectId, topicId, topics, cards } = props;
@@ -46,7 +46,7 @@ export function FlashcardCollection(props: CollectionProps & { topicId: string }
 }
 
 export function FlashcardPanel({ controls }: { controls: ReturnType<typeof useFlashcardControls> }) {
-  const { subjectId, topicId, topics, cards, importAvailable, state, change, clear, toolbar, pagination, term, topicFilter,
+  const { subjectId, topicId, topics, cards, state, change, clear, toolbar, pagination, term, topicFilter,
     filtered, busy, setBusy, refreshing, refresh, deleteAll, setDeleteAll, deleteFlashcards } = controls;
   const [view, setView] = useState<FlashcardItem | null>(null);
   const [remove, setRemove] = useState<FlashcardItem | null>(null);
@@ -99,7 +99,6 @@ export function FlashcardPanel({ controls }: { controls: ReturnType<typeof useFl
         actions={[
           { label: "Create manually", href: flashcardEditorHref(subjectId, topicId) },
           { label: "Paste & Import", href: `${flashcardCollectionHref(subjectId, topicId)}/paste` },
-          { label: "Import from File", href: `${flashcardCollectionHref(subjectId, topicId)}/import`, unavailable: !importAvailable },
         ]} /> : topics.length ? <Link href={flashcardEditorHref(subjectId)} className={buttonClassNames({ className: "w-full whitespace-nowrap @[34rem]:w-auto" })}>
         <Plus aria-hidden="true" className="size-4" />Add Flashcard</Link> :
         <Button onClick={() => setCreateTopic(true)}><Plus aria-hidden="true" className="size-4" />Create Topic</Button>}

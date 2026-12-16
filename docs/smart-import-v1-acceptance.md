@@ -1,3 +1,5 @@
+> Historical record. Superseded by [Import Studio V3](import-studio-v3.md).
+
 # Smart Import V1 acceptance record
 
 See the [implementation, changed files and operator prerequisites](smart-import-v1.md) and the [original checklist](wireframes/learner-v3/smart-import-v1/APPROVAL_CHECKLIST.md). This record distinguishes code and simulated checks from deployment acceptance. All manual boxes are intentionally open.

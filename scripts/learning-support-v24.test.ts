@@ -5,7 +5,7 @@ import { Types } from "mongoose";
 import { checkSupport } from "@/lib/subjects/learning-support";
 import { applySupportRepairs, supportRepairPrompt } from "@/lib/smart-import/support-repair";
 import { parsePaste } from "@/lib/smart-import/paste-parser";
-import { candidates, submitted } from "@/lib/smart-import/cards";
+import { submitted } from "@/lib/smart-import/cards";
 import type { DraftCard } from "@/lib/smart-import/contract";
 import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
 import { buildQuestionForCard, prepareCard } from "@/lib/quiz/builder";
@@ -69,19 +69,6 @@ test("repair resolves only the flagged field and revalidation protects the appro
   assert.equal(submitted(cards, [failedPatch], true, true)[0].supportIssue?.field, "hint");
   const hold: DraftCard = { ...affected, hint: validHint, explanation: "Variety is the correct answer.", supportIssue: { field: "explanation", error: "Direct answer" } };
   assert.equal(submitted([hold], [{ ...hold, explanationMode: "after-answer" }], true)[0].explanationMode, "after-answer");
-});
-
-test("Smart Import retains questionable support for explicit review and keeps source checks", () => {
-  const passage = { ref: 1, source: "Page 1", text: "A stack follows last in, first out. Its newest item is removed first." };
-  const row = { question: "Which structure follows last in, first out?", answers: ["stack"], ref: 1,
-    excerpt: passage.text, hint: "Recall which item was added most recently.", explanation: "An unrelated dolphin whistles." };
-  const payload = (changes: object) => JSON.stringify({ cards: [{ ...row, ...changes }] });
-  const [draft] = candidates(payload({}), [passage], 2).cards;
-  assert.equal(draft.explanation, row.explanation);
-  assert.deepEqual(draft.unverifiedSupport, ["explanation"]);
-  assert.throws(() => submitted([draft], [{ ...draft, explanationMode: "after-answer" }]));
-  assert.equal(submitted([draft], [{ ...draft, explanation: "" }])[0].supportIssue, undefined);
-  assert.equal(candidates(payload({ answers: ["invented"] }), [passage], 2).cards.length, 0);
 });
 
 test("new guided snapshots disclose concepts, legacy or renderer-unsafe rationales wait for a result", () => {

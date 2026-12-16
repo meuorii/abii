@@ -1,3 +1,5 @@
+> Historical record. Superseded by [Import Studio V3](import-studio-v3.md).
+
 # Unified Import Studio V2
 
 Topic Detail now has one **Add Flashcards** dropdown. **Create manually** opens the existing topic-locked editor. **Paste & Import** opens a deterministic editor. **Import from File** opens Smart Import when the server permits generation. A paused provider leaves the first two options available.

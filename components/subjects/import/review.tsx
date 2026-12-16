@@ -135,7 +135,6 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
         <span className="sr-only" role="status">{chosen.length} of {eligible.length} eligible flashcards selected</span>
       </StaggerItem>
       {Boolean(cards.length) && <p className="mt-2 text-sm leading-6 text-muted [overflow-wrap:anywhere]">
-        {!review.paste && <>{review.filename} · Check AI answers against the source. </>}
         Changes stay in this tab until you refresh or leave. Draft expires <time dateTime={review.expiresAt}>{new Date(review.expiresAt).toLocaleString()}</time>.
       </p>}
     </div>
@@ -158,16 +157,16 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
       </ul>
     </div>}
     {(review.warnings.length > 0 || review.duplicates > 0 || review.skipped > 0 || possible) && <div className={warningClass}>
-      {review.warnings.length > 0 && <p className="font-semibold">{review.paste ? "Check the pasted rows" : "Partial coverage"}</p>}
+      {review.warnings.length > 0 && <p className="font-semibold">Check the pasted rows</p>}
       {review.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
-      {review.skipped > 0 && <p>{review.skipped} {review.paste ? "pasted" : "generated"} {review.skipped === 1 ? "entry" : "entries"} skipped.</p>}
+      {review.skipped > 0 && <p>{review.skipped} pasted {review.skipped === 1 ? "entry" : "entries"} skipped.</p>}
       {review.duplicates > 0 && <p>{review.duplicates} exact {review.duplicates === 1 ? "duplicate" : "duplicates"} excluded.</p>}
       {possible && <p id="possible-matches">Select all includes possible duplicates. Check those cards before saving.</p>}
     </div>}
     {!cards.length && <div role="status" className={surface}>
       <h3 className="font-semibold">{removedAll ? "All drafts removed" : review.duplicates ? "Already in your library" : "No usable flashcards"}</h3>
       <p className="mt-1 text-sm text-muted">{!removedAll && review.duplicates ? "All usable flashcards matched existing cards." :
-        review.paste ? "Go back to check your pasted text." : "Go back to choose another document."}</p>
+        "Go back to check your pasted text."}</p>
     </div>}
     {cards.length > 0 && <PaginatedCollection items={cards} pageSize={FLASHCARDS_PAGE_SIZE} itemLabel="flashcards" navigationLabel="Draft pages"
       className="space-y-4" onPageNavigate={focusList}>
@@ -197,7 +196,7 @@ export function ReviewList({ url, topicId, review, leave, saving, complete }: {
       <FlashcardDetailsContent card={view} />
       <DraftSource card={view} />
     </Modal>}
-    {edit && <EditDraft card={edit} paste={review.paste} topicId={topicId} close={() => setEdit(null)}
+    {edit && <EditDraft card={edit} paste topicId={topicId} close={() => setEdit(null)}
       apply={next => revise(cards.map(card => card.id === next.id ? next : card))} />}
     {remove && <Modal open presentation="editorial" action="delete" alert title="Remove this draft?"
       description="This removes only the unsaved draft." busy={busy} onClose={() => { setError(""); setRemove(null); }} footer={<>

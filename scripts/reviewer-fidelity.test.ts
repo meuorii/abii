@@ -3,7 +3,6 @@ import test from "node:test";
 import { Types } from "mongoose";
 import { parsePaste } from "@/lib/smart-import/paste-parser";
 import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
-import { candidates } from "@/lib/smart-import/cards";
 import { toPublicSession } from "@/lib/quiz/service";
 import type { QuizType } from "@/lib/quiz/types";
 
@@ -28,29 +27,6 @@ test("all four prompt strategies use distinct construction and coverage rules", 
       assert.ok(!prompt.includes("topmost node of a tree"));
     }
   }
-});
-
-test("mocked import output preserves source wording and distractors, and diagnostics stay outside the records", () => {
-  const exact = original.replace("[B] appointed", "[B] appoint'd");
-  const parsed = parsePaste([exact, additional].join("\n"), "structured");
-  assert.deepEqual(parsed.issues, []);
-  assert.match(parsed.cards[0].question, /appointed Ana secretary/);
-  assert.deepEqual(parsed.cards[0].customDistractors, ["board", "appoint'd", "Ana"]);
-  assert.equal(parsed.cards[1].answer, "treasurer");
-  const issueReport = "Item 9 could not be imported because one choice is unreadable.";
-  assert.equal(parsePaste("\x60\x60\x60text\n" + exact + "\n\x60\x60\x60\n" + issueReport, "structured").cards.length, 0);
-});
-
-test("Smart Import flags answer-bearing guidance for review while retaining verbatim evidence validation", () => {
-  const passage = { source: "Page 1", ref: 1, text: "A stack follows last in, first out. The newest item is removed first." };
-  const row = { question: "Which structure follows last in, first out?", answers: ["stack"], ref: 1,
-    excerpt: passage.text, explanation: "A stack removes the newest item first.", hint: "Think about the order items leave." };
-  const sample = (patch: object) => candidates(JSON.stringify({ cards: [{ ...row, ...patch }] }), [passage], 3);
-  assert.equal(sample({}).cards[0].explanation, row.explanation);
-  assert.equal(sample({}).cards[0].supportIssue?.field, "explanation");
-  assert.equal(sample({ answers: ["queue"] }).cards.length, 0);
-  assert.equal(sample({ excerpt: "A stack is a queue." }).cards.length, 0);
-  assert.equal(sample({ hint: "Stack" }).cards[0].supportIssue?.field, "hint");
 });
 
 test("active snapshots for all five renderers withhold legacy rationales and respect prior Hint authorizations", () => {

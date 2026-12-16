@@ -3,19 +3,19 @@ import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { getLearnerHeroMascotFrame } from "@/components/ui/abii-page-hero";
 import { learnerHeroLayout, learnerHeroMobileArt } from "@/components/ui/learner-hero-layout";
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
-import { UploadSkeleton } from "./import/skeletons";
+
 import { WorkflowSteps } from "./import/steps";
 import { actions, importGrid, pasteCanvas, utility } from "./import/layout";
 import { FLASHCARDS_PAGE_SIZE, MATERIALS_PAGE_SIZE } from "@/lib/subjects/workspace";
 import { FolderCardFrame, TopicDeck } from "./workspace-card-frames";
 import { collectionGrid, compactTopicAction, editorCanvasClass, editorSideClass, materialCard, materialCardAction, materialCardFooter, toolbarClass, workspaceClass, writingAreaClass } from "./workspace-layout";
 
-type Kind = keyof typeof collectionGrid | "flashcards" | "editor" | "import" | "paste";
+type Kind = keyof typeof collectionGrid | "flashcards" | "editor" | "paste";
 const bar = (className: string) => <SkeletonBlock className={`rounded-lg ${className}`} />;
 const mascot = "/dashboard-hero/my-subjects.png";
 const frame = getLearnerHeroMascotFrame(mascot);
 
-function CollectionCard({ kind }: { kind: Exclude<Kind, "editor" | "import" | "paste"> }) {
+function CollectionCard({ kind }: { kind: Exclude<Kind, "editor" | "paste"> }) {
   if (kind === "folders") return <FolderCardFrame loading>
     {bar("h-5 w-2/3 @[56rem]:h-6")}
     <div className="flex items-center justify-between gap-2">{bar("h-3 w-1/3")}{bar("size-11 shrink-0")}</div>
@@ -76,9 +76,9 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration, 
         <div className="flex gap-4">{bar("h-11 w-16")}{bar("h-11 w-24")}</div>
         {tabs === "subject" && <div className="flex gap-2 pb-2">{bar("h-11 w-28")}{bar("size-11")}</div>}
       </div>}
-      {kind === "import" || kind === "paste" ? <div className={importGrid}>
+      {kind === "paste" ? <div className={importGrid}>
         <WorkflowSteps paste={kind === "paste"} active={0} loading />
-        {kind === "import" ? <UploadSkeleton /> : <div className={utility}>
+        {<div className={utility}>
           <div className="flex flex-wrap items-center justify-between gap-2">{bar("h-7 w-44")}{bar("h-11 w-30")}</div>
           {bar("h-5 w-2/3")}<div className={pasteCanvas} />
           <div className="flex items-center justify-between">{bar("h-4 w-34")}{bar("h-11 w-16")}</div>

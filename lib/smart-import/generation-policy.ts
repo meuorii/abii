@@ -6,7 +6,7 @@ import {
   MAX_QUIZ_ANSWER_LENGTH,
 } from "@/lib/quiz/config";
 
-/** Shared by the browser clipboard prompt and the server provider prompt. */
+/** Guidance for the external clipboard prompt. */
 export const generationPolicy = [
   "Read the entire source and cover its meaningful sections. Determine card count from distinct learning objectives when no total is requested. Avoid imposed type ratios, trivia and fragmentation. Preserve source language and terminology.",
   "Make questions clear and independently understandable within the requested topic.",

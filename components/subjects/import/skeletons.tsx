@@ -1,21 +1,10 @@
 import { LearnerPaginationSkeleton } from "@/components/ui/learner-pagination";
 import { SkeletonBlock, SkeletonRegion } from "@/components/ui/skeleton";
 import { FLASHCARDS_PAGE_SIZE } from "@/lib/subjects/workspace";
-import { actions, dropArea, readingColumn, utility } from "./layout";
+import { actions, readingColumn } from "./layout";
 
 function bar(size: string) {
   return <SkeletonBlock className={`rounded-lg ${size}`} />;
-}
-
-export function UploadSkeleton() {
-  return <div className={utility}>
-    <div className="space-y-2">{bar("h-6 w-3/5")}{bar("h-4 w-2/5")}</div>
-    <div className={`${dropArea} justify-items-center border-border bg-background`}>
-      {bar("h-5 w-42")}{bar("h-8 w-32")}{bar("h-11 w-28")}
-    </div>
-    {bar("h-11 w-4/5")}{bar("h-36 w-full sm:h-16")}{bar("h-11 w-3/5")}
-    <div className={actions}>{bar("h-11 @[32rem]:w-44")}{bar("h-11 @[32rem]:w-24")}</div>
-  </div>;
 }
 
 export function ReviewSkeleton({ count }: { count?: number }) {

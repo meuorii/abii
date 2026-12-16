@@ -3,8 +3,8 @@ import type { ClientSession } from "mongoose";
 import { Subject } from "@/models/Subject";
 import { Topic } from "@/models/Topic";
 import { SmartImport, type ImportJob, type JobKey } from "@/models/SmartImport";
-import { ImportError, publicError } from "./errors";
-import { acquire, collision, DAY, JOB_MS, release } from "./quota";
+import { ImportError } from "./errors";
+import { collision, DAY } from "./quota";
 import type { Stage } from "./contract";
 
 export const active: Stage[] = ["uploading", "extracting", "generating", "validating"];
@@ -36,31 +36,6 @@ export function status(job: ImportJob) {
   if (job.state === "saving") throw new ImportError("Saving is unfinished. Retry the same selection.", 409);
   if (+job.deadline <= Date.now()) throw interrupted();
   return { stage: job.state };
-}
-
-export async function begin(key: JobKey) {
-  const deadline = new Date(Date.now() + JOB_MS);
-  try {
-    await SmartImport.create({ ...key, attempted: true, state: "uploading", deadline, expiresAt: new Date(Date.now() + DAY) });
-  } catch (error) {
-    if (!collision(error)) throw error;
-    throw new ImportError("This request already exists. Check its status before starting another.", 409);
-  }
-  try { await acquire(key, deadline); }
-  catch (error) {
-    await fail(key, error);
-    throw error;
-  }
-  return deadline;
-}
-
-export async function fail(key: JobKey, error: unknown) {
-  try {
-    await SmartImport.updateOne({ ...key, state: { $in: active } },
-      { $set: { state: "failed", error: publicError(error).message } });
-  } finally {
-    await release(key);
-  }
 }
 
 export async function cancel(key: JobKey) {

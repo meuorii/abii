@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { abandon, checkFile, generate, ImportFailure, reconnect, selectedAfterCheck, submitCards } from "../components/subjects/import/client";
+import { abandon, ImportFailure, selectedAfterCheck, submitCards } from "../components/subjects/import/client";
 import type { DraftCard, Review } from "../lib/smart-import/contract";
 import { FLASHCARDS_PAGE_SIZE } from "../lib/subjects/workspace";
 import { validateDraft } from "../lib/subjects/flashcard-draft";
@@ -14,18 +14,6 @@ const card = (index: number, duplicate: DraftCard["duplicate"] = null): DraftCar
 
 const review: Review = { filename: "Física.pdf", generated: 1, duplicates: 0, skipped: 0, warnings: [], expiresAt: "2026-01-01T00:00:00.000Z", cards: [card(1)] };
 const endpoint = "/api/import?job=local-test";
-const pdf = new File(["text"], review.filename, { type: "application/pdf" });
-
-test("file validation respects the raw decimal size cap and only accepts supported single-file types", () => {
-  assert.equal(checkFile(pdf, 4), undefined);
-  assert.equal(checkFile(new File(["text"], "Notes.DOCX"), 4), undefined);
-  assert.equal(checkFile(new File([new Uint8Array(4_000_000)], "Notes.pptx"), 4), undefined);
-  assert.match(checkFile(new File([new Uint8Array(4_000_001)], "Notes.pdf"), 4)!, /limit/);
-  assert.match(checkFile(new File(["text"], "Notes.pdf", { type: "image/png" }), 4)!, /extension/);
-  assert.match(checkFile(new File(["text"], "Notes.xls"), 4)!, /extension/);
-  assert.match(checkFile(new File(["text"], "../Notes.pdf"), 4)!, /Rename/);
-  assert.match(checkFile(new File([], "Notes.pdf"), 4)!, /empty/);
-});
 
 test("selection, edits and removals survive pagination and reclassification", () => {
   const cards = Array.from({ length: 22 }, (_, index) => card(index, index === 12 ? "potential" : null));
@@ -46,41 +34,6 @@ test("selection, edits and removals survive pagination and reclassification", ()
   assert.equal(page, 2);
   assert.equal(next.slice(start, end).length, 10);
   assert.equal(next.slice(0, start)[8].answer, "Edited");
-});
-
-test("generation transmits only after consent, consumes actual split NDJSON stages and reconnects without a second POST", async t => {
-  const events = ["extracting", "generating", "validating"];
-  const payload = new TextEncoder().encode([...events.map(stage => JSON.stringify({ stage })), JSON.stringify({ review })].join("\n"));
-  let posts = 0;
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    if (!init.method) {
-      assert.equal(url, endpoint);
-      return Response.json({ review });
-    }
-    posts++;
-    assert.equal(url, endpoint + "&action=generate");
-    assert.equal(init.body, pdf);
-    const headers = new Headers(init.headers);
-    assert.equal(headers.get("X-Import-Consent"), "yes");
-    assert.equal(headers.get("X-File-Name"), encodeURIComponent(pdf.name));
-    return new Response(new ReadableStream({ start(controller) {
-      for (let i = 0; i < payload.length; i += 3) controller.enqueue(payload.slice(i, i + 3));
-      controller.close();
-    } }));
-  });
-  const stages: string[] = [];
-  assert.deepEqual(await generate(endpoint, pdf, new AbortController().signal, stage => stages.push(stage)), review);
-  assert.deepEqual(stages, events);
-  assert.deepEqual(await reconnect(endpoint), { review });
-  assert.equal(posts, 1);
-});
-
-test("a status update is never a successful result and a streamed rejection is visible", async t => {
-  const queue = ['{"stage":"extracting"}\n', '{"error":"Try another document."}\n'];
-  t.mock.method(globalThis, "fetch", async () => new Response(queue.shift()));
-  const run = () => generate(endpoint, pdf, new AbortController().signal, () => {});
-  await assert.rejects(run(), /Reconnect/);
-  await assert.rejects(run(), /Try another document/);
 });
 
 test("retry sends the same selected IDs and edits without source material, preserving partial-write information", async t => {
@@ -156,7 +109,7 @@ test("learner compositions share the shell, reveal, responsive layout, accessibl
   const workflow = read("smart-import.tsx");
   const page = read("workspace-page.tsx");
   assert.match(page, /Topic.findOne\(\{ _id: topicId, subjectId, userId: user\._id/);
-  assert.match(page, /paste \? \{ available: true, fileMB: 0 \} : importAvailability\(\)/);
+  assert.doesNotMatch(page, /importAvailability|fileMB/);
   assert.match(page, /navigation=\{<LearnerNavigation[\s\S]*skeleton=\{<WorkspaceSkeleton/);
   assert.match(workflow, /WorkspaceFrame eyebrow=[\s\S]*WorkflowSteps active=/);
   assert.match(workflow, /beforeunload[\s\S]*popstate[\s\S]*presentation="editorial"/);
@@ -168,7 +121,7 @@ test("learner compositions share the shell, reveal, responsive layout, accessibl
   assert.match(layout, /p-4 .*overflow-wrap:anywhere.*sm:p-6/);
   assert.match(layout, /flex-col .*@\[32rem\]:flex-row-reverse/);
   const skeleton = read("skeletons.tsx");
-  for (const token of ["utility", "dropArea", "readingColumn", "LearnerPaginationSkeleton", "FLASHCARDS_PAGE_SIZE", "data-skeleton-flashcard", "rounded-xl border border-border bg-surface p-4 sm:p-5"]) assert.ok(skeleton.includes(token));
+  for (const token of ["readingColumn", "LearnerPaginationSkeleton", "FLASHCARDS_PAGE_SIZE", "data-skeleton-flashcard", "rounded-xl border border-border bg-surface p-4 sm:p-5"]) assert.ok(skeleton.includes(token));
   assert.doesNotMatch(skeleton, /<(button|input|select)\b/);
-  assert.match(read("upload.tsx"), /type="file"[\s\S]*disabled=\{!file \|\| !consent\}/);
+  assert.doesNotMatch(workflow, /action=generate|Import from File|Smart Import/);
 });

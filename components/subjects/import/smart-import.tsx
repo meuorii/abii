@@ -11,20 +11,17 @@ import { useToast } from "@/components/ui/toast-provider";
 import { notifyAchievementActivity } from "@/lib/badges/client-sync";
 import { notifyStateChanged } from "@/components/notifications/notification-context";
 import type { Review, SaveResult } from "@/lib/smart-import/contract";
-import { abandon, failure, generate, ImportFailure, preparePaste, reconnect, type Stage } from "./client";
+import { abandon, failure, ImportFailure, preparePaste } from "./client";
 import { actions, errorClass, heading, importGrid, utility } from "./layout";
 import { ReviewList } from "./review";
 import { ReviewSkeleton } from "./skeletons";
-import { Processing, Upload } from "./upload";
-import { ProcessingSkeleton, WorkflowSteps } from "./steps";
+import { WorkflowSteps } from "./steps";
 import { initialPaste, PasteEditor } from "./paste-editor";
 import type { PasteFormat } from "@/lib/smart-import/paste-parser";
 import { WorkspaceFrame } from "@/components/subjects/workspace-frame";
 
 type Screen =
   | { kind: "upload" }
-  | { kind: "processing"; file: File; stage: Stage; interruption: string }
-  | { kind: "reconnecting"; file: File; stage: Stage }
   | { kind: "checking-paste" }
   | { kind: "returning" }
   | { kind: "error"; message: string; status: number }
@@ -32,9 +29,9 @@ type Screen =
 
 type SaveState = "idle" | "pending" | "retry";
 
-export function SmartImport({ topicId, topicName, destination, available, fileMB, paste = false, navigation, skeleton }: {
-  topicId: string; topicName: string; destination: string; available: boolean; fileMB: number;
-  paste?: boolean; navigation: ReactNode; skeleton: ReactNode;
+export function SmartImport({ topicId, topicName, destination, navigation, skeleton }: {
+  topicId: string; topicName: string; destination: string;
+  navigation: ReactNode; skeleton: ReactNode;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -47,18 +44,18 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
   const [pasteDraft, setPasteDraft] = useState(initialPaste);
   const [pasteError, setPasteError] = useState("");
   const [pasteSignIn, setPasteSignIn] = useState(false);
-  const [fileSelected, setFileSelected] = useState(false);
+
   const work = useRef<AbortController | null>(null);
   const region = useRef<HTMLDivElement>(null);
-  const processing = screen.kind === "processing" || screen.kind === "reconnecting";
-  const dirty = processing || screen.kind === "review" || fileSelected || Boolean(paste && pasteDraft.text.trim());
+
+  const dirty = screen.kind === "review" || Boolean(pasteDraft.text.trim());
   const leaving = useRef(false);
   const guarded = useRef(false);
   const last = useRef(screen.kind);
 
   useEffect(() => {
     if (leave !== null) return;
-    if (last.current !== screen.kind && screen.kind !== "reconnecting") {
+    if (last.current !== screen.kind) {
       region.current?.focus({ preventScroll: true });
       region.current?.scrollIntoView({ block: "start" });
     }
@@ -112,7 +109,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
 
   function reset() {
     setSaving("idle");
-    setFileSelected(false);
+
     setUrl("");
     setScreen({ kind: "upload" });
     router.refresh();
@@ -130,7 +127,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
       if (!(cause instanceof ImportFailure && [401, 403, 404, 410].includes(cause.status))) {
         const message = failure(cause);
         setDiscardError(message);
-        if (screen.kind === "processing" || screen.kind === "reconnecting") setScreen({ ...screen, kind: "processing", interruption: message });
+
         toast({ kind: "error", title: "Could not confirm cancellation", message });
         setDiscarding(false);
         return;
@@ -196,72 +193,13 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
     toast({ kind: "error", title: "Import interrupted", message });
   }
 
-  async function start(file: File, preferences: { hints: boolean; explanations: boolean; exam?: boolean }) {
-    if (work.current) return;
-    const controller = new AbortController();
-    work.current = controller;
-    const job = `/api${destination}/import?job=${crypto.randomUUID()}`;
-    setUrl(job);
-    const active = (stage: Stage) => {
-      if (!controller.signal.aborted) setScreen({ kind: "processing", file, stage, interruption: "" });
-    };
-    setFileSelected(false);
-    active("uploading");
-    try {
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(115_000)]);
-      const review = await generate(job, file, signal, active, preferences);
-      if (!controller.signal.aborted) setScreen({ kind: "review", review });
-    } catch (cause) {
-      if (controller.signal.aborted) return;
-      if (cause instanceof ImportFailure && cause.status) reportFailure(cause);
-      else {
-        const interruption = "Connection interrupted. Reconnect to check this import before trying again.";
-        setScreen(previous => previous.kind === "processing" ? { ...previous, interruption } : previous);
-        toast({ kind: "error", title: "Import interrupted", message: interruption });
-      }
-    } finally {
-      if (work.current === controller) work.current = null;
-    }
-  }
-
-  async function check() {
-    if (screen.kind !== "processing" || work.current) return;
-    const controller = new AbortController();
-    work.current = controller;
-    setScreen({ kind: "reconnecting", file: screen.file, stage: screen.stage });
-    try {
-      const data = await reconnect(url);
-      if (controller.signal.aborted) return;
-      if ("review" in data) setScreen({ kind: "review", review: data.review });
-      else if ("result" in data) complete(data.result);
-      else setScreen({ ...screen, stage: data.stage, interruption: "The import is still running. Reconnect in a moment to check again." });
-    } catch (cause) {
-      if (controller.signal.aborted) return;
-      if (cause instanceof ImportFailure && cause.status && cause.status !== 503) reportFailure(cause);
-      else setScreen({ ...screen, interruption: failure(cause) });
-    } finally {
-      if (work.current === controller) work.current = null;
-    }
-  }
-
   const back = <Link href={destination} className={buttonClassNames()}>Back to Topic</Link>;
   function content() {
     switch (screen.kind) {
       case "upload":
-        if (paste) return <PasteEditor draft={pasteDraft} change={next => { setPasteDraft(next); setPasteError(""); setPasteSignIn(false); }}
+        return <PasteEditor draft={pasteDraft} change={next => { setPasteDraft(next); setPasteError(""); setPasteSignIn(false); }}
           error={pasteError} signIn={pasteSignIn} review={checkPaste}
           cancel={() => pasteDraft.text.trim() ? setLeave(destination) : router.replace(destination)} />;
-        return available ? <Upload fileMB={fileMB} onGenerate={start} onSelection={setFileSelected}
-          cancel={() => fileSelected ? setLeave(destination) : router.replace(destination)} /> :
-          <ScrollReveal className={utility} preset="card" rootMargin="0px" revealOnFocus>
-            <h2 className={heading}>Smart Import is unavailable</h2>
-            <p className="text-muted">You can still create flashcards manually or use Paste &amp; Import.</p>
-            {back}
-          </ScrollReveal>;
-      case "processing":
-        return <Processing file={screen.file} stage={screen.stage} interruption={screen.interruption} retry={check} cancel={() => setLeave("")} />;
-      case "reconnecting":
-        return screen.stage === "validating" ? <ReviewSkeleton /> : <ProcessingSkeleton />;
       case "checking-paste":
         return <ReviewSkeleton />;
       case "returning":
@@ -273,7 +211,7 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
           <div className={actions}>
             {screen.status === 401 ? <Link className={buttonClassNames()} href="/login">Sign in</Link> :
               [403, 404].includes(screen.status) ? <Link href="/subjects" className={buttonClassNames()}>Back to library</Link> :
-              <>{back}<Button variant="outline" onClick={reset}>Return to upload</Button></>}
+              <>{back}<Button variant="outline" onClick={reset}>Return to paste</Button></>}
           </div>
         </ScrollReveal>;
       case "review":
@@ -283,29 +221,26 @@ export function SmartImport({ topicId, topicName, destination, available, fileMB
   }
 
   const reviewing = screen.kind === "review" || screen.kind === "returning";
-  const active = reviewing ? (paste ? 1 : 2) + Number(saving !== "idle" || screen.kind === "returning")
-    : processing || screen.kind === "checking-paste" ? 1 : 0;
-  return <WorkspaceFrame eyebrow={paste ? "PASTE & IMPORT" : "SMART IMPORT"}
-    lead={reviewing ? "Review your flashcards." : paste ? "Bring your notes to life." : "Learn from your documents."} accent=""
-    description={reviewing ? "Make sure everything looks right before saving." : paste ? "Turn prepared study materials into flashcards." : "Turn study materials into flashcards."}
+  const active = reviewing ? 1 + Number(saving !== "idle" || screen.kind === "returning") : 0;
+  return <WorkspaceFrame eyebrow="PASTE & IMPORT"
+    lead={reviewing ? "Review your flashcards." : "Bring your notes to life."} accent=""
+    description={reviewing ? "Make sure everything looks right before saving." : "Turn prepared study materials into flashcards."}
     navigation={navigation} skeleton={skeleton}>
     <div className={importGrid}>
-      <WorkflowSteps active={active} paste={paste} />
-      <div ref={region} tabIndex={-1} role="region" aria-label={paste ? "Paste & Import" : "Smart Import"} className="min-w-0 scroll-mt-4 outline-none">{content()}</div>
+      <WorkflowSteps active={active} paste />
+      <div ref={region} tabIndex={-1} role="region" aria-label="Paste & Import" className="min-w-0 scroll-mt-4 outline-none">{content()}</div>
     </div>
     {leave !== null && <Modal open presentation="editorial" action="confirmation" alert busy={discarding}
-      title={processing ? "Cancel import?" : "Discard changes?"}
+      title={"Discard changes?"}
       onClose={() => { setLeave(null); setDiscardError(""); }} footer={<>
         <button type="button" disabled={discarding} className={modalCancelClass} onClick={() => { setLeave(null); setDiscardError(""); }}>
-          {processing ? "Keep importing" : "Stay here"}
+          Stay here
         </button>
         <button type="button" disabled={discarding} className={modalDangerClass} onClick={discard}>
-          <ModalButtonContent loading={discarding} label={processing ? "Cancel import" : "Discard changes"} loadingLabel="Leaving…" />
+          <ModalButtonContent loading={discarding} label="Discard changes" loadingLabel="Leaving…" />
         </button>
       </>}>
-      <p className="text-sm leading-6 text-muted">{processing ?
-        "Generation may already be in progress. Cancelling discards this draft. Usage already consumed still counts." :
-        paste && !leave ? "The pasted text and format will stay in this tab. Reviewing again replaces the cards and selection." :
+      <p className="text-sm leading-6 text-muted">{!leave ? "The pasted text and format will stay in this tab. Reviewing again replaces the cards and selection." :
           "Your unsaved work will be lost."}</p>
       {discardError && <p role="alert" className={errorClass}>{discardError}</p>}
     </Modal>}

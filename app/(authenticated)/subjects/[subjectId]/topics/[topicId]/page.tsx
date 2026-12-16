@@ -11,7 +11,7 @@ import { listWorkspaceCards, subjectWorkspaceNavigation, workspaceCard } from "@
 import { Subject } from "@/models/Subject";
 import { SubjectFolder } from "@/models/SubjectFolder";
 import { Topic } from "@/models/Topic";
-import { importAvailability } from "@/lib/smart-import/config";
+
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,10 +27,9 @@ export default async function TopicPage({ params }: { params: Promise<{ subjectI
     Topic.findOne({ _id: topicId, subjectId, userId: user._id }).select("_id name").lean(),
   ]);
   if (!subject || !topic) notFound();
-  const [cards, folder, availability] = await Promise.all([
+  const [cards, folder] = await Promise.all([
     listWorkspaceCards(user._id, subject._id, topic._id),
     subject.subjectFolderId ? SubjectFolder.findOne({ _id: subject.subjectFolderId, userId: user._id }).select("_id name").lean() : null,
-    importAvailability(),
   ]);
   const { ancestors, current } = subjectWorkspaceNavigation(subject, folder);
   const id = String(topic._id);
@@ -39,6 +38,6 @@ export default async function TopicPage({ params }: { params: Promise<{ subjectI
     description="Build your flashcards and prepare for your next review."
     navigation={<LearnerNavigation items={[...ancestors, current, { label: topic.name }]} back={current} />}
     skeleton={<WorkspaceSkeleton kind="flashcards" crumbs={ancestors.length + 2} count={cards.length} />}>
-    <FlashcardCollection subjectId={String(subject._id)} topicId={id} importAvailable={availability.available} topics={[{ id, name: topic.name }]} cards={cards.map(card => workspaceCard(card, names))} />
+    <FlashcardCollection subjectId={String(subject._id)} topicId={id} topics={[{ id, name: topic.name }]} cards={cards.map(card => workspaceCard(card, names))} />
   </WorkspaceFrame>;
 }

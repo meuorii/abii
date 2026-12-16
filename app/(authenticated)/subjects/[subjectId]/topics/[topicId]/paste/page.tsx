@@ -4,5 +4,5 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default function PastePage({ params }: ImportPageProps) {
-  return <ImportWorkspacePage params={params} paste />;
+  return <ImportWorkspacePage params={params} />;
 }

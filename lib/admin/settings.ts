@@ -8,12 +8,9 @@ import { checkAuthRateLimit } from "@/lib/auth/rate-limit";
 import { withFreshAdminMutation } from "@/lib/auth/admin-session-state";
 import { readActiveAdmin } from "@/lib/auth/admin-identity";
 import { ADMIN_LIFETIME } from "@/lib/auth/admin-factor";
-import { assertImportChange, evaluateMonitoringAlerts, ADMIN_SETTINGS_ID, SettingsConflict, SettingsInputError, SettingsRateLimitError, validateSettingsPatch } from "./settings-contract";
+import { evaluateMonitoringAlerts, ADMIN_SETTINGS_ID, SettingsConflict, SettingsInputError, SettingsRateLimitError, validateSettingsPatch } from "./settings-contract";
 import { readPerformance } from "./performance";
 import { measureServerOperation } from "@/lib/performance/server-timing";
-import { effectiveImportSettings, importCeilings } from "@/lib/smart-import/settings";
-import { providerConfig } from "@/lib/smart-import/config";
-import type { ImportSnapshot } from "@/lib/smart-import/limits";
 
 const defaults = {
   revision: 0,
@@ -66,36 +63,13 @@ export async function readSettingsSnapshot(authenticatedAt: number) {
   };
 }
 
-export async function readSmartImportSnapshot(): Promise<ImportSnapshot> {
-  await connectToDatabase();
-  const ceilings = importCeilings();
-  const row = await AdminSettings.findById(ADMIN_SETTINGS_ID).select("revision smartImport").lean();
-  const { provider, model, ready } = providerConfig();
-  let metrics: ImportSnapshot["metrics"] = null;
-  try {
-    const { importMetrics } = await import("@/lib/smart-import/quota");
-    metrics = await importMetrics();
-  } catch {
-    // A telemetry outage must not prevent administrators from pausing generation.
-  }
-  return {
-    revision: row?.revision ?? 0,
-    ceilings, values: effectiveImportSettings(row?.smartImport, ceilings),
-    config: { provider, model, ready }, metrics,
-  };
-}
-
 export async function saveSettings(rawCookie: string, input: unknown) {
-  const smart = input && typeof input === "object" && "section" in input && input.section === "smartImport";
-  const patch = validateSettingsPatch(input, smart ? importCeilings() : undefined);
+  const patch = validateSettingsPatch(input);
   return withFreshAdminMutation(rawCookie, async (actor, session) => {
     const row = await AdminSettings.findById(ADMIN_SETTINGS_ID).session(session).lean();
     const current = cleanSettings(row);
     if (current.revision !== patch.revision) throw new SettingsConflict();
     const values = patch.values;
-    if (patch.section === "smartImport") {
-      assertImportChange(patch, row?.smartImport?.enabled === true, providerConfig().ready);
-    }
     const update = { [patch.section]: values };
     if (!row) {
       if (patch.revision !== 0) throw new SettingsConflict();

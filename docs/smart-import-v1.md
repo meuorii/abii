@@ -1,3 +1,5 @@
+> Historical record. Superseded by [Import Studio V3](import-studio-v3.md).
+
 # Abii Smart Import V1
 
 **Delivery state — implemented, disabled by default, awaiting deployment and manual acceptance.** The [approved package](wireframes/learner-v3/smart-import-v1/README.md) remains unchanged. The work uses one four-step workflow. The requested Astra model was unavailable in this session.

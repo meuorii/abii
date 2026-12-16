@@ -13,10 +13,9 @@ import { controlClass } from "../workspace-layout";
 import { errorClass } from "./layout";
 
 export function DraftSource({ card }: { card: DraftCard }) {
-  if (!card.source && !card.excerpt) return null;
+  if (!card.source) return null;
   return <div className="space-y-2 border-t border-border pt-4 text-sm leading-6 [overflow-wrap:anywhere]">
-    {card.source && <p className="font-semibold">Source · {card.source}</p>}
-    {card.excerpt && <blockquote className="whitespace-pre-wrap text-muted">{card.excerpt}</blockquote>}
+    <p className="font-semibold">Source · {card.source}</p>
   </div>;
 }
 

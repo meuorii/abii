@@ -4,10 +4,8 @@ import { readFileSync } from "node:fs";
 import { checkSupport } from "@/lib/subjects/learning-support";
 import { createDraft, validateDraft } from "@/lib/subjects/flashcard-draft";
 import { parsePaste } from "@/lib/smart-import/paste-parser";
-import { candidates, submitted } from "@/lib/smart-import/cards";
+import { submitted } from "@/lib/smart-import/cards";
 import { structuredPrompt } from "@/lib/smart-import/structured-prompt";
-import { requestBody, RESERVATION } from "@/lib/smart-import/provider";
-import { estimate } from "@/lib/smart-import/prepare";
 import { fingerprint } from "@/lib/smart-import/fingerprint";
 import { hintBalance, hintDecision, hintPeriod, publicSupport } from "@/lib/quiz/hint-policy";
 
@@ -60,35 +58,6 @@ test("enhanced rows preserve positions, reject extra columns and keep classic ta
   assert.equal(result.cards[3].answer, "ice\nsteam");
   assert.equal(parsePaste(rows[0], { field: "\t", record: "\n", literalTabs: true }).cards[0].answer, "Queue\t\t" + explanation);
   assert.equal(parsePaste("Q|A", { field: "|", record: "\n" }).cards[0].answer, "A");
-});
-
-test("provider preferences gate optional text independently and retain grounded answers", () => {
-  const passage = { ref: 1, text: "Queue is a data structure following FIFO. " + explanation, source: "Page 1" };
-  const row = { question: card.question, answers: ["Queue"], ref: 1, excerpt: passage.text, hint, explanation };
-  const content = (patch: object) => JSON.stringify({ cards: [{ ...row, ...patch }] });
-  for (const hints of [false, true]) for (const explanations of [false, true]) {
-    const prefs = { hints, explanations };
-    const body = requestBody([passage], 20, prefs);
-    const providerPrompt = JSON.parse(body).messages.find((message: { role: string }) => message.role === "system").content;
-    for (const prompt of [structuredPrompt(prefs), providerPrompt]) {
-      assert.equal(prompt.includes("one short, useful cue"), hints);
-      assert.equal(prompt.includes("Keep the answer, choice, letter, final judgment and solution out of the cue"), hints);
-      assert.equal(prompt.includes("Leave Hint empty."), !hints);
-      assert.equal(prompt.includes("Before-answer concept guidance"), explanations);
-      assert.equal(prompt.includes("teach a rule, principle or method"), explanations);
-      assert.equal(prompt.includes("Leave Explanation empty."), !explanations);
-      assert.match(prompt, /Maximum 1000 characters per optional field/);
-    }
-    assert.ok(estimate(body) + JSON.parse(body).max_completion_tokens + 512 <= RESERVATION);
-    const draft = candidates(content({}), [passage], 20, prefs).cards[0];
-    assert.equal(draft.hint, hints ? hint : undefined);
-    assert.equal(draft.explanation, explanations ? explanation : undefined);
-  }
-  const safe = candidates(content({ hint: "Queue", explanation: "" }), [passage], 2).cards[0];
-  assert.equal(safe.answer, "Queue");
-  assert.equal(safe.supportIssue?.field, "hint");
-  assert.equal(safe.explanation, undefined);
-  assert.equal(candidates(content({ answers: ["Invented"] }), [passage], 2).cards.length, 0);
 });
 
 test("approved drafts keep provenance, clear old support and retain duplicate identity", () => {

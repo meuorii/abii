@@ -1,7 +1,7 @@
 import "server-only";
 import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
 import { ADMIN_SETTINGS_ID } from "@/lib/admin/settings-contract";
-import { maxLimits } from "@/lib/smart-import/limits";
+const maxLimits = { daily: 3, fileMB: 4, pages: 100, slides: 100, cards: 100, concurrent: 1, tokens: 150000, requests: 500 };
 
 function limit(max: number, min = 1) {
   return { type: Number, min, max, required: true, validate: Number.isSafeInteger } as const;

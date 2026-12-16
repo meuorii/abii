@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import mongoose, { Types } from "mongoose";
-import { SmartImport, ImportCounter, type JobKey, type ImportJob } from "@/models/SmartImport";
+import { SmartImport, type JobKey, type ImportJob } from "@/models/SmartImport";
 import { Flashcard } from "@/models/Flashcard";
 import { AchievementEvent } from "@/models/AchievementEvent";
 import { Subject } from "@/models/Subject";
 import { Topic } from "@/models/Topic";
-import { acquire, learnerKey, reserveCall } from "@/lib/smart-import/quota";
-import { maxLimits } from "@/lib/smart-import/limits";
 import { readJob, requireDestination, status, cancel } from "@/lib/smart-import/jobs";
 import type { DraftCard } from "@/lib/smart-import/contract";
 import { save } from "@/lib/smart-import/save";
@@ -47,59 +45,6 @@ test("only an owned subject, owned child and matching unexpired scoped draft may
   await cancel(key);
   await assert.rejects(readJob(key), /unavailable/);
   assert.throws(() => status({ ...job, state: "generating", deadline: new Date(0) }), /interrupted/);
-});
-
-type Counter = { requests: number; reserved: number; tokens: number; lease?: string; [field: string]: number | string | undefined };
-type Filter = { _id: string; requests?: { $lt: number }; reserved?: { $lte: number } };
-type Mutation = { $inc?: Record<string, number>; $set?: Record<string, string | number>; $unset?: Record<string, number> };
-function ledger(t: TestContext) {
-  const rows = new Map<string, Counter>();
-  t.mock.method(ImportCounter, "exists", () => false);
-  // Exercise real query casting, intercept only the final driver operation.
-  t.mock.method(ImportCounter.collection, "updateOne", (filter: Filter, update: Mutation) => {
-    const row: Counter = rows.get(filter._id) ?? { requests: 0, reserved: 0, tokens: 0 };
-    if (row.lease && update.$set?.lease) throw Object.assign(new Error("duplicate"), { code: 11000 });
-    if ((filter.requests && row.requests >= filter.requests.$lt) || (filter.reserved && row.reserved > filter.reserved.$lte) ||
-      Object.entries(filter).some(([name, value]) => name.startsWith("pending.") && row[name] !== value)) return { matchedCount: 0 };
-    for (const [field, amount] of Object.entries(update.$inc ?? {})) row[field] = Number(row[field] ?? 0) + amount;
-    Object.assign(row, update.$set);
-    for (const field of Object.keys(update.$unset ?? {})) delete row[field];
-    rows.set(filter._id, row);
-    return { matchedCount: 1 };
-  });
-  return rows;
-}
-
-test("parallel tabs cannot hold two leases or oversubscribe shared tokens, and repeated reconciliation is harmless", async t => {
-  process.env.SMART_IMPORT_TPM = "8000";
-  const rows = ledger(t);
-  const leases = await Promise.allSettled([acquire(key, future()), acquire({ ...key, _id: "job-2" }, future())]);
-  assert.equal(leases.filter(x => x.status === "fulfilled").length, 1);
-  const calls = await Promise.allSettled(Array.from({ length: 10 }, (_, i) => reserveCall({ ...maxLimits, tokens: 8000 }, 8000, "user" + i)));
-  const winners = calls.filter(item => item.status === "fulfilled");
-  assert.equal(winners.length, 1);
-  const settle = winners[0].value;
-  await settle(123);
-  await settle(123);
-  const today = [...rows].find(([name]) => name.startsWith("groq:day:"))![1];
-  assert.deepEqual([today.requests, today.tokens, today.reserved], [1, 123, 123]);
-});
-
-test("learner day differs from UTC, daily and request races roll back unspent reservations and unknown usage stays charged", async t => {
-  process.env.SMART_IMPORT_TPM = "100000";
-  const rows = ledger(t);
-  const date = new Date("2026-02-01T17:00:00Z");
-  const learner = learnerKey("u", date, "Asia/Manila");
-  assert.match(learner, /2026-02-02/);
-  assert.match(learnerKey("u", date), /2026-02-01/);
-  const calls = await Promise.allSettled(Array.from({ length: 6 }, () => reserveCall(maxLimits, 8000, learner)));
-  const accepted = calls.filter(x => x.status === "fulfilled");
-  assert.equal(accepted.length, 3);
-  for (const call of accepted) await call.value(null);
-  const today = [...rows].find(([name]) => name.startsWith("groq:day:"))![1];
-  assert.deepEqual([today.requests, today.tokens, today.reserved], [3, 0, 24000]);
-  await assert.rejects(reserveCall({ ...maxLimits, requests: 3 }, 8000, null), /daily limit/);
-  assert.equal(rows.get(learner)?.requests, 3);
 });
 
 function fakeStorage(t: TestContext, standalone: boolean) {

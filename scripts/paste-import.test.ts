@@ -212,5 +212,5 @@ test("paste route sits behind the same trusted origin, verified session and owne
   assert.match(route, /!trustedOrigin\(request\)[\s\S]*await getCurrentUser\(\)[\s\S]*await requireDestination\(key\)[\s\S]*await preparePaste\(key, body\)/);
   assert.match(route, /"import-paste"/);
   assert.match(route, /await boundedBytes\(request, 3_800_000/);
-  assert.match(readFileSync("lib/smart-import/quota.ts", "utf8"), /\$match: .*attempted: true/);
+  assert.doesNotMatch(readFileSync("lib/smart-import/quota.ts", "utf8"), /reserveCall|providerLimits/);
 });
