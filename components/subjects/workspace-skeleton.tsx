@@ -79,7 +79,7 @@ export function WorkspaceSkeleton({ kind, tabs, crumbs = 0, count, enumeration, 
       {kind === "paste" ? <div className={importGrid}>
         <WorkflowSteps paste={kind === "paste"} active={0} loading />
         {<div className={utility}>
-          <div className="flex flex-wrap items-center justify-between gap-2">{bar("h-7 w-44")}{bar("h-11 w-30")}</div>
+          <div className="flex flex-wrap items-center justify-between gap-2">{bar("h-7 w-44")}<div className="flex items-center gap-2">{bar("size-11")}{bar("h-11 w-30")}</div></div>
           {bar("h-5 w-2/3")}<div className={pasteCanvas} />
           <div className="flex items-center justify-between">{bar("h-4 w-34")}{bar("h-11 w-16")}</div>
           {bar("h-11 w-36")}

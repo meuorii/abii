@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Brain, ClipboardCopy, ClipboardList, ClipboardPaste, BookOpen, CircleHelp, FileText, Lightbulb, ListChecks, MessagesSquare } from "lucide-react";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { SetupChoice } from "@/components/review/setup-choice";
 import { Button } from "@/components/ui/button";
 import { Modal, modalCancelClass, modalDangerClass } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast-provider";
@@ -10,6 +12,12 @@ import { PASTE_BYTE_LIMIT, parsePaste, type PasteFormat } from "@/lib/smart-impo
 import { actions, checkClass, errorClass, heading, pasteCanvas, utility } from "./layout";
 
 const control = "min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-primary-active";
+const guideSteps = [
+  { icon: ClipboardCopy, title: "Copy the AI prompt", description: "Choose your study preferences and copy the prompt." },
+  { icon: MessagesSquare, title: "Create your flashcards", description: "Open your preferred AI tool, paste the prompt, and provide your study materials." },
+  { icon: ClipboardPaste, title: "Paste into Abii", description: "Copy the generated flashcards and paste them into the import editor." },
+  { icon: ListChecks, title: "Review and save", description: "Check the questions and answers, make any changes, and save your flashcards." },
+] as const;
 export type PasteDraft = { mode?: "structured" | "enhanced" | "classic"; enhanced?: boolean; literalTabs?: true; text: string; auto: boolean; field: string; record: string; customField: string; customRecord: string; excludeInvalid: boolean; expanded: boolean };
 export const initialPaste: PasteDraft = { mode: "structured", text: "", auto: true, field: "\t", record: "\n", customField: "", customRecord: "", excludeInvalid: false, expanded: false };
 
@@ -23,6 +31,7 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
   const [preview, setPreview] = useState(draft.text);
   const [confirm, setConfirm] = useState(false);
   const [configure, setConfigure] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [hints, setHints] = useState(true);
   const [explanations, setExplanations] = useState(true);
   const mode = draft.mode ?? (draft.enhanced ? "enhanced" : "classic");
@@ -66,7 +75,12 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
   return <ScrollReveal className={utility} preset="card" rootMargin="0px" amount={0.01} revealOnFocus>
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className={heading}>Paste your flashcards</h2>
-      <Button variant="outline" onClick={() => { setShowPrompt(false); setConfigure(true); }}>Copy AI Prompt</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="ghost" className="size-11 shrink-0 px-0" aria-label="How to import flashcards" title="How to import flashcards" onClick={() => setGuideOpen(true)}>
+          <CircleHelp aria-hidden="true" className="size-5" />
+        </Button>
+        <Button variant="outline" onClick={() => { setShowPrompt(false); setConfigure(true); }}>Copy AI Prompt</Button>
+      </div>
     </header>
     <label htmlFor="paste-flashcards" className="block text-sm text-muted">Paste prepared questions and answers from your notes or AI assistant.</label>
     <textarea id="paste-flashcards" value={draft.text} onChange={event => update({ text: event.currentTarget.value })}
@@ -141,32 +155,64 @@ export function PasteEditor({ draft, change, review, cancel, error, signIn }: {
         <button type="button" className={modalDangerClass} onClick={() => { update({ text: "" }); setConfirm(false); }}>Clear text</button></>}>
       <p className="text-sm text-muted">This removes the text from this editor.</p>
     </Modal>
-    <Modal open={configure} onClose={() => setConfigure(false)} presentation="editorial" action="information" title="Customize your prompt"
+    <Modal open={configure} onClose={() => setConfigure(false)} presentation="editorial" action="information" size="wide" title="Customize your prompt"
+      description="Choose how you want your flashcards to be made."
       footer={<><button type="button" className={modalCancelClass} onClick={() => setConfigure(false)}>Cancel</button><Button onClick={copyPrompt}>{mode !== "structured" && draft.text.trim() ? "Switch Format and Copy" : "Copy AI Prompt"}</Button></>}>
-      <div className="space-y-3 text-sm leading-6">
-        {([
-          { name: "generation", label: "Generation mode", value: exam, change: setExam, options: [
-            ["Standard Active Recall", "Build knowledge through recall of concepts, facts, rules and processes."],
-            ["Exam-Style Practice", "Apply what you know with question-specific choices and compatible review formats."],
-          ] },
-          { name: "coverage", label: "Content coverage", value: comprehensive, change: setComprehensive, options: [
-            ["Study Materials Only", "Use the supplied learning materials."],
-            ["Comprehensive Topic Coverage", "Cover core concepts, rules, exceptions, common mistakes and applications."],
-          ] },
-        ] as const).map(group => <fieldset key={group.name} className="min-w-0 space-y-2">
-          <legend className="font-semibold">{group.label}</legend>
-          {group.options.map(([label, description], index) => <label key={label} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-background p-3">
-            <input type="radio" name={group.name} checked={group.value === Boolean(index)} onChange={() => group.change(Boolean(index))}
-              className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary-hover" />
-            <span className="min-w-0 font-semibold">{label}<span className="block font-normal text-muted">{description}</span></span>
-          </label>)}
-        </fieldset>)}
-        <p className="font-semibold">Questions and answers · Required</p>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={hints} onChange={event => setHints(event.target.checked)} />Hints · Short recall clues</label>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className={checkClass} checked={explanations} onChange={event => setExplanations(event.target.checked)} />Explanations · Simple background for understanding the concept</label>
-        <p className="text-muted">Strict Structured · One line per flashcard. All four field labels are included even when optional content is empty.</p>
+      <div className="@container/prompt grid min-w-0 gap-6 text-sm leading-6">
+        <fieldset className="min-w-0">
+          <legend className="mb-3 text-base font-semibold text-foreground">Study style</legend>
+          <div className="grid gap-3 @[26rem]/prompt:grid-cols-2">
+            <SetupChoice name="prompt-style" value="recall" selected={!exam} onSelect={() => setExam(false)} layout="filter"
+              icon={Brain} title="Learn &amp; Remember" description="Practice key facts, terms and concepts." />
+            <SetupChoice name="prompt-style" value="exam" selected={exam} onSelect={() => setExam(true)} layout="filter"
+              icon={ClipboardList} title="Exam Practice" description="Practice questions like those in an exam." />
+          </div>
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className="mb-3 text-base font-semibold text-foreground">What to cover</legend>
+          <div className="grid gap-3 @[26rem]/prompt:grid-cols-2">
+            <SetupChoice name="prompt-coverage" value="materials" selected={!comprehensive} onSelect={() => setComprehensive(false)} layout="filter"
+              icon={FileText} title="My Materials Only" description="Use only the materials I provide." />
+            <SetupChoice name="prompt-coverage" value="topic" selected={comprehensive} onSelect={() => setComprehensive(true)} layout="filter"
+              icon={BookOpen} title="Full Topic" description="Include important related concepts and fill learning gaps." />
+          </div>
+        </fieldset>
+        <section aria-labelledby="learning-support-title" className="grid gap-3">
+          <div>
+            <h3 id="learning-support-title" className="text-base font-semibold text-foreground">Learning support</h3>
+            <p className="text-muted">Questions and answers are always included.</p>
+          </div>
+          <label className="flex min-h-11 items-center justify-between gap-4">
+            <span><span className="block font-semibold text-foreground">Hints</span><span className="block text-muted">Short clues when you get stuck.</span></span>
+            <input type="checkbox" className={checkClass} checked={hints} onChange={event => setHints(event.target.checked)} />
+          </label>
+          <label className="flex min-h-11 items-center justify-between gap-4">
+            <span><span className="block font-semibold text-foreground">Explanations</span><span className="block text-muted">Simple explanations to help you understand.</span></span>
+            <input type="checkbox" className={checkClass} checked={explanations} onChange={event => setExplanations(event.target.checked)} />
+          </label>
+        </section>
         {mode !== "structured" && draft.text.trim() && <p className="text-muted">Copying switches this draft to Strict Structured and keeps all pasted text.</p>}
         {showPrompt && <textarea readOnly aria-label="AI prompt" value={aiPrompt} className="min-h-56 w-full rounded-xl border border-border p-3 text-sm leading-6" onFocus={event => event.target.select()} />}
+      </div>
+    </Modal>
+    <Modal open={guideOpen} onClose={() => setGuideOpen(false)} presentation="editorial" action="information"
+      title="How to import flashcards" description="Turn your study materials into flashcards in a few simple steps."
+      footer={<Button onClick={() => setGuideOpen(false)}>Got it</Button>}>
+      <div className="grid gap-6">
+        {guideSteps.map(({ icon: Icon, title, description }) => <div key={title} className="flex items-start gap-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-surface text-primary"><Icon aria-hidden="true" className="size-5" /></span>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-foreground">{title}</h3>
+            <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
+          </div>
+        </div>)}
+        <div className="flex items-start gap-4 border-t border-border pt-5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary-surface text-primary"><Lightbulb aria-hidden="true" className="size-5" /></span>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-foreground">Quick tip</h3>
+            <p className="mt-1 text-sm leading-6 text-muted">Keep the generated format unchanged and check that the answers are accurate before saving.</p>
+          </div>
+        </div>
       </div>
     </Modal>
   </ScrollReveal>;
