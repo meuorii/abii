@@ -128,13 +128,19 @@ test("historical Hint validation and usage restore current-attempt authorization
   assert.match(route, /withRequiredTransaction\(async session[\s\S]*?QuizSession.updateOne[\s\S]*?hintRevealed[\s\S]*?User.updateOne[\s\S]*?session, timestamps: false/);
 });
 
-test("one disclosure pauses the original timer and completion reads separate authored content", () => {
+test("disclosure stays independent of the auto-next timer and completion reads authored content", () => {
   const ui = read("components/review/quiz-session.tsx");
   assert.match(ui, /<QuizAnswerFeedback\b[\s\S]*?Understand the concept[\s\S]*?Proposed answer[\s\S]*?Choose your answer/);
   assert.match(ui, /reading\.graded === hasResult \? reading\.open : hasResult/);
   assert.equal(ui.match(/setInterval\(/g)?.length, 1);
-  assert.match(ui, /!autoNext .* explanationOpen/);
-  assert.match(ui, /Auto-next paused for reading/);
+  const timer = ui.slice(ui.indexOf("// Auto-next:"), ui.indexOf("  useEffect(() => {", ui.indexOf("// Auto-next:")));
+  assert.doesNotMatch(timer, /explanationOpen|setReading|\breading\b/);
+  assert.match(timer, /!autoNext \|\| !hasResult \|\| summary \|\| exitConfirm \|\| busy \|\| error \|\| currentSession\.status !== "active"/);
+  assert.match(timer, /let remaining = autoDelay[\s\S]*?activeAttempt\.current !== attempt[\s\S]*?clearInterval\(timer\)[\s\S]*?nextRef\.current\(\)/);
+  assert.match(timer, /return \(\) => clearInterval\(timer\)/);
+  assert.match(ui, /result\?\.correct \? autoSeconds : autoSeconds \* 2/);
+  assert.doesNotMatch(ui, /Auto-next paused for reading/);
+  assert.match(ui, /aria-expanded=\{explanationOpen\} aria-controls="concept-copy"[\s\S]*?setReading\(\{ attempt, graded: hasResult, open: !explanationOpen \}\)[\s\S]*?hidden=\{!explanationOpen\}/);
   assert.match(read("components/review/quiz-completion.tsx"), /result\.gradedExplanation[\s\S]*?result\.explanation[\s\S]*?\{explanation\}/);
   assert.match(ui, /const explanation = result\?\.gradedExplanation \?\? question\?\.explanation/);
   assert.match(ui, /hints\.isRevealing\(\) \|\| result/);

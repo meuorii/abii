@@ -243,7 +243,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
 
   // Auto-next: after an answer is shown, advance on its own. Wrong answers get twice as long to read.
   useLayoutEffect(() => {
-    if (!ready || !autoNext || !hasResult || summary || exitConfirm || busy || error || explanationOpen || currentSession.status !== "active") {
+    if (!ready || !autoNext || !hasResult || summary || exitConfirm || busy || error || currentSession.status !== "active") {
       setCountdown(null);
       return;
     }
@@ -261,7 +261,7 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [ready, autoNext, hasResult, attempt, autoDelay, summary, exitConfirm, busy, error, explanationOpen, currentSession.status]);
+  }, [ready, autoNext, hasResult, attempt, autoDelay, summary, exitConfirm, busy, error, currentSession.status]);
 
   useEffect(() => {
     if (!ready || busy || modalOpen() || (document.activeElement !== document.body && document.activeElement !== primaryRef.current)) return;
@@ -626,7 +626,6 @@ export function QuizSession({ initial, firstName }: { initial: PublicSession; fi
             </button>
             <div id="concept-copy" hidden={!explanationOpen} className="mt-4 space-y-3">
               <p className="whitespace-pre-wrap text-base leading-7 [overflow-wrap:anywhere]">{explanation}</p>
-              {result && autoNext && <p role="status" className="text-sm text-muted">Auto-next paused for reading.</p>}
             </div>
           </div>}
           {question.type === "true-false" && (
