@@ -171,7 +171,7 @@ export function SettingsClient({ initialUser }: { initialUser: { settings?: Part
         <AbiiPageHero variant="settings" headingId="settings-hero-title" eyebrow={<p>Your preferences</p>}
           title={<h1 className="abii-hero-heading">Make Abii feel <span className="abii-hero-emphasis">like yours.</span></h1>}
           description={<p className="max-w-[390px]">Personalize your study experience and manage your data.</p>}
-          mascotSrc="/dashboard-hero/settings.png" mascotAlt="Abii holding a settings gear" priority animateEntrance={ready} />
+          mascotSrc="/dashboard-hero/settings.png" mascotAlt="Abii the pink otter" priority animateEntrance={ready} />
       </div>
       {ready && <>
         <SectionCard index={0} testId="study-preferences-panel" title="Study Preferences" description="Choose where you start and how Abii tracks your study days.">

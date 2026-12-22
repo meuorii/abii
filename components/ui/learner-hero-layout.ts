@@ -19,17 +19,37 @@ export const learnerHeroLayout = {
   descriptionBar: "max-sm:h-[calc(var(--hero-mobile-description)*1.5)]",
 } as const;
 
+// Dashboard and Settings keep the art in its own grid cell at every width.
+export const framedHeroLayout = {
+  grid: "grid-cols-[minmax(0,3fr)_minmax(0,2fr)] max-sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-sm:gap-x-2 max-sm:pl-3",
+  copy: "col-start-1 row-start-1 max-sm:gap-1.5 max-sm:px-0 max-sm:py-4 max-sm:[overflow-wrap:anywhere]",
+  art: "pointer-events-none relative col-start-2 row-start-1 mt-3 mr-3 mb-0 flex min-h-0 min-w-0 items-end justify-end [container-type:size] sm:mr-6 lg:mr-8",
+  frame: "relative shrink-0 w-[min(100cqw,calc(100cqh*var(--hero-safe-ratio)),calc(260px*var(--hero-safe-ratio)))] aspect-(--hero-safe-ratio)",
+  image: "absolute max-w-none object-contain object-bottom",
+  entrance: "[--hero-art-enter-y:0px]",
+} as const;
+
+export function hasFramedHeroArtwork(src: string) {
+  return src === "/dashboard-hero/dashboard.png" || src === "/dashboard-hero/settings.png";
+}
+
+export function framedHeroArtStyle(src: string): CSSProperties {
+  const frame = getLearnerHeroMascotFrame(src);
+  const [width, height] = frame.aspectRatio.split(" / ").map(Number);
+  return { "--hero-safe-ratio": width / height } as CSSProperties;
+}
+
 type Bounds = readonly [number, number, number, number];
 type Measurement = { safety: Bounds; optical: Bounds; opticalArea: number };
 
 // Exclusive right and bottom edges. Safety uses alpha >= 1 and optical uses alpha >= 128.
 export const mobileMascotMeasurements: Readonly<Record<string, Measurement>> = {
-  "/dashboard-hero/dashboard.png": { safety: [0, 0, 1396, 1122], optical: [155, 97, 1187, 1122], opticalArea: 755187 },
+  "/dashboard-hero/dashboard.png": { safety: [0, 3, 1121, 1402], optical: [95, 80, 1002, 1402], opticalArea: 940747 },
   "/dashboard-hero/my-subjects.png": { safety: [0, 0, 1122, 1268], optical: [130, 84, 1056, 1268], opticalArea: 846801 },
   "/dashboard-hero/review.png": { safety: [0, 0, 1108, 1402], optical: [130, 138, 1034, 1402], opticalArea: 867557 },
   "/dashboard-hero/progress.png": { safety: [0, 0, 1122, 1284], optical: [43, 83, 1061, 1284], opticalArea: 901622 },
   "/dashboard-hero/badges.png": { safety: [0, 23, 1208, 1254], optical: [101, 128, 1132, 1254], opticalArea: 816473 },
-  "/dashboard-hero/settings.png": { safety: [81, 0, 1110, 1241], optical: [125, 93, 1094, 1241], opticalArea: 823148 },
+  "/dashboard-hero/settings.png": { safety: [0, 0, 1118, 1402], optical: [90, 77, 1002, 1402], opticalArea: 973446 },
   "/dashboard-hero/profile-hero.png": { safety: [0, 25, 1094, 1402], optical: [30, 104, 1089, 1402], opticalArea: 936613 },
   "/dashboard-hero/complete.png": { safety: [0, 21, 1166, 1191], optical: [79, 105, 1125, 1191], opticalArea: 827721 },
   "/dashboard-hero/notifications.png": { safety: [0, 63, 1100, 1402], optical: [50, 97, 1014, 1402], opticalArea: 994129 },
@@ -58,12 +78,12 @@ export function learnerHeroMobileArt(src: string, width: number, height: number)
 
 // Alpha bounds are measured from the approved PNGs; crop only their transparent margins.
 const mascotFrames: Record<string, { width: number; height: number; alpha: readonly [number, number, number, number]; fit?: "contain" | "cover" }> = {
-  "/dashboard-hero/dashboard.png": { width: 1402, height: 1122, alpha: [155, 97, 1187, 1122], fit: "contain" },
+  "/dashboard-hero/dashboard.png": { width: 1122, height: 1402, alpha: [0, 3, 1121, 1402], fit: "contain" },
   "/dashboard-hero/my-subjects.png": { width: 1122, height: 1268, alpha: [130, 84, 1056, 1268] },
   "/dashboard-hero/review.png": { width: 1122, height: 1402, alpha: [130, 138, 1034, 1402] },
   "/dashboard-hero/progress.png": { width: 1122, height: 1284, alpha: [43, 83, 1061, 1284] },
   "/dashboard-hero/badges.png": { width: 1254, height: 1254, alpha: [101, 128, 1132, 1254] },
-  "/dashboard-hero/settings.png": { width: 1122, height: 1241, alpha: [125, 93, 1094, 1241] },
+  "/dashboard-hero/settings.png": { width: 1122, height: 1402, alpha: [0, 0, 1118, 1402], fit: "contain" },
   "/dashboard-hero/profile-hero.png": { width: 1122, height: 1402, alpha: [30, 104, 1089, 1402] },
   "/dashboard-hero/complete.png": { width: 1254, height: 1191, alpha: [79, 105, 1125, 1191] },
   "/dashboard-hero/notifications.png": { width: 1122, height: 1402, alpha: [0, 63, 1100, 1402] },

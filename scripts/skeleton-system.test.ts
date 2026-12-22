@@ -86,9 +86,9 @@ test("mobile mascot frames preserve the full alpha bounds for wide and tall pose
   const art = (src: string, width: number, height: number) =>
     learnerHeroMobileArt(`/dashboard-hero/${src}.png`, width, height) as Record<string, string | number>;
   for (const [name, width, height, left, top, right, bottom] of [
-    ["dashboard", 1402, 1122, 0, 0, 1396, 1122],
+    ["dashboard", 1122, 1402, 0, 3, 1121, 1402],
     ["review", 1122, 1402, 0, 0, 1108, 1402],
-    ["settings", 1122, 1241, 81, 0, 1110, 1241],
+    ["settings", 1122, 1402, 0, 0, 1118, 1402],
     ["notifications", 1122, 1402, 0, 63, 1100, 1402],
   ] as const) {
     const bounds = art(name, width, height);
@@ -105,8 +105,8 @@ test("mobile mascot frames preserve the full alpha bounds for wide and tall pose
 
 test("all nine mobile mascot calibrations preserve strict containment at six widths", async () => {
   const dimensions = {
-    dashboard: [1402, 1122], "my-subjects": [1122, 1268], review: [1122, 1402],
-    progress: [1122, 1284], badges: [1254, 1254], settings: [1122, 1241],
+    dashboard: [1122, 1402], "my-subjects": [1122, 1268], review: [1122, 1402],
+    progress: [1122, 1284], badges: [1254, 1254], settings: [1122, 1402],
     "profile-hero": [1122, 1402], complete: [1254, 1191], notifications: [1122, 1402],
   };
   assert.deepEqual(Object.keys(mobileMascotMeasurements).sort(),
@@ -128,6 +128,7 @@ test("all nine mobile mascot calibrations preserve strict containment at six wid
     assert.equal(ratio, (r - l) / (b - t));
     assert.equal(center, ((ol + or) / 2 - l) / (r - l));
     assert.ok(Math.abs(targetWidth / (r - l) * Math.sqrt(opticalArea) - mobileMascotOpticalTarget) < 1e-8);
+    if (name === "dashboard" || name === "settings") continue; // These use the shared framed layout.
     if (name !== "complete") referenceCaps.push(Math.min(164.5 / (r - l), 170 / (b - t)) * Math.sqrt(opticalArea));
     for (const vp of [320, 375, 390, 393, 430, 639]) {
       const hero = vp - 32;

@@ -8,7 +8,7 @@ import { intersectsViewport, learnerEntranceDelay, learnerMotion } from "./learn
 import { prefersReducedMotionNow, useLearnerReducedMotion } from "./learner-scroll-readiness";
 
 /** The hero surface stays stable while its copy and artwork enter together. */
-export function useLearnerEntrance(ref: RefObject<HTMLElement | null>, identity: string, enabled: boolean, selector?: string | null) {
+export function useLearnerEntrance(ref: RefObject<HTMLElement | null>, identity: string, enabled: boolean, selector?: string | null, stationaryMascot = false) {
   const route = useContext(LearnerRouteContext);
   const ready = useEntranceReady();
   const rootRef = useScrollRoot();
@@ -32,10 +32,12 @@ export function useLearnerEntrance(ref: RefObject<HTMLElement | null>, identity:
       shown.current = true;
       const groups = selector === null ? [hero] : hero.querySelectorAll<HTMLElement>(selector ?? ".abii-page-hero__content, .abii-page-hero__mascot-motion");
       groups.forEach((group, index) => {
-        const motion = group.classList.contains("abii-page-hero__mascot-motion") ? learnerMotion.mascot : learnerMotion.hero;
+        const mascot = group.classList.contains("abii-page-hero__mascot-motion");
+        const motion = mascot ? learnerMotion.mascot : learnerMotion.hero;
+        const distance = mascot && stationaryMascot ? 0 : motion.distance;
         try {
           animations.push(group.animate(
-            [{ opacity: 0, transform: `translateY(${motion.distance}px)` }, { opacity: 1, transform: "translateY(0)" }],
+            [{ opacity: 0, transform: `translateY(${distance}px)` }, { opacity: 1, transform: "translateY(0)" }],
             { duration: motion.duration * 1000, delay: learnerEntranceDelay(index * learnerMotion.stagger) * 1000, easing: "cubic-bezier(0.22,1,0.36,1)", fill: "backwards" },
           ));
         } catch { /* The group remains visible without animation. */ }
@@ -54,5 +56,5 @@ export function useLearnerEntrance(ref: RefObject<HTMLElement | null>, identity:
       if (animations.some(animation => animation.playState !== "finished")) shown.current = false;
       animations.forEach(animation => animation.cancel());
     };
-  }, [enabled, identity, ready, reduced, ref, rootRef, route, selector]);
+  }, [enabled, identity, ready, reduced, ref, rootRef, route, selector, stationaryMascot]);
 }

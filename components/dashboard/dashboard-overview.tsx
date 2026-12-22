@@ -73,7 +73,7 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
               title={<h1 className="abii-hero-heading max-w-[490px]">What should you <span className="abii-hero-emphasis">study</span> today?</h1>}
               description={<p className="max-w-[520px]">Continue learning or review the cards due today.</p>}
               mascotSrc="/dashboard-hero/dashboard.png"
-              mascotAlt="Abii the pink otter waving hello"
+              mascotAlt="Abii the pink otter"
               priority
               className={artwork === "failed" ? "h-full [&_.abii-page-hero__mascot]:hidden" : "h-full"}
             />
