@@ -12,7 +12,7 @@ import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { useToast } from "@/components/ui/toast-provider";
 import { ProfileSkeleton } from "@/components/ui/main-page-skeletons";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { profileLayout as layout } from "./profile-layout";
 
 type InitialUser = { name: string; email: string; profileImage: string; memberSince: string | null; verified: boolean };
@@ -80,7 +80,7 @@ export function ProfileClient({ initialUser }: { initialUser: InitialUser }) {
   const [artwork, setArtwork] = useState<"pending" | "ready" | "failed">("pending");
   const ready = artwork !== "pending";
 
-  useEffect(() => watchDashboardArtwork(hero.current?.querySelector("img") ?? null, setArtwork), []);
+  useEffect(() => watchHeroArtwork(hero.current, setArtwork), []);
 
   async function saveName(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

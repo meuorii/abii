@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { OverallMastery, StudyActivity } from "./progress-analytics";
@@ -29,7 +29,7 @@ export function ProgressDashboard({ data, hero, skeleton }: { data: ProgressPayl
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1800);
-    const cleanup = watchDashboardArtwork(artwork.current?.querySelector("img") ?? null, () => {
+    const cleanup = watchHeroArtwork(artwork.current, () => {
       window.clearTimeout(timer);
       setReady(true);
     });

@@ -17,3 +17,16 @@ export function watchDashboardArtwork(
     image.removeEventListener("error", failed);
   };
 }
+
+/** Animated heroes are inline SVG and ready at once; image heroes wait for the file. */
+export function watchHeroArtwork(
+  container: Pick<Element, "querySelector"> | null | undefined,
+  settled: (status: "ready" | "failed") => void,
+  imageSelector = "img",
+) {
+  if (container?.querySelector("[data-abii-hero]")) {
+    settled("ready");
+    return;
+  }
+  return watchDashboardArtwork(container?.querySelector<HTMLImageElement>(imageSelector) ?? null, settled);
+}

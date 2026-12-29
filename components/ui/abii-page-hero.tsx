@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { AbiiMascot } from "@/components/abii/abii-mascot";
+import type { AbiiHeroMood } from "@/components/abii/abii-frames";
 import { useContext, useRef, useState, type ReactNode } from "react";
 import { LearnerRouteContext } from "@/components/motion/learner-motion-context";
 import { useLearnerEntrance } from "@/components/motion/learner-hero-entrance";
@@ -18,6 +20,19 @@ const headingSizeByVariant: Record<AbiiHeroVariant, "main" | "admin"> = {
   "subject-detail": "main", "subject-folder": "main", "topic-folder": "main",
   "topic-detail": "main", completion: "main", "review-setup": "main", "quiz-session": "main", notifications: "main",
 };
+
+// Heroes listed here show the animated mascot; the rest still show their PNG.
+const animatedHeroes: Partial<Record<AbiiHeroVariant, AbiiHeroMood>> = {
+  dashboard: "hero-dashboard", review: "hero-review", subjects: "hero-subjects",
+  "subject-detail": "hero-subjects", "subject-folder": "hero-subjects",
+  "topic-folder": "hero-subjects", "topic-detail": "hero-subjects",
+  "review-setup": "hero-review-setup", "quiz-session": "hero-quiz", completion: "hero-complete",
+  progress: "hero-progress", badges: "hero-badges", settings: "hero-settings",
+  profile: "hero-profile", notifications: "hero-notifications",
+};
+// Head to about three quarters of the body. The bottom edge is the crop line, so feet never show;
+// the sides and top stay open for raised paws and ears.
+const animatedHeroClass = "absolute bottom-0 left-1/2 aspect-[100/93] h-full w-auto max-w-none -translate-x-1/2 overflow-visible [clip-path:inset(-50%_-50%_0_-50%)]";
 
 export type AbiiPageHeroProps = {
   variant: AbiiHeroVariant;
@@ -47,6 +62,10 @@ export function AbiiPageHero({
   const heroHeight = variant === "dashboard" ? dashboardHeroHeightClass : "min-h-[180px] sm:min-h-[240px] lg:min-h-[280px]";
   const layoutHeight = variant === "dashboard" ? "min-h-[178px] md:min-h-[238px] xl:min-h-[278px]" : "min-h-[178px] sm:min-h-[238px] lg:min-h-[278px]";
   const learner = !adminVariant;
+  const mood = animatedHeroes[variant];
+  const animated = mood && <div data-abii-hero className="contents">
+    <AbiiMascot mood={mood} label={mascotAlt} viewBox="130 40 1000 930" className={animatedHeroClass} />
+  </div>;
   const route = useContext(LearnerRouteContext);
   const heroRef = useRef<HTMLElement>(null);
   const [failedMascot, setFailedMascot] = useState<string | null>(null);
@@ -73,11 +92,11 @@ export function AbiiPageHero({
         </div>
         {framed ? <div className={`abii-page-hero__mascot ${framedHeroLayout.art} ${failedMascot === mascotSrc ? "invisible" : ""}`}>
           <div className={`abii-page-hero__mascot-motion ${legacyEntrance ? "abii-enter-art" : ""} ${framedHeroLayout.frame} ${framedHeroLayout.entrance}`}>
-            <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 45vw, 260px" onError={() => setFailedMascot(mascotSrc)} className={framedHeroLayout.image} style={frame.imageStyle} />
+            {animated || <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 45vw, 260px" onError={() => setFailedMascot(mascotSrc)} className={framedHeroLayout.image} style={frame.imageStyle} />}
           </div>
         </div> : <div className={`abii-page-hero__mascot pointer-events-none absolute inset-y-0 ${contextualSubjects ? "left-[70%] sm:left-[60%]" : "left-[60%]"} right-3 flex items-end justify-end sm:right-6 lg:right-8 ${learner ? learnerHeroLayout.art : ""} ${learner && failedMascot === mascotSrc ? "invisible" : ""}`}>
-          <div className={`abii-page-hero__mascot-motion ${legacyEntrance ? "abii-enter-art" : ""} relative overflow-hidden ${contextualSubjects ? "h-auto w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)]" : "h-[88%] w-auto max-w-full sm:h-[90%] sm:max-w-none"} ${learner ? learnerHeroLayout.frame + " " + learnerHeroLayout.entrance : "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]"}`} style={{ aspectRatio: frame.aspectRatio }}>
-            <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 40vw, 420px" onError={learner ? () => setFailedMascot(mascotSrc) : undefined} className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain" : "object-cover"} object-bottom ${learner ? learnerHeroLayout.image : ""}`} style={frame.imageStyle} />
+          <div className={`abii-page-hero__mascot-motion ${legacyEntrance ? "abii-enter-art" : ""} relative ${mood ? "" : "overflow-hidden"} ${contextualSubjects ? "h-auto w-[min(100%,7.75rem)] sm:w-[min(100%,10.5rem)] lg:w-[min(100%,12.25rem)]" : "h-[88%] w-auto max-w-full sm:h-[90%] sm:max-w-none"} ${learner ? learnerHeroLayout.frame + " " + learnerHeroLayout.entrance : "max-sm:h-auto max-sm:w-full max-sm:max-h-[88%]"}`} style={{ aspectRatio: frame.aspectRatio }}>
+            {animated || <Image src={mascotSrc} alt={mascotAlt} width={frame.width} height={frame.height} priority={priority} sizes="(max-width: 639px) 40vw, 420px" onError={learner ? () => setFailedMascot(mascotSrc) : undefined} className={`absolute max-w-none ${frame.fit === "contain" ? "object-contain" : "object-cover"} object-bottom ${learner ? learnerHeroLayout.image : ""}`} style={frame.imageStyle} />}
           </div>
         </div>}
       </div>

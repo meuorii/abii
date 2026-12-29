@@ -2,7 +2,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { workspaceClass } from "./workspace-layout";
@@ -28,7 +28,7 @@ export function WorkspaceFrame({ eyebrow, lead, accent, suffix = "", description
       window.clearTimeout(timeout);
       setArtwork(status);
     }
-    const cleanup = watchDashboardArtwork(hero.current?.querySelector("img") ?? null, finish);
+    const cleanup = watchHeroArtwork(hero.current, finish);
     return () => { cleanup?.(); window.clearTimeout(timeout); };
   }, []);
   const ready = artwork !== "pending";

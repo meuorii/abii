@@ -9,7 +9,7 @@ import { DashboardGreeting } from "./dashboard-greeting";
 import { TodayReview } from "./dashboard-review-panels";
 import { StudyCalendar } from "./study-calendar";
 import { DashboardCalendarSkeleton, DashboardReviewSkeleton } from "./dashboard-review-calendar-skeleton";
-import { watchDashboardArtwork } from "./dashboard-artwork";
+import { watchHeroArtwork } from "./dashboard-artwork";
 import { dashboardCalendarColumnClass, dashboardCardRevealClass, dashboardContainerClass, dashboardGridClass, dashboardHeroSlotClass, dashboardReviewColumnClass, dashboardWorkspaceClass } from "./dashboard-layout";
 import type { DashboardReviewSummary } from "@/lib/dashboard/review-presentation";
 import type { StudyCalendarInitialResult } from "@/lib/progress/study-calendar";
@@ -28,7 +28,7 @@ export function DashboardOverview({ firstName, studyTimezone, initialReview, ini
   const workspace = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => watchDashboardArtwork(hero.current?.querySelector<HTMLImageElement>(".abii-page-hero__mascot img") ?? null, setArtwork), []);
+  useLayoutEffect(() => watchHeroArtwork(hero.current, setArtwork, ".abii-page-hero__mascot img"), []);
   useLayoutEffect(() => {
     const node = workspace.current;
     if (!node) return;

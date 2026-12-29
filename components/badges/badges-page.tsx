@@ -6,7 +6,7 @@ import { RotateCw, SlidersHorizontal } from "lucide-react";
 import { BADGE_CATALOG, BADGE_CATEGORIES_METADATA } from "@/lib/badges/catalog";
 import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { subscribeToAchievementActivity } from "@/lib/badges/client-sync";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { ScrollReveal, StaggerItem } from "@/components/motion/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { BadgeCard } from "./badge-card";
@@ -67,7 +67,7 @@ export function BadgesPage({ initialData, initialError = false }: {
   }, [data]);
 
   useEffect(() => subscribeToAchievementActivity(() => { void refresh(); }), [refresh]);
-  useEffect(() => watchDashboardArtwork(heroRef.current?.querySelector("img") ?? null, setArtwork), []);
+  useEffect(() => watchHeroArtwork(heroRef.current, setArtwork), []);
   useEffect(() => {
     if (initialData) setData(initialData);
     setError(initialError);

@@ -7,7 +7,7 @@ import { AbiiPageHero } from "@/components/ui/abii-page-hero";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast-provider";
 import { SettingsSkeleton } from "@/components/ui/main-page-skeletons";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { StaggerItem } from "@/components/motion/scroll-reveal";
 import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 import { ConfirmStudyRemoval, PrivacyInformation } from "./settings-data-modals";
@@ -69,7 +69,7 @@ export function SettingsClient({ initialUser }: { initialUser: { settings?: Part
   const hero = useRef<HTMLDivElement>(null);
   const ready = artwork !== "pending";
 
-  useEffect(() => watchDashboardArtwork(hero.current?.querySelector("img") ?? null, setArtwork), []);
+  useEffect(() => watchHeroArtwork(hero.current, setArtwork), []);
   useEffect(() => {
     const previous = lastSaved.current;
     if (sameStudyDraft(previous, saved)) return;

@@ -2,7 +2,7 @@
 
 import { quizFeedbackLayout, reviewSpacing } from "./review-layout";
 
-import Image from "next/image";
+import { AbiiMascot } from "@/components/abii/abii-mascot";
 import { ChevronDown, CircleCheck, CircleX } from "lucide-react";
 
 type QuizAnswerFeedbackProps = {
@@ -16,20 +16,11 @@ type QuizAnswerFeedbackProps = {
   onToggleExpanded?: () => void;
 };
 
-const mascotWidth = 1122;
-const mascotHeight = 1402;
-// Alpha >= 16 isolates the visible character from the low-opacity fringe.
-const mascots = {
-  correct: { src: "/mascot/answer-feedback/correct.png", bounds: [80, 96, 998, 1402] },
-  wrong: { src: "/mascot/answer-feedback/wrong.png", bounds: [102, 102, 1006, 1402] },
-} as const;
+// The mascot keeps the footprint of the artwork it replaced.
+const mascotAspect = { correct: 918 / 1306, wrong: 904 / 1300 } as const;
 
 export function QuizAnswerFeedback({ correct, answer, answerText = "", responseText, answerLabel, longAnswer = false, expanded = false, onToggleExpanded }: QuizAnswerFeedbackProps) {
-  const { src, bounds: [left, top, right, bottom] } = mascots[correct ? "correct" : "wrong"];
-  const visibleWidth = right - left;
-  const visibleHeight = bottom - top;
-  const center = (left + right) / 2;
-  const safeCanvasWidth = 2 * Math.max(center, mascotWidth - center);
+  const mood = correct ? "correct" : "wrong";
   const tone = correct ? "text-success-text" : "text-error-text";
   const answerItems = Array.isArray(answer) ? answer : undefined;
   const preview = answerText.length > 140 ? `${answerText.slice(0, 137).trimEnd()}...` : answerText;
@@ -40,17 +31,9 @@ export function QuizAnswerFeedback({ correct, answer, answerText = "", responseT
 
   return (
     <section role="status" aria-live="polite" aria-atomic="true" className={`quiz-answer-feedback ${quizFeedbackLayout} ${reviewSpacing.heading} overflow-hidden ${correct ? "bg-success-bg" : "bg-error-bg"}`}>
-      <div key={src} aria-hidden="true" className="quiz-answer-feedback-enter flex min-w-0 items-end justify-center [--mascot-height:132px] md:[--mascot-height:178px]">
-        <div className="relative" style={{
-          aspectRatio: visibleWidth / visibleHeight,
-          width: `calc(var(--mascot-height) * ${visibleWidth / visibleHeight})`,
-          maxWidth: `${100 * visibleWidth / safeCanvasWidth}%`,
-        }}>
-          <Image src={src} alt="" width={mascotWidth} height={mascotHeight} sizes="160px" className="absolute h-auto max-w-none" style={{
-            width: `${100 * mascotWidth / visibleWidth}%`,
-            left: `${-100 * left / visibleWidth}%`,
-            bottom: `${-100 * (mascotHeight - bottom) / visibleHeight}%`,
-          }} />
+      <div key={mood} aria-hidden="true" className="quiz-answer-feedback-enter flex min-w-0 items-end justify-center [--mascot-height:132px] md:[--mascot-height:178px]">
+        <div className="relative max-w-full" style={{ aspectRatio: mascotAspect[mood], width: `calc(var(--mascot-height) * ${mascotAspect[mood]})` }}>
+          <AbiiMascot mood={mood} label="" viewBox="130 30 1000 910" className="absolute bottom-0 left-1/2 aspect-[100/91] h-full w-auto max-w-none -translate-x-1/2 overflow-visible [clip-path:inset(-50%_-50%_0_-50%)]" />
         </div>
       </div>
 

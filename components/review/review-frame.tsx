@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { watchDashboardArtwork } from "@/components/dashboard/dashboard-artwork";
+import { watchHeroArtwork } from "@/components/dashboard/dashboard-artwork";
 import { useRouter } from "next/navigation";
 import { EntranceReady } from "@/components/motion/learner-motion-context";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export function ReviewFrame({ hero, navigation, skeleton, onReady, children }: {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1800);
-    const cleanup = watchDashboardArtwork(artwork.current?.querySelector("img") ?? null, () => {
+    const cleanup = watchHeroArtwork(artwork.current, () => {
       window.clearTimeout(timer);
       setReady(true);
     });
