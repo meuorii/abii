@@ -75,8 +75,10 @@ test("Dashboard and Settings use the complete measured source envelopes", async 
 test("framed hero fits both tracks across viewport and workspace widths", async () => {
   const hero = await source("components/ui/abii-page-hero.tsx");
   const skeleton = await source("components/ui/main-page-skeletons.tsx");
+  // The skeleton draws a placeholder block, so only the loaded hero needs the image slot.
+  assert.ok(hero.includes("framedHeroLayout.image"));
   for (const consumer of [hero, skeleton]) {
-    for (const slot of ["grid", "copy", "art", "frame", "image"]) {
+    for (const slot of ["grid", "copy", "art", "frame"]) {
       assert.ok(consumer.includes("framedHeroLayout." + slot));
     }
     assert.ok(consumer.includes("framedHeroArtStyle("));
