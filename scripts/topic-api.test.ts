@@ -149,6 +149,51 @@ test("Topic HTTP boundary with real replica-set persistence", { timeout: 180000 
         assert.ok(await Topic.exists({ _id: saved.topicId, userId: owner, subjectId: subject._id }));
       }
     });
+    await t.test("deleting a topic with its flashcards", async () => {
+      const lone = await Subject.create({ userId: owner, name: "Lone" });
+      const parent = String(lone._id);
+      const only = await request("POST", { name: "Only topic" }, undefined, undefined, parent);
+      const id = only.body.topic.id;
+      const cards = await Flashcard.create(["One", "Two"].map((question) => ({ userId: owner, subjectId: lone._id, topicId: id, question, answer: "A" })));
+      const outside = await Flashcard.create({ userId: owner, subjectId: subject._id, topicId: destination.body.topic.id, question: "Keep", answer: "A" });
+      await db.collection("reviewrecords").insertMany([...cards, outside].map((row) => ({ userId: owner, flashcardId: row._id })));
+      await db.collection("quizsessions").insertMany(["active", "completed"].map((status) => ({ userId: owner, status, marker: "lone", questions: [{ flashcardId: cards[0]._id }] })));
+      await db.collection("smartimports").insertOne({ userId: String(owner), subjectId: parent, topicId: id, state: "review" });
+      const remove = (body: unknown, etag = only.etag) => request("DELETE", body, id, etag, parent);
+      const confirmed = { confirm: true, deleteFlashcards: true, flashcardCount: 2 };
+      const untouched = async () => {
+        assert.ok(await Topic.exists({ _id: id }));
+        assert.equal(await Flashcard.countDocuments({ topicId: id }), 2);
+        assert.equal(await db.collection("reviewrecords").countDocuments({ flashcardId: { $in: cards.map((row) => row._id) } }), 2);
+        assert.equal(await db.collection("quizsessions").countDocuments({ marker: "lone" }), 2);
+        assert.equal(await db.collection("smartimports").countDocuments({ topicId: id }), 1);
+      };
+      assert.equal((await remove({ confirm: true })).status, 409);
+      assert.equal((await remove({ ...confirmed, flashcardCount: 1 })).status, 409);
+      assert.equal((await remove(confirmed, '"2000-01-01T00:00:00.000Z"')).status, 409);
+      assert.equal((await remove({ confirm: true, deleteFlashcards: true })).status, 400);
+      assert.equal((await remove({ ...confirmed, destinationTopicId: destination.body.topic.id })).status, 400);
+      identity = stranger;
+      assert.equal((await remove(confirmed)).status, 404);
+      identity = owner;
+      await untouched();
+      const original = Topic.deleteOne;
+      const log = t.mock.method(console, "error", () => {});
+      Topic.deleteOne = (() => { throw new Error("Injected deletion failure"); }) as typeof Topic.deleteOne;
+      try { assert.equal((await remove(confirmed)).status, 500); }
+      finally { Topic.deleteOne = original; log.mock.restore(); }
+      await untouched();
+      const removed = await remove(confirmed);
+      assert.equal(removed.status, 200);
+      assert.equal(removed.body.deletedFlashcardCount, 2);
+      assert.equal(await Topic.exists({ _id: id }), null);
+      assert.equal(await Flashcard.countDocuments({ subjectId: lone._id }), 0);
+      assert.equal(await db.collection("reviewrecords").countDocuments({ flashcardId: { $in: cards.map((row) => row._id) } }), 0);
+      assert.deepEqual((await db.collection("quizsessions").find({ marker: "lone" }).toArray()).map((row) => row.status), ["completed"]);
+      assert.equal(await db.collection("smartimports").countDocuments({ topicId: id }), 0);
+      assert.ok(await Flashcard.exists({ _id: outside._id }));
+      assert.equal(await db.collection("reviewrecords").countDocuments({ flashcardId: outside._id }), 1);
+    });
     await t.test("database duplicate-key errors return a safe conflict", async () => {
       const original = Topic.create;
       Topic.create = (() => { throw new mongoose.mongo.MongoServerError({ code: 11000, message: "Injected unique-index conflict" }); }) as typeof Topic.create;

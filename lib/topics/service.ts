@@ -4,6 +4,9 @@ import { Subject } from "../../models/Subject";
 import { Topic, type TopicDocument, normalizeTopicName } from "../../models/Topic";
 import { Flashcard } from "../../models/Flashcard";
 import { Folder } from "../../models/Folder";
+import { QuizSession } from "../../models/QuizSession";
+import { ReviewRecord } from "../../models/ReviewRecord";
+import { SmartImport } from "../../models/SmartImport";
 import { TopicError, objectId, topicPayload, deletionPayload } from "./validation";
 
 type Scope = { userId: Types.ObjectId; subjectId: Types.ObjectId };
@@ -108,7 +111,7 @@ export async function updateTopic(userId: string, subjectId: string, topicId: st
 export async function deleteTopic(userId: string, subjectId: string, topicId: string, body: unknown, expected: string) {
   const scope = scopeFor(userId, subjectId);
   objectId(topicId);
-  const destinationId = deletionPayload(body);
+  const { destinationId, deleteFlashcards, flashcardCount } = deletionPayload(body);
   if (destinationId?.toLowerCase() === topicId.toLowerCase()) throw new TopicError(400, "Choose a different destination topic.");
   return mutate(scope, async (session) => {
     const source = await findTopic(scope, topicId, session);
@@ -116,7 +119,20 @@ export async function deleteTopic(userId: string, subjectId: string, topicId: st
     const destination = destinationId ? await findTopic(scope, destinationId, session) : null;
     const filter = { ...scope, topicId: source._id };
     const count = await Flashcard.countDocuments(filter).session(session);
-    if (count && !destination) throw new TopicError(409, "This topic contains flashcards. Choose a destination topic in this subject.");
+    if (count && !destination && !deleteFlashcards) throw new TopicError(409, "This topic contains flashcards. Confirm that they should be deleted too.");
+    if (deleteFlashcards && count !== flashcardCount) throw new TopicError(409, "The flashcards in this topic changed. Check the new count and confirm again.");
+    let deletedFlashcardCount = 0;
+    if (deleteFlashcards && count) {
+      const ids = (await Flashcard.find(filter).select("_id").session(session).lean()).map((card) => card._id);
+      // Same cleanup as bulk flashcard deletion. Completed quiz history is kept.
+      for (let start = 0; start < ids.length; start += 500) {
+        const flashcardId = { $in: ids.slice(start, start + 500) };
+        const removed = await Flashcard.deleteMany({ ...filter, _id: flashcardId }, { session });
+        deletedFlashcardCount += removed.deletedCount;
+        await ReviewRecord.deleteMany({ userId: scope.userId, flashcardId }, { session });
+        await QuizSession.deleteMany({ userId: scope.userId, status: "active", "questions.flashcardId": flashcardId }, { session });
+      }
+    }
     let movedFlashcardCount = 0;
     if (destination) {
       const result = await Flashcard.updateMany(filter, { $set: { topicId: destination._id }, $unset: { importFingerprint: 1 } }, { session, timestamps: false });
@@ -126,7 +142,9 @@ export async function deleteTopic(userId: string, subjectId: string, topicId: st
     }
     // Also refuse malformed cross-owner references rather than leaving dangling cards.
     if (await Flashcard.exists({ topicId: source._id }).session(session)) throw new TopicError(409, "The source still has flashcards; no changes were saved.");
+    // Unfinished imports aimed at this topic can no longer be saved.
+    await SmartImport.deleteMany({ userId: String(scope.userId), subjectId: String(scope.subjectId), topicId: String(source._id) }, { session });
     await Topic.deleteOne({ ...scope, _id: source._id }, { session });
-    return { success: true, movedFlashcardCount };
+    return { success: true, movedFlashcardCount, deletedFlashcardCount };
   });
 }

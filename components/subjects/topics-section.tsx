@@ -58,35 +58,31 @@ export function TopicForm({ subjectId, editor, onClose, onSaved }: { subjectId: 
   </Modal>;
 }
 
-function DeleteTopicDialog({ subjectId, topic, otherTopics, onClose, onDeleted }: { subjectId: string; topic: TopicItem; otherTopics: TopicItem[]; onClose: () => void; onDeleted: (moved: number) => void }) {
-  const availableTopics = otherTopics;
-  const [destination, setDestination] = useState("");
+function DeleteTopicDialog({ subjectId, topic, onClose, onDeleted }: { subjectId: string; topic: TopicItem; onClose: () => void; onDeleted: (deleted: number) => void }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   async function remove() {
-    if (saving || (topic.flashcardCount > 0 && !destination)) return;
+    if (saving) return;
     setSaving(true); setError("");
     try {
       const response = await fetch(`/api/subjects/${subjectId}/topics/${topic.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", "If-Match": `"${topic.updatedAt}"` },
-        body: JSON.stringify({ confirm: true, ...(destination ? { destinationTopicId: destination } : {}) }),
+        body: JSON.stringify({ confirm: true, ...(topic.flashcardCount > 0 ? { deleteFlashcards: true, flashcardCount: topic.flashcardCount } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
+      // A conflict means the count or the topic changed, so load the current values.
+      if (response.status === 409) router.refresh();
       if (!response.ok) throw new Error(data.error || "Could not delete this topic.");
-      onDeleted(Number(data.movedFlashcardCount ?? 0));
+      onDeleted(Number(data.deletedFlashcardCount ?? 0));
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect. Please try again."); }
     finally { setSaving(false); }
   }
   const populated = topic.flashcardCount > 0;
-  return <Modal presentation="editorial" open onClose={() => !saving && onClose()} action="delete" alert title="Delete This Topic?" description={populated ? `Deleting ${topic.name} will move its ${topic.flashcardCount} ${topic.flashcardCount === 1 ? "flashcard" : "flashcards"} to the topic you choose. Their existing review history will remain associated with those flashcards.` : `Delete the empty topic ${topic.name}? Your subject and its other topics will stay.`} busy={saving} footer={<><button type="button" disabled={saving} onClick={onClose} className={`${modalCancelClass} inline-flex min-w-0 items-center justify-center whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm`}>Cancel</button><button type="button" disabled={saving || (populated && !destination)} onClick={remove} className={`${modalDangerClass} inline-flex min-w-0 items-center justify-center whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm`}><ModalButtonContent loading={saving} label={populated ? "Move & Delete" : "Delete Topic"} loadingLabel="Deleting…" /></button></>}>
+  return <Modal presentation="editorial" open onClose={() => !saving && onClose()} action="delete" alert title="Delete This Topic?" description={populated ? `Delete ${topic.name} and its ${topic.flashcardCount} ${topic.flashcardCount === 1 ? "flashcard" : "flashcards"}? Their review progress will also be removed. This cannot be undone.` : `Delete the empty topic ${topic.name}? Your subject and its other topics will stay.`} busy={saving} footer={<><button type="button" disabled={saving} onClick={onClose} className={`${modalCancelClass} inline-flex min-w-0 items-center justify-center whitespace-nowrap px-2 text-xs sm:px-4 sm:text-sm`}>Cancel</button><button type="button" disabled={saving} onClick={remove} className={`${modalDangerClass} inline-flex min-w-0 items-center justify-center text-center leading-tight px-2 text-xs sm:px-4 sm:text-sm`}><ModalButtonContent loading={saving} label={populated ? "Delete Topic and Flashcards" : "Delete Topic"} loadingLabel="Deleting…" /></button></>}>
     <div className="space-y-4">
-      {populated ? <label htmlFor="topic-destination" className="block text-sm font-semibold text-foreground">Move Flashcards to Topic
-        <select id="topic-destination" value={destination} onChange={(event) => setDestination(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm">
-          <option value="">Choose a topic…</option>{availableTopics.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
-        {!availableTopics.length && <span className="mt-2 block text-xs font-normal text-error-text">Create another topic first. Flashcards cannot be deleted from this dialog.</span>}
-      </label> : <p className="rounded-xl bg-background p-3 text-sm leading-6 text-muted">There are no flashcards to move. Only the topic will be deleted.</p>}
+      <p className="rounded-xl bg-background p-3 text-sm leading-6 text-muted">{populated ? "Your subject and its other topics will stay." : "There are no flashcards in this topic. Only the topic will be deleted."}</p>
       {error && <p role="alert" className="rounded-xl bg-error-bg p-3 text-sm text-error-text">{error}</p>}
     </div>
   </Modal>;
@@ -120,8 +116,8 @@ export function TopicsSection({ subjectId, topics }: { subjectId: string; topics
       setEditor(null);
       router.refresh();
     }} />}
-    {deleting && <DeleteTopicDialog subjectId={subjectId} topic={deleting} otherTopics={topics.filter(topic => topic.id !== deleting.id)} onClose={() => setDeleting(null)} onDeleted={moved => {
-      toast({ kind: "success", title: "Topic deleted", message: moved ? `${moved} flashcards moved to the destination topic.` : undefined });
+    {deleting && <DeleteTopicDialog subjectId={subjectId} topic={topics.find(topic => topic.id === deleting.id) ?? deleting} onClose={() => setDeleting(null)} onDeleted={deleted => {
+      toast({ kind: "success", title: "Topic deleted", message: deleted ? `Topic and ${deleted} ${deleted === 1 ? "flashcard" : "flashcards"} deleted.` : undefined });
       setDeleting(null);
       router.refresh();
     }} />}

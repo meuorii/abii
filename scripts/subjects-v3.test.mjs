@@ -117,6 +117,9 @@ test("subject-wide topic retrieval returns legacy folder topics and unfiled topi
     } } },
     "../../models/Flashcard": { Flashcard: { aggregate: async () => [{ _id: new ObjectId(topicId), count: 2 }] } },
     "../../models/Folder": {},
+    "../../models/QuizSession": {},
+    "../../models/ReviewRecord": {},
+    "../../models/SmartImport": {},
     "./validation": { objectId: id => id },
   });
   assert.deepEqual((await listTopics(userId, subjectId)).map(row => [row.name, row.folderId, row.flashcardCount]), [

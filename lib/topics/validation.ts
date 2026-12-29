@@ -37,9 +37,14 @@ export function topicPayload(body: unknown, creating: boolean) {
 export function deletionPayload(body: unknown) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new TopicError(400, "Confirm deletion with a JSON object.");
   const data = body as Record<string, unknown>;
-  if (data.confirm !== true || Object.keys(data).some((key) => !["confirm", "destinationTopicId"].includes(key))) throw new TopicError(400, "Deletion requires confirm: true; destructive deletion is unsupported.");
+  if (data.confirm !== true || Object.keys(data).some((key) => !["confirm", "destinationTopicId", "deleteFlashcards", "flashcardCount"].includes(key))) throw new TopicError(400, "Deletion requires confirm: true and no unsupported fields.");
   if ("destinationTopicId" in data && (typeof data.destinationTopicId !== "string" || !/^[a-f\d]{24}$/i.test(data.destinationTopicId))) throw new TopicError(400, "Provide a valid destination topic ID.");
-  return data.destinationTopicId as string | undefined;
+  const deleteFlashcards = "deleteFlashcards" in data || "flashcardCount" in data;
+  if (deleteFlashcards) {
+    if (data.deleteFlashcards !== true || "destinationTopicId" in data) throw new TopicError(400, "Choose either to delete the flashcards or to move them.");
+    if (!Number.isSafeInteger(data.flashcardCount) || (data.flashcardCount as number) < 0) throw new TopicError(400, "Confirm the number of flashcards being deleted.");
+  }
+  return { destinationId: data.destinationTopicId as string | undefined, deleteFlashcards, flashcardCount: data.flashcardCount as number | undefined };
 }
 
 export function matchVersion(header: string | null) {
