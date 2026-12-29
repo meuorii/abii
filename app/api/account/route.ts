@@ -15,6 +15,7 @@ import { AchievementEvent } from "@/models/AchievementEvent";
 import { BadgeReconciliation } from "@/models/BadgeReconciliation";
 import { AnnouncementReceipt } from "@/models/Announcement";
 import { Notification } from "@/models/Notification";
+import { MobileSession } from "@/models/MobileSession";
 export const runtime = "nodejs";
 export async function DELETE(request: Request) {
   const user = await getCurrentUser();
@@ -39,12 +40,14 @@ export async function DELETE(request: Request) {
       await Folder.deleteMany({ userId: user._id }, { session });
       await SubjectFolder.deleteMany({ userId: user._id }, { session });
       await Subject.deleteMany({ userId: user._id }, { session });
+      await MobileSession.deleteMany({ userId: user._id }, { session });
     });
   } catch (error) {
     console.error("Account data could not be deleted.", error);
     if (error instanceof TransactionUnavailableError) return NextResponse.json({ error: error.message }, { status: 503 });
     return NextResponse.json({ error: "Your account could not be deleted. No changes were saved." }, { status: 500 });
   }
+  if (request.headers.has("authorization")) return NextResponse.json({ message: "Account deleted." });
   await destroySession();
   return NextResponse.json({ message: "Account deleted.", redirectTo: "/" });
 }

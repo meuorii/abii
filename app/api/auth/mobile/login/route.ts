@@ -1,10 +1,13 @@
 import bcrypt from "bcryptjs";
 import { adminEmailReserved } from "@/lib/auth/admin-identity";
 import { privateJson } from "@/lib/auth/admin-http";
+import { deliverChallenge } from "@/lib/auth/challenges";
 import { rateAllowed, rateAllowedByTrustedIp, validOrigin } from "@/lib/auth/http";
 import { createMobileSession } from "@/lib/auth/mobile-session";
 import { observeSecurity } from "@/lib/auth/security-evidence";
+import { issuePendingTicket } from "@/lib/auth/tickets";
 import { validateLogin } from "@/lib/auth/validation";
+import { sendVerificationEmail } from "@/lib/email/brevo";
 import { connectToDatabase } from "@/lib/mongodb";
 import { activeOrdinaryAccount, User } from "@/models/User";
 
@@ -35,7 +38,15 @@ export async function POST(request: Request) {
       return privateJson({ message: incorrect }, 401);
     }
     if (!(user.emailVerifiedAt instanceof Date)) {
-      return privateJson({ code: "EMAIL_VERIFICATION_REQUIRED", message: "Verify your email on the Abii website, then sign in here." }, 403);
+      // The password was correct: hand out a verification ticket, never a session.
+      const ticket = await issuePendingTicket(user.id);
+      let delivered = false;
+      try {
+        delivered = await deliverChallenge(user.id, "email_verification", code => sendVerificationEmail(user.email, user.name, code, "existing_account"));
+      } catch {
+        delivered = false;
+      }
+      return privateJson({ code: "EMAIL_VERIFICATION_REQUIRED", message: "Verify your email to continue. You can do this on the Abii website for now.", ticket, deliveryStatus: delivered ? "sent" : "unavailable" }, 403);
     }
     const token = await createMobileSession(user.id, user.sessionVersion ?? 0);
     observeSecurity({ kind: "learner-login", learnerId: user.id });

@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "./constants";
-import { getCurrentUser } from "./session";
+import { getWebUser } from "./session";
 import { recordAdminDenial } from "./admin-audit";
 import { AdminAccessError, validateAdminSession } from "./admin-session-state";
 export { AdminAccessError };
@@ -14,7 +14,7 @@ export async function adminCookieOrDeny(): Promise<string> {
   if (token) return token;
   if (jar.get(SESSION_COOKIE)?.value && (process.env.AUTH_SECRET?.length ?? 0) < 32) throw new AdminAccessError(503);
   let ordinary;
-  try { ordinary = await getCurrentUser(); } catch { throw new AdminAccessError(503); }
+  try { ordinary = await getWebUser(); } catch { throw new AdminAccessError(503); }
   await recordAdminDenial("access-denied");
   throw new AdminAccessError(ordinary ? 403 : 401);
 }

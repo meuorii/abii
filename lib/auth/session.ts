@@ -1,10 +1,11 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { activeOrdinaryAccount, User } from "@/models/User";
 import { connectToDatabase } from "@/lib/mongodb";
 import { measureServerOperation } from "@/lib/performance/server-timing";
+import { getMobileUser } from "@/lib/auth/mobile-session";
 import { SESSION_AUDIENCE, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, SESSION_DURATION_SECONDS, SESSION_ISSUER } from "@/lib/auth/constants";
 
 export { SESSION_COOKIE, SESSION_DURATION_SECONDS } from "@/lib/auth/constants";
@@ -58,7 +59,18 @@ export async function readSessionUserId(token?: string): Promise<string | null> 
   }
 }
 
+/**
+ * The signed-in learner for the web or the mobile app. When an Authorization header is present
+ * only its token counts: a bad token never falls back to the cookie.
+ */
 export const getCurrentUser = cache(async function getCurrentUser() {
+  const authorization = (await headers()).get("authorization");
+  if (authorization === null) return getWebUser();
+  return getMobileUser(new Request("http://mobile.invalid", { headers: { authorization } }));
+});
+
+/** The signed-in web learner, from the cookie only. Admin checks use this. */
+export const getWebUser = cache(async function getWebUser() {
   const cookieStore = await cookies();
   const raw = cookieStore.get(SESSION_COOKIE)?.value;
   const userId = await measureServerOperation("authentication lookup", readSessionUserId);

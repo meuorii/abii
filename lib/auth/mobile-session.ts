@@ -56,7 +56,7 @@ export async function getMobileUser(request: Request) {
   await connectToDatabase();
   const session = await MobileSession.findOne({ _id: claims.sessionId, userId: claims.userId, expiresAt: { $gt: new Date() } }).read("primary").lean();
   if (!session) return null;
-  const user = await User.findOne({ _id: claims.userId, ...activeOrdinaryAccount }).read("primary").select("name email emailVerifiedAt sessionVersion").lean();
+  const user = await User.findOne({ _id: claims.userId, ...activeOrdinaryAccount }).read("primary").select("name email createdAt profileImage settings.studyTimezone emailVerifiedAt sessionVersion").lean();
   // A password change, reset or suspension raises sessionVersion and ends older sessions.
   if (!user || !(user.emailVerifiedAt instanceof Date) || (user.sessionVersion ?? 0) !== session.sessionVersion) return null;
   return user;

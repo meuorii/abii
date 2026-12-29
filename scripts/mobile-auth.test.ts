@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
 import { test } from "node:test";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
+import "./stubs/register-next.mjs";
 
 const secret = "isolated-mobile-auth-test-secret-at-least-32-characters";
 const password = "Abii-test-password-123";
-
-// Route handlers import "next/server", which plain Node only resolves with its extension.
-registerHooks({ resolve: (specifier, context, nextResolve) => nextResolve(specifier === "next/server" ? "next/server.js" : specifier, context) });
 
 test("mobile login, session checks and logout", { timeout: 180000 }, async () => {
   const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });

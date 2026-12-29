@@ -12,7 +12,9 @@ type Context = { params: Promise<{ sessionId: string }> };
 
 async function handle(request: Request, context: Context) {
   const reveal = request.method === "POST";
-  if (reveal && !trustedAdminOrigin(request)) return privateJson({ error: "Reload Abii and try again." }, 403);
+  // The origin check protects the cookie. A token request from the mobile app has no origin and never uses the cookie.
+  const mobile = request.headers.get("authorization")?.startsWith("Bearer ") && !request.headers.has("origin");
+  if (reveal && !mobile && !trustedAdminOrigin(request)) return privateJson({ error: "Reload Abii and try again." }, 403);
   const user = await getCurrentUser();
   if (!user) return privateJson({ error: "Sign in to continue." }, 401);
   const { sessionId } = await context.params;

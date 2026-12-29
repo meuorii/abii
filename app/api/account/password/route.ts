@@ -1,7 +1,9 @@
 import { observeSecurity } from "@/lib/auth/security-evidence";
 import { NextResponse, after } from "next/server";
 import bcrypt from "bcryptjs";
+import { createMobileSession } from "@/lib/auth/mobile-session";
 import { destroySession, getCurrentUser } from "@/lib/auth/session";
+import { MobileSession } from "@/models/MobileSession";
 import { connectToDatabase } from "@/lib/mongodb";
 import { activeOrdinaryAccount, User } from "@/models/User";
 import { notifyAccountSecurityChange } from "@/lib/notifications/producers";
@@ -23,6 +25,16 @@ export async function PATCH(request: Request) {
   if (!updated) return NextResponse.json({ error: "We could not update your password. Please try again." }, { status: 500 });
   observeSecurity({ kind: "password-change", learnerId: String(account._id), operation: String(updated.sessionVersion) });
   after(async () => { await notifyAccountSecurityChange(String(account._id), "password_changed", `version-${updated.sessionVersion}`); });
+  if (request.headers.has("authorization")) {
+    // Every older phone session ended with the version bump; give this phone a new one. No cookie is touched.
+    try {
+      await MobileSession.deleteMany({ userId: account._id });
+      const token = await createMobileSession(String(account._id), updated.sessionVersion ?? 0);
+      return NextResponse.json({ message: "Password changed.", token });
+    } catch {
+      return NextResponse.json({ message: "Password changed. Please sign in again." });
+    }
+  }
   await destroySession();
   return NextResponse.json({ message: "Password changed. Please log in again.", redirectTo: "/login" });
 }

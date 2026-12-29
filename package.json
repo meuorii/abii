@@ -50,6 +50,7 @@
     "test:support-concurrency": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/support-concurrency.test.ts",
     "test:brevo": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/brevo.test.ts",
     "test:mobile-auth": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/mobile-auth.test.ts",
+    "test:mobile-api": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/mobile-api.test.ts scripts/web-auth-flows.test.ts",
     "test:auth-ui": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/auth-otp-input.test.ts",
     "test:auth-login": "node --conditions=react-server --import ./scripts/register-typescript.mjs --test scripts/auth-login-routes.test.mjs",
     "test:topic-routes": "node --test scripts/topic-routes.test.mjs",
