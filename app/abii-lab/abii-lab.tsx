@@ -36,6 +36,13 @@ const MODAL_EXAMPLES: typeof EXAMPLES = [
   { mood: "modal-logout", screen: "Log out", action: "A small goodbye wave" },
 ];
 
+const TOAST_EXAMPLES: typeof EXAMPLES = [
+  { mood: "toast-success", screen: "Success", action: "Pops up and cheers with both paws" },
+  { mood: "toast-warning", screen: "Warning", action: "Holds up a stop paw" },
+  { mood: "toast-info", screen: "Information", action: "Presents the message" },
+  { mood: "toast-error", screen: "Error", action: "Paws together, asking sorry" },
+];
+
 export function AbiiLab() {
   // "run" changes on every click so the same animation can be replayed.
   const [{ mood, run }, setClip] = useState<{ mood: AbiiMood; run: number }>({ mood: "idle", run: 0 });
@@ -49,10 +56,21 @@ export function AbiiLab() {
       </header>
 
       <div className="flex justify-center rounded-2xl border border-border bg-[#FFF9FC] p-4">
-        <AbiiMascot key={run} mood={mood} loop viewBox={mood.startsWith("modal-") ? "130 20 1000 980" : undefined} className="aspect-square w-full max-w-md" />
+        <AbiiMascot key={run} mood={mood} loop viewBox={mood.startsWith("modal-") ? "130 20 1000 980" : mood.startsWith("toast-") ? "130 40 1000 930" : undefined} className="aspect-square w-full max-w-md" />
       </div>
 
-      {[{ title: "Quiz and app", examples: EXAMPLES }, { title: "Page hero", examples: HERO_EXAMPLES }, { title: "Modals", examples: MODAL_EXAMPLES }].map((group) => (
+      {mood.startsWith("toast-") && (
+        <div className="flex flex-wrap items-end justify-center gap-8" aria-label="Toast size preview">
+          {[{ label: "Desktop toast size", width: "w-[170px]" }, { label: "Mobile toast size", width: "w-[111px]" }].map((size) => (
+            <figure key={size.label} className="flex flex-col items-center gap-2">
+              <AbiiMascot key={run} mood={mood} label="" settle viewBox="130 40 1000 930" className={`aspect-[1000/930] rounded-2xl border border-border bg-[#FFF9FC] ${size.width}`} />
+              <figcaption className="text-xs text-muted">{size.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {[{ title: "Quiz and app", examples: EXAMPLES }, { title: "Page hero", examples: HERO_EXAMPLES }, { title: "Modals", examples: MODAL_EXAMPLES }, { title: "Toasts", examples: TOAST_EXAMPLES }].map((group) => (
         <section key={group.title} className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{group.title}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

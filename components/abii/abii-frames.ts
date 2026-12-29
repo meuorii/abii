@@ -10,7 +10,9 @@ export type AbiiModalMood =
   | "modal-create" | "modal-view" | "modal-update" | "modal-delete" | "modal-confirmation"
   | "modal-information" | "modal-logout";
 
-export type AbiiMood = "idle" | "correct" | "wrong" | "results" | "welcome" | AbiiHeroMood | AbiiModalMood;
+export type AbiiToastMood = "toast-success" | "toast-warning" | "toast-info" | "toast-error";
+
+export type AbiiMood = "idle" | "correct" | "wrong" | "results" | "welcome" | AbiiHeroMood | AbiiModalMood | AbiiToastMood;
 
 /** Seconds per clip. Clips with loop: false play once. */
 export const ABII_CLIPS: Record<AbiiMood, { duration: number; loop: boolean }> = {
@@ -37,6 +39,10 @@ export const ABII_CLIPS: Record<AbiiMood, { duration: number; loop: boolean }> =
   "modal-confirmation": { duration: 6, loop: true },
   "modal-information": { duration: 6, loop: true },
   "modal-logout": { duration: 6, loop: true },
+  "toast-success": { duration: 6, loop: true },
+  "toast-warning": { duration: 6, loop: true },
+  "toast-info": { duration: 6, loop: true },
+  "toast-error": { duration: 6, loop: true },
 };
 
 const { PI, sin, cos, abs, max, min } = Math;
@@ -66,7 +72,7 @@ function jump(t: number, start: number, height = 110): [number, number] {
   return [0, 0.1 * sin((PI * (x - 0.68)) / 0.27)];
 }
 
-type Mouth = "closed" | "gentle" | "small" | "big" | "sad";
+type Mouth = "closed" | "gentle" | "small" | "big" | "sad" | "oh";
 
 type Pose = {
   back?: string;
@@ -94,6 +100,9 @@ const MOUTHS: Record<Mouth, string> = {
   small: art.smallMouth,
   big: art.bigMouth,
   sad: art.sadMouth,
+  get oh() {
+    return ohFace;
+  },
 };
 
 /** Seconds the small mouth shows between closed and big. */
@@ -520,6 +529,83 @@ function modalLogout(t: number) {
   });
 }
 
+// Toast clips: Abii pops up from the bottom edge, makes one quick gesture, then breathes quietly.
+
+/** Rises from below the card, overshoots a little, then rests. */
+const popUp = (t: number) => 420 * (1 - ramp(t, 0, 0.32)) - 22 * blinkAt(t, 0.28, 0.26);
+
+/** A small surprised "o" mouth with raised brows. */
+const ohFace =
+  `<path d="M630,406 L630,444" fill="none" stroke="#262223" stroke-width="12" stroke-linecap="round"/>` +
+  `<ellipse cx="630" cy="472" rx="24" ry="30" fill="url(#abii-mouth-in)" stroke="#262223" stroke-width="11"/>` +
+  `<path d="M478,286 Q506,266 536,278 M724,278 Q754,266 782,286" fill="none" stroke="#262223" stroke-width="10" stroke-linecap="round"/>`;
+
+function toastSuccess(t: number) {
+  const base = calm(t);
+  // Both paws shoot up to cheer, then settle a little lower and stay there.
+  const up = during(t, 0.3, 6, 0.3);
+  const cheer = during(t, 0.35, 2, 0.25);
+  const arms = 34 * (1 - up) + 10 * (1 - cheer) - 6 * blinkAt(t, 0.95, 0.45);
+  return compose({
+    ...base,
+    back: raisedArms(-arms, arms),
+    dy: popUp(t) + jump(t, 0.55, 40)[0],
+    ears: 7 * cheer,
+    eyes: t >= 0.7 && t < 1.7 ? "happy" : "open",
+    mouth: t < 0.45 ? "closed" : t < 1.9 ? "big" : "gentle",
+    blush: 0.35 + 0.4 * during(t, 0.5, 2.2),
+  });
+}
+
+function toastWarning(t: number) {
+  const base = calm(t);
+  const alert = during(t, 0.3, 2.6, 0.25);
+  const wag = during(t, 0.55, 1.75, 0.15) * sin((TAU * (t - 0.55)) / 0.6);
+  return compose({
+    ...base,
+    back: rotate(art.waveArmR, 10 + 12 * wag, 797, 615),
+    front: art.restArmL,
+    dy: popUp(t),
+    head: -4 * alert,
+    headDrop: -8 * alert,
+    ears: 10 * alert,
+    mouth: alert > 0.5 ? "oh" : "closed",
+    blush: 0.2,
+  });
+}
+
+function toastInfo(t: number) {
+  const base = calm(t);
+  const show = during(t, 0.35, 6, 0.4);
+  return compose({
+    ...base,
+    // The paw opens out toward the message on the right.
+    back: rotate(art.waveArmR, 44 + 26 * (1 - show) - 6 * blinkAt(t, 0.9, 0.5), 797, 615),
+    front: art.restArmL,
+    dy: popUp(t),
+    head: 7 * show,
+    blink: blinkAt(t, 1.1) + blinkAt(t, 3.6),
+    mouth: t >= 0.5 && t < 1.6 ? "big" : "gentle",
+  });
+}
+
+function toastError(t: number) {
+  const base = calm(t);
+  const sorry = ramp(t, 0.3, 0.75);
+  return compose({
+    ...base,
+    front: move(clappingPaws(34), `translate(0 ${(-24 - 8 * blinkAt(t, 1, 0.5) - 6 * base.breath).toFixed(1)})`),
+    dy: popUp(t),
+    head: -6 * sorry,
+    headDrop: 26 * sorry,
+    ears: -13 * sorry,
+    tail: -7,
+    mouth: "sad",
+    eyes: "sad",
+    blush: 0,
+  });
+}
+
 const CLIPS: Record<AbiiMood, (t: number) => string> = {
   idle, welcome, correct, wrong, results,
   "hero-dashboard": heroDashboard,
@@ -540,6 +626,10 @@ const CLIPS: Record<AbiiMood, (t: number) => string> = {
   "modal-confirmation": modalConfirmation,
   "modal-information": modalInformation,
   "modal-logout": modalLogout,
+  "toast-success": toastSuccess,
+  "toast-warning": toastWarning,
+  "toast-info": toastInfo,
+  "toast-error": toastError,
 };
 
 /** SVG markup for one moment of a clip. All content is static art, never user input. */

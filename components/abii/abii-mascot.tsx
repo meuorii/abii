@@ -3,7 +3,11 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import { ABII_CLIPS, abiiFrame, type AbiiMood } from "./abii-frames";
 
-const STILL_AT: Partial<Record<AbiiMood, number>> = { correct: 1, wrong: 0.8 };
+// Toast clips start below the card, so their still pose is taken after the pop-up.
+const STILL_AT: Partial<Record<AbiiMood, number>> = {
+  correct: 1, wrong: 0.8,
+  "toast-success": 1.2, "toast-warning": 1, "toast-info": 1.8, "toast-error": 1.8,
+};
 
 type AbiiMascotProps = {
   mood?: AbiiMood;
