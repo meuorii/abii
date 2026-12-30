@@ -175,10 +175,21 @@ const popAt = (content: string, t: number, start: number, x: number, y: number) 
   return s > 0 ? scaleAt(content, s, x, y) : "";
 };
 
-/** A check mark that draws itself. */
+/**
+ * A check mark that draws itself. `d` is "Mx,y ldx,dy ldx,dy"; only the drawn part is written,
+ * because react-native-svg has no pathLength to reveal a dashed line with.
+ */
 function tick(d: string, progress: number, color = PINK, width = 4) {
   if (progress <= 0) return "";
-  return `<path d="${d}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - min(1, progress)).toFixed(3)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const [x = 0, y = 0, ax = 0, ay = 0, bx = 0, by = 0] = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const first = Math.hypot(ax, ay);
+  const drawn = min(1, progress) * (first + Math.hypot(bx, by));
+  const one = min(1, drawn / first);
+  const two = max(0, drawn - first) / Math.hypot(bx, by);
+  const path =
+    `M${x},${y} l${(ax * one).toFixed(2)},${(ay * one).toFixed(2)}` +
+    (two > 0 ? ` l${(bx * two).toFixed(2)},${(by * two).toFixed(2)}` : "");
+  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
 const star = (x: number, y: number, r: number, fill = PINK, outline = "#ffffff", width = 3) => {
@@ -280,7 +291,10 @@ const openBook = (y: number) =>
 function growingKnowledge(t: number) {
   const grow = ramp(t, 0.3, 1.3);
   const leaf = (d: string, start: number, x: number, y: number) => popAt(`<path d="${d}" fill="#f76b92" stroke="#ee4f7c" stroke-width="2"/>`, t, start, x, y);
-  const stem = tick("M100,128 C101,108 97,92 100,76", grow, PINK, 6);
+  const stem =
+    grow > 0
+      ? scaleAt(`<path d="M100,128 C101,108 97,92 100,76" fill="none" stroke="${PINK}" stroke-width="6" stroke-linecap="round"/>`, grow, 100, 128)
+      : "";
   const sway = 3 * sin((t * 2 * PI) / BADGE_DURATION);
   const lines = `<path d="M62,118 q14,-4 28,3 M64,128 q14,-3 26,3 M138,118 q-14,-4 -28,3 M136,128 q-14,-3 -26,3" fill="none" stroke="#f3c6cf" stroke-width="3" stroke-linecap="round"/>`;
   return (
