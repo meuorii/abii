@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AuthSceneArt } from "./scene/auth-scene-art";
 
 type AuthLayoutProps = {
   mode: "login" | "register" | "verify" | "forgot" | "reset" | "admin-mfa";
@@ -60,23 +61,19 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
   const copy = content[mode];
   const isFlowPage = mode !== "login" && mode !== "register";
   const hasFlowHeading = mode === "verify" || mode === "forgot" || mode === "reset";
-  const artwork = mode === "register" ? "register" : "login";
+  const scene = mode === "admin-mfa" ? "login" : mode === "reset" ? "forgot" : mode;
 
   return (
     <main className="auth-page">
       <div className="auth-card">
         <section className="auth-brand-panel" aria-label="About Abii">
-          <picture className="auth-brand-art abii-enter-art">
-            <source media="(min-width: 1024px)" srcSet={`/auth/${artwork}.png`} />
-            {/* The browser selects only the artwork suited to the current layout. */}
-            <img src={`/auth/${artwork}-mobile.png`} alt="" width="1536" height="1024" />
-          </picture>
-          <div className="auth-brand-copy auth-brand-enter">
-            <div className="auth-brand-header">
+          <div className="auth-brand-copy">
+            <div className="auth-brand-header auth-brand-enter">
               <div className="auth-wordmark font-brand text-primary">abii<span className="text-primary">.</span></div>
               <p className="auth-brand-descriptor">Learn a little. Remember a lot.</p>
             </div>
-            <div className="auth-brand-message">
+            <AuthSceneArt kind={scene} />
+            <div className="auth-brand-message auth-brand-enter">
               <p className={`auth-brand-eyebrow ${mode === "login" || mode === "register" ? "text-primary" : "text-muted"}`}>{copy.eyebrow}</p>
               <h2>{mode === "login" ? <>Good to see you <span className="text-primary">again.</span></> : mode === "register" ? <>Small steps start <span className="text-primary">big things.</span></> : copy.brandHeading}</h2>
               <p className="auth-brand-description">{copy.brandDescription}</p>

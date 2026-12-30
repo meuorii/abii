@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast-provider";
 import { OtpInput } from "./otp-input";
+import { authScene } from "./scene/scene-signal";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -55,6 +56,15 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
     return () => clearTimeout(timer);
   }, [seconds, mode, step]);
 
+  const [typingPassword, setTypingPassword] = useState(false);
+  useEffect(() => {
+    authScene.hide(typingPassword && !show);
+    return () => authScene.hide(false);
+  }, [typingPassword, show]);
+  useEffect(() => {
+    if (error) authScene.react("sad");
+  }, [error]);
+
   async function call(url: string, payload: unknown) {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const data = await res.json().catch(() => ({}));
@@ -70,19 +80,23 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
       if (mode === "verify") {
         if (code.length !== 6) throw new Error("Enter all six digits.");
         const result = await call("/api/auth/verify-email", { code, next: nextPath });
+        authScene.react("happy");
         toast({ kind: "success", title: "Email verified", message: "You can now continue learning." });
         router.replace(result.redirectTo || "/dashboard");
       } else if (mode === "forgot" && step === "email") {
         setCode("");
         await call("/api/auth/forgot-password", { email });
+        authScene.react("nod");
         toast({ kind: "info", title: "Check your email", message: "If an account exists for this address, we'll send a recovery code." });
         setStep("code"); setStepChanged(true); setSeconds(60);
       } else if (mode === "forgot" && step === "code") {
         if (code.length !== 6) throw new Error("Enter all six digits.");
         await call("/api/auth/forgot-password/verify", { email, code });
+        authScene.react("happy");
         router.push("/reset-password?verified=1");
       } else {
         await call("/api/auth/forgot-password/reset", { password, confirmPassword: confirm });
+        authScene.react("happy");
         toast({ kind: "success", title: "Password updated!", message: "Your password has been changed. Please sign in again." });
         router.replace("/login");
       }
@@ -137,7 +151,7 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
         <div className="abii-enter abii-enter-4">
           <label htmlFor="password" className="block text-sm font-semibold text-foreground">New password</label>
           <div className="relative">
-            <input id="password" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={128} required disabled={busy} />
+            <input id="password" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={password} onChange={e => setPassword(e.target.value)} onFocus={() => setTypingPassword(true)} onBlur={() => setTypingPassword(false)} minLength={8} maxLength={128} required disabled={busy} />
             <button type="button" onClick={() => setShow(x => !x)} disabled={busy} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               <span key={show ? "visible" : "hidden"} className="auth-icon-swap">{show ? <EyeOff aria-hidden="true" className="h-5 w-5" /> : <Eye aria-hidden="true" className="h-5 w-5" />}</span>
             </button>
@@ -146,7 +160,7 @@ export function AuthFlowForm({ mode, nextPath = "/dashboard" }: { mode: Mode; ne
         <div className="abii-enter auth-enter-5">
           <label htmlFor="confirm" className="block text-sm font-semibold text-foreground">Confirm new password</label>
           <div className="relative">
-            <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={confirm} onChange={e => setConfirm(e.target.value)} minLength={8} maxLength={128} required disabled={busy} />
+            <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" className={`${field} pr-12`} value={confirm} onChange={e => setConfirm(e.target.value)} onFocus={() => setTypingPassword(true)} onBlur={() => setTypingPassword(false)} minLength={8} maxLength={128} required disabled={busy} />
             <button type="button" onClick={() => setShow(x => !x)} disabled={busy} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
               <span key={show ? "visible" : "hidden"} className="auth-icon-swap">{show ? <EyeOff aria-hidden="true" className="h-5 w-5" /> : <Eye aria-hidden="true" className="h-5 w-5" />}</span>
             </button>

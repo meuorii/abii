@@ -1,10 +1,11 @@
 ﻿"use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast-provider";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "./otp-input";
+import { authScene } from "./scene/scene-signal";
 import { safeAdminPath } from "@/lib/auth/redirect";
 
 export function AdminMfaForm({ next }: { next: string }) {
@@ -14,6 +15,9 @@ export function AdminMfaForm({ next }: { next: string }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  useEffect(() => {
+    if (message) authScene.react("sad");
+  }, [message]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -24,6 +28,7 @@ export function AdminMfaForm({ next }: { next: string }) {
       const response = await fetch("/api/auth/admin-mfa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, next }) });
       const result = await response.json();
       if (response.ok) {
+        authScene.react("happy");
         toast({ kind: "success", title: "Verification successful!", message: "Your administrator session is ready." });
         await new Promise<void>(resolve => {
           const waitForToastRender = () => {

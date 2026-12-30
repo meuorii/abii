@@ -8,6 +8,7 @@ import { safeAdminPath, safeNextPath } from "@/lib/auth/redirect";
 import { consumeAdminRedirectNotice } from "@/components/admin/admin-redirect-notice";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { authScene } from "./scene/scene-signal";
 
 type Mode = "login" | "register";
 type FieldErrors = Partial<Record<"name" | "email" | "password", string>>;
@@ -28,6 +29,15 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
+  const [typingPassword, setTypingPassword] = useState(false);
+  useEffect(() => {
+    authScene.hide(typingPassword && !showPassword);
+    return () => authScene.hide(false);
+  }, [typingPassword, showPassword]);
+  // Abii is sorry about anything that stopped the form.
+  useEffect(() => {
+    if (Object.keys(errors).length || (message && message !== initialMessage)) authScene.react("sad");
+  }, [errors, message, initialMessage]);
   const isRegister = mode === "register";
   useEffect(() => {
     if (mode !== "login") return;
@@ -64,12 +74,14 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
         return;
       }
       if (response.ok && result.code === "ADMIN_MFA_REQUIRED") {
+        authScene.react("happy");
         const next = safeAdminPath(new URLSearchParams(window.location.search).get("next"));
         toast({ kind: "info", title: "Password verified", message: "Enter your authenticator code to complete sign-in." });
         router.replace(`/login/mfa?next=${encodeURIComponent(next)}`);
         return;
       }
       if (result.code === "EMAIL_VERIFICATION_REQUIRED") {
+        authScene.react("happy");
         const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
         const deliveryUnavailable = result.deliveryStatus === "unavailable" || (isRegister && !response.ok);
         toast({
@@ -88,12 +100,13 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
         if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "Check your details and try again." });
         return;
       }
-      if (isRegister) { const next = safeNextPath(new URLSearchParams(window.location.search).get("next")); router.replace(`/verify-email?next=${encodeURIComponent(next)}`); return; }
+      if (isRegister) { authScene.react("happy"); const next = safeNextPath(new URLSearchParams(window.location.search).get("next")); router.replace(`/verify-email?next=${encodeURIComponent(next)}`); return; }
       if (result.code !== "AUTHENTICATED") {
         setMessage("Couldn't sign in. Check your details and try again.");
         toast({ kind: "error", title: "Unable to sign in", message: "Check your details and try again." });
         return;
       }
+      authScene.react("happy");
       toast({ kind: "success", title: "Welcome back!", message: "You're signed in and ready to continue." });
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(safeNextPath(next || result.redirectTo));
@@ -118,7 +131,7 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       <div className="abii-enter abii-enter-3">
         <label htmlFor="password" className="text-sm font-semibold text-foreground">Password</label>
         <div className="relative mt-2">
-          <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={isRegister ? "At least 8 characters" : "Enter your password"} value={password} onChange={e => setPassword(e.target.value)} className={`${fieldClass} mt-0 pr-12`} minLength={isRegister ? 8 : undefined} maxLength={128} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
+          <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={isRegister ? "At least 8 characters" : "Enter your password"} value={password} onChange={e => setPassword(e.target.value)} onFocus={() => setTypingPassword(true)} onBlur={() => setTypingPassword(false)} className={`${fieldClass} mt-0 pr-12`} minLength={isRegister ? 8 : undefined} maxLength={128} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} />
           <button type="button" onClick={() => setShowPassword(v => !v)} disabled={busy} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted transition-colors duration-150 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-hover disabled:cursor-not-allowed disabled:opacity-60" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><EyeIcon visible={showPassword} /></button>
         </div>
         {errors.password && <p id="password-error" className="mt-1.5 text-sm text-error-text">{errors.password}</p>}
