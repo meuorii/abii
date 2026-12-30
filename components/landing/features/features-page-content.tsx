@@ -1,5 +1,6 @@
 import Image, { getImageProps } from "next/image";
 import type { ReactNode } from "react";
+import { VectorBadge } from "@/components/badges/vector-badge";
 import { PageEntry } from "@/components/motion/page-entry";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion/scroll-reveal";
 import { homepageContentGridClassName } from "../home-layout";
@@ -9,6 +10,7 @@ import { featureHeading, screenshotClass, sectionSpacing, supportingCopy } from 
 import { ReviewGallery } from "./review-gallery";
 import { ScreenshotViewer } from "./screenshot-viewer";
 import { WorkspaceShowcase } from "./workspace-showcase";
+import type { BadgeId } from "@/lib/badges/types";
 
 const desktopArtwork = getImageProps({ src: "/landing/features/features-hero.png", alt: "", width: 1672, height: 941, quality: 95, sizes: "calc(100vw - 40px)" }).props;
 const tabletArtwork = getImageProps({ src: "/landing/features/features-hero-tablet.png", alt: "", width: 1252, height: 939, quality: 95, sizes: "calc(100vw - 32px)" }).props;
@@ -40,13 +42,13 @@ const insights = [
   },
 ];
 
-const badges = [
-  { name: "Hello, Abii!", src: "hello-abi-unlocked.png" },
-  { name: "Card Creator", src: "card-creator-unlocked.png" },
-  { name: "Quiz Rookie", src: "quiz-rookie-unlocked.png" },
-  { name: "Dedicated Otter", src: "dedicated-otter-unlocked.png" },
-  { name: "Mastermind Abii", src: "mastermind-abii-unlocked.png" },
-  { name: "Ultimate Scholar", src: "ultimate-scholar-unlocked.png" },
+const badges: { name: string; id: BadgeId }[] = [
+  { name: "Hello, Abii!", id: "hello-abii" },
+  { name: "Card Creator", id: "card-creator" },
+  { name: "Quiz Rookie", id: "quiz-rookie" },
+  { name: "Dedicated Otter", id: "dedicated-otter" },
+  { name: "Mastermind Abii", id: "mastermind-abii" },
+  { name: "Ultimate Scholar", id: "ultimate-scholar" },
 ];
 
 const mastheadSizes = {
@@ -175,10 +177,10 @@ function FeatureAchievements() {
         </FeatureMasthead>
       </div>
       <StaggerContainer as="ul" stagger={0.12} className="grid min-w-0 grid-cols-2 gap-5 md:gap-6 md:@min-[40rem]/features:grid-cols-3 md:@min-[52rem]/features:border-l md:@min-[52rem]/features:border-border md:max-xl:@min-[52rem]/features:pl-4 xl:col-span-7 xl:gap-8 xl:pl-6">
-        {badges.map(({ name, src }, index) => (
-          <StaggerItem as="li" index={Math.min(index, 2)} key={src}>
+        {badges.map(({ name, id }, index) => (
+          <StaggerItem as="li" index={Math.min(index, 2)} key={id}>
             <figure className="text-center">
-              <Image src={`/badges/unlocked/${src}`} alt="" width={1254} height={1254} sizes="(width < 768px) 104px, (width < 1280px) 120px, 144px" className="mx-auto h-auto w-full max-w-[104px] md:max-w-[120px] xl:max-w-[144px]" />
+              <VectorBadge badgeId={id} label="" className="mx-auto aspect-square h-auto w-full max-w-[104px] md:max-w-[120px] xl:max-w-[144px]" />
               <figcaption className="mt-2 text-xs font-semibold md:mt-2.5 md:text-[13px] xl:mt-3 xl:text-sm">{name}</figcaption>
             </figure>
           </StaggerItem>

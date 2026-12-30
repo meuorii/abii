@@ -1,16 +1,17 @@
-import Image from "next/image";
-import { getBadgeImagePath } from "@/lib/badges/images";
 import type { BadgeId } from "@/lib/badges/types";
+import { VectorBadge } from "./vector-badge";
 
 type BadgeImageProps = {
   badgeId: BadgeId;
   unlocked: boolean;
+  /** An empty string marks the artwork as decorative. */
   alt: string;
   /** CSS sizing such as `h-20 w-20` or `w-full`; artwork remains uncropped. */
   className?: string;
-  priority?: boolean;
+  /** Details and featured badges loop; grids play once. */
+  play?: "loop" | "once";
 };
 
-export function BadgeImage({ badgeId, unlocked, alt, className, priority = false }: BadgeImageProps) {
-  return <Image src={getBadgeImagePath(badgeId, unlocked)} alt={alt} width={256} height={256} sizes="(max-width: 640px) 40vw, 256px" priority={priority} className={`aspect-square h-full w-full max-w-full object-contain ${className ?? ""}`} />;
+export function BadgeImage({ badgeId, unlocked, alt, className, play }: BadgeImageProps) {
+  return <VectorBadge badgeId={badgeId} locked={!unlocked} label={alt} play={play} className={`aspect-square h-full w-full max-w-full ${className ?? ""}`} />;
 }

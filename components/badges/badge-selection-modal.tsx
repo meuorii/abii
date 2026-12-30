@@ -48,7 +48,7 @@ export function BadgeSelectionModal({ surface, earnedBadges, selectedIds, loadEr
         {[0, 1, 2].map((slot) => {
           const badge = earnedBadges.find((item) => item.id === draft[slot]);
           return <div key={slot} className={`flex min-w-0 flex-col items-center justify-center rounded-xl border p-2 text-center ${badge ? "border-primary bg-secondary-surface" : "border-dashed border-border bg-background"}`}>
-            {badge ? <><span className="flex size-10 items-center justify-center"><BadgeImage badgeId={badge.id} unlocked alt={`${badge.name} badge`} className="size-full" /></span><span className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-3 text-foreground">{badge.name}</span></> : <><span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full border border-dashed border-border text-muted">{slot + 1}</span><span className="mt-1.5 text-[10px] leading-3 text-muted">Empty slot</span></>}
+            {badge ? <><span className="flex size-10 items-center justify-center"><BadgeImage badgeId={badge.id} unlocked play="loop" alt={`${badge.name} badge`} className="size-full" /></span><span className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-3 text-foreground">{badge.name}</span></> : <><span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full border border-dashed border-border text-muted">{slot + 1}</span><span className="mt-1.5 text-[10px] leading-3 text-muted">Empty slot</span></>}
           </div>;
         })}
       </div>
@@ -59,7 +59,7 @@ export function BadgeSelectionModal({ surface, earnedBadges, selectedIds, loadEr
           const isSelected = selected.has(badge.id);
           const disabled = !isSelected && draft.length >= 3;
           return <button key={badge.id} type="button" role="checkbox" aria-checked={isSelected} aria-label={`${isSelected ? "Remove" : "Select"} ${badge.name}`} disabled={disabled || loading || saving} onClick={() => toggle(badge.id)} className={`flex min-h-[82px] min-w-0 items-center gap-2.5 rounded-xl border p-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${isSelected ? "border-primary bg-secondary-surface" : "border-border bg-surface enabled:hover:bg-surface-hover"}`}>
-            <span className="flex aspect-square w-12 shrink-0 items-center justify-center"><BadgeImage badgeId={badge.id} unlocked alt="" className="h-full w-full" /></span>
+            <span className="flex aspect-square w-12 shrink-0 items-center justify-center"><BadgeImage badgeId={badge.id} unlocked play="loop" alt="" className="h-full w-full" /></span>
             <span className="min-w-0 flex-1"><span className="block break-words text-xs font-bold leading-4 text-foreground">{badge.name}</span><span className="mt-0.5 block"><RarityIndicator rarity={badge.rarity} /></span></span>
             <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-transparent"}`}><Check className="h-4 w-4" /></span>
           </button>;

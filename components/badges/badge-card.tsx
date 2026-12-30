@@ -8,7 +8,7 @@ export function BadgeCard({ badge, onSelect }: { badge: BadgePageItem; onSelect:
   return (
     <button type="button" onClick={() => onSelect(badge)} aria-haspopup="dialog" aria-label={badge.name + ", " + status + ". View details."} className={badgeLayout.tile}>
       <span className={badgeLayout.artwork}>
-        <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt="" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.035] motion-safe:group-active:scale-[.98]" />
+        <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt="" play="loop" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.035] motion-safe:group-active:scale-[.98]" />
       </span>
       <span className={badgeLayout.name + " group-active:text-primary-active"}>{badge.name}</span>
       <span className={badgeLayout.metadata}>

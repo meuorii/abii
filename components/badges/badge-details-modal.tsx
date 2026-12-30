@@ -27,7 +27,7 @@ function EditorialBadgeDetails({ badge, date }: { badge: BadgePageItem; date: Re
       <div className="grid min-w-0 items-start gap-6 xl:gap-8 @min-[460px]/badge-details:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col items-center text-center">
           <div className="abii-enter-art aspect-square w-[clamp(96px,36cqw,128px)] max-w-full md:w-[148px] xl:w-[176px]">
-            <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={badge.name + (badge.unlocked ? " unlocked badge" : " locked badge")} priority />
+            <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={badge.name + (badge.unlocked ? " unlocked badge" : " locked badge")} play="loop" />
           </div>
           <p className="abii-enter abii-enter-1 mt-3 flex flex-wrap justify-center gap-x-2 text-xs wrap-anywhere text-muted md:text-[13px] xl:text-sm">
             <span>{RARITY_DEFINITIONS[badge.rarity].label}</span>
@@ -93,7 +93,7 @@ export function BadgeDetailsModal({ badge, onClose, collection = false }: { badg
       {collection ? <EditorialBadgeDetails badge={badge} date={date} /> : <div className="grid min-w-0 gap-4 sm:grid-cols-12 sm:items-start">
         <div className="relative mx-auto flex w-full min-w-0 flex-col items-center overflow-hidden rounded-2xl bg-secondary-surface px-4 py-4 sm:col-span-5 sm:py-5">
           <div className="abii-enter-art relative z-10 h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40">
-            <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full" priority />
+            <BadgeImage badgeId={badge.id} unlocked={badge.unlocked} alt={`${badge.name} ${badge.unlocked ? "unlocked" : "locked"} badge`} className="h-full w-full" play="loop" />
           </div>
           <div className="abii-enter abii-enter-1 relative z-10 mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.unlocked ? "bg-success-bg text-success-text" : "bg-surface/90 text-muted"}`}>

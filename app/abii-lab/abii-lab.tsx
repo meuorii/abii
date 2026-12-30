@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AbiiMascot } from "@/components/abii/abii-mascot";
 import type { AbiiMood } from "@/components/abii/abii-frames";
@@ -53,6 +54,7 @@ export function AbiiLab() {
       <header>
         <h1 className="text-2xl font-bold">Abii animation examples</h1>
         <p className="text-sm text-muted">Click an animation to watch it.</p>
+        <Link href="/abii-lab/badges" className="text-sm font-semibold text-primary hover:underline">See the animated badges</Link>
       </header>
 
       <div className="flex justify-center rounded-2xl border border-border bg-[#FFF9FC] p-4">

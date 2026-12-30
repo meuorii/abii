@@ -1,11 +1,11 @@
 import { useMemo, useRef } from "react";
-import Image from "next/image";
 import { LearnerEChart } from "@/components/charts/learner-echart";
 import { useDashboardWidth } from "@/components/dashboard/use-dashboard-width";
 import { RARITY_DEFINITIONS } from "@/lib/badges/images";
 import { badgeLayout as layout, badgeRarities } from "./badges-layout";
 import { badgeCollectionCounts, buildBadgeCollectionRing } from "./collection-presentation";
 import type { BadgePageItem } from "./types";
+import { VectorBadge } from "./vector-badge";
 
 export function CollectionProgress({ badges, onChartReady }: { badges: BadgePageItem[]; onChartReady?: () => void }) {
   const ring = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function RarityOverview({ badges }: { badges: BadgePageItem[] }) {
           return <div key={rarity} className={layout.rarityItem}>
             <dt className={layout.rarityLabel + " order-last"}>{definition.label}</dt>
             <dd className={layout.rarityItem + " w-full"}>
-              <Image src={definition.medalImage} alt="" width={88} height={88} sizes="(min-width: 1280px) 88px, (min-width: 768px) 72px, 56px" className={layout.medal} />
+              <VectorBadge badgeId={`medal-${rarity}`} play="loop" label="" className={layout.medal} />
               <span className={layout.countLine + " " + layout.rarityCount}>
                 <span className={layout.rarityEarned}>{earned}</span>
                 <span className={layout.rarityTotal}><span aria-hidden="true">/</span><span className="sr-only"> of </span> {total}</span>
