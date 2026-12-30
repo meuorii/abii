@@ -1,0 +1,141 @@
+import "server-only";
+import type { ProgressPayload } from "@/components/progress/progress-types";
+import { connectToDatabase } from "@/lib/mongodb";
+import { getSubjectMastery } from "@/lib/quiz/service";
+import { normalizeStudyTimezone, recentStudyDayKeys, studyDayKey } from "@/lib/badges/study-day";
+import { loadProgressReviewActivity, loadProgressSessionAnalytics } from "@/lib/progress/analytics";
+import { rankChallengingCards } from "@/lib/progress/challenging-cards";
+
+const percent = (numerator: number, denominator: number) => denominator ? Math.round((numerator / denominator) * 100) : null;
+
+type Learner = { _id: Parameters<typeof getSubjectMastery>[0]; settings?: { studyTimezone?: string | null } | null };
+
+/** Everything the Progress page shows. The web page and the mobile app read the same numbers. */
+export async function loadProgressPayload(user: Learner): Promise<ProgressPayload> {
+  await connectToDatabase();
+
+  const userId = user._id;
+  const now = new Date();
+  const timezone = normalizeStudyTimezone(user.settings?.studyTimezone);
+  const todayKey = studyDayKey(now, timezone);
+
+  const [mastery, sessionAnalytics] = await Promise.all([
+    getSubjectMastery(userId, undefined, { includeHistory: false, studyTimezone: timezone, includeCatalog: true, includeReviewDays: false }),
+    loadProgressSessionAnalytics(userId, timezone, todayKey),
+  ]);
+
+  const subjects = mastery.subjectCatalog ?? [];
+  const topics = mastery.topicCatalog ?? [];
+
+  const flashcards = mastery.cardSummaries;
+  const reviewActivity = await loadProgressReviewActivity(userId, flashcards.map((card) => card.id), timezone, todayKey);
+
+  const subjectNameById = new Map(subjects.map((s) => [s.id, s.name]));
+  const topicCardCounts = new Map<string, number>();
+  const topicSubjectById = new Map(topics.map((topic) => [topic.id, topic.subjectId]));
+  const subjectStats = new Map<string, { total: number; reviewed: Set<string>; correct: number; answered: number }>();
+  for (const subject of subjects) subjectStats.set(subject.id, { total: 0, reviewed: new Set(), correct: 0, answered: 0 });
+  const cardSubject = new Map<string, string>();
+  const cardById = new Map<string, (typeof flashcards)[number]>();
+  for (const card of flashcards) {
+    const subjectId = card.subjectId;
+    const stats = subjectStats.get(subjectId);
+    if (stats) stats.total += 1;
+    cardSubject.set(card.id, subjectId);
+    cardById.set(card.id, card);
+    if (card.topicId && topicSubjectById.get(card.topicId) === subjectId) {
+      const topicId = card.topicId;
+      topicCardCounts.set(topicId, (topicCardCounts.get(topicId) ?? 0) + 1);
+    }
+  }
+
+  let correctAll = 0;
+  let answeredAll = 0;
+  const activity = recentStudyDayKeys(todayKey, 90).map((date) => {
+    const [year, month, day] = date.split("-").map(Number);
+    const label = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+    return { date, label, sessions: 0, cards: 0 };
+  });
+  const activityIndex = new Map(activity.map((item, index) => [item.date, index]));
+  for (const [cardId, attempts] of mastery.reviewStatsByCard) {
+    correctAll += attempts.correct;
+    answeredAll += attempts.total;
+    const subjectId = cardSubject.get(cardId);
+    const subject = subjectId ? subjectStats.get(subjectId) : undefined;
+    if (subject) {
+      subject.correct += attempts.correct;
+      subject.answered += attempts.total;
+      if (attempts.total > 0) subject.reviewed.add(cardId);
+    }
+  }
+  for (const { date, count } of reviewActivity) {
+    const index = activityIndex.get(date);
+    if (index !== undefined) activity[index].cards = count;
+  }
+  for (const { date, count } of sessionAnalytics.sessionActivity) {
+    const index = activityIndex.get(date);
+    if (index !== undefined) activity[index].sessions = count;
+  }
+
+  const subjectPerformance = subjects.map((subject) => {
+    const id = subject.id;
+    const stats = subjectStats.get(id)!;
+    const requirements = mastery.bySubject.get(id);
+    return {
+      id,
+      name: subject.name,
+      totalCards: stats.total,
+      reviewed: stats.reviewed.size,
+      accuracy: stats.answered ? percent(stats.correct, stats.answered) : null,
+      progress: requirements?.progress ?? null,
+      mastered: requirements?.mastered ?? null,
+      usable: requirements?.usable ?? 0,
+      completedRequirements: requirements?.completedRequirements ?? null,
+      totalRequirements: requirements?.totalRequirements ?? null,
+    };
+  }).sort((a, b) => (a.accuracy ?? 101) - (b.accuracy ?? 101));
+
+  const topicPerformance = topics.map((topic) => {
+    const id = topic.id;
+    const subjectId = topic.subjectId;
+    const stats = mastery.byTopic.get(id);
+    return { id, subjectId, subject: subjectNameById.get(subjectId) ?? "Subject", name: topic.name, totalCards: topicCardCounts.get(id) ?? 0, mastered: stats?.mastered ?? null, usable: stats?.usable ?? 0, progress: stats?.progress ?? null, completedRequirements: stats?.completedRequirements ?? null, totalRequirements: stats?.totalRequirements ?? null };
+  });
+
+  const groupedCardReviews = rankChallengingCards([...mastery.reviewStatsByCard].map(([id, value]) => ({
+    _id: id,
+    total: value.total,
+    wrong: value.wrong,
+    latestAt: value.latestReviewedAt?.getTime() ?? 0,
+    latestId: value.latestReviewId ?? "",
+  })));
+  const challengingCards = groupedCardReviews.map((item) => {
+    const card = cardById.get(String(item._id));
+    if (!card) return null;
+    return {
+      id: card.id,
+      question: card.question,
+      subject: subjectNameById.get(card.subjectId) ?? "Subject",
+      wrong: item.wrong,
+      total: item.total,
+      wrongRate: percent(item.wrong, item.total) ?? 0,
+      subjectId: card.subjectId,
+    };
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const lowerAccuracySubjects = subjectPerformance.filter((s) => s.accuracy !== null && (subjectStats.get(s.id)?.answered ?? 0) >= 3).slice(0, 3);
+  const serializedSessions = sessionAnalytics.recentSessions.map((session) => {
+    const type = session.quizType === "multiple-choice" ? "Multiple Choice" : session.quizType === "true-false" ? "True or False" : session.quizType === "identification" ? "Identification" : session.quizType === "random" ? "Random" : "Quiz";
+    return { id: session.id, subject: session.subject, type, date: session.date.toISOString(), correct: session.correct, answered: session.answered, accuracy: percent(session.correct, session.answered) };
+  });
+
+  return {
+    summary: { totalReviews: answeredAll, accuracy: percent(correctAll, answeredAll), sessions: sessionAnalytics.sessionCount, masteredCards: mastery.overall.mastered, totalCards: mastery.overall.total, masteryProgress: mastery.overall.progress, completedRequirements: mastery.overall.completedRequirements, totalRequirements: mastery.overall.totalRequirements },
+    activity,
+    subjects: subjectPerformance,
+    topics: topicPerformance,
+    challengingCards,
+    lowerAccuracySubjects,
+    recentSessions: serializedSessions,
+  };
+}

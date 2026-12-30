@@ -30,7 +30,7 @@ test("topic filtering retains source order and the requested collections use the
 
 test("Progress route keeps owned analytics and the existing recent-history limit", async () => {
   const [route, analytics, service] = await Promise.all([
-    readFile("app/(authenticated)/progress/page.tsx", "utf8"),
+    Promise.all([readFile("app/(authenticated)/progress/page.tsx", "utf8"), readFile("lib/progress/dashboard.ts", "utf8")]).then(files => files.join("\n")),
     readFile("lib/progress/analytics.ts", "utf8"),
     readFile("lib/quiz/service.ts", "utf8"),
   ]);
