@@ -135,7 +135,18 @@ const supportRoom=()=>room(W,H,FL,"#E9F6F1","#FFEAE4","#E7CDB8")+terrazzo(W,H,FL
   shadow(1020,724,300)+R(790,580,460,142,26,"#EDC29A")+[860,940,1100,1180].map(x=>R(x,610,7,92,4,"#C99573",'opacity=".45"')).join("")+R(772,560,496,34,14,"#F9DFC2")+R(962,626,118,46,14,"#FFF6F4")+`<text x="1021" y="657" font-family="Onest,sans-serif" font-size="22" font-weight="700" fill="#30262B" text-anchor="middle">Help</text>`+
   P("M830 560a30 28 0 0 1 60 0z","#F2C66A")+C(860,530,7,"#C99573")+card(1150,522,-6)+card(1180,526,8)+monstera(1355,FL+66,1,1)+monstera(680,FL+56,.7,3);
 const mini=(w,h,c1,c2,floor,body)=>shell(w,h,room(w,h,h*.76,c1,c2,floor)+body);
+// 404: a large flat "404" with Abii searching it through a magnifying glass. The page draws the background.
+const lostArt=()=>{
+  const four=(x)=>{const d=`M${x+40} 150L${x-60} 352H${x+82}M${x+40} 150V450`;return L(d,"#4B3A40",60,'opacity=".08" stroke-linejoin="round" transform="translate(12 14)"')+L(d,"#F8A6BE",60,'stroke-linejoin="round"')+L(`M${x+30} 160L${x-48} 318`,"#FFFFFF",12,'opacity=".55"')};
+  const ring=C(1022,312,135,"none",'stroke="#4B3A40" stroke-width="56" opacity=".06"')+C(1010,300,135,"none",'stroke="#F8769C" stroke-width="56"');
+  const lens=L("M1064 372L1036 466","#B07D62",30)+C(1082,300,82,"#FFFFFF",'opacity=".28"')+C(1082,300,82,"none",'stroke="#8A5A50" stroke-width="22"')+L("M1040 272q14-28 44-34","#FFFFFF",12);
+  const mark=(x,y,size,fill)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}">?</text>`;
+  return shadow(1010,792,170)+four(720)+ring+four(1280)+
+    abii(1010,790,.40,{alt:["sparkle","bigMouth",1],arms:"raise",eyes:"lookup",mouth:"o",head:-5,idle:"sway",nod:"tilt",tool:lens})+
+    anim("bob",mark(846,452,66,"#F8769C"))+anim("bob",mark(806,506,40,"#B89AC6"),1.6);
+};
 const scenes={
+  notfound:()=>({w:850,h:740,body:G(lostArt(),"translate(-590 -100)")}),
   home:()=>shell(W,H,homeRoom(true)),
   features:()=>shell(W,H,featuresRoom()),
   blogs:()=>shell(W,H,nook()),
