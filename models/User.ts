@@ -33,6 +33,11 @@ const userSchema = new Schema({
   name: { type: String, required: [true, "Name is required"], trim: true, minlength: [1, "Name cannot be empty"], maxlength: [80, "Name must be 80 characters or fewer"] },
   email: { type: String, required: [true, "Email is required"], trim: true, lowercase: true, maxlength: [254, "Email must be 254 characters or fewer"], match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address"] },
   passwordHash: { type: String, required: [true, "Password hash is required"], select: false, minlength: [1, "Password hash cannot be empty"] },
+  // Sign-up consent. Accounts created before it have none of these and keep working.
+  ageGroup: { type: String, enum: ["13-17", "18+"] },
+  guardianConfirmed: { type: Boolean },
+  termsAcceptedAt: { type: Date },
+  termsVersion: { type: String, maxlength: 20 },
   // Missing legacy values remain unverified; never infer verification during migration.
   emailVerifiedAt: { type: Date, default: null },
   // Internal ownership marker used only by the explicitly invoked demo seeder.
@@ -57,7 +62,7 @@ userSchema.index({ emailVerifiedAt: 1, _id: 1 }, { name: "verified_users_cursor"
   const cached = mongoose.models.User;
   if (
     cached &&
-    (!cached.schema.path("hintPeriod") || !cached.schema.path("role") || cached.schema.path("adminMutationVersion") || !cached.schema.path("settings") ||
+    (!cached.schema.path("hintPeriod") || !cached.schema.path("termsVersion") || !cached.schema.path("role") || cached.schema.path("adminMutationVersion") || !cached.schema.path("settings") ||
       !cached.schema.path("profileImage") ||
       !cached.schema.path("profileImagePublicId") ||
       !cached.schema.path("emailVerifiedAt") ||

@@ -9,9 +9,12 @@ import { consumeAdminRedirectNotice } from "@/components/admin/admin-redirect-no
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authScene } from "./scene/scene-signal";
+import { emptyConsent } from "./consent-fields";
+import { ConsentDialog } from "./consent-dialog";
+import { validateConsent, type AuthFieldErrors } from "@/lib/auth/validation";
 
 type Mode = "login" | "register";
-type FieldErrors = Partial<Record<"name" | "email" | "password", string>>;
+type FieldErrors = AuthFieldErrors;
 
 function EyeIcon({ visible }: { visible: boolean }) {
   const Icon = visible ? EyeOff : Eye;
@@ -24,6 +27,8 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [consent, setConsent] = useState(emptyConsent);
+  const [asking, setAsking] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState(initialMessage);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -60,10 +65,26 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
     if (password.length < (isRegister ? 8 : 1)) {
       setErrors({ password: isRegister ? "Your password must contain at least 8 characters." : "Enter your password to sign in." }); setBusy(false); submitting.current = false; return;
     }
+    // Sign-up asks for age and agreement in a dialog before anything is sent.
+    if (isRegister) { setAsking(true); setBusy(false); submitting.current = false; return; }
+    await send();
+  }
+
+  async function agreeAndCreate() {
+    if (submitting.current) return;
+    const consentErrors = validateConsent(consent).errors;
+    setErrors(consentErrors); setMessage("");
+    if (Object.keys(consentErrors).length) return;
+    submitting.current = true;
+    setBusy(true);
+    await send();
+  }
+
+  async function send() {
     try {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isRegister ? { name: name.trim(), email: email.trim(), password } : { email: email.trim(), password }),
+        body: JSON.stringify(isRegister ? { name: name.trim(), email: email.trim(), password, ...consent } : { email: email.trim(), password }),
       });
       const result = await response.json().catch(() => ({}));
       // The response code is authoritative: HTTP 202 is a successful pending
@@ -95,6 +116,8 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
         return;
       }
       if (!response.ok) {
+        // Anything that is not about consent is fixed on the form behind the dialog.
+        if (!["ageGroup", "acceptTerms", "guardianConfirmed"].some((key) => result.errors?.[key])) setAsking(false);
         setMessage(isRegister ? (result.message || "Couldn't create your account. Check your details and try again.") : "Couldn't sign in. Check your details and try again.");
         setErrors(result.errors || {});
         if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "Check your details and try again." });
@@ -111,6 +134,7 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(safeNextPath(next || result.redirectTo));
     } catch {
+      setAsking(false);
       setMessage("We couldn't connect just now. Please try again in a moment.");
       if (!isRegister) toast({ kind: "error", title: "Unable to sign in", message: "We couldn't connect. Please try again." });
     } finally { submitting.current = false; setBusy(false); }
@@ -138,6 +162,7 @@ export function AuthForm({ mode, initialMessage = "" }: { mode: Mode; initialMes
         {!isRegister && <div className="mt-2 text-right"><Link href="/forgot-password" className="rounded-sm text-xs font-semibold text-primary hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover">Forgot password?</Link></div>}
         {isRegister && <p className="mt-2 text-xs text-muted">Use 8–128 characters.</p>}
       </div>
+      {isRegister && <ConsentDialog open={asking} busy={busy} value={consent} onChange={setConsent} errors={errors} onCancel={() => setAsking(false)} onConfirm={() => void agreeAndCreate()} />}
       {message && <p role="alert" aria-live="assertive" className="rounded-lg border border-error bg-error-bg px-3.5 py-3 text-sm leading-5 text-error-text">{message}</p>}
       <Button type="submit" disabled={busy} size="lg" className="!mt-6 abii-enter abii-enter-4 w-full">
         {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}

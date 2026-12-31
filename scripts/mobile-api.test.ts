@@ -34,7 +34,7 @@ test("a learner can go from register to results using only the mobile API", { ti
     await Promise.all(Object.values(mongoose.models).map(model => model.init().catch(() => undefined)));
 
     async function signUp(name: string, email: string) {
-      const created = await call("auth/mobile/register", "POST", { name, email, password });
+      const created = await call("auth/mobile/register", "POST", { name, email, password, ageGroup: "18+", acceptTerms: true });
       assert.equal(created.status, 201);
       assert.ok(created.body.ticket);
       const code = sentCodes.at(-1)!.code;
@@ -49,7 +49,7 @@ test("a learner can go from register to results using only the mobile API", { ti
     }
 
     // An unverified login gets a ticket, never a token.
-    const pending = await call("auth/mobile/register", "POST", { name: "Later", email: "later@example.invalid", password });
+    const pending = await call("auth/mobile/register", "POST", { name: "Later", email: "later@example.invalid", password, ageGroup: "18+", acceptTerms: true });
     assert.equal(pending.status, 201);
     const unverified = await call("auth/mobile/login", "POST", { email: "later@example.invalid", password });
     assert.equal(unverified.status, 403);

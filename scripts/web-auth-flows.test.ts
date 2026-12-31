@@ -21,10 +21,19 @@ test("web register, verify, resend and password recovery keep their behaviour", 
       const response = await handler(jsonRequest("/api", body));
       return { status: response.status, body: await response.json() };
     };
-    const account = { name: "Web Student", email: "web@example.invalid", password: "Abii-test-password-123" };
+    const account = { name: "Web Student", email: "web@example.invalid", password: "Abii-test-password-123", ageGroup: "13-17", acceptTerms: true, guardianConfirmed: true };
 
     assert.equal((await call(register, { name: "", email: "bad", password: "1" })).status, 400);
+    const noConsent = await call(register, { name: account.name, email: account.email, password: account.password });
+    assert.equal(noConsent.status, 400);
+    assert.deepEqual(Object.keys(noConsent.body.errors).sort(), ["acceptTerms", "ageGroup"]);
+    assert.equal((await call(register, { ...account, guardianConfirmed: false })).status, 400);
     const created = await call(register, account);
+    const saved = await User.findOne({ email: account.email }).lean();
+    assert.equal(saved?.ageGroup, "13-17");
+    assert.equal(saved?.guardianConfirmed, true);
+    assert.ok(saved?.termsAcceptedAt);
+    assert.ok(saved?.termsVersion);
     assert.equal(created.status, 201);
     assert.equal(created.body.code, "EMAIL_VERIFICATION_REQUIRED");
     assert.ok(context.jar.has("abii_pending_verification"));

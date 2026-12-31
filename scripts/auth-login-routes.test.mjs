@@ -225,7 +225,7 @@ test("existing account login routes unverified users through OTP and preserves v
 
     const injectedFields = { role: "admin", suspendedAt: now, sessionVersion: 500, mfa: { enrolled: true } };
     const email = "ordinary-phase-two@example.invalid";
-    await post("/api/auth/register", { name: "Ordinary", email, password: fixturePassword, ...injectedFields });
+    await post("/api/auth/register", { name: "Ordinary", email, password: fixturePassword, ageGroup: "18+", acceptTerms: true, ...injectedFields });
     const users = db.collection("users");
     const registered = await users.findOne({ email });
     assert.equal(registered.role, "user");
@@ -289,7 +289,7 @@ test("existing account login routes unverified users through OTP and preserves v
     const wrongAdminPassword = await adminPost("/api/auth/login", { email: adminEmail, password: "incorrect" }, "");
     assert.equal(wrongAdminPassword.status, 401);
     assert.deepEqual(await wrongAdminPassword.json(), wrong.body);
-    assert.equal((await post("/api/auth/register", { name: "Attempted duplicate", email: adminEmail, password: fixturePassword, role: "admin" })).response.status, 409);
+    assert.equal((await post("/api/auth/register", { name: "Attempted duplicate", email: adminEmail, password: fixturePassword, role: "admin", ageGroup: "18+", acceptTerms: true })).response.status, 409);
     assert.equal(await users.countDocuments({ email: adminEmail }), 0);
     assert.deepEqual((await post("/api/auth/forgot-password", { email: adminEmail })).body, recoveryResponse.body);
     assert.equal((await post("/api/auth/forgot-password/verify", { email: adminEmail, code: "123456" })).response.status, 400);

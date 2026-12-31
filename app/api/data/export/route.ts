@@ -16,7 +16,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please log in to export your data." }, { status: 401 });
   await connectToDatabase();
-  const account = await User.findById(user._id).select("name email createdAt settings +studyHistoryClearedAt").lean();
+  const account = await User.findById(user._id).select("name email createdAt ageGroup guardianConfirmed termsAcceptedAt termsVersion settings +studyHistoryClearedAt").lean();
   const visibleAfter = account?.studyHistoryClearedAt;
   const [subjects, topics, folders, subjectFolders, flashcards, reviews, sessions, completionEvidence, notifications] = await Promise.all([
     Subject.find({ userId: user._id }).select("name subjectFolderId createdAt updatedAt").lean(),

@@ -158,6 +158,7 @@ export function SupportPageContent({ notice }: { notice?: string | null }) {
               </StaggerContainer>
             </section>
             <ContactCard />
+            <p className="mt-6 text-sm leading-relaxed text-muted">Read our <Link className={textAction} href="/privacy">Privacy Policy</Link>, <Link className={textAction} href="/terms">Terms</Link>, or how to <Link className={textAction} href="/delete-account">delete your account</Link>.</p>
           </div>
         </div>
       </main>

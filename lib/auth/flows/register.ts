@@ -3,8 +3,9 @@ import bcrypt from "bcryptjs";
 import { adminEmailReserved } from "@/lib/auth/admin-identity";
 import { deliverChallenge } from "@/lib/auth/challenges";
 import { rateAllowed, rateAllowedByTrustedIp } from "@/lib/auth/http";
-import { validateRegistration } from "@/lib/auth/validation";
+import { validateConsent, validateRegistration } from "@/lib/auth/validation";
 import { sendVerificationEmail } from "@/lib/email/brevo";
+import { TERMS_VERSION } from "@/lib/legal";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { reply, tooMany, type FlowResult } from "./result";
@@ -20,7 +21,9 @@ export async function registerLearner(request: Request, issueTicket: (userId: st
     return reply(400, { message: "Please enter your name, email, and password." });
   }
   const { errors, values } = validateRegistration({ name: data.name, email: data.email, password: data.password });
-  if (Object.keys(errors).length) return reply(400, { message: "Please check the highlighted fields.", errors });
+  const consent = validateConsent(data);
+  const allErrors = { ...errors, ...consent.errors };
+  if (Object.keys(allErrors).length) return reply(400, { message: "Please check the highlighted fields.", errors: allErrors });
   if (!(await rateAllowed("register", values.email, 5, 60 * 60_000))) return tooMany();
   if (!(await rateAllowedByTrustedIp(request, "register-ip", 20, 60 * 60_000))) return tooMany();
 
@@ -36,6 +39,10 @@ export async function registerLearner(request: Request, issueTicket: (userId: st
       passwordHash,
       profileImage: null,
       profileImagePublicId: null,
+      ageGroup: consent.values.ageGroup,
+      guardianConfirmed: consent.values.guardianConfirmed,
+      termsAcceptedAt: new Date(),
+      termsVersion: TERMS_VERSION,
     });
     createdUser = { id: user.id, name: user.name };
     const delivered = await deliverChallenge(user.id, "email_verification", code => sendVerificationEmail(values.email, user.name, code, "registration"));

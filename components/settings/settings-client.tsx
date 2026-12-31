@@ -226,6 +226,7 @@ export function SettingsClient({ initialUser }: { initialUser: { settings?: Part
             <ManagementRow title="Privacy Information" description="Review what each data control removes or retains.">
               <Button type="button" variant="secondary" onClick={() => setPrivacyOpen(true)} className={layout.button + " shrink-0"}>Learn More</Button>
             </ManagementRow>
+            <p className="flex flex-wrap gap-x-5 gap-y-2 pt-3 text-sm"><a className="font-semibold text-foreground underline decoration-primary underline-offset-4" href="/privacy">Privacy Policy</a><a className="font-semibold text-foreground underline decoration-primary underline-offset-4" href="/terms">Terms and Conditions</a><a className="font-semibold text-foreground underline decoration-primary underline-offset-4" href="/delete-account">How to delete your account</a></p>
           </div>
         </SectionCard>
 

@@ -1,4 +1,17 @@
-export type AuthFieldErrors = Partial<Record<"name" | "email" | "password", string>>;
+import { AGE_GROUPS, type AgeGroup } from "../legal";
+
+export type AuthFieldErrors = Partial<Record<"name" | "email" | "password" | "ageGroup" | "acceptTerms" | "guardianConfirmed", string>>;
+
+/** Sign-up consent. Only an explicit `true` counts, and 13-17 also needs a parent or guardian's permission. */
+export function validateConsent(input: { ageGroup?: unknown; acceptTerms?: unknown; guardianConfirmed?: unknown }) {
+  const errors: AuthFieldErrors = {};
+  const ageGroup = AGE_GROUPS.find((group) => group === input.ageGroup);
+  const minor = ageGroup === "13-17";
+  if (!ageGroup) errors.ageGroup = "Choose your age group.";
+  if (input.acceptTerms !== true) errors.acceptTerms = "Please agree to the Terms and Privacy Policy.";
+  if (minor && input.guardianConfirmed !== true) errors.guardianConfirmed = "Please get your parent or guardian's permission first.";
+  return { errors, values: { ageGroup: ageGroup as AgeGroup, guardianConfirmed: minor && input.guardianConfirmed === true } };
+}
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
