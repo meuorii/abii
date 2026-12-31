@@ -39,8 +39,8 @@ function lockScroll(target: HTMLElement) {
   };
 }
 
-export function Modal({ open, onClose, action, title, description, children, footer, busy = false, size = "md", mascotSrc, alert = false, headerLayout = "default", presentation = "default", eyebrow, accent }: {
-  open: boolean; onClose: () => void; action: ModalAction; title: string; description?: string; children: ReactNode; footer?: ReactNode; busy?: boolean; size?: "sm" | "md" | "wide" | "lg"; mascotSrc?: string; alert?: boolean; headerLayout?: "default" | "badge-details" | "badge-collection" | "settings-detail"; presentation?: "default" | "editorial"; eyebrow?: string; accent?: string;
+export function Modal({ open, onClose, action, title, description, children, footer, busy = false, size = "md", mascotSrc, alert = false, headerLayout = "default", presentation = "default", eyebrow, accent, learner = false }: {
+  open: boolean; onClose: () => void; action: ModalAction; title: string; description?: string; children: ReactNode; footer?: ReactNode; busy?: boolean; size?: "sm" | "md" | "wide" | "lg"; mascotSrc?: string; alert?: boolean; headerLayout?: "default" | "badge-details" | "badge-collection" | "settings-detail"; presentation?: "default" | "editorial"; eyebrow?: string; accent?: string; learner?: boolean;
 }) {
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const badgeDetailsHeader = headerLayout === "badge-details";
@@ -61,7 +61,7 @@ export function Modal({ open, onClose, action, title, description, children, foo
     if (!mounted || !present) return;
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setAdminTheme(Boolean(previousFocus.current?.closest(".admin-shell")));
-    setLearnerTheme(Boolean(scrollRootRef || previousFocus.current?.closest(".learner-theme")));
+    setLearnerTheme(Boolean(learner || scrollRootRef || previousFocus.current?.closest(".learner-theme")));
     const releases = [lockScroll(document.body)];
     const scrollRoot = scrollRootRef?.current;
     if (scrollRoot && scrollRoot !== document.body) releases.push(lockScroll(scrollRoot));
@@ -79,7 +79,7 @@ export function Modal({ open, onClose, action, title, description, children, foo
       for (const release of releases.reverse()) release();
       previousFocus.current?.focus({ preventScroll: true });
     };
-  }, [mounted, present, scrollRootRef]);
+  }, [mounted, present, scrollRootRef, learner]);
   if (!mounted || !present) return null;
   const modalContent = <div aria-hidden={!present} className={`abii-modal-overlay ${adminTheme ? "admin-modal-theme" : ""} ${learnerTheme ? "learner-modal-theme" : ""} fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto overscroll-contain bg-foreground/40 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-[3px] sm:p-5 ${open ? "" : "abii-modal-overlay-out"}`} onMouseDown={(e) => { if (open && e.target === e.currentTarget && !busyRef.current) closeRef.current(); }}>
     <section ref={dialogRef} tabIndex={-1} inert={!present} role={alert ? "alertdialog" : "dialog"} aria-modal={present ? "true" : undefined} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} className={`abii-modal-panel relative my-auto flex max-h-[min(94dvh,900px)] w-full flex-col overflow-hidden ${spaciousEditorial ? "rounded-[20px] md:rounded-3xl" : learnerTheme ? "rounded-2xl" : "rounded-[24px]"} border border-border bg-surface shadow-[0_24px_80px_rgba(53,28,39,0.24)] ${open ? "" : "abii-modal-panel-out"} ${size === "sm" ? "max-w-[480px]" : size === "lg" ? "max-w-[680px]" : size === "wide" ? "max-w-[640px]" : "max-w-[570px]"}`}>
