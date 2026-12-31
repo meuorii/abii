@@ -1,4 +1,5 @@
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { VectorBadge } from "@/components/badges/vector-badge";
 import { PageEntry } from "@/components/motion/page-entry";
@@ -6,15 +7,16 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/motion
 import { homepageContentGridClassName } from "../home-layout";
 import { LandingFooter } from "../landing-footer";
 import { LandingNav } from "../landing-nav";
+import { SceneHero, heroTextClassName, heroTitleClassName } from "../scene/scene-hero";
+import { buttonClassNames } from "@/components/ui/button";
 import { featureHeading, screenshotClass, sectionSpacing, supportingCopy } from "./feature-styles";
 import { ReviewGallery } from "./review-gallery";
 import { ScreenshotViewer } from "./screenshot-viewer";
 import { WorkspaceShowcase } from "./workspace-showcase";
 import type { BadgeId } from "@/lib/badges/types";
 
-const desktopArtwork = getImageProps({ src: "/landing/features/features-hero.png", alt: "", width: 1672, height: 941, quality: 95, sizes: "calc(100vw - 40px)" }).props;
-const tabletArtwork = getImageProps({ src: "/landing/features/features-hero-tablet.png", alt: "", width: 1252, height: 939, quality: 95, sizes: "calc(100vw - 32px)" }).props;
-const mobileArtwork = getImageProps({ src: "/landing/features/features-hero-mobile.png", alt: "", width: 626, height: 939, quality: 95, sizes: "calc(100vw - 20px)" }).props;
+const heroButton = buttonClassNames({ variant: "primary", size: "md", className: "mt-6 min-h-12 rounded-full px-7 py-3 text-sm font-semibold md:text-base xl:mt-8" });
+const stage = "rounded-[28px] bg-gradient-to-br from-secondary-surface to-surface-hover p-3 md:p-6 xl:rounded-[36px] xl:p-10";
 
 const flashcards = [
   {
@@ -56,7 +58,6 @@ const mastheadSizes = {
   flashcards: "text-[32px] md:text-[40px] xl:text-[56px]",
   practice: "text-[32px] md:text-[44px] xl:text-[64px]",
   progress: "text-[32px] md:text-[48px] xl:text-[64px]",
-  achievements: "text-[30px] md:text-[40px] xl:text-[56px]",
 };
 
 function FeatureMasthead({ section, eyebrow, children, description }: {
@@ -78,34 +79,21 @@ function FeatureMasthead({ section, eyebrow, children, description }: {
 
 function FeaturesHero() {
   return (
-    <section aria-labelledby="features-title" className="relative isolate grid overflow-hidden rounded-[20px] bg-secondary-surface max-md:min-h-[clamp(520px,75svh,680px)] md:aspect-[4/3] md:rounded-3xl xl:aspect-video xl:rounded-[28px]">
-      <PageEntry aria-hidden="true" className="pointer-events-none absolute inset-0" distance={0} duration={0.95}>
-        <picture>
-          <source media="(width < 768px)" srcSet={mobileArtwork.srcSet} sizes={mobileArtwork.sizes} />
-          <source media="(768px <= width < 1280px)" srcSet={tabletArtwork.srcSet} sizes={tabletArtwork.sizes} />
-          <img {...desktopArtwork} alt="" fetchPriority="high" loading="eager" className="absolute inset-0 size-full object-cover object-center max-md:object-left-top" />
-        </picture>
+    <SceneHero scene="features" titleId="features-title" label="Abii holding a folder in a flashcard workshop">
+      <PageEntry delay={0.12}>
+        <h1 id="features-title" className={heroTitleClassName}>
+          Everything you need to make <span className="text-primary">learning stick.</span>
+        </h1>
       </PageEntry>
-      <div className="relative pb-12 pt-[calc(88px+env(safe-area-inset-top))] md:pb-10 md:pt-[calc(104px+env(safe-area-inset-top))] xl:flex xl:items-center xl:pb-12">
-        <div className={homepageContentGridClassName}>
-          <div className="@container/feature-cover w-full max-w-[16rem] md:max-w-[43%] xl:max-w-[50%]">
-            <PageEntry delay={0.12}>
-              <h1 id="features-title" className="max-w-[16ch] text-[clamp(28px,13cqi,32px)] font-bold leading-[1.1] tracking-[-.03em] [overflow-wrap:anywhere] md:text-[clamp(40px,12.5cqi,56px)] md:leading-[1.08] md:tracking-[-.035em] xl:text-[clamp(64px,12.5cqi,80px)] xl:leading-[1.05] xl:tracking-[-.04em]">
-                Everything you need to make <span className="text-primary">learning stick.</span>
-              </h1>
-            </PageEntry>
-            <PageEntry delay={0.3} distance={17} duration={0.75}>
-              <p className="mt-3 max-w-[34ch] text-[clamp(13px,5.5cqi,14px)] leading-[1.5] text-muted md:hidden">
-                Organize your lessons, practice what you know, and see how far you&apos;ve come {"\u2014"} all with Abii.
-              </p>
-              <p className="mt-4 hidden max-w-[48ch] text-[15px] leading-[1.55] text-muted md:block xl:mt-6 xl:text-base xl:leading-[1.65]">
-                Keep your study materials organized, turn knowledge into practice, and see how far you&apos;ve come all in one friendly space.
-              </p>
-            </PageEntry>
-          </div>
-        </div>
-      </div>
-    </section>
+      <PageEntry delay={0.3} distance={17} duration={0.75}>
+        <p className={`max-md:mx-auto ${heroTextClassName}`}>
+          Organize your lessons, practice what you know, and see how far you&apos;ve come {"\u2014"} all with Abii.
+        </p>
+      </PageEntry>
+      <PageEntry delay={0.4} distance={12} duration={0.7}>
+        <Link data-cheer href="/register" aria-label="Study with Abii: Create an account" className={heroButton}>Study with Abii</Link>
+      </PageEntry>
+    </SceneHero>
   );
 }
 
@@ -170,18 +158,17 @@ function FeatureProgress() {
 
 function FeatureAchievements() {
   return (
-    <section aria-labelledby="achievements-title" className="grid items-start gap-y-6 md:gap-y-8 md:max-xl:@min-[52rem]/features:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-12">
-      <div className="min-w-0 md:max-xl:@min-[52rem]/features:pr-4 xl:col-span-5 xl:pr-6">
-        <FeatureMasthead section="achievements" eyebrow="Celebrate your progress" description="Every study session is another opportunity to grow. Unlock achievement badges as you build your collection, practice what you've learned, and reach meaningful milestones. Celebrate the little wins along the way and recognize how far you've come, one study session at a time.">
-          Little wins deserve a little <span className="text-primary">celebration.</span>
-        </FeatureMasthead>
-      </div>
-      <StaggerContainer as="ul" stagger={0.12} className="grid min-w-0 grid-cols-2 gap-5 md:gap-6 md:@min-[40rem]/features:grid-cols-3 md:@min-[52rem]/features:border-l md:@min-[52rem]/features:border-border md:max-xl:@min-[52rem]/features:pl-4 xl:col-span-7 xl:gap-8 xl:pl-6">
+    <section aria-labelledby="achievements-title" className="rounded-[32px] bg-secondary-surface px-4 py-10 md:px-8 md:py-14 xl:rounded-[44px] xl:pt-20">
+      <ScrollReveal as="header" className="text-center">
+        <h2 id="achievements-title" className="text-[30px] font-semibold leading-[1.1] tracking-[-.035em] text-balance md:text-[46px]">Little wins deserve a little celebration.</h2>
+        <p className="mx-auto mt-3.5 max-w-[60ch] text-[15px] leading-[1.7] text-muted md:text-[17px]">Badges that mark your first steps and your biggest study milestones.</p>
+      </ScrollReveal>
+      <StaggerContainer as="ul" stagger={0.12} className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:mt-10 xl:grid-cols-6">
         {badges.map(({ name, id }, index) => (
           <StaggerItem as="li" index={Math.min(index, 2)} key={id}>
-            <figure className="text-center">
-              <VectorBadge badgeId={id} label="" className="mx-auto aspect-square h-auto w-full max-w-[104px] md:max-w-[120px] xl:max-w-[144px]" />
-              <figcaption className="mt-2 text-xs font-semibold md:mt-2.5 md:text-[13px] xl:mt-3 xl:text-sm">{name}</figcaption>
+            <figure className="flex h-full flex-col items-center rounded-[28px] border border-border bg-surface px-4 pb-5 pt-7 text-center">
+              <VectorBadge badgeId={id} label="" className="aspect-square h-auto w-full max-w-[128px]" />
+              <figcaption className="mt-4 text-sm font-semibold">{name}</figcaption>
             </figure>
           </StaggerItem>
         ))}
@@ -197,20 +184,20 @@ export function FeaturesPageContent() {
       <LandingNav homepage />
       <main id="features-main" tabIndex={-1} className="w-full bg-secondary-surface p-2.5 md:p-4 xl:p-5">
         <FeaturesHero />
-        <div className="relative z-10 -mt-11 w-full rounded-[24px] bg-background md:-mt-8 md:rounded-[28px] xl:-mt-12 xl:rounded-[32px]">
+        <div className="relative z-10 -mt-12 w-full rounded-[28px] bg-background shadow-[0_-12px_32px_rgb(48_38_43_/_7%)] md:-mt-16 md:rounded-[36px] xl:-mt-24 xl:rounded-[48px]">
           <div className={`${homepageContentGridClassName} @container/features grid gap-y-14 py-8 [overflow-wrap:anywhere] md:gap-y-20 md:py-12 xl:gap-y-28 xl:py-16`}>
             <section aria-labelledby="workspace-title" className="min-w-0">
               <FeatureMasthead section="workspace" eyebrow="Your study workspace" description="From subject folders to individual flashcards, create a study library that works the way you do. Group related subjects, organize lessons into manageable topics, and keep your learning materials easy to find. Everything has its place, so you can spend less time looking for notes and more time practicing what you've learned.">
                 A place for every <span className="text-primary">subject.</span>
               </FeatureMasthead>
-              <WorkspaceShowcase />
+              <div className={`mt-6 xl:mt-8 ${stage}`}><WorkspaceShowcase /></div>
             </section>
             <FeatureFlashcards />
             <section aria-labelledby="practice-title">
               <FeatureMasthead section="practice" eyebrow="Active recall" description="Go beyond rereading by actively retrieving what you've learned. Practice with different question types, receive answer feedback, and discover which concepts need more attention. Each review gives you another opportunity to strengthen your understanding.">
                 Put your memory <span className="text-primary">to work.</span>
               </FeatureMasthead>
-              <ReviewGallery />
+              <div className={`mt-6 xl:mt-8 ${stage}`}><ReviewGallery /></div>
             </section>
             <FeatureProgress />
             <FeatureAchievements />

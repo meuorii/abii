@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { AboutPageContent } from "@/components/landing/about/about-page-content";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "About Abii | Your Friendly Study Buddy",
-  description: "Discover why Abii exists, what we believe about learning, and how little moments of practice can lead to meaningful progress.",
-};
-
+// About now lives on the home page.
 export default function AboutPage() {
-  return <AboutPageContent />;
+  redirect("/");
 }

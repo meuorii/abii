@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { LandingBrand } from "./landing-brand";
+import { homepageFooterGridClassName } from "./home-layout";
 import { PageEntry } from "@/components/motion/page-entry";
 
 const desktopLink = "relative inline-flex min-h-11 items-center px-3.5 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary";
@@ -16,7 +17,6 @@ const activeUnderline = "text-foreground after:absolute after:inset-x-3.5 after:
 
 const navigation = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/features", label: "Features" },
   { href: "/blogs", label: "Blogs" },
   { href: "/support", label: "Support" },
@@ -134,8 +134,10 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
   const headerClassName = homepage
     ? "pointer-events-none fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)]"
     : `fixed inset-x-0 top-0 z-[60] pt-[env(safe-area-inset-top)] transition-colors duration-300 ease-out after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-transparent after:transition-colors after:duration-300 ${scrolled ? "bg-background after:bg-border" : "bg-transparent"}`;
+  // Homepage style: bare over the hero, a pill once the page scrolls. The pill is exactly as wide as
+  // the page text, and its inner padding eases in so the brand lines up with the headline at the top.
   const navigationRowClassName = homepage
-    ? `pointer-events-auto mx-auto grid w-[calc(100%-20px)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full border border-transparent px-3 py-2 transition-[margin,background-color,border-color,box-shadow,min-height] duration-300 ease-out motion-reduce:transition-none md:w-[calc(100%-32px)] md:px-4 md:py-[10px] xl:w-[min(1200px,calc(100%-40px))] xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:px-6 xl:py-3 ${scrolled ? "mt-2 min-h-16 bg-background border-border shadow-sm md:mt-3 md:min-h-[68px] xl:mt-4" : "mt-[10px] min-h-[72px] bg-transparent md:mt-4 md:min-h-[88px] xl:mt-5"}`
+    ? `pointer-events-auto grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-full border transition-[margin,padding,background-color,border-color,box-shadow,min-height] duration-300 ease-out motion-reduce:transition-none xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] ${scrolled ? "mt-2 min-h-16 border-border bg-background/90 px-3 py-2 shadow-sm backdrop-blur-md md:mt-3 md:min-h-[68px] md:px-4 xl:mt-4 xl:px-6 xl:py-3" : "mt-[10px] min-h-[72px] border-transparent bg-transparent px-0 py-2 md:mt-4 md:min-h-[80px] xl:mt-5 xl:py-3"}`
     : `mx-auto grid w-[min(1120px,calc(100%-2.5rem))] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 transition-[min-height] duration-300 ease-out sm:w-[min(1120px,calc(100%-3rem))] xl:grid-cols-[auto_minmax(0,1fr)_auto] ${scrolled ? "min-h-16 md:min-h-[68px]" : "min-h-[72px] md:min-h-[88px]"}`;
 
   const drawer = present && portalReady ? createPortal(
@@ -161,17 +163,19 @@ export function LandingNav({ homepage = false }: { homepage?: boolean }) {
 
   return <>
     <header className={headerClassName}>
+      <div className={homepage ? homepageFooterGridClassName : undefined}>
       <PageEntry distance={-14} duration={0.62} className={navigationRowClassName}>
         <LandingBrand size="compact" />
         <nav className="hidden items-center justify-center gap-1 xl:flex" aria-label="Main navigation">
           {navigation.map((item) => <Link key={item.href} href={item.href} className={activeClass(item.href, "desktop")} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
         <div className="flex items-center justify-end gap-2 xl:gap-1">
-          <Link href="/login" aria-label="Open Workspace: Sign in to Abii" className={`${loginLink} hidden xl:inline-flex ${homepage && !scrolled ? "text-white" : "text-primary"}`}>Open Workspace</Link>
+          <Link href="/login" aria-label="Open Workspace: Sign in to Abii" className={`${loginLink} hidden xl:inline-flex ${homepage ? "text-foreground" : "text-primary"}`}>Open Workspace</Link>
           <Link href="/register" aria-label="Study with Abii: Create an account" className={`${button} max-md:hidden`}>Study with Abii</Link>
           <button ref={triggerRef} type="button" className="grid size-11 place-items-center rounded-xl border border-border/70 bg-background/80 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary xl:hidden" aria-label="Open navigation menu" aria-expanded={open} aria-controls="landing-mobile-menu" onClick={openDrawer}><Menu aria-hidden="true" /></button>
         </div>
       </PageEntry>
+      </div>
     </header>
     {drawer}
   </>;

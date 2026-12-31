@@ -808,3 +808,58 @@ summary {
 .abii-modal-panel-out { animation: abii-modal-panel-out 180ms ease-in both; }
 @media (prefers-reduced-motion: reduce) { .abii-modal-overlay, .abii-modal-panel, .abii-modal-overlay-out, .abii-modal-panel-out { animation: none; } }
 
+/* Landing vector scenes: ambient loops for components/landing/scene. */
+@media (prefers-reduced-motion: no-preference) {
+  .abii-scene .blink { transform-origin: 630px 343px; animation: scene-blink 5.2s infinite; }
+  .abii-scene .breathe { transform-origin: 630px 1090px; animation: scene-breathe 4.2s ease-in-out infinite; }
+  .abii-scene .tail { transform-origin: 830px 950px; animation: scene-tail 2.8s ease-in-out infinite; }
+  .abii-scene .wave { transform-origin: 430px 640px; animation: scene-wave 2.4s ease-in-out infinite; }
+  .abii-scene :is(.sway, .reed, .willow) { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-sway 6s ease-in-out infinite; }
+  .abii-scene .reed { animation-duration: 4.6s; }
+  .abii-scene .willow { transform-origin: 50% 0; animation-duration: 5.4s; }
+  .abii-scene .drift { animation: scene-drift 26s ease-in-out infinite alternate; }
+  .abii-scene .ripple { animation: scene-ripple 6s ease-in-out infinite; }
+  .abii-scene .bob { animation: scene-bob 4.5s ease-in-out infinite; }
+  .abii-scene .spin { animation: scene-spin 12s linear infinite; }
+  .abii-scene .steam { animation: scene-steam 3.2s ease-in-out infinite; }
+  .abii-scene :is(.glow, .twinkle) { animation: scene-glow 3s ease-in-out infinite; }
+  .abii-scene .wave-r { transform-origin: 830px 640px; animation: scene-wave-r 2.4s ease-in-out infinite; }
+  .abii-scene .wink-open { animation: scene-wink-open 7s infinite; }
+  .abii-scene .wink-shut { animation: scene-wink-shut 7s infinite; }
+  .abii-scene .idle { transform-origin: 630px 1085px; }
+  .abii-scene .idle-sway { animation: scene-idle-sway 4.4s ease-in-out infinite; }
+  .abii-scene .idle-hop { animation: scene-idle-hop 3.2s ease-in-out infinite; }
+  .abii-scene .idle-breath { animation: scene-idle-breath 3.8s ease-in-out infinite; }
+  .abii-scene .idle-sleep { animation: scene-idle-breath 6s ease-in-out infinite; }
+  .abii-scene :is(.head-tilt, .head-read, .head-doze) { transform-origin: 630px 575px; }
+  .abii-scene .head-tilt { animation: scene-head-tilt 5.2s ease-in-out infinite; }
+  .abii-scene .head-read { animation: scene-head-read 4.4s ease-in-out infinite; }
+  .abii-scene .head-doze { animation: scene-head-doze 6s ease-in-out infinite; }
+  .abii-scene .face-base { animation: scene-face-base 8s infinite; }
+  .abii-scene .face-alt { animation: scene-face-alt 8s infinite; }
+  .abii-scene[data-paused] * { animation-play-state: paused; }
+}
+@keyframes scene-wave-r { 0%, 55%, 100% { transform: rotate(0); } 65%, 85% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+@keyframes scene-wink-open { 0%, 68%, 78%, 100% { opacity: 1; } 70%, 76% { opacity: 0; } }
+@keyframes scene-wink-shut { 0%, 68%, 78%, 100% { opacity: 0; } 70%, 76% { opacity: 1; } }
+@keyframes scene-idle-sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+@keyframes scene-idle-hop { 0%, 50%, 100% { transform: translateY(0) scale(1, 1); } 58% { transform: translateY(0) scale(1.03, .96); } 70% { transform: translateY(-60px) scale(.98, 1.02); } 84% { transform: translateY(0) scale(1.02, .98); } }
+@keyframes scene-idle-breath { 50% { transform: scale(1.012, 1.028); } }
+@keyframes scene-head-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes scene-head-read { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(16px) rotate(2deg); } }
+@keyframes scene-head-doze { 0%, 100% { transform: rotate(0); } 60% { transform: translateY(20px) rotate(6deg); } }
+/* On wide screens the navbar sits where the post office awning hangs. */
+@media (min-width: 1280px) { .abii-scene .hero-awning { display: none; } }
+@keyframes scene-face-base { 0%, 44%, 66%, 100% { opacity: 1; } 46%, 64% { opacity: 0; } }
+@keyframes scene-face-alt { 0%, 44%, 66%, 100% { opacity: 0; } 46%, 64% { opacity: 1; } }
+@keyframes scene-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes scene-breathe { 50% { transform: scaleY(1.012); } }
+@keyframes scene-tail { 50% { transform: rotate(-9deg); } }
+@keyframes scene-wave { 0%, 55%, 100% { transform: rotate(0); } 65%, 85% { transform: rotate(-12deg); } 75% { transform: rotate(6deg); } }
+@keyframes scene-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.6deg); } }
+@keyframes scene-drift { to { transform: translateX(70px); } }
+@keyframes scene-ripple { 0%, 100% { opacity: 0; transform: translateX(0); } 50% { opacity: 1; transform: translateX(26px); } }
+@keyframes scene-bob { 50% { transform: translateY(4px); } }
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes scene-steam { 0%, 100% { opacity: 0; transform: translateY(6px); } 50% { opacity: .9; transform: translateY(-6px); } }
+@keyframes scene-glow { 50% { opacity: .35; } }

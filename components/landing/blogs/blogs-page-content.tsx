@@ -128,7 +128,7 @@ export function BlogsPageContent() {
       <LandingNav homepage />
       <main id="blogs-main" tabIndex={-1} className="w-full bg-secondary-surface p-2.5 md:p-4 xl:p-5">
         <BlogsHero />
-        <div className="relative z-10 -mt-11 w-full rounded-[24px] bg-background md:-mt-8 md:rounded-[28px] xl:-mt-12 xl:rounded-[32px]">
+        <div className="relative z-10 -mt-12 w-full rounded-[28px] bg-background shadow-[0_-12px_32px_rgb(48_38_43_/_7%)] md:-mt-16 md:rounded-[36px] xl:-mt-24 xl:rounded-[48px]">
           <div className={`${homepageContentGridClassName} grid gap-y-14 py-8 [overflow-wrap:anywhere] md:gap-y-20 md:py-12 xl:gap-y-28 xl:py-16`}>
             <FeaturedArticle article={featuredArticle} onRead={openArticle} />
             <section aria-labelledby="explore-title" className="@container/articles min-w-0">
