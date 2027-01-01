@@ -12,7 +12,9 @@ export type AbiiModalMood =
 
 export type AbiiToastMood = "toast-success" | "toast-warning" | "toast-info" | "toast-error";
 
-export type AbiiMood = "idle" | "correct" | "wrong" | "results" | "welcome" | AbiiHeroMood | AbiiModalMood | AbiiToastMood;
+export type AbiiStateMood = "state-empty" | "state-error" | "state-offline";
+
+export type AbiiMood = AbiiStateMood | "idle" | "correct" | "wrong" | "results" | "welcome" | AbiiHeroMood | AbiiModalMood | AbiiToastMood;
 
 /** Seconds per clip. Clips with loop: false play once. */
 export const ABII_CLIPS: Record<AbiiMood, { duration: number; loop: boolean }> = {
@@ -43,6 +45,9 @@ export const ABII_CLIPS: Record<AbiiMood, { duration: number; loop: boolean }> =
   "toast-warning": { duration: 6, loop: true },
   "toast-info": { duration: 6, loop: true },
   "toast-error": { duration: 6, loop: true },
+  "state-empty": { duration: 6, loop: true },
+  "state-error": { duration: 6, loop: true },
+  "state-offline": { duration: 6, loop: true },
 };
 
 const { PI, sin, cos, abs, max, min } = Math;
@@ -606,6 +611,78 @@ function toastError(t: number) {
   });
 }
 
+// Empty, error and offline screens: 6 second loops.
+const stroke = (d: string, width: number, color: string, opacity = 1) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity.toFixed(2)}"/>`;
+
+/** Holds up a first card with a plus on it. */
+function stateEmpty(t: number) {
+  const base = calm(t);
+  const show = during(t, 1.2, 4.6, 0.5);
+  const plus = stroke("M627,685 V775 M582,730 H672", 22, "#D9547D", 0.35 + 0.65 * during(t, 2, 4.4, 0.25));
+  const sparks = [[300, 420, 2.1], [960, 520, 2.5], [880, 200, 2.9]]
+    .map(([x, y, from]) => stroke(`M${x - 30},${y} H${x + 30} M${x},${y - 30} V${y + 30}`, 14, "#F8769C", during(t, from, from + 1.4)))
+    .join("");
+  return compose({
+    ...base,
+    front: move(move(card + plus, "translate(0 34)") + clappingPaws(5), `translate(0 ${(-(30 + 34 * show + 7 * base.breath)).toFixed(1)})`),
+    head: 7 * show, ears: 5 * show, blush: 0.35 + 0.4 * show,
+    tail: base.tail + 9 * show * sin((TAU * t) / 0.6),
+    eyes: t > 2.6 && t < 3.6 ? "happy" : "open",
+    mouth: show > 0.5 ? "big" : "gentle",
+    extra: sparks,
+  });
+}
+
+/** Dizzy, with stars circling, then shakes it off. */
+function stateError(t: number) {
+  const base = calm(t);
+  const turn = (TAU * t) / 2;
+  const dizzy = 1 - during(t, 4.4, 5.8, 0.3);
+  const stars = [0, 1, 2]
+    .map((i) => {
+      const angle = turn + (i * TAU) / 3;
+      const x = 630 + 300 * cos(angle);
+      const y = 80 + 55 * sin(angle);
+      const arms = `M${x - 30},${y} H${x + 30} M${x},${y - 30} V${y + 30} M${x - 19},${y - 19} L${x + 19},${y + 19} M${x + 19},${y - 19} L${x - 19},${y + 19}`;
+      return stroke(arms, 10, "#F5B83D", dizzy);
+    })
+    .join("");
+  return compose({
+    ...base,
+    front: restingPaws(base.breath),
+    head: 8 * sin(turn) * dizzy, headDrop: 10 * cos(turn) * dizzy,
+    eyes: dizzy > 0.5 ? "sad" : "happy", blink: dizzy > 0.5 ? 0.6 : 0,
+    mouth: dizzy > 0.5 ? "oh" : "big",
+    extra: stars,
+  });
+}
+
+/** Naps while there is no connection, then wakes with a start. */
+function stateOffline(t: number) {
+  const base = calm(t);
+  const awake = during(t, 4.2, 5.8, 0.25);
+  const slow = (1 - cos((TAU * t) / 2)) / 2;
+  const zees = [0, 1, 2]
+    .map((i) => {
+      const p = (t / 2 + i / 3) % 1;
+      const x = 850 + 140 * p;
+      const y = 240 - 260 * p;
+      const size = 34 + 38 * p;
+      return stroke(`M${x},${y - size} h${size} l${-size},${size} h${size}`, 10 + 8 * p, "#D9547D", sin(PI * p) * (1 - awake));
+    })
+    .join("");
+  const alarm = stroke("M935,70 V170 M935,222 V224", 30, "#D9547D", awake);
+  return compose({
+    ...base,
+    breath: slow, front: restingPaws(slow),
+    head: 12 * (1 - awake), headDrop: 30 * (1 - awake), ears: -8 * (1 - awake),
+    blink: 1 - awake, mouth: awake > 0.5 ? "oh" : "gentle", blush: 0.5,
+    tail: 2 * sin((TAU * t) / 3),
+    extra: zees + alarm,
+  });
+}
+
 const CLIPS: Record<AbiiMood, (t: number) => string> = {
   idle, welcome, correct, wrong, results,
   "hero-dashboard": heroDashboard,
@@ -630,6 +707,9 @@ const CLIPS: Record<AbiiMood, (t: number) => string> = {
   "toast-warning": toastWarning,
   "toast-info": toastInfo,
   "toast-error": toastError,
+  "state-empty": stateEmpty,
+  "state-error": stateError,
+  "state-offline": stateOffline,
 };
 
 /** SVG markup for one moment of a clip. All content is static art, never user input. */
